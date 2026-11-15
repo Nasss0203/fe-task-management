@@ -9,4 +9,5 @@ export interface SlackConnectionStatus {
 	lastDeliveredAt: string | null;
 	lastDeliveryFailedAt: string | null;
 	lastDeliveryError: SlackDeliveryError | null;
+	missingScopes: string[];
 }

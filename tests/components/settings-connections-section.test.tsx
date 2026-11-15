@@ -20,6 +20,7 @@ const status = (overrides: Partial<SlackConnectionStatus> = {}): SlackConnection
 	lastDeliveredAt: null,
 	lastDeliveryFailedAt: null,
 	lastDeliveryError: null,
+	missingScopes: [],
 	...overrides,
 });
 
@@ -102,6 +103,21 @@ describe("ConnectionsSection", () => {
 
 		expect(await screen.findByText(/Last message sent/)).toBeInTheDocument();
 		expect(screen.queryByText(/Couldn't deliver/)).not.toBeInTheDocument();
+	});
+
+	it("asks to reconnect when the connection lacks newer Slack permissions", async () => {
+		slack.getStatus.mockResolvedValue(
+			status({ missingScopes: ["commands", "links:read", "links:write"] }),
+		);
+		renderWithClient(<ConnectionsSection />);
+
+		expect(
+			await screen.findByText(
+				"Sending notifications to Acme. Reconnect to enable search and link previews.",
+			),
+		).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Reconnect" })).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Disconnect" })).toBeInTheDocument();
 	});
 
 	it("asks to reconnect when Slack access was revoked", async () => {
