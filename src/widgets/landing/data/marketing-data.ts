@@ -501,7 +501,7 @@ export const MARKETING_PRICING_PLANS: BillingPlan[] = [
 		code: "FREE",
 		name: "Free",
 		description: "For individuals and small teams getting started.",
-		features: fallbackFeatures("free", 5, 1, 500, false),
+		features: fallbackFeatures("free", 5, 5, 500, false),
 		prices: [],
 	},
 	{

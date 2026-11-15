@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import {
 	buildPageTree,
@@ -28,7 +29,10 @@ import {
 import type { Page, WorkspaceDatabase } from "@/entities/page/model/page.types";
 import { PageTree } from "@/entities/page/ui/page-tree";
 
-import { useCreateTeamspace } from "@/entities/teamspace/model/teamspace.mutations";
+import {
+	useCreateTeamspace,
+	useJoinTeamspace,
+} from "@/entities/teamspace/model/teamspace.mutations";
 import { useMyTeamspaceInvitations } from "@/entities/teamspace/model/teamspace.queries";
 import type { Teamspace } from "@/entities/teamspace/model/teamspace.types";
 
@@ -42,6 +46,7 @@ import {
 } from "@/features/teamspace/manage-teamspace/ui/teamspace-settings-dialog";
 
 import { usePlanLimitNotifier } from "@/features/workspace-billing";
+import { getApiErrorMessage } from "@/shared/lib/api-error-message";
 import { Button } from "@/shared/ui/button";
 import {
 	DropdownMenu,
@@ -410,6 +415,18 @@ function TeamspaceItem({
 
 	const isOwner = teamspace.myRole === "OWNER";
 
+	const canJoin = !isMember && teamspace.visibility === "OPEN";
+
+	const joinMutation = useJoinTeamspace();
+
+	const handleJoin = () => {
+		joinMutation.mutate(teamspace.id, {
+			onSuccess: () => toast.success(`You joined ${teamspace.name}`),
+			onError: (error) =>
+				toast.error(getApiErrorMessage(error, "Could not join the teamspace.")),
+		});
+	};
+
 	return (
 		<div>
 			{/* Teamspace row */}
@@ -473,6 +490,21 @@ function TeamspaceItem({
 				>
 					{teamspace.name}
 				</button>
+
+				{canJoin && (
+					<button
+						type='button'
+						disabled={joinMutation.isPending}
+						className='mr-1 hidden h-6 shrink-0 items-center rounded-sm px-2 text-xs font-medium text-muted-foreground group-hover/teamspace:flex hover:bg-sidebar-accent-foreground/10 hover:text-sidebar-foreground focus-visible:flex disabled:flex disabled:opacity-50'
+						onClick={(event) => {
+							event.stopPropagation();
+
+							handleJoin();
+						}}
+					>
+						{joinMutation.isPending ? "Joining..." : "Join"}
+					</button>
+				)}
 
 				{isMember && (
 					<div className='mr-1 hidden shrink-0 items-center gap-0.5 group-hover/teamspace:flex has-[[data-state=open]]:flex'>
