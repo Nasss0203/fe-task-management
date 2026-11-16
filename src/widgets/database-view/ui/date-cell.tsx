@@ -5,11 +5,18 @@ import { Switch } from "radix-ui";
 import { useState } from "react";
 import { DayPicker, type DateRange } from "react-day-picker";
 
+import {
+	browserTimeZone,
+	hasTime,
+	type DatabaseDateValue,
+} from "@/entities/database/lib/date-value";
 import { formatDatabaseDate } from "@/entities/database/ui/database-visuals";
 import { cn } from "@/shared/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 
-type DateValue = { start: string; end?: string | null };
+type DateValue = DatabaseDateValue;
+
+type EmitOptions = { withTime?: boolean; startTime?: string; endTime?: string };
 
 interface DateCellProps {
 	name: string;
@@ -20,16 +27,38 @@ interface DateCellProps {
 }
 
 const DATE_KEY = "yyyy-MM-dd";
+const DEFAULT_START_TIME = "09:00";
+const DEFAULT_END_TIME = "10:00";
 
-function readDate(value: unknown): { start?: Date; end?: Date } {
+type ReadDate = {
+	start?: Date;
+	end?: Date;
+	startTime?: string;
+	endTime?: string;
+	timeZone?: string;
+};
+
+function readDate(value: unknown): ReadDate {
 	if (!value || typeof value !== "object" || !("start" in value)) return {};
-	const { start, end } = value as { start?: unknown; end?: unknown };
+	const { start, end, timeZone } = value as {
+		start?: unknown;
+		end?: unknown;
+		timeZone?: unknown;
+	};
 	const parse = (raw: unknown) => {
 		if (typeof raw !== "string") return undefined;
 		const date = parseISO(raw.slice(0, 10));
 		return isValid(date) ? date : undefined;
 	};
-	return { start: parse(start), end: parse(end) };
+	const timeOf = (raw: unknown) =>
+		typeof raw === "string" && hasTime(raw) ? raw.slice(11, 16) : undefined;
+	return {
+		start: parse(start),
+		end: parse(end),
+		startTime: timeOf(start),
+		endTime: timeOf(end),
+		timeZone: typeof timeZone === "string" && timeZone ? timeZone : undefined,
+	};
 }
 
 /** Tailwind styles for react-day-picker (no default stylesheet). */
@@ -72,26 +101,51 @@ export function DateCell({
 	onChange,
 }: DateCellProps) {
 	const text = formatDatabaseDate(value);
-	const { start, end } = readDate(value);
+	const { start, end, startTime, endTime, timeZone } = readDate(value);
 	const [month, setMonth] = useState<Date>(() =>
 		startOfMonth(start ?? new Date()),
 	);
 	const [rangeMode, setRangeMode] = useState(Boolean(end));
+	const [timeMode, setTimeMode] = useState(Boolean(startTime));
 
 	if (!interactive) {
 		return <span className='block truncate px-1.5 text-[13.5px]'>{text}</span>;
 	}
 
-	const emit = (nextStart?: Date, nextEnd?: Date) => {
+	const emit = (nextStart?: Date, nextEnd?: Date, options: EmitOptions = {}) => {
 		if (!nextStart) return onChange(null);
 		const startKey = format(nextStart, DATE_KEY);
 		const endKey = nextEnd ? format(nextEnd, DATE_KEY) : null;
-		onChange(
-			endKey && endKey > startKey
-				? { start: startKey, end: endKey }
-				: { start: startKey },
-		);
+		if (!(options.withTime ?? timeMode)) {
+			return onChange(
+				endKey && endKey > startKey
+					? { start: startKey, end: endKey }
+					: { start: startKey },
+			);
+		}
+		const startAt = `${startKey}T${options.startTime ?? startTime ?? DEFAULT_START_TIME}`;
+		const endAt = endKey
+			? `${endKey}T${options.endTime ?? endTime ?? DEFAULT_END_TIME}`
+			: null;
+		onChange({
+			start: startAt,
+			...(endAt && endAt > startAt ? { end: endAt } : {}),
+			timeZone: timeZone ?? browserTimeZone(),
+		});
 	};
+
+	const timeBox = (time: string, label: string, onPick: (next: string) => void) => (
+		<input
+			type='time'
+			aria-label={label}
+			value={time}
+			disabled={disabled}
+			onChange={(event) => {
+				if (event.target.value) onPick(event.target.value);
+			}}
+			className='h-8 min-w-0 flex-1 rounded-md border border-input bg-background px-2.5 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring/50'
+		/>
+	);
 
 	const dateBox = (date: Date | undefined, label: string) => (
 		<div
@@ -111,6 +165,7 @@ export function DateCell({
 				if (!open) return;
 				setMonth(startOfMonth(start ?? new Date()));
 				setRangeMode(Boolean(end));
+				setTimeMode(Boolean(startTime));
 			}}
 		>
 			<PopoverTrigger asChild>
@@ -135,6 +190,18 @@ export function DateCell({
 					{dateBox(start, rangeMode ? "Start date" : "Date")}
 					{rangeMode && dateBox(end, "End date")}
 				</div>
+				{timeMode && start && (
+					<div className='mt-1.5 flex gap-1.5'>
+						{timeBox(startTime ?? DEFAULT_START_TIME, "Start time", (next) =>
+							emit(start, rangeMode ? end : undefined, { startTime: next }),
+						)}
+						{rangeMode &&
+							end &&
+							timeBox(endTime ?? DEFAULT_END_TIME, "End time", (next) =>
+								emit(start, end, { endTime: next }),
+							)}
+					</div>
+				)}
 
 				<div className='relative mt-2'>
 					<button
@@ -181,6 +248,21 @@ export function DateCell({
 								setRangeMode(checked);
 								// Turning the range off keeps only the start day.
 								if (!checked) emit(start);
+							}}
+							className='relative h-5 w-9 shrink-0 rounded-full bg-muted-foreground/30 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50 data-[state=checked]:bg-ring'
+						>
+							<Switch.Thumb className='block size-4 translate-x-0.5 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-[1.125rem]' />
+						</Switch.Root>
+					</label>
+
+					<label className='flex h-[30px] items-center justify-between rounded-md px-2 text-[13.5px] hover:bg-accent'>
+						Include time
+						<Switch.Root
+							checked={timeMode}
+							disabled={disabled || !start}
+							onCheckedChange={(checked) => {
+								setTimeMode(checked);
+								emit(start, rangeMode ? end : undefined, { withTime: checked });
 							}}
 							className='relative h-5 w-9 shrink-0 rounded-full bg-muted-foreground/30 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50 data-[state=checked]:bg-ring'
 						>

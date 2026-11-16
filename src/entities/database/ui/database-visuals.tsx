@@ -18,6 +18,7 @@ import {
 	type LucideIcon,
 } from "lucide-react";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
+import { hasTime } from "@/entities/database/lib/date-value";
 import { cn } from "@/shared/lib/utils";
 
 const PROPERTY_ICONS: Record<string, LucideIcon> = {
@@ -157,20 +158,31 @@ export function DatabaseValueCell({
 export function formatDatabaseDate(value: unknown): string {
 	if (!value || typeof value !== "object" || !("start" in value)) return "";
 	const { start, end } = value as { start?: unknown; end?: unknown };
-	const format = (raw: unknown) => {
+	const format = (raw: unknown, withDay = true) => {
 		if (typeof raw !== "string" || !raw) return "";
 		// Date-only strings are parsed as UTC; pin to local midnight to avoid off-by-one.
 		const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T00:00:00` : raw);
-		return Number.isNaN(date.getTime())
-			? raw
-			: date.toLocaleDateString("en-US", {
-					month: "short",
-					day: "numeric",
-					year: "numeric",
-				});
+		if (Number.isNaN(date.getTime())) return raw;
+		const day = date.toLocaleDateString("en-US", {
+			month: "short",
+			day: "numeric",
+			year: "numeric",
+		});
+		if (!hasTime(raw)) return day;
+		const time = date.toLocaleTimeString("en-US", {
+			hour: "numeric",
+			minute: "2-digit",
+		});
+		return withDay ? `${day} ${time}` : time;
 	};
+	const sameDay =
+		typeof start === "string" &&
+		typeof end === "string" &&
+		hasTime(start) &&
+		hasTime(end) &&
+		start.slice(0, 10) === end.slice(0, 10);
 	const startText = format(start);
-	const endText = format(end);
+	const endText = format(end, !sameDay);
 	return endText ? `${startText} → ${endText}` : startText;
 }
 

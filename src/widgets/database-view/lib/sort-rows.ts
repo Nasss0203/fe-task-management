@@ -38,7 +38,10 @@ function toSortKey(property: DatabaseProperty, value: unknown): SortKey {
 				value && typeof value === "object" && "start" in value
 					? (value as { start?: unknown }).start
 					: null;
-			const time = typeof start === "string" ? Date.parse(start) : NaN;
+			const time =
+				typeof start === "string"
+					? Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(start) ? `${start}T00:00` : start)
+					: NaN;
 			return Number.isNaN(time) ? null : time;
 		}
 
