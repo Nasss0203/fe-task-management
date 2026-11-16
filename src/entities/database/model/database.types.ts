@@ -123,7 +123,8 @@ export type GoogleCalendarSyncError =
 	| "ACCESS_LOST"
 	| "DATE_PROPERTY_MISSING"
 	| "CALENDAR_MISSING"
-	| "GOOGLE_ERROR";
+	| "GOOGLE_ERROR"
+	| "RATE_LIMITED";
 
 export interface GoogleCalendarSyncStatus {
 	connected: boolean;
