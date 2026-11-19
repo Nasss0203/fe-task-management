@@ -362,14 +362,14 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 		<div className='w-full'>
 			{content.attachmentId ? (
 				createDownloadUrl.isPending && !signedVideoUrl ? (
-					<div className='flex aspect-video w-full max-w-3xl items-center justify-center rounded-md border bg-muted/20'>
+					<div className='flex aspect-video w-full items-center justify-center rounded-md border bg-muted/20'>
 						<Loader2Icon className='size-5 animate-spin text-muted-foreground' />
 					</div>
 				) : signedVideoUrl ? (
 					<video
 						src={signedVideoUrl}
 						controls
-						className='max-h-[520px] max-w-full rounded-md'
+						className='max-h-[520px] w-full rounded-md bg-black'
 					/>
 				) : (
 					<div className='rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive'>
@@ -377,7 +377,7 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 					</div>
 				)
 			) : youtubeEmbedUrl ? (
-				<div className='aspect-video w-full max-w-3xl overflow-hidden rounded-md'>
+				<div className='aspect-video w-full overflow-hidden rounded-md'>
 					<iframe
 						src={youtubeEmbedUrl}
 						title={content.caption || "YouTube video"}
@@ -390,7 +390,7 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 				<video
 					src={content.url}
 					controls
-					className='max-h-[520px] max-w-full rounded-md'
+					className='max-h-[520px] w-full rounded-md bg-black'
 				/>
 			) : (
 				<div className='rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive'>

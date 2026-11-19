@@ -8,10 +8,11 @@ import type { PageMentionTitles } from "@/entities/page/model/page.types";
 import { canInteract, InteractionMode } from "@/shared/model/interaction-mode";
 import { MermaidDiagram } from "@/shared/ui/mermaid-diagram";
 import { NativeCheckbox } from "@/shared/ui/native-checkbox";
-import { BookmarkIcon, FileIcon, ImageIcon, VideoIcon } from "lucide-react";
+import { BookmarkIcon, ImageIcon, VideoIcon } from "lucide-react";
 import { Fragment } from "react";
 
 import { PageMentionChip } from "./page-mention-chip";
+import { AttachedFileCard, AttachedVideo } from "./read-only-attachment-media";
 
 interface BlockContentProps {
 	block: { content: unknown; style_config: Record<string, unknown> | null };
@@ -356,22 +357,17 @@ export function ReadOnlyImageBlock({ block }: BlockContentProps) {
 export function ReadOnlyFileBlock({ block }: BlockContentProps) {
 	const content = getContent(block);
 	const fileName = getString(content, "fileName");
-	const size = formatFileSize(getNumber(content, "size"));
 
 	return (
-		<div className='flex min-h-14 w-full items-center gap-3 rounded-md border p-3'>
-			<div className='flex size-9 shrink-0 items-center justify-center rounded-md bg-muted'>
-				<FileIcon className='size-4 text-muted-foreground' />
-			</div>
-			<div className='min-w-0 flex-1'>
-				<p className='truncate text-sm font-medium'>
-					{fileName || "No file"}
-				</p>
-				{size && (
-					<p className='text-xs text-muted-foreground'>{size}</p>
-				)}
-			</div>
-		</div>
+		<AttachedFileCard
+			attachmentId={getString(content, "attachmentId")}
+			fileName={fileName}
+			size={formatFileSize(getNumber(content, "size"))}
+			isPdf={
+				getString(content, "mimeType") === "application/pdf" ||
+				fileName.toLowerCase().endsWith(".pdf")
+			}
+		/>
 	);
 }
 
@@ -386,7 +382,7 @@ export function ReadOnlyVideoBlock({ block }: BlockContentProps) {
 	return (
 		<figure className='w-full'>
 			{youtubeEmbedUrl ? (
-				<div className='aspect-video w-full max-w-3xl overflow-hidden rounded-md'>
+				<div className='aspect-video w-full overflow-hidden rounded-md'>
 					<iframe
 						src={youtubeEmbedUrl}
 						title={caption || "YouTube video"}
@@ -399,12 +395,22 @@ export function ReadOnlyVideoBlock({ block }: BlockContentProps) {
 				<video
 					src={url}
 					controls
-					className='max-h-[520px] max-w-full rounded-md'
+					className='max-h-[520px] w-full rounded-md bg-black'
+				/>
+			) : attachmentId ? (
+				<AttachedVideo
+					attachmentId={attachmentId}
+					fallback={
+						<div className='flex min-h-14 items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground'>
+							<VideoIcon className='size-4' />
+							{fileName || "Attached video"}
+						</div>
+					}
 				/>
 			) : (
 				<div className='flex min-h-14 items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground'>
 					<VideoIcon className='size-4' />
-					{attachmentId ? fileName || "Attached video" : "No video"}
+					No video
 				</div>
 			)}
 			{caption && (

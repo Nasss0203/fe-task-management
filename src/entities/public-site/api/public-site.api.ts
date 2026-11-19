@@ -38,4 +38,19 @@ export const publicSiteApi = {
 
 		return response.data.data;
 	},
+
+	createAttachmentDownloadUrl: async (
+		subdomain: string,
+		path: string,
+		attachmentId: string,
+	): Promise<{ downloadUrl: string; expiresIn: number }> => {
+		const response = await publicApiClient.get<
+			ApiResponse<{ downloadUrl: string; expiresIn: number }>
+		>(
+			`${PUBLIC_SITE_API}/${encodeURIComponent(subdomain)}/attachments/${encodeURIComponent(attachmentId)}/download-url`,
+			{ params: { path } },
+		);
+
+		return response.data.data;
+	},
 };

@@ -251,7 +251,7 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 				</header>
 
 				{/* Page Content */}
-				<main className='flex-1 p-5'>
+				<main className='flex-1'>
 					<div className='w-full min-w-0'>
 						{page.cover_url ? (
 							<div className='h-56 w-full overflow-hidden sm:h-72'>
@@ -265,7 +265,7 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 							</div>
 						) : null}
 
-						<div className='mx-auto w-full max-w-4xl px-6 py-12 sm:px-10 lg:px-12'>
+						<div className='mx-auto w-full min-w-0 max-w-[1440px] px-12 py-12 md:px-16 lg:px-24'>
 							<header className='space-y-4'>
 								{page.icon ? (
 									<div
@@ -287,6 +287,8 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 								) : (
 									<PublicPageBlockList
 										blocks={blocks}
+										subdomain={subdomain}
+										path={path}
 										onBlockClick={handleBlockClick}
 									/>
 								)}
@@ -312,7 +314,7 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 export function PublicPageSkeleton() {
 	return (
 		<div
-			className='mx-auto w-full max-w-4xl space-y-10 px-6 py-12 sm:px-10 lg:px-12'
+			className='mx-auto w-full min-w-0 max-w-[1440px] space-y-10 px-12 py-12 md:px-16 lg:px-24'
 			role='status'
 			aria-label='Loading public page'
 		>
