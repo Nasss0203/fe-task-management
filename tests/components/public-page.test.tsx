@@ -24,6 +24,8 @@ describe("public nested page", () => {
 		expect(screen.getByRole("navigation", { name: "breadcrumb" })).toBeInTheDocument();
 		expect(screen.getByRole("link", { name: "Page 1" })).toHaveAttribute("href", "/");
 		expect(screen.getByText("About", { selector: '[aria-current="page"]' })).toBeInTheDocument();
+		expect(screen.getByText("Last updated Sep 30, 2026")).toBeInTheDocument();
+		expect(screen.getByText("Made with Taskmanly")).toBeInTheDocument();
 	});
 
 	it("edits in place for members who may update the page", () => {

@@ -52,7 +52,10 @@ export function AttachedFileCard({
 	const canPreview = isPdf && (Boolean(data) || isError || fetchStatus !== "idle");
 
 	return (
-		<div className='w-full overflow-hidden rounded-md border'>
+		<div
+			className='w-full overflow-hidden rounded-md border'
+			data-empty-placeholder={!attachmentId && !fileName ? "" : undefined}
+		>
 			<div className='flex min-h-14 items-center gap-3 p-3'>
 				{canPreview ? (
 					<button

@@ -242,7 +242,7 @@ export function ImageBlockEditor({ block, shareToken }: ImageBlockEditorProps) {
 			<img
 				src={content.url}
 				alt={content.caption || "Image"}
-				className='max-h-[520px] max-w-full rounded-md object-contain'
+				className='mx-auto block max-h-[520px] max-w-full rounded-md object-contain'
 			/>
 
 			<input
@@ -256,7 +256,7 @@ export function ImageBlockEditor({ block, shareToken }: ImageBlockEditorProps) {
 					}));
 				}}
 				onBlur={() => saveContent(content)}
-				className='mt-1.5 w-full border-0 bg-transparent px-0 text-[13px] text-muted-foreground outline-none placeholder:text-faint'
+				className='mt-1.5 w-full border-0 bg-transparent px-0 text-center text-[13px] text-muted-foreground outline-none placeholder:text-faint'
 			/>
 		</div>
 	);

@@ -132,7 +132,11 @@ function isDirectVideoUrl(url: string): boolean {
 
 export function EmptyValue({ children }: { children: string }) {
 	return (
-		<span className='text-muted-foreground/50' aria-hidden='true'>
+		<span
+			className='text-muted-foreground/50'
+			aria-hidden='true'
+			data-empty-placeholder=''
+		>
 			{children}
 		</span>
 	);
@@ -278,7 +282,10 @@ export function ReadOnlySimpleTableBlock({ block }: BlockContentProps) {
 
 	if (rows.length === 0) {
 		return (
-			<div className='min-h-10 rounded-md border border-border p-3 text-sm text-muted-foreground'>
+			<div
+				className='min-h-10 rounded-md border border-border p-3 text-sm text-muted-foreground'
+				data-empty-placeholder=''
+			>
 				Empty table
 			</div>
 		);
@@ -329,7 +336,10 @@ export function ReadOnlyImageBlock({ block }: BlockContentProps) {
 
 	if (!url) {
 		return (
-			<div className='flex min-h-14 items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground'>
+			<div
+				className='flex min-h-14 items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground'
+				data-empty-placeholder=''
+			>
 				<ImageIcon className='size-4' />
 				No image
 			</div>
@@ -343,7 +353,7 @@ export function ReadOnlyImageBlock({ block }: BlockContentProps) {
 			<img
 				src={url}
 				alt={caption}
-				className='max-h-[520px] max-w-full rounded-md object-contain'
+				className='mx-auto block max-h-[520px] max-w-full rounded-md object-contain'
 			/>
 			{caption && (
 				<figcaption className='mt-1 text-center text-xs text-muted-foreground'>
@@ -408,7 +418,10 @@ export function ReadOnlyVideoBlock({ block }: BlockContentProps) {
 					}
 				/>
 			) : (
-				<div className='flex min-h-14 items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground'>
+				<div
+					className='flex min-h-14 items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground'
+					data-empty-placeholder=''
+				>
 					<VideoIcon className='size-4' />
 					No video
 				</div>
@@ -432,7 +445,10 @@ export function ReadOnlyBookmarkBlock({ block }: BlockContentProps) {
 
 	if (!url) {
 		return (
-			<div className='flex min-h-14 items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground'>
+			<div
+				className='flex min-h-14 items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground'
+				data-empty-placeholder=''
+			>
 				<BookmarkIcon className='size-4' />
 				No bookmark
 			</div>

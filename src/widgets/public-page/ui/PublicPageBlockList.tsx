@@ -54,7 +54,7 @@ export function PublicPageBlockList({
 	return (
 		<AttachmentUrlSourceProvider value={attachmentUrlSource}>
 			<div
-				className='pointer-events-auto w-full min-w-0 max-w-full select-text space-y-2'
+				className='pointer-events-auto w-full min-w-0 max-w-full select-text space-y-2 [&_[data-empty-placeholder]]:hidden'
 				data-testid='public-block-list'
 			>
 				{blockTree.map((block) => (

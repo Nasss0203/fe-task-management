@@ -16,6 +16,29 @@ function block(id: string, order: number, type: PageBlockType, content: Record<s
 }
 
 describe("public page new block types", () => {
+	it("marks empty block placeholders so the public list hides them", () => {
+		render(
+			<QueryClientProvider client={new QueryClient()}>
+				<PublicPageBlockList
+					subdomain="docs"
+					path="/about"
+					blocks={[
+						block("t", 0, PageBlockType.TEXT, { text: "" }),
+						block("v", 1, PageBlockType.VIDEO, {}),
+						block("f", 2, PageBlockType.FILE, {}),
+						block("k", 3, PageBlockType.TEXT, { text: "Kept" }),
+					]}
+				/>
+			</QueryClientProvider>,
+		);
+
+		expect(screen.getByTestId("public-block-list")).toHaveClass("[&_[data-empty-placeholder]]:hidden");
+		expect(screen.getByText("Empty text")).toHaveAttribute("data-empty-placeholder");
+		expect(screen.getByText("No video").closest("[data-empty-placeholder]")).not.toBeNull();
+		expect(screen.getByText("No file").closest("[data-empty-placeholder]")).not.toBeNull();
+		expect(screen.getByText("Kept").closest("[data-empty-placeholder]")).toBeNull();
+	});
+
 	it("numbers consecutive numbered list items and restarts after another block", () => {
 		render(
 			<PublicPageBlockList
