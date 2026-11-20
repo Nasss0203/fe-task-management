@@ -31,7 +31,17 @@ const LIMIT_COPY: Record<string, { title: string; unit: (count: number) => strin
 		title: "Storage limit reached",
 		unit: () => "of storage",
 	},
+	MAX_FILE_SIZE_MB: {
+		title: "File too large",
+		unit: () => "per file",
+	},
 };
+
+const BYTES_PER_MB = 1024 * 1024;
+
+export function exceedsFileSizeLimit(fileSizeBytes: number, limitMb: number | boolean | undefined): boolean {
+	return typeof limitMb === "number" && fileSizeBytes > limitMb * BYTES_PER_MB;
+}
 
 export function formatMegabytes(megabytes: number): string {
 	return megabytes >= 1024
@@ -97,11 +107,25 @@ export function hasHigherPlanLimit(
 
 function formatAmount(feature: string, value: number): string {
 	if (feature === "MAX_STORAGE_MB") return formatMegabytes(value);
+	if (feature === "MAX_FILE_SIZE_MB") return `${formatMegabytes(value)} per file`;
 	const unit = LIMIT_COPY[feature]?.unit(value);
 	return unit ? `${value.toLocaleString("en-US")} ${unit}` : value.toLocaleString("en-US");
 }
 
+const VIDEO_LINK_HINT = " For long videos, paste a YouTube link into the video block instead.";
+
 export function describePlanLimit(
+	limitError: PlanLimitError,
+	plans: BillingPlan[] | undefined,
+	canManageBilling: boolean | undefined,
+): PlanLimitNotice {
+	const notice = describeLimit(limitError, plans, canManageBilling);
+	return limitError.feature === "MAX_FILE_SIZE_MB"
+		? { ...notice, description: notice.description + VIDEO_LINK_HINT }
+		: notice;
+}
+
+function describeLimit(
 	limitError: PlanLimitError,
 	plans: BillingPlan[] | undefined,
 	canManageBilling: boolean | undefined,

@@ -55,6 +55,7 @@ const FEATURE_LABELS: Record<string, string> = {
 	MAX_MEMBERS: "Members",
 	MAX_TEAMSPACES: "Teamspaces",
 	MAX_STORAGE_MB: "Storage",
+	MAX_FILE_SIZE_MB: "Max file size",
 	PUBLIC_PAGE: "Public pages",
 };
 
@@ -87,10 +88,20 @@ function UsageItem({ feature }: { feature: WorkspaceEntitlementFeature }) {
 		);
 	}
 
-	const usage = feature.usage ?? 0;
-	const isStorage = feature.code === "MAX_STORAGE_MB";
+	const isMegabytes = feature.code === "MAX_STORAGE_MB" || feature.code === "MAX_FILE_SIZE_MB";
 	const format = (value: number) =>
-		isStorage ? formatMegabytes(value) : value.toLocaleString("en-US");
+		isMegabytes ? formatMegabytes(value) : value.toLocaleString("en-US");
+
+	if (feature.usage === null) {
+		return (
+			<li className='flex items-center justify-between gap-3 text-[13px] leading-5'>
+				<span>{label}</span>
+				<span className='tabular-nums text-muted-foreground'>{format(feature.limit)}</span>
+			</li>
+		);
+	}
+
+	const usage = feature.usage;
 	const level = usageLevel(usage, feature.limit);
 
 	return (

@@ -6,25 +6,33 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { BillingPlan } from "@/entities/billing/model/billing.types";
-import { PlanLimitDialog, usePlanLimitNotifier } from "@/features/workspace-billing";
+import { PlanLimitDialog, useFileSizeLimitGuard, usePlanLimitNotifier } from "@/features/workspace-billing";
 import type { PlanLimitNotice } from "@/features/workspace-billing/lib/plan-limit";
 import { useBillingDialog } from "@/features/workspace-billing/model/use-billing-dialog";
 import { usePlanLimitDialog } from "@/features/workspace-billing/model/use-plan-limit-dialog";
 import { useSettingsDialog } from "@/features/workspace-settings/model/use-settings-dialog";
 
 const getBillingPlans = vi.hoisted(() => vi.fn());
+const getWorkspaceEntitlements = vi.hoisted(() => vi.fn());
 const getAccess = vi.hoisted(() => vi.fn());
 
 vi.mock("@/entities/billing/api/billing.api", async (importOriginal) => ({
 	...(await importOriginal<object>()),
 	getBillingPlans,
+	getWorkspaceEntitlements,
 }));
 vi.mock("@/entities/workspace/api/workspace.api", async (importOriginal) => {
 	const original = await importOriginal<{ workspaceApi: object }>();
 	return { ...original, workspaceApi: { ...original.workspaceApi, getAccess } };
 });
 
-const plan = (name: string, storageMb: number, teamspaces: number, publish: boolean): BillingPlan => ({
+const plan = (
+	name: string,
+	storageMb: number,
+	teamspaces: number,
+	publish: boolean,
+	fileSizeMb: number,
+): BillingPlan => ({
 	id: name,
 	code: name.toUpperCase(),
 	name,
@@ -34,10 +42,15 @@ const plan = (name: string, storageMb: number, teamspaces: number, publish: bool
 		{ id: `${name}-s`, featureId: "s", code: "MAX_STORAGE_MB", name: "Storage", description: "", valueType: "NUMBER", value: storageMb },
 		{ id: `${name}-t`, featureId: "t", code: "MAX_TEAMSPACES", name: "Teamspaces", description: "", valueType: "NUMBER", value: teamspaces },
 		{ id: `${name}-p`, featureId: "p", code: "PUBLIC_PAGE", name: "Public page", description: "", valueType: "BOOLEAN", value: publish },
+		{ id: `${name}-f`, featureId: "f", code: "MAX_FILE_SIZE_MB", name: "Max file size", description: "", valueType: "NUMBER", value: fileSizeMb },
 	],
 });
 
-const plans = [plan("Free", 500, 1, false), plan("Plus", 10240, 10, true), plan("Business", 102400, 50, true)];
+const plans = [
+	plan("Free", 500, 1, false, 100),
+	plan("Plus", 10240, 10, true, 500),
+	plan("Business", 102400, 50, true, 1024),
+];
 
 const limitError = (feature: string, limit: number | boolean) =>
 	new AxiosError("Forbidden", "ERR_BAD_REQUEST", undefined, undefined, {
@@ -153,11 +166,81 @@ describe("usePlanLimitNotifier", () => {
 		});
 	});
 
+	it("describes the single-file limit with the next plan's file size", async () => {
+		const notify = renderNotifier(true);
+
+		notify.current(limitError("MAX_FILE_SIZE_MB", 100));
+
+		expect(await shownNotice()).toMatchObject({
+			title: "File too large",
+			description:
+				"Your plan includes 100 MB per file. Upgrade to Plus to get up to 500 MB per file. For long videos, paste a YouTube link into the video block instead.",
+			actionLabel: "Upgrade to Plus",
+		});
+	});
+
 	it("ignores errors that are not plan limit errors", () => {
 		const notify = renderNotifier(true);
 
 		expect(notify.current(new Error("Network down"))).toBe(false);
 		expect(notify.current(undefined)).toBe(false);
+		expect(usePlanLimitDialog.getState().notice).toBeNull();
+	});
+});
+
+describe("useFileSizeLimitGuard", () => {
+	const MB = 1024 * 1024;
+
+	const fileOfSize = (bytes: number) => {
+		const file = new File([""], "clip.mp4", { type: "video/mp4" });
+		Object.defineProperty(file, "size", { value: bytes });
+		return file;
+	};
+
+	const entitlements = (features: Array<{ code: string; limit: number | boolean }>) => ({
+		workspaceId: "ws-1",
+		plan: { id: "free", code: "FREE", name: "Free" },
+		periodStart: null,
+		periodEnd: null,
+		usagePeriod: { start: "", end: "" },
+		features: features.map((feature) => ({ ...feature, name: feature.code, valueType: "NUMBER", usage: null })),
+	});
+
+	function renderGuard() {
+		getBillingPlans.mockResolvedValue({ items: plans });
+		getAccess.mockResolvedValue(access(true));
+		const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+		const wrapper = ({ children }: { children: ReactNode }) => (
+			<QueryClientProvider client={client}>{children}</QueryClientProvider>
+		);
+		return renderHook(() => useFileSizeLimitGuard("ws-1"), { wrapper }).result;
+	}
+
+	it("blocks a file larger than the plan limit and explains the limit", async () => {
+		getWorkspaceEntitlements.mockResolvedValue(entitlements([{ code: "MAX_FILE_SIZE_MB", limit: 100 }]));
+		const guard = renderGuard();
+
+		await expect(guard.current(fileOfSize(150 * MB))).resolves.toBe(false);
+
+		expect(await shownNotice()).toMatchObject({ title: "File too large" });
+	});
+
+	it("allows a file exactly at the plan limit", async () => {
+		getWorkspaceEntitlements.mockResolvedValue(entitlements([{ code: "MAX_FILE_SIZE_MB", limit: 100 }]));
+		const guard = renderGuard();
+
+		await expect(guard.current(fileOfSize(100 * MB))).resolves.toBe(true);
+		expect(usePlanLimitDialog.getState().notice).toBeNull();
+	});
+
+	it("leaves the decision to the server when the plan has no file size limit or entitlements fail", async () => {
+		getWorkspaceEntitlements.mockResolvedValueOnce(entitlements([{ code: "MAX_STORAGE_MB", limit: 500 }]));
+		const guard = renderGuard();
+		await expect(guard.current(fileOfSize(900 * MB))).resolves.toBe(true);
+
+		getWorkspaceEntitlements.mockRejectedValueOnce(new Error("Network down"));
+		const failingGuard = renderGuard();
+		await expect(failingGuard.current(fileOfSize(900 * MB))).resolves.toBe(true);
 		expect(usePlanLimitDialog.getState().notice).toBeNull();
 	});
 });

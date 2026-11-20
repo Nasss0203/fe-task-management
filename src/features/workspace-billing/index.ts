@@ -6,5 +6,5 @@ export {
 	PAYMENT_RESULT_PARAM,
 	useBillingDialog,
 } from "./model/use-billing-dialog";
-export { usePlanLimitNotifier } from "./model/use-plan-limit-notifier";
+export { useFileSizeLimitGuard, usePlanLimitNotifier } from "./model/use-plan-limit-notifier";
 export { formatMegabytes, isPlanLimitError } from "./lib/plan-limit";

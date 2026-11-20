@@ -66,6 +66,8 @@ export function formatFeature(feature: BillingFeature): string {
 			return `Tối đa ${value} teamspace`;
 		case "MAX_STORAGE_MB":
 			return `${formatMegabytes(Number(value))} lưu trữ`;
+		case "MAX_FILE_SIZE_MB":
+			return `Tối đa ${formatMegabytes(Number(value))} mỗi file`;
 		case "PUBLIC_PAGE":
 			return value
 				? "Cho phép xuất bản trang công khai"

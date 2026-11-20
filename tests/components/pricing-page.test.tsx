@@ -118,7 +118,7 @@ describe("PricingPageContent", () => {
 
 		expect(await screen.findByRole("heading", { name: "Plus" })).toBeInTheDocument();
 		expect(screen.getByRole("heading", { name: "Business" })).toBeInTheDocument();
-		expect(screen.getByText("500 MB file storage")).toBeInTheDocument();
+		expect(screen.getByText("2 GB file storage")).toBeInTheDocument();
 	});
 
 	it("sends signed-in users to the billing dialog", async () => {
