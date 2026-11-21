@@ -1,6 +1,6 @@
 import axios from "axios";
 
-import { getFriendlyApiErrorMessage } from "@/shared/lib/api-error-message";
+import { getApiErrorCode, getFriendlyApiErrorMessage } from "@/shared/lib/api-error-message";
 import { AiModificationActionError } from "./ai-modification-action";
 
 export { isAiAuthorizationDenial } from "@/entities/ai-assistant/model/ai-assistant.authorization";
@@ -29,6 +29,10 @@ export function getAiChatErrorMessage(error: unknown, fallback: string): string 
 				return "This conversation, page or draft is no longer available. Select another chat or start a new one.";
 			case 409:
 				return "This AI draft is no longer current, or it has already been handled. Generate a new modification plan before applying changes.";
+			case 429:
+				return getApiErrorCode(error) === "AI_DAILY_LIMIT_REACHED"
+					? "You have used today's AI requests. Please try again tomorrow."
+					: "Too many AI requests. Please wait a minute and try again.";
 			case 502:
 				return "The AI service is temporarily unavailable. Please try again.";
 		}

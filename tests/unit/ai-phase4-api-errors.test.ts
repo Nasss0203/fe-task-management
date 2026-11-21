@@ -25,7 +25,7 @@ describe("Phase 4 AI Chat API errors", () => {
 	it("keeps an ordinary fallback for network errors and unknown API statuses", () => {
 		expect(getAiChatErrorMessage(new Error("private details"), "Unable to generate a preview."))
 			.toBe("Unable to generate a preview.");
-		expect(getAiChatErrorMessage(statusError(429), "Please retry later."))
+		expect(getAiChatErrorMessage(statusError(418), "Please retry later."))
 			.toBe("Please retry later.");
 	});
 });
