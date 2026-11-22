@@ -7,4 +7,4 @@ export {
 	useBillingDialog,
 } from "./model/use-billing-dialog";
 export { useFileSizeLimitGuard, usePlanLimitNotifier } from "./model/use-plan-limit-notifier";
-export { formatMegabytes, isPlanLimitError } from "./lib/plan-limit";
+export { formatMegabytes, getPlanLimitError, isPlanLimitError } from "./lib/plan-limit";

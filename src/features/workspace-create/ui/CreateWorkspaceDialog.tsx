@@ -15,6 +15,7 @@ import type {
 	WorkspaceStarter,
 	WorkspaceStarterDefinition,
 } from "@/entities/workspace/model/workspace.types";
+import { getPlanLimitError } from "@/features/workspace-billing";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import {
@@ -78,7 +79,10 @@ export function CreateWorkspaceDialog({
 			router.push("/dashboard");
 		} catch (error: unknown) {
 			let message = "Unable to create workspace. Please try again.";
-			if (axios.isAxiosError(error)) {
+			const limitError = getPlanLimitError(error);
+			if (limitError?.feature === "MAX_FREE_WORKSPACES") {
+				message = `You can own up to ${String(limitError.limit)} free workspaces. Upgrade one of them or delete a workspace to create a new one.`;
+			} else if (axios.isAxiosError(error)) {
 				const data = error.response?.data as
 					| { message?: string | string[] }
 					| undefined;

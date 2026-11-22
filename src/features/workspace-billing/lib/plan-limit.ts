@@ -35,6 +35,10 @@ const LIMIT_COPY: Record<string, { title: string; unit: (count: number) => strin
 		title: "File too large",
 		unit: () => "per file",
 	},
+	MAX_FREE_WORKSPACES: {
+		title: "Workspace limit reached",
+		unit: (count) => (count === 1 ? "free workspace" : "free workspaces"),
+	},
 };
 
 const BYTES_PER_MB = 1024 * 1024;
