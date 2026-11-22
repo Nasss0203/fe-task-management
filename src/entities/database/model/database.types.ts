@@ -144,3 +144,24 @@ export interface SetDatabaseRowValueResponse {
 	propertyId: string;
 	value: unknown;
 }
+
+export type ImportColumnMapping = string | null | { type: PropertyType };
+
+export interface ImportDatabaseRowsResult {
+	headers: string[];
+	mapping: ImportColumnMapping[];
+	suggestedTypes: (PropertyType | null)[];
+	newProperties: {
+		column: number;
+		propertyId: string;
+		name: string;
+		type: PropertyType;
+	}[];
+	totalRows: number;
+	validRows: number;
+	skippedRows: number;
+	createdRows: number;
+	preview: string[][];
+	newOptions: { propertyId: string; name: string; color: string | null }[];
+	errors: { row: number; column: string; message: string }[];
+}

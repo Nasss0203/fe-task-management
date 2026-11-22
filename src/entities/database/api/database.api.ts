@@ -5,6 +5,8 @@ import type {
 	CalendarFeed,
 	GoogleCalendarSyncStatus,
 	Database,
+	ImportColumnMapping,
+	ImportDatabaseRowsResult,
 	DatabasePerson,
 	DatabaseProperty,
 	DatabaseRow,
@@ -133,6 +135,30 @@ export const databaseApi = {
 		const response = await instance.post<ApiResponse<DatabaseRow>>(
 			`${DATABASE_API}/${databaseId}/rows`,
 			{ parentRowId },
+		);
+
+		return response.data.data;
+	},
+
+	importRows: async (
+		databaseId: string,
+		file: File,
+		options: { mapping: ImportColumnMapping[] | null; dryRun: boolean },
+	): Promise<ImportDatabaseRowsResult> => {
+		const formData = new FormData();
+		formData.append("file", file);
+		formData.append("dryRun", String(options.dryRun));
+		formData.append(
+			"timeZone",
+			Intl.DateTimeFormat().resolvedOptions().timeZone,
+		);
+		if (options.mapping) {
+			formData.append("mapping", JSON.stringify(options.mapping));
+		}
+
+		const response = await instance.post<ApiResponse<ImportDatabaseRowsResult>>(
+			`${DATABASE_API}/${databaseId}/rows/import`,
+			formData,
 		);
 
 		return response.data.data;
