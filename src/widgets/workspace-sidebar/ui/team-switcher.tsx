@@ -20,6 +20,7 @@ import {
 	useSettingsDialog,
 } from "@/features/workspace-settings";
 
+import { Badge } from "@/shared/ui/badge";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -81,6 +82,7 @@ export function TeamSwitcher({
 	const pendingDialog = React.useRef<"settings" | "billing" | "create" | null>(null);
 	const setBillingOpen = useBillingDialog((state) => state.setOpen);
 	const isMember = membershipType === "MEMBER";
+	const isGuest = membershipType === "GUEST";
 
 	const activeWorkspace =
 		workspaces.find((workspace) => workspace.id === currentWorkspaceId) ??
@@ -150,7 +152,9 @@ export function TeamSwitcher({
 									<div className='text-xs text-muted-foreground'>
 										{activeSubscription
 											? `${activeSubscription.plan.name} Plan`
-											: "Workspace"}
+											: isGuest
+												? "Guest"
+												: "Workspace"}
 									</div>
 								</div>
 							</div>
@@ -237,6 +241,15 @@ export function TeamSwitcher({
 										<span className='min-w-0 flex-1 truncate'>
 											{workspace.name}
 										</span>
+
+										{workspace.membershipType === "GUEST" && (
+											<Badge
+												variant='secondary'
+												className='text-muted-foreground'
+											>
+												Guest
+											</Badge>
+										)}
 
 										{isActive && (
 											<Check className='size-4' />

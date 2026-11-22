@@ -4,7 +4,10 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { WorkspaceSubscription } from "@/entities/billing/model/billing.types";
-import type { Workspace } from "@/entities/workspace/model/workspace.types";
+import type {
+	Workspace,
+	WorkspaceMembershipType,
+} from "@/entities/workspace/model/workspace.types";
 import { SidebarProvider } from "@/widgets/workspace-sidebar/ui/sidebar";
 import { TeamSwitcher } from "@/widgets/workspace-sidebar/ui/team-switcher";
 import { useBillingDialog } from "@/features/workspace-billing";
@@ -71,15 +74,22 @@ function createSubscription(
 	};
 }
 
-function renderTeamSwitcher(subscription: WorkspaceSubscription) {
+function renderTeamSwitcher(
+	subscription?: WorkspaceSubscription,
+	options: {
+		workspaces?: Workspace[];
+		membershipType?: WorkspaceMembershipType;
+	} = {},
+) {
 	const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 	return render(
 		<QueryClientProvider client={client}>
 			<SidebarProvider>
 				<TeamSwitcher
-					workspaces={[workspace]}
+					workspaces={options.workspaces ?? [workspace]}
 					currentWorkspaceId={workspace.id}
 					subscription={subscription}
+					membershipType={options.membershipType}
 					user={{ email: "owner@example.com" }}
 				/>
 			</SidebarProvider>
@@ -154,5 +164,58 @@ describe("TeamSwitcher subscription presentation", () => {
 		);
 
 		expect(routerPush).toHaveBeenCalledWith("/creator");
+	});
+});
+
+describe("TeamSwitcher guest workspaces", () => {
+	const guestWorkspace: Workspace = {
+		...workspace,
+		id: "workspace-guest",
+		name: "Shared Workspace",
+		slug: "shared-workspace",
+		membershipType: "GUEST",
+	};
+
+	it("labels guest workspaces in the list but not member workspaces", async () => {
+		renderTeamSwitcher(undefined, {
+			workspaces: [{ ...workspace, membershipType: "MEMBER" }, guestWorkspace],
+			membershipType: "MEMBER",
+		});
+
+		await openWorkspaceMenu();
+
+		const guestItem = await screen.findByRole("menuitem", {
+			name: /Shared Workspace/i,
+		});
+		expect(guestItem).toHaveTextContent("Guest");
+		expect(
+			screen.getByRole("menuitem", { name: /Product Workspace/i }),
+		).not.toHaveTextContent("Guest");
+	});
+
+	it("shows no label when the membership type is missing", async () => {
+		renderTeamSwitcher(undefined, { workspaces: [workspace] });
+
+		await openWorkspaceMenu();
+
+		expect(
+			await screen.findByRole("menuitem", { name: /Product Workspace/i }),
+		).not.toHaveTextContent("Guest");
+		expect(screen.getByText("Workspace")).toBeInTheDocument();
+	});
+
+	it("shows Guest under the current workspace for a guest", async () => {
+		renderTeamSwitcher(undefined, {
+			workspaces: [{ ...workspace, membershipType: "GUEST" }],
+			membershipType: "GUEST",
+		});
+
+		await openWorkspaceMenu();
+
+		const items = await screen.findAllByText("Guest");
+		expect(items).toHaveLength(2);
+		expect(
+			screen.queryByRole("menuitem", { name: /Settings/i }),
+		).not.toBeInTheDocument();
 	});
 });

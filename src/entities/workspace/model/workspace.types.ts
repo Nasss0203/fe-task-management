@@ -11,6 +11,8 @@ export interface Workspace {
 	deletedAt: string | null;
 	deletedBy: string | null;
 	createdBy: string | null;
+
+	membershipType?: WorkspaceMembershipType;
 }
 
 export type WorkspaceStarter =

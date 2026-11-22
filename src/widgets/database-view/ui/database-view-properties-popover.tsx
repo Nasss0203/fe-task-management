@@ -9,7 +9,7 @@ import {
 	Settings2,
 	SlidersHorizontal,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import {
@@ -38,6 +38,7 @@ interface DatabaseViewPropertiesPopoverProps {
 	view: DatabaseView;
 	properties: DatabaseProperty[];
 	viewProperties: DatabaseViewProperty[];
+	actions?: ReactNode;
 }
 
 const LAYOUT_LABELS: Record<string, string> = {
@@ -55,6 +56,7 @@ export function DatabaseViewPropertiesPopover({
 	view,
 	properties,
 	viewProperties,
+	actions,
 }: DatabaseViewPropertiesPopoverProps) {
 	const [open, setOpen] = useState(false);
 	const [page, setPage] = useState<Page>("main");
@@ -236,6 +238,12 @@ export function DatabaseViewPropertiesPopover({
 				>
 					Edit properties
 				</MenuItem>
+				{actions && (
+					<>
+						<MenuSeparator />
+						<div onClick={() => setOpen(false)}>{actions}</div>
+					</>
+				)}
 			</div>
 		);
 	})();

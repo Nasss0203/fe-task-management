@@ -20,6 +20,7 @@ import { DatabaseShareTokenContext } from "../model/share-token-context";
 import { AddDatabaseViewPopover } from "./add-database-view-popover";
 import { DatabaseCalendarFeedPopover } from "./database-calendar-feed-popover";
 import { DatabaseTitle } from "./database-title";
+import { DatabaseViewExportMenuItem } from "./database-view-export-menu-item";
 import { DatabaseViewFilterPopover } from "./database-view-filter-popover";
 import { DatabaseViewGroupPopover } from "./database-view-group-popover";
 import { DatabaseViewPropertiesPopover } from "./database-view-properties-popover";
@@ -188,6 +189,14 @@ export function DatabaseViewBlock({
 							view={activeView}
 							properties={database.properties}
 							viewProperties={activeViewDetail.properties}
+							actions={
+								<DatabaseViewExportMenuItem
+									database={database}
+									view={activeView}
+									viewDetail={activeViewDetail}
+									rows={visibleRows}
+								/>
+							}
 						/>
 					)}
 					{activeView.type === DatabaseViewType.CALENDAR && (
