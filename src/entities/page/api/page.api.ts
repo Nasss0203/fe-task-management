@@ -4,6 +4,7 @@ import { ApiResponse } from "@/shared/api";
 
 import type {
 	CreatePageInput,
+	ImportMarkdownPageResult,
 	MovePageInput,
 	Page,
 	PagePreset,
@@ -241,5 +242,20 @@ export const pageApi = {
 		);
 
 		return response.data;
+	},
+
+	importMarkdown: async (
+		parentPageId: string,
+		file: File,
+	): Promise<ImportMarkdownPageResult> => {
+		const formData = new FormData();
+		formData.append("file", file);
+
+		const response = await instance.post<ApiResponse<ImportMarkdownPageResult>>(
+			`${PAGE_API}/${parentPageId}/import-markdown`,
+			formData,
+		);
+
+		return response.data.data;
 	},
 };

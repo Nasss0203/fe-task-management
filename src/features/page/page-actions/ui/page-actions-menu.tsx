@@ -24,6 +24,7 @@ import {
 } from "@/shared/ui/dropdown-menu";
 import { DuplicatePageMenuItem } from "../../duplicate-page/ui/duplicate-page-menu-item";
 import { ExportPageMarkdownMenuItem } from "../../export-page-markdown/ui/export-page-markdown-menu-item";
+import { ImportPageMarkdownMenuItem } from "../../import-page-markdown/ui/import-page-markdown-menu-item";
 
 interface PageActionsMenuProps {
 	page: Page;
@@ -117,6 +118,13 @@ export function PageActionsMenu({
 				<ExportPageMarkdownMenuItem
 					page={page}
 					onExported={() => {
+						setOpen(false);
+					}}
+				/>
+
+				<ImportPageMarkdownMenuItem
+					page={page}
+					onImported={() => {
 						setOpen(false);
 					}}
 				/>

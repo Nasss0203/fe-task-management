@@ -100,3 +100,10 @@ export interface MovePageInput {
 	parent_page_id: string | null;
 	teamspace_id: string | null;
 }
+
+export interface ImportMarkdownPageResult {
+	pageId: string;
+	title: string;
+	blockCount: number;
+	warnings: { line: number; message: string }[];
+}
