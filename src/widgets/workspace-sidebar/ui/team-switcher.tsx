@@ -308,7 +308,7 @@ export function TeamSwitcher({
 			<BillingDialog
 				workspaceId={activeWorkspace.id}
 				workspaceName={activeWorkspace.name}
-				currentPlanCode={activeSubscription?.plan.code}
+				subscription={activeSubscription}
 			/>
 			{isMember && (
 				<SettingsDialog

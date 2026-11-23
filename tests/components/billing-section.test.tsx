@@ -157,6 +157,29 @@ describe("BillingSection", () => {
 		expect(screen.queryByRole("button", { name: "Cancel plan" })).not.toBeInTheDocument();
 	});
 
+	it("offers renewal on an active paid plan and shows when it expires", async () => {
+		renderSection();
+
+		expect(await screen.findByRole("button", { name: "Renew" })).toBeInTheDocument();
+		expect(screen.getByText("Expires on")).toBeInTheDocument();
+		expect(screen.queryByText("Renews on")).not.toBeInTheDocument();
+	});
+
+	it("hides renewal from members without workspace.update", async () => {
+		renderSection({ canManage: false });
+
+		expect(await screen.findByText("3 / 25")).toBeInTheDocument();
+		await waitFor(() => expect(getAccess).toHaveBeenCalledWith("ws-1", expect.anything()));
+		expect(screen.queryByRole("button", { name: "Renew" })).not.toBeInTheDocument();
+	});
+
+	it("shows a single renew action when the plan is past due", async () => {
+		renderSection({ current: subscription({ status: "PAST_DUE" }) });
+
+		await screen.findByText(/Plan expired on/);
+		expect(screen.getAllByRole("button", { name: "Renew" })).toHaveLength(1);
+	});
+
 	it("offers no cancel on the Free plan", async () => {
 		renderSection({
 			current: subscription({
@@ -168,5 +191,28 @@ describe("BillingSection", () => {
 
 		expect(await screen.findByText("3 / 25")).toBeInTheDocument();
 		expect(screen.queryByRole("button", { name: "Cancel plan" })).not.toBeInTheDocument();
+	});
+
+	it("shows the credit used on a plan change order", async () => {
+		renderSection();
+		billingApi.getWorkspacePaymentOrders.mockResolvedValue([
+			{
+				id: "order-1",
+				orderCode: "TM1",
+				planCode: "BUSINESS",
+				planName: "Business",
+				billingInterval: "MONTHLY",
+				provider: "STRIPE",
+				amount: 163200,
+				creditAmount: 85800,
+				currency: "VND",
+				status: "PAID",
+				paidAt: "2026-11-23T08:00:00.000Z",
+				createdAt: "2026-11-23T07:59:00.000Z",
+			},
+		]);
+
+		expect(await screen.findByText(/163\.200/)).toBeInTheDocument();
+		expect(screen.getByText(/Credit 85\.800 VND/)).toBeInTheDocument();
 	});
 });

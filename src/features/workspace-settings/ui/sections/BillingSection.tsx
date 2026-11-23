@@ -216,6 +216,7 @@ const BillingSection = ({ workspaceId }: BillingSectionProps) => {
 		subscription.currentPeriodEnd !== null &&
 		new Date(subscription.currentPeriodEnd).getTime() > renderedAt;
 	const isActivePaid = !isFree && subscription.status === "ACTIVE";
+	const canRenew = canManage && isActivePaid;
 	const canCancel = canManage && isActivePaid && !subscription.cancelAtPeriodEnd;
 	const canResume =
 		canManage && isActivePaid && subscription.cancelAtPeriodEnd && periodEndInFuture;
@@ -281,9 +282,16 @@ const BillingSection = ({ workspaceId }: BillingSectionProps) => {
 									: (currentPlan?.description ?? "")}
 						</p>
 					</div>
-					<Button onClick={openPlans}>
-						{isFree ? "Upgrade plan" : "Change plan"}
-					</Button>
+					<div className='flex flex-wrap gap-2'>
+						{canRenew && (
+							<Button variant='outline' onClick={openPlans}>
+								Renew
+							</Button>
+						)}
+						<Button onClick={openPlans}>
+							{isFree ? "Upgrade plan" : "Change plan"}
+						</Button>
+					</div>
 				</div>
 
 				{showPastDue && (
@@ -356,7 +364,7 @@ const BillingSection = ({ workspaceId }: BillingSectionProps) => {
 							? "Expired on"
 							: subscription.cancelAtPeriodEnd
 								? "Ends on"
-								: "Renews on"
+								: "Expires on"
 					}
 				>
 					<span className='text-[13.5px] text-muted-foreground'>
@@ -485,6 +493,12 @@ function PaymentHistory({ workspaceId }: { workspaceId: string }) {
 										</td>
 										<td className='pr-4 font-medium tabular-nums whitespace-nowrap'>
 											{order.amount.toLocaleString("vi-VN")} {order.currency}
+											{order.creditAmount > 0 && (
+												<span className='block text-xs font-normal text-muted-foreground'>
+													Credit {order.creditAmount.toLocaleString("vi-VN")}{" "}
+													{order.currency}
+												</span>
+											)}
 										</td>
 										<td className='text-right'>
 											<span

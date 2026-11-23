@@ -96,6 +96,7 @@ export interface PaymentOrderHistoryItem {
 	billingInterval: BillingInterval;
 	provider: BillingProvider;
 	amount: number;
+	creditAmount: number;
 	currency: string;
 	status: PaymentOrderStatus;
 	paidAt: string | null;
@@ -119,6 +120,7 @@ export interface BillingCheckout {
 	planPriceId: string;
 	orderCode: string;
 	amount: number;
+	creditAmount: number;
 	currency: string;
 	provider: BillingProvider;
 	status: string;
@@ -126,4 +128,16 @@ export interface BillingCheckout {
 	checkoutUrl: string;
 	checkoutMethod: "GET" | "POST";
 	checkoutFields: Record<string, string | number>;
+}
+
+export interface CheckoutQuote {
+	planPriceId: string;
+	listAmount: number;
+	creditAmount: number;
+	amount: number;
+	currency: string;
+	blocked: {
+		code: "PLAN_DOWNGRADE_NOT_ALLOWED" | "PLAN_CHANGE_CREDIT_TOO_HIGH";
+		availableFrom: string;
+	} | null;
 }

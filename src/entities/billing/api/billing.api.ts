@@ -4,6 +4,7 @@ import type {
 	BillingApiResponse,
 	BillingCheckout,
 	BillingPlansResponse,
+	CheckoutQuote,
 	CreateBillingCheckoutInput,
 	PaymentOrderHistoryItem,
 	WorkspaceEntitlements,
@@ -68,6 +69,19 @@ export async function resumeWorkspaceSubscription(
 	const response = await apiClient.post<
 		BillingApiResponse<WorkspaceSubscription>
 	>(`/billing/workspaces/${workspaceId}/subscription/resume`);
+
+	return response.data.data;
+}
+
+export async function getCheckoutQuote(
+	workspaceId: string,
+	planPriceId: string,
+	signal?: AbortSignal,
+): Promise<CheckoutQuote> {
+	const response = await apiClient.get<BillingApiResponse<CheckoutQuote>>(
+		`/billing/workspaces/${workspaceId}/checkout-quote`,
+		{ params: { planPriceId }, signal },
+	);
 
 	return response.data.data;
 }
