@@ -3,13 +3,14 @@ import {
 	type InlineNode,
 	parseInlineMarks,
 } from "@/entities/page-block/lib/parse-inline-marks";
+import { type EmbedLayout, getEmbedLayout } from "@/entities/page-block/lib/embed-layout";
 import { resolveEmbed, type ResolvedEmbed } from "@/entities/page-block/lib/resolve-embed";
 import type { PageMentionTitles } from "@/entities/page/model/page.types";
 import { canInteract, InteractionMode } from "@/shared/model/interaction-mode";
 import { MermaidDiagram } from "@/shared/ui/mermaid-diagram";
 import { NativeCheckbox } from "@/shared/ui/native-checkbox";
 import { BookmarkIcon, ImageIcon, VideoIcon } from "lucide-react";
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { PageMentionChip } from "./page-mention-chip";
 import { AttachedFileCard, AttachedVideo } from "./read-only-attachment-media";
@@ -651,33 +652,53 @@ export function ReadOnlyCalloutBlock({ block }: BlockContentProps) {
 export function EmbedFrame({
 	embed,
 	title,
+	layout = getEmbedLayout(null, embed.height),
+	children,
 }: {
 	embed: ResolvedEmbed;
 	title: string;
+	layout?: EmbedLayout;
+	children?: ReactNode;
 }) {
 	return (
-		<div className='w-full overflow-hidden rounded-xl border'>
-			<iframe
-				title={title}
-				src={embed.src}
-				srcDoc={embed.srcDoc}
-				height={embed.height}
-				loading='lazy'
-				referrerPolicy='strict-origin-when-cross-origin'
-				sandbox={
-					embed.srcDoc
-						? "allow-scripts allow-popups allow-popups-to-escape-sandbox"
-						: "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation"
-				}
-				allowFullScreen
-				className='block w-full border-0 bg-background'
-			/>
+		<div
+			data-testid='embed-frame'
+			style={{ width: `${layout.width}%` }}
+			className={layout.align === "center" ? "relative mx-auto" : "relative"}
+		>
+			<div
+				style={layout.aspectRatio ? { aspectRatio: layout.aspectRatio } : undefined}
+				className='w-full overflow-hidden rounded-xl border'
+			>
+				<iframe
+					title={title}
+					src={embed.src}
+					srcDoc={embed.srcDoc}
+					height={layout.height ?? undefined}
+					loading='lazy'
+					referrerPolicy='strict-origin-when-cross-origin'
+					sandbox={
+						embed.srcDoc
+							? "allow-scripts allow-popups allow-popups-to-escape-sandbox"
+							: "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation"
+					}
+					allowFullScreen
+					className={
+						layout.aspectRatio
+							? "block size-full border-0 bg-background"
+							: "block w-full border-0 bg-background"
+					}
+				/>
+			</div>
+			{children}
 		</div>
 	);
 }
 
 export function ReadOnlyEmbedBlock({ block }: BlockContentProps) {
-	const url = getString(getContent(block), "url");
+	const content = getContent(block);
+	const url = getString(content, "url");
+	const caption = getString(content, "caption");
 	const embed = url ? resolveEmbed(url) : null;
 
 	if (!url) {
@@ -692,7 +713,17 @@ export function ReadOnlyEmbedBlock({ block }: BlockContentProps) {
 		);
 	}
 
-	return <EmbedFrame embed={embed} title={getHostname(url)} />;
+	return (
+		<EmbedFrame
+			embed={embed}
+			title={caption || getHostname(url)}
+			layout={getEmbedLayout(block.style_config, embed.height)}
+		>
+			{caption && (
+				<p className='mt-1 text-center text-xs text-muted-foreground'>{caption}</p>
+			)}
+		</EmbedFrame>
+	);
 }
 
 export function ReadOnlyMermaidBlock({ block }: BlockContentProps) {
