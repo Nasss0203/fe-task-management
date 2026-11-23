@@ -6,7 +6,8 @@ export type AiWritingCapability =
   | "writing.shorten"
   | "writing.expand"
   | "writing.summarize"
-  | "writing.continue";
+  | "writing.continue"
+  | "writing.draft";
 
 export type AiCapability =
   | AiWritingCapability

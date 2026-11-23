@@ -39,6 +39,13 @@ describe("pure Unified Ask response mapping", () => {
 			conversationId: null, generationId: null, needsGenerationRead: false });
 	});
 
+	it("maps new text drafted by AI like the other Writing results", () => {
+		const mapped = mapAiAskResponse({ ...askResponses.writing, capability: "writing.draft",
+			generation: { ...askResponses.writing.generation, capability: "writing.draft" } });
+		expect(mapped).toMatchObject({ kind: "generation", capability: "writing.draft", capabilityValidated: true,
+			hasGeneration: true });
+	});
+
 	it("retains unknown capability and Generation IDs as a non-actionable result", () => {
 		const mapped = mapAiAskResponse({ ...askResponses.writing, capability: "future.action",
 			generation: { ...askResponses.writing.generation, capability: "future.action" } });

@@ -2,7 +2,7 @@ import type { AiCapability, AiModificationPlan } from "@/entities/ai-assistant/m
 
 const CAPABILITIES: readonly AiCapability[] = [
 	"writing.improve", "writing.translate", "writing.shorten", "writing.expand",
-	"writing.summarize", "writing.continue", "GENERATE_PAGE_COMPOSITION", "GENERATE_PAGE_MODIFICATION_PLAN",
+	"writing.summarize", "writing.continue", "writing.draft", "GENERATE_PAGE_COMPOSITION", "GENERATE_PAGE_MODIFICATION_PLAN",
 ];
 
 export function isAiCapability(value: unknown): value is AiCapability {
