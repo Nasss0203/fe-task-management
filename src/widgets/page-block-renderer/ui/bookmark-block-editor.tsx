@@ -202,7 +202,7 @@ export function BookmarkBlockEditor({ block, shareToken }: BookmarkBlockEditorPr
 			href={content.url}
 			target='_blank'
 			rel='noopener noreferrer'
-			className='group flex w-full max-w-3xl overflow-hidden rounded-lg border border-border transition-colors hover:bg-accent/50'
+			className='group flex w-full overflow-hidden rounded-xl border border-border transition-colors hover:bg-accent/50'
 		>
 			<div className='min-w-0 flex flex-1 flex-col justify-between p-3'>
 				<div className='min-w-0'>

@@ -460,7 +460,7 @@ export function ReadOnlyBookmarkBlock({ block }: BlockContentProps) {
 			href={url}
 			target='_blank'
 			rel='noopener noreferrer'
-			className='group flex w-full max-w-3xl overflow-hidden rounded-md border border-border transition-colors hover:bg-muted/30'
+			className='group flex w-full overflow-hidden rounded-xl border border-border transition-colors hover:bg-muted/30'
 		>
 			<div className='min-w-0 flex flex-1 flex-col justify-between p-3'>
 				<div className='min-w-0'>
@@ -656,7 +656,7 @@ export function EmbedFrame({
 	title: string;
 }) {
 	return (
-		<div className='w-full max-w-3xl overflow-hidden rounded-md border'>
+		<div className='w-full overflow-hidden rounded-xl border'>
 			<iframe
 				title={title}
 				src={embed.src}

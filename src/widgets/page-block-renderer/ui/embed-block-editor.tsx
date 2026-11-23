@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 import { resolveEmbed } from "@/entities/page-block/lib/resolve-embed";
 import { useUpdatePageBlock } from "@/entities/page-block/model/page-block.mutations";
+import { PageBlockType } from "@/entities/page-block/model/page-block.types";
 import {
 	EmbedFrame,
 	getContent,
@@ -39,7 +40,7 @@ export function EmbedBlockEditor({ block, shareToken }: EmbedBlockEditorProps) {
 		updateBlock.mutate({
 			blockId: block.id,
 			pageId: block.page_id,
-			type: resolved.type,
+			type: PageBlockType.EMBED,
 			content: { url: nextUrl },
 		});
 
@@ -95,7 +96,7 @@ export function EmbedBlockEditor({ block, shareToken }: EmbedBlockEditorProps) {
 	}
 
 	return (
-		<div className='group/embed relative w-full max-w-3xl'>
+		<div className='group/embed relative w-full'>
 			<EmbedFrame embed={embed} title={url} />
 
 			<button
