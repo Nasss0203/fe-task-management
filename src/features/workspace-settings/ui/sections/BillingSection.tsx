@@ -495,7 +495,7 @@ function PaymentHistory({ workspaceId }: { workspaceId: string }) {
 											{order.amount.toLocaleString("vi-VN")} {order.currency}
 											{order.creditAmount > 0 && (
 												<span className='block text-xs font-normal text-muted-foreground'>
-													Credit {order.creditAmount.toLocaleString("vi-VN")}{" "}
+													Prorated −{order.creditAmount.toLocaleString("vi-VN")}{" "}
 													{order.currency}
 												</span>
 											)}
