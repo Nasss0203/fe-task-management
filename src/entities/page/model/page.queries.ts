@@ -1,6 +1,7 @@
 import { keepPreviousData, type Query, useQuery } from "@tanstack/react-query";
 
 import { pageApi } from "../api/page.api";
+import type { PageSearchFilters } from "./page.types";
 
 export const pageKeys = {
 	all: ["pages"] as const,
@@ -27,8 +28,11 @@ export const pageKeys = {
 
 	trash: (workspaceId: string) => ["pages", "trash", workspaceId] as const,
 
-	search: (workspaceId: string, query: string) =>
-		["pages", "search", workspaceId, query] as const,
+	search: (
+		workspaceId: string,
+		query: string,
+		filters: PageSearchFilters = {},
+	) => ["pages", "search", workspaceId, query, filters] as const,
 
 	mentionTitles: (workspaceId: string, pageIds: string[]) =>
 		["pages", "mention-titles", workspaceId, ...pageIds] as const,
@@ -38,10 +42,12 @@ export function usePageSearch(
 	workspaceId: string | undefined,
 	query: string,
 	enabled = true,
+	filters: PageSearchFilters = {},
 ) {
 	return useQuery({
-		queryKey: pageKeys.search(workspaceId ?? "", query),
-		queryFn: ({ signal }) => pageApi.search(workspaceId!, query, signal),
+		queryKey: pageKeys.search(workspaceId ?? "", query, filters),
+		queryFn: ({ signal }) =>
+			pageApi.search(workspaceId!, query, signal, filters),
 		enabled: Boolean(workspaceId) && enabled,
 		placeholderData: keepPreviousData,
 		staleTime: 30_000,

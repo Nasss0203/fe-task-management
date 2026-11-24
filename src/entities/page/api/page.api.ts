@@ -10,6 +10,7 @@ import type {
 	PagePreset,
 	PagePresetOption,
 	PageMentionTitles,
+	PageSearchFilters,
 	PageSearchResult,
 	UpdatePageInput,
 	WorkspaceDatabase,
@@ -53,10 +54,11 @@ export const pageApi = {
 		workspaceId: string,
 		query: string,
 		signal?: AbortSignal,
+		filters: PageSearchFilters = {},
 	): Promise<PageSearchResult[]> => {
 		const response = await instance.get<ApiResponse<PageSearchResult[]>>(
 			`${PAGE_API}/workspace/${workspaceId}/search`,
-			{ params: { q: query }, signal },
+			{ params: { q: query, ...filters }, signal },
 		);
 
 		return response.data.data;

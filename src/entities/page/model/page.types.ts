@@ -96,6 +96,12 @@ export interface PageSearchResult {
 	snippet: string | null;
 }
 
+export interface PageSearchFilters {
+	createdBy?: string;
+	teamspaceId?: string;
+	editedWithin?: "1d" | "7d" | "30d";
+}
+
 export interface MovePageInput {
 	parent_page_id: string | null;
 	teamspace_id: string | null;
