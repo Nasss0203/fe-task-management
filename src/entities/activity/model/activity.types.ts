@@ -31,6 +31,12 @@ export interface ActivityTarget {
 	people: { id: string; username: string | null }[];
 }
 
+export interface ActivityPageRef {
+	id: string;
+	title: string;
+	icon: string | null;
+}
+
 export interface ActivityItem {
 	id: string;
 	workspaceId: string;
@@ -43,6 +49,7 @@ export interface ActivityItem {
 	field: string | null;
 	newValue?: unknown;
 	target?: ActivityTarget | null;
+	page?: ActivityPageRef | null;
 	metadata: Record<string, unknown> | null;
 	isSystem: boolean;
 	createdAt: string;

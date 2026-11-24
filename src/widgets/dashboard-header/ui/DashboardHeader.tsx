@@ -48,7 +48,11 @@ function DashboardHeader({ pageId }: DashboardHeaderProps) {
 
 					<FavoritePageButton page={page} />
 
-					<PageActionsMenu page={page} onImportCsv={csvImport.openFor}>
+					<PageActionsMenu
+						page={page}
+						onImportCsv={csvImport.openFor}
+						onOpenActivity={() => setActivityOpen(true)}
+					>
 						<Button
 							variant='ghost'
 							size='icon'

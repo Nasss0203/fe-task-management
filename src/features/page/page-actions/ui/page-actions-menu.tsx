@@ -1,6 +1,13 @@
 "use client";
 
-import { ArrowDownUp, ExternalLink, Link2, Sheet, Trash2 } from "lucide-react";
+import {
+	ArrowDownUp,
+	ExternalLink,
+	History,
+	Link2,
+	Sheet,
+	Trash2,
+} from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 import { useMovePageToTrash } from "@/entities/page/model/page.mutations";
@@ -39,6 +46,7 @@ interface PageActionsMenuProps {
 
 	onMoveToTrash?: (page: Page) => void;
 	onImportCsv?: (page: Page) => void;
+	onOpenActivity?: () => void;
 }
 
 export function PageActionsMenu({
@@ -48,6 +56,7 @@ export function PageActionsMenu({
 	teamspaces,
 	onMoveToTrash,
 	onImportCsv,
+	onOpenActivity,
 }: PageActionsMenuProps) {
 	const [open, setOpen] = useState(false);
 	const defaultMoveToTrash = useMovePageToTrash();
@@ -120,6 +129,18 @@ export function PageActionsMenu({
 					<ExternalLink className="size-[15px]" />
 					Open in new tab
 				</DropdownMenuItem>
+
+				{onOpenActivity && (
+					<DropdownMenuItem
+						onSelect={() => {
+							setOpen(false);
+							onOpenActivity();
+						}}
+					>
+						<History className="size-[15px]" />
+						Activity
+					</DropdownMenuItem>
+				)}
 
 				<DropdownMenuSeparator />
 

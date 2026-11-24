@@ -32,9 +32,15 @@ vi.mock("@/features/page/import-page-markdown/ui/import-page-markdown-menu-item"
 
 const page = { id: "page-1", title: "Plan", workspace_id: "ws" } as Page;
 
-const openMenu = async (onImportCsv?: (page: Page) => void) => {
+const openMenu = async (onImportCsv?: (page: Page) => void, onOpenActivity?: () => void) => {
 	render(
-		<PageActionsMenu page={page} pages={[page]} teamspaces={[]} onImportCsv={onImportCsv}>
+		<PageActionsMenu
+			page={page}
+			pages={[page]}
+			teamspaces={[]}
+			onImportCsv={onImportCsv}
+			onOpenActivity={onOpenActivity}
+		>
 			<button type='button'>More</button>
 		</PageActionsMenu>,
 	);
@@ -88,6 +94,16 @@ describe("PageActionsMenu", () => {
 
 		expect(screen.queryByRole("menu")).toBeNull();
 		expect(screen.getByLabelText("Markdown file")).toBeTruthy();
+	});
+
+	it("opens the page activity from the menu when the caller handles it", async () => {
+		const onOpenActivity = vi.fn();
+		const menu = await openMenu(undefined, onOpenActivity);
+
+		await userEvent.click(within(menu).getByRole("menuitem", { name: "Activity" }));
+
+		expect(onOpenActivity).toHaveBeenCalledTimes(1);
+		expect(screen.queryByRole("menu")).toBeNull();
 	});
 
 	it("offers Import CSV only when the caller handles it", async () => {
