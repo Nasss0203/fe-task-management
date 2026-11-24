@@ -12,15 +12,15 @@ import type { Page } from "@/entities/page/model/page.types";
 import { getApiErrorMessage } from "@/shared/lib/api-error-message";
 import { DropdownMenuItem } from "@/shared/ui/dropdown-menu";
 
-interface ImportPageMarkdownMenuItemProps {
+interface UseImportPageMarkdownOptions {
 	page: Page;
 	onImported?: () => void;
 }
 
-export function ImportPageMarkdownMenuItem({
+export function useImportPageMarkdown({
 	page,
 	onImported,
-}: ImportPageMarkdownMenuItemProps) {
+}: UseImportPageMarkdownOptions) {
 	const router = useRouter();
 	const queryClient = useQueryClient();
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -53,26 +53,37 @@ export function ImportPageMarkdownMenuItem({
 		}
 	};
 
+	const fileInput = (
+		<input
+			ref={inputRef}
+			type='file'
+			accept='.md,.markdown,text/markdown'
+			aria-label='Markdown file'
+			className='hidden'
+			onChange={(event) => void handleFile(event)}
+		/>
+	);
+
+	return {
+		fileInput,
+		isImporting,
+		openPicker: () => inputRef.current?.click(),
+	};
+}
+
+interface ImportPageMarkdownMenuItemProps {
+	isImporting: boolean;
+	onPick: () => void;
+}
+
+export function ImportPageMarkdownMenuItem({
+	isImporting,
+	onPick,
+}: ImportPageMarkdownMenuItemProps) {
 	return (
-		<>
-			<input
-				ref={inputRef}
-				type='file'
-				accept='.md,.markdown,text/markdown'
-				aria-label='Markdown file'
-				className='hidden'
-				onChange={(event) => void handleFile(event)}
-			/>
-			<DropdownMenuItem
-				disabled={isImporting}
-				onSelect={(event) => {
-					event.preventDefault();
-					if (!isImporting) inputRef.current?.click();
-				}}
-			>
-				<FileUp className='size-[15px]' />
-				{isImporting ? "Importing..." : "Import Markdown"}
-			</DropdownMenuItem>
-		</>
+		<DropdownMenuItem disabled={isImporting} onSelect={onPick}>
+			<FileUp className='size-[15px]' />
+			{isImporting ? "Importing..." : "Import Markdown"}
+		</DropdownMenuItem>
 	);
 }

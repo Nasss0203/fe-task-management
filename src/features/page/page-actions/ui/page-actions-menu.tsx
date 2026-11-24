@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Link2, Trash2 } from "lucide-react";
+import { ArrowDownUp, ExternalLink, Link2, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 import { useMovePageToTrash } from "@/entities/page/model/page.mutations";
@@ -18,13 +18,18 @@ import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
-	DropdownMenuLabel,
 	DropdownMenuSeparator,
+	DropdownMenuSub,
+	DropdownMenuSubContent,
+	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
 import { DuplicatePageMenuItem } from "../../duplicate-page/ui/duplicate-page-menu-item";
 import { ExportPageMarkdownMenuItem } from "../../export-page-markdown/ui/export-page-markdown-menu-item";
-import { ImportPageMarkdownMenuItem } from "../../import-page-markdown/ui/import-page-markdown-menu-item";
+import {
+	ImportPageMarkdownMenuItem,
+	useImportPageMarkdown,
+} from "../../import-page-markdown/ui/import-page-markdown-menu-item";
 
 interface PageActionsMenuProps {
 	page: Page;
@@ -44,6 +49,12 @@ export function PageActionsMenu({
 }: PageActionsMenuProps) {
 	const [open, setOpen] = useState(false);
 	const defaultMoveToTrash = useMovePageToTrash();
+	const markdownImport = useImportPageMarkdown({
+		page,
+		onImported: () => {
+			setOpen(false);
+		},
+	});
 
 	/**
 	 * Copy URL Page.
@@ -81,21 +92,16 @@ export function PageActionsMenu({
 		<DropdownMenu open={open} onOpenChange={setOpen}>
 			<DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
 
+			{markdownImport.fileInput}
+
 			<DropdownMenuContent
 				side="right"
 				align="start"
 				sideOffset={4}
 				className="w-64"
 			>
-				{/* Page */}
-				<DropdownMenuLabel>
-					Page
-				</DropdownMenuLabel>
-
 				{/* Favorite */}
 				<FavoritePageMenuItem page={page} />
-
-				<DropdownMenuSeparator />
 
 				{/* Copy Link */}
 				<DropdownMenuItem
@@ -107,32 +113,18 @@ export function PageActionsMenu({
 					Copy link
 				</DropdownMenuItem>
 
+				{/* New Tab */}
+				<DropdownMenuItem onSelect={handleOpenInNewTab}>
+					<ExternalLink className="size-[15px]" />
+					Open in new tab
+				</DropdownMenuItem>
+
+				<DropdownMenuSeparator />
+
 				{/* Duplicate */}
 				<DuplicatePageMenuItem
 					page={page}
 					onDuplicated={() => {
-						setOpen(false);
-					}}
-				/>
-
-				<ExportPageMarkdownMenuItem
-					page={page}
-					onExported={() => {
-						setOpen(false);
-					}}
-				/>
-
-				<ImportPageMarkdownMenuItem
-					page={page}
-					onImported={() => {
-						setOpen(false);
-					}}
-				/>
-
-				{/* Save as template */}
-				<SaveAsTemplateMenuItem
-					page={page}
-					onSaved={() => {
 						setOpen(false);
 					}}
 				/>
@@ -157,6 +149,37 @@ export function PageActionsMenu({
 					/>
 				)}
 
+				{/* Save as template */}
+				<SaveAsTemplateMenuItem
+					page={page}
+					onSaved={() => {
+						setOpen(false);
+					}}
+				/>
+
+				<DropdownMenuSub>
+					<DropdownMenuSubTrigger>
+						<ArrowDownUp className="size-[15px]" />
+						Import / Export
+					</DropdownMenuSubTrigger>
+
+					<DropdownMenuSubContent sideOffset={4} alignOffset={-4} className="w-52">
+						<ExportPageMarkdownMenuItem
+							page={page}
+							onExported={() => {
+								setOpen(false);
+							}}
+						/>
+
+						<ImportPageMarkdownMenuItem
+							isImporting={markdownImport.isImporting}
+							onPick={markdownImport.openPicker}
+						/>
+					</DropdownMenuSubContent>
+				</DropdownMenuSub>
+
+				<DropdownMenuSeparator />
+
 				{/* Trash */}
 				<DropdownMenuItem
 					className="text-destructive focus:text-destructive"
@@ -164,14 +187,6 @@ export function PageActionsMenu({
 				>
 					<Trash2 className="size-[15px]" />
 					Move to Trash
-				</DropdownMenuItem>
-
-				<DropdownMenuSeparator />
-
-				{/* New Tab */}
-				<DropdownMenuItem onSelect={handleOpenInNewTab}>
-					<ExternalLink className="size-[15px]" />
-					Open in new tab
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>

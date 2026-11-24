@@ -183,6 +183,19 @@ export function NavTeamspaces({
 				<SidebarGroupLabel>Teamspaces</SidebarGroupLabel>
 
 				<div className='flex items-center gap-0.5'>
+					<Button
+						type='button'
+						variant='ghost'
+						size='icon'
+						disabled={createTeamspaceMutation.isPending}
+						className='hidden h-6 w-6 group-hover/teamspaces:flex'
+						onClick={() => {
+							setCreateTeamspaceDialogOpen(true);
+						}}
+					>
+						<Plus size={13} />
+					</Button>
+
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
 							<Button
@@ -210,19 +223,6 @@ export function NavTeamspaces({
 							</DropdownMenuItem>
 						</DropdownMenuContent>
 					</DropdownMenu>
-
-					<Button
-						type='button'
-						variant='ghost'
-						size='icon'
-						disabled={createTeamspaceMutation.isPending}
-						className='hidden h-6 w-6 group-hover/teamspaces:flex'
-						onClick={() => {
-							setCreateTeamspaceDialogOpen(true);
-						}}
-					>
-						<Plus size={13} />
-					</Button>
 				</div>
 			</div>
 
@@ -508,6 +508,22 @@ function TeamspaceItem({
 
 				{isMember && (
 					<div className='mr-1 hidden shrink-0 items-center gap-0.5 group-hover/teamspace:flex has-[[data-state=open]]:flex'>
+						{/* Create root Page */}
+						<button
+							type='button'
+							disabled={isCreatingPage}
+							className='flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-sidebar-accent-foreground/10 hover:text-sidebar-foreground disabled:pointer-events-none disabled:opacity-50'
+							onClick={(event) => {
+								event.stopPropagation();
+
+								onCreateRootPage();
+
+								setExpanded(true);
+							}}
+						>
+							<Plus size={13} />
+						</button>
+
 						{/* More */}
 						<DropdownMenu>
 							<DropdownMenuTrigger asChild>
@@ -549,22 +565,6 @@ function TeamspaceItem({
 								</DropdownMenuItem>
 							</DropdownMenuContent>
 						</DropdownMenu>
-
-						{/* Create root Page */}
-						<button
-							type='button'
-							disabled={isCreatingPage}
-							className='flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-sidebar-accent-foreground/10 hover:text-sidebar-foreground disabled:pointer-events-none disabled:opacity-50'
-							onClick={(event) => {
-								event.stopPropagation();
-
-								onCreateRootPage();
-
-								setExpanded(true);
-							}}
-						>
-							<Plus size={13} />
-						</button>
 					</div>
 				)}
 			</div>

@@ -51,4 +51,20 @@ describe("PageTree", () => {
 		renderTree();
 		expect(screen.getByText("child")).toBeInTheDocument();
 	});
+
+	it("shows the create button before the page actions", () => {
+		render(
+			<PageTree
+				pages={[node("solo")]}
+				onOpenPage={() => {}}
+				onCreateChild={() => {}}
+				renderActions={() => <button type='button'>More page actions</button>}
+			/>,
+		);
+
+		const create = screen.getByRole("button", { name: "Create child page" });
+		const more = screen.getByRole("button", { name: "More page actions" });
+
+		expect(create.compareDocumentPosition(more) & window.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	});
 });

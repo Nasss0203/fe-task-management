@@ -5,7 +5,10 @@ import { toast } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Page } from "@/entities/page/model/page.types";
-import { ImportPageMarkdownMenuItem } from "@/features/page/import-page-markdown/ui/import-page-markdown-menu-item";
+import {
+	ImportPageMarkdownMenuItem,
+	useImportPageMarkdown,
+} from "@/features/page/import-page-markdown/ui/import-page-markdown-menu-item";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
 
 const importMarkdown = vi.fn();
@@ -19,18 +22,29 @@ vi.mock("@/entities/page/api/page.api", () => ({
 
 const page = { id: "page-1", title: "Parent", workspace_id: "ws" } as Page;
 
+function ImportHarness({ onImported }: { onImported: () => void }) {
+	const markdownImport = useImportPageMarkdown({ page, onImported });
+	return (
+		<DropdownMenu open>
+			<DropdownMenuTrigger>open</DropdownMenuTrigger>
+			{markdownImport.fileInput}
+			<DropdownMenuContent>
+				<ImportPageMarkdownMenuItem
+					isImporting={markdownImport.isImporting}
+					onPick={markdownImport.openPicker}
+				/>
+			</DropdownMenuContent>
+		</DropdownMenu>
+	);
+}
+
 const renderItem = () => {
 	const queryClient = new QueryClient();
 	const invalidate = vi.spyOn(queryClient, "invalidateQueries");
 	const onImported = vi.fn();
 	render(
 		<QueryClientProvider client={queryClient}>
-			<DropdownMenu open>
-				<DropdownMenuTrigger>open</DropdownMenuTrigger>
-				<DropdownMenuContent>
-					<ImportPageMarkdownMenuItem page={page} onImported={onImported} />
-				</DropdownMenuContent>
-			</DropdownMenu>
+			<ImportHarness onImported={onImported} />
 		</QueryClientProvider>,
 	);
 	return { invalidate, onImported };

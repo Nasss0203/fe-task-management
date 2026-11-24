@@ -252,9 +252,6 @@ function PageTreeItem<T extends PageTreeBase>({
 						"transition-opacity duration-100",
 					].join(" ")}
 				>
-					{/* Page Actions Menu */}
-					{renderActions?.(page)}
-
 					{/* Create Child */}
 					{onCreateChild && !isDatabase && (
 						<button
@@ -280,6 +277,9 @@ function PageTreeItem<T extends PageTreeBase>({
 							<Plus className={actionIconSizeClass} />
 						</button>
 					)}
+
+					{/* Page Actions Menu */}
+					{renderActions?.(page)}
 				</div>
 			</div>
 

@@ -101,8 +101,9 @@ export function NavPrivatePages({
 								"h-6 w-6",
 								"hover:bg-sidebar-accent",
 							].join(" ")}
+							onClick={handleOpenCreateRootPage}
 						>
-							<Ellipsis size={13} />
+							<Plus size={13} />
 						</Button>
 
 						<Button
@@ -113,9 +114,8 @@ export function NavPrivatePages({
 								"h-6 w-6",
 								"hover:bg-sidebar-accent",
 							].join(" ")}
-							onClick={handleOpenCreateRootPage}
 						>
-							<Plus size={13} />
+							<Ellipsis size={13} />
 						</Button>
 					</>
 				}
