@@ -480,6 +480,20 @@ const renameView: Handler = (context, [databaseId, viewId]) => {
 	return ok(replaceView(context.state, view), viewSummary(view));
 };
 
+const duplicateView: Handler = (context, [databaseId, viewId]) => {
+	const source = findView(context.state, databaseId, viewId);
+	const view: DatabaseViewDetail = {
+		...source,
+		id: context.newId(),
+		name: `${source.name} (copy)`,
+		position: nextPosition(
+			context.state.views.filter((item) => item.databaseId === databaseId).map((item) => item.position),
+		),
+		properties: source.properties.map((property) => ({ ...property, id: context.newId() })),
+	};
+	return ok({ ...context.state, views: [...context.state.views, view] }, viewSummary(view), 201);
+};
+
 const deleteView: Handler = (context, [databaseId, viewId]) => {
 	findView(context.state, databaseId, viewId);
 	return ok(
@@ -813,6 +827,7 @@ const routes: [string, RegExp, Handler][] = [
 	)],
 	["PATCH", new RegExp(`^/databases/${ID}/views/${ID}$`), renameView],
 	["DELETE", new RegExp(`^/databases/${ID}/views/${ID}$`), deleteView],
+	["POST", new RegExp(`^/databases/${ID}/views/${ID}/duplicate$`), duplicateView],
 	["PATCH", new RegExp(`^/databases/${ID}/views/${ID}/properties/order$`), reorderViewProperties],
 	["PATCH", new RegExp(`^/databases/${ID}/views/${ID}/properties/${ID}/visibility$`), setViewVisibility],
 	["PATCH", new RegExp(`^/databases/${ID}/views/${ID}/properties/${ID}/width$`), setViewWidth],

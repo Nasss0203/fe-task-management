@@ -12,6 +12,7 @@ import {
 } from "@/shared/ui/alert-dialog";
 import {
 	CalendarDays,
+	Copy,
 	KanbanSquare,
 	List,
 	MoreHorizontal,
@@ -20,9 +21,11 @@ import {
 	Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import {
 	useDeleteDatabaseView,
+	useDuplicateDatabaseView,
 	useRenameDatabaseView,
 } from "@/entities/database/model/database.mutations";
 
@@ -41,6 +44,7 @@ interface DatabaseViewTabProps {
 	active: boolean;
 	onSelect: () => void;
 	onDeleted?: (deletedViewId: string) => void;
+	onDuplicated?: (view: DatabaseView) => void;
 	readOnly?: boolean;
 }
 
@@ -66,6 +70,7 @@ export function DatabaseViewTab({
 	active,
 	onSelect,
 	onDeleted,
+	onDuplicated,
 	readOnly = false,
 }: DatabaseViewTabProps) {
 	const [open, setOpen] = useState(false);
@@ -77,6 +82,17 @@ export function DatabaseViewTab({
 
 	const renameMutation = useRenameDatabaseView(databaseId);
 	const deleteMutation = useDeleteDatabaseView(databaseId);
+	const duplicateMutation = useDuplicateDatabaseView(databaseId);
+
+	const duplicate = () => {
+		duplicateMutation.mutate(view.id, {
+			onSuccess: (copy) => {
+				setOpen(false);
+				onDuplicated?.(copy);
+			},
+			onError: () => toast.error("Couldn't duplicate view"),
+		});
+	};
 
 	useEffect(() => {
 		setName(view.name);
@@ -174,6 +190,16 @@ export function DatabaseViewTab({
 								Rename
 							</button>
 						)}
+
+						<button
+							type='button'
+							disabled={duplicateMutation.isPending}
+							onClick={duplicate}
+							className='flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-muted disabled:opacity-50'
+						>
+							<Copy className='size-4' />
+							Duplicate
+						</button>
 
 						<div className='my-2 border-t' />
 

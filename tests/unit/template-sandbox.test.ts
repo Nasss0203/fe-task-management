@@ -210,6 +210,17 @@ describe("handleSandboxRequest", () => {
 		expect(state.views[0]).toMatchObject({ sorts: [{ direction: "desc" }], groupBy: "p-status" });
 	});
 
+	it("duplicates a view with its settings at the end", () => {
+		let state = run(initial(), "PATCH", "/databases/db-1/views/view-1/group", { propertyId: "p-status" }).state;
+		const result = run(state, "POST", "/databases/db-1/views/view-1/duplicate", {}, sequentialIds());
+		state = result.state;
+
+		expect(result.status).toBe(201);
+		expect(result.data).toMatchObject({ id: "new-1", name: "Table (copy)", position: "1" });
+		expect(state.views[1]).toMatchObject({ groupBy: "p-status", properties: [{ id: "new-2", propertyId: "p-name", width: 200 }] });
+		expect(state.views[0]).toMatchObject({ name: "Table", properties: [{ id: "vp-1" }] });
+	});
+
 	it("moves and deletes rows", () => {
 		let state = run(initial(), "POST", "/databases/db-1/rows", {}, () => "row-2").state;
 		state = run(state, "PATCH", "/database-rows/row-2/position", { previousRowId: null, nextRowId: "row-1" }).state;

@@ -146,6 +146,7 @@ export function DatabaseViewBlock({
 							view={view}
 							active={view.id === activeView.id}
 							onSelect={() => selectView(view.id)}
+							onDuplicated={(copy) => selectView(copy.id)}
 							readOnly={readOnly}
 						/>
 					))}

@@ -332,6 +332,17 @@ export const databaseApi = {
 		return response.data.data;
 	},
 
+	duplicateView: async (
+		databaseId: string,
+		viewId: string,
+	): Promise<DatabaseView> => {
+		const response = await instance.post<ApiResponse<DatabaseView>>(
+			`${DATABASE_API}/${databaseId}/views/${viewId}/duplicate`,
+		);
+
+		return response.data.data;
+	},
+
 	deleteView: async (
 		databaseId: string,
 		viewId: string,

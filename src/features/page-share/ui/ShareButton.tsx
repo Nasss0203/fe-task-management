@@ -35,7 +35,7 @@ interface ShareButtonProps {
 }
 
 export default function ShareButton({ pageId }: ShareButtonProps) {
-	const { data: pageAccess, isError: isAccessError } = usePageAccess(pageId);
+	const { data: pageAccess } = usePageAccess(pageId);
 
 	const effectiveAccessLevel = pageAccess?.effectiveAccessLevel ?? null;
 
@@ -85,9 +85,7 @@ export default function ShareButton({ pageId }: ShareButtonProps) {
 	 * không có PAGE_SHARE_READ.
 	 */
 	if (!canReadShares) {
-		return isAccessError ? (
-			<span className='text-xs text-red-400'>Sharing unavailable</span>
-		) : null;
+		return null;
 	}
 
 	return (

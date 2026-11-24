@@ -390,6 +390,21 @@ export function useCreateDatabaseView(databaseId: string) {
 	});
 }
 
+export function useDuplicateDatabaseView(databaseId: string) {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (viewId: string) =>
+			databaseApi.duplicateView(databaseId, viewId),
+
+		onSuccess: async () => {
+			await queryClient.invalidateQueries({
+				queryKey: databaseKeys.views(databaseId),
+			});
+		},
+	});
+}
+
 export function useDeleteDatabaseView(databaseId: string) {
 	const queryClient = useQueryClient();
 
