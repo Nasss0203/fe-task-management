@@ -17,6 +17,7 @@ import { PageTree } from "@/entities/page/ui/page-tree";
 
 import { CreatePageDialog } from "@/widgets/create-page";
 import { PageActionsMenu } from "@/features/page/page-actions/ui/page-actions-menu";
+import { usePageCsvImport } from "@/widgets/database-view/ui/database-view-import-dialog";
 
 import { Button } from "@/shared/ui/button";
 
@@ -47,6 +48,7 @@ export function NavPrivatePages({
 	const movePageToTrashMutation = useMovePageToTrash();
 
 	const [createDialogOpen, setCreateDialogOpen] = useState(false);
+	const csvImport = usePageCsvImport("child_page");
 
 	const [selectedParentPageId, setSelectedParentPageId] = useState<
 		string | null
@@ -136,6 +138,7 @@ export function NavPrivatePages({
 								pages={pages}
 								teamspaces={teamspaces}
 								onMoveToTrash={handleMovePageToTrash}
+								onImportCsv={csvImport.openFor}
 							>
 								<button
 									type='button'
@@ -157,6 +160,8 @@ export function NavPrivatePages({
 					}
 				/>
 			</SidebarPageSection>
+
+			{csvImport.dialog}
 
 			<CreatePageDialog
 				open={createDialogOpen}

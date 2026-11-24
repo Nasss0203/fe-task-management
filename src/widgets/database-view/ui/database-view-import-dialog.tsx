@@ -2,21 +2,31 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, FileText, Table2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 
 import { databaseApi } from "@/entities/database/api/database.api";
 import { databaseKeys } from "@/entities/database/model/database.queries";
 import {
+	NEW_DATABASE_TITLE_PROPERTY_ID,
 	PropertyType,
 	type Database,
 	type ImportColumnMapping,
+	type ImportCsvAsDatabaseResult,
+	type ImportCsvTarget,
 	type ImportDatabaseRowsResult,
 } from "@/entities/database/model/database.types";
 import {
 	PropertyIcon,
 	PropertyOptionBadge,
 } from "@/entities/database/ui/database-visuals";
+import { pageBlockKeys } from "@/entities/page-block/model/page-block.queries";
+import {
+	isDatabaseListQuery,
+	pageKeys,
+} from "@/entities/page/model/page.queries";
+import type { Page } from "@/entities/page/model/page.types";
 import { getApiErrorMessage } from "@/shared/lib/api-error-message";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
@@ -57,10 +67,16 @@ const UNMAPPABLE_TYPES = new Set<PropertyType>([
 type Step = "file" | "setup";
 type PreviewOption = { name: string; color: string | null };
 
-interface DatabaseViewImportDialogProps {
-	database: Database;
+type ImportTarget = Pick<Database, "name" | "properties">;
+type ImportOptions = { mapping: ImportColumnMapping[] | null; dryRun: boolean };
+
+interface CsvImportDialogProps<Result extends ImportDatabaseRowsResult> {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
+	description: string;
+	getTarget: (mapping: ImportColumnMapping[], result: Result | null) => ImportTarget;
+	importFile: (file: File, options: ImportOptions) => Promise<Result>;
+	onImported: (result: Result) => Promise<void> | void;
 }
 
 function PreviewCell({
@@ -119,16 +135,18 @@ function PreviewCell({
 	}
 }
 
-export function DatabaseViewImportDialog({
-	database,
+function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 	open,
 	onOpenChange,
-}: DatabaseViewImportDialogProps) {
-	const queryClient = useQueryClient();
+	description,
+	getTarget,
+	importFile,
+	onImported,
+}: CsvImportDialogProps<Result>) {
 	const [step, setStep] = useState<Step>("file");
 	const [file, setFile] = useState<File | null>(null);
 	const [mapping, setMapping] = useState<ImportColumnMapping[]>([]);
-	const [result, setResult] = useState<ImportDatabaseRowsResult | null>(null);
+	const [result, setResult] = useState<Result | null>(null);
 	const [isPending, setIsPending] = useState(false);
 	const [isChecking, setIsChecking] = useState(false);
 	const [error, setError] = useState<string | null>(null);
@@ -142,6 +160,7 @@ export function DatabaseViewImportDialog({
 		[],
 	);
 
+	const database = getTarget(mapping, result);
 	const properties = database.properties.filter(
 		(property) => !UNMAPPABLE_TYPES.has(property.type),
 	);
@@ -230,10 +249,7 @@ export function DatabaseViewImportDialog({
 		setIsPending(true);
 		setError(null);
 		try {
-			return await databaseApi.importRows(database.id, selectedFile, {
-				mapping: nextMapping,
-				dryRun,
-			});
+			return await importFile(selectedFile, { mapping: nextMapping, dryRun });
 		} catch (requestError) {
 			setError(getApiErrorMessage(requestError, "Couldn't read this file"));
 			return null;
@@ -268,7 +284,7 @@ export function DatabaseViewImportDialog({
 		setIsChecking(true);
 		checkTimer.current = setTimeout(async () => {
 			try {
-				const checked = await databaseApi.importRows(database.id, file, {
+				const checked = await importFile(file, {
 					mapping: nextMapping,
 					dryRun: true,
 				});
@@ -308,15 +324,7 @@ export function DatabaseViewImportDialog({
 		const imported = await send(file, mapping, false);
 		if (!imported) return;
 
-		await Promise.all([
-			queryClient.invalidateQueries({ queryKey: databaseKeys.rows(database.id) }),
-			queryClient.invalidateQueries({
-				queryKey: databaseKeys.detail(database.id),
-			}),
-			queryClient.invalidateQueries({
-				queryKey: databaseKeys.views(database.id),
-			}),
-		]);
+		await onImported(imported);
 		toast.success(
 			`Imported ${imported.createdRows} rows, skipped ${imported.skippedRows}`,
 		);
@@ -346,7 +354,7 @@ export function DatabaseViewImportDialog({
 						<DialogHeader>
 							<DialogTitle>Import CSV</DialogTitle>
 							<DialogDescription>
-								{`Add rows to ${database.name} from a .csv file (up to 1,000 rows, 5 MB).`}
+								{`${description} (up to 1,000 rows, 5 MB).`}
 							</DialogDescription>
 						</DialogHeader>
 						<label className='flex h-28 cursor-pointer items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground hover:bg-accent/50'>
@@ -659,4 +667,142 @@ export function DatabaseViewImportDialog({
 			</DialogContent>
 		</Dialog>
 	);
+}
+
+interface DatabaseViewImportDialogProps {
+	database: Database;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+}
+
+export function DatabaseViewImportDialog({
+	database,
+	open,
+	onOpenChange,
+}: DatabaseViewImportDialogProps) {
+	const queryClient = useQueryClient();
+
+	return (
+		<CsvImportDialog
+			open={open}
+			onOpenChange={onOpenChange}
+			description={`Add rows to ${database.name} from a .csv file`}
+			getTarget={() => database}
+			importFile={(file, options) =>
+				databaseApi.importRows(database.id, file, options)
+			}
+			onImported={async () => {
+				await Promise.all([
+					queryClient.invalidateQueries({
+						queryKey: databaseKeys.rows(database.id),
+					}),
+					queryClient.invalidateQueries({
+						queryKey: databaseKeys.detail(database.id),
+					}),
+					queryClient.invalidateQueries({
+						queryKey: databaseKeys.views(database.id),
+					}),
+				]);
+			}}
+		/>
+	);
+}
+
+interface PageCsvImportDialogProps {
+	page: Page;
+	target: ImportCsvTarget;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+}
+
+const newDatabaseTarget = (
+	name: string,
+	mapping: ImportColumnMapping[],
+	result: ImportDatabaseRowsResult | null,
+): ImportTarget => ({
+	name,
+	properties: [
+		{
+			id: NEW_DATABASE_TITLE_PROPERTY_ID,
+			name:
+				result?.headers[mapping.indexOf(NEW_DATABASE_TITLE_PROPERTY_ID)]?.trim() ||
+				"Name",
+			type: PropertyType.TITLE,
+			isDefault: true,
+			isHideable: false,
+			position: "0",
+			options: [],
+		},
+	],
+});
+
+export function PageCsvImportDialog({
+	page,
+	target,
+	open,
+	onOpenChange,
+}: PageCsvImportDialogProps) {
+	const queryClient = useQueryClient();
+	const router = useRouter();
+	const [fileName, setFileName] = useState("");
+
+	return (
+		<CsvImportDialog<ImportCsvAsDatabaseResult>
+			open={open}
+			onOpenChange={onOpenChange}
+			description={
+				target === "child_page"
+					? `Create a page with a database inside ${page.title || "this page"} from a .csv file`
+					: "Add a database to the end of this page from a .csv file"
+			}
+			getTarget={(mapping, result) =>
+				newDatabaseTarget(
+					fileName.replace(/\.csv$/i, "").trim() || "Untitled",
+					mapping,
+					result,
+				)
+			}
+			importFile={(file, options) => {
+				setFileName(file.name);
+				return databaseApi.importCsvAsDatabase(page.id, file, {
+					...options,
+					target,
+				});
+			}}
+			onImported={async (result) => {
+				await Promise.all([
+					queryClient.invalidateQueries({
+						queryKey: pageKeys.byWorkspace(page.workspace_id),
+					}),
+					queryClient.invalidateQueries({
+						queryKey: pageBlockKeys.byPage(page.id),
+					}),
+					queryClient.invalidateQueries({ predicate: isDatabaseListQuery }),
+				]);
+				if (result.pageId && result.pageId !== page.id) {
+					router.push(`/page/${result.pageId}`);
+				}
+			}}
+		/>
+	);
+}
+
+export function usePageCsvImport(target: ImportCsvTarget) {
+	const [page, setPage] = useState<Page | null>(null);
+	const [open, setOpen] = useState(false);
+
+	return {
+		openFor: (nextPage: Page) => {
+			setPage(nextPage);
+			setOpen(true);
+		},
+		dialog: page ? (
+			<PageCsvImportDialog
+				page={page}
+				target={target}
+				open={open}
+				onOpenChange={setOpen}
+			/>
+		) : null,
+	};
 }

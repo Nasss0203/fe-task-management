@@ -57,6 +57,7 @@ import {
 } from "@/shared/ui/dropdown-menu";
 
 import { PageActionsMenu } from "@/features/page/page-actions/ui/page-actions-menu";
+import { usePageCsvImport } from "@/widgets/database-view/ui/database-view-import-dialog";
 import {
 	SidebarGroup,
 	SidebarGroupContent,
@@ -406,6 +407,7 @@ function TeamspaceItem({
 	onLeave,
 }: TeamspaceItemProps) {
 	const [expanded, setExpanded] = useState(true);
+	const csvImport = usePageCsvImport("child_page");
 
 	const pageTree = buildPageTree(withDatabaseNodes(pages, databases));
 
@@ -588,6 +590,7 @@ function TeamspaceItem({
 									pages={allPages}
 									teamspaces={teamspaces}
 									onMoveToTrash={onMovePageToTrash}
+									onImportCsv={csvImport.openFor}
 								>
 									<button
 										type='button'
@@ -610,6 +613,8 @@ function TeamspaceItem({
 					/>
 				</div>
 			)}
+
+			{csvImport.dialog}
 		</div>
 	);
 }

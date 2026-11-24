@@ -16,6 +16,7 @@ import type { Teamspace } from "@/entities/teamspace/model/teamspace.types";
 
 import { CreatePageDialog } from "@/widgets/create-page";
 import { PageActionsMenu } from "@/features/page/page-actions/ui/page-actions-menu";
+import { usePageCsvImport } from "@/widgets/database-view/ui/database-view-import-dialog";
 
 import { SidebarPageSection } from "@/widgets/workspace-sidebar/ui/sidebar-page-section";
 
@@ -40,6 +41,7 @@ export function NavFavorites({
 	const movePageToTrash = useMovePageToTrash();
 
 	const [createDialogOpen, setCreateDialogOpen] = useState(false);
+	const csvImport = usePageCsvImport("child_page");
 
 	const [selectedParentPage, setSelectedParentPage] = useState<Page | null>(
 		null,
@@ -150,6 +152,7 @@ export function NavFavorites({
 							pages={pages}
 							teamspaces={teamspaces}
 							onMoveToTrash={handleMovePageToTrash}
+							onImportCsv={csvImport.openFor}
 						>
 							<button
 								type='button'
@@ -170,6 +173,8 @@ export function NavFavorites({
 					)}
 				/>
 			</SidebarPageSection>
+
+			{csvImport.dialog}
 
 			<CreatePageDialog
 				open={createDialogOpen}

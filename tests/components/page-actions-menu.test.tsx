@@ -32,9 +32,9 @@ vi.mock("@/features/page/import-page-markdown/ui/import-page-markdown-menu-item"
 
 const page = { id: "page-1", title: "Plan", workspace_id: "ws" } as Page;
 
-const openMenu = async () => {
+const openMenu = async (onImportCsv?: (page: Page) => void) => {
 	render(
-		<PageActionsMenu page={page} pages={[page]} teamspaces={[]}>
+		<PageActionsMenu page={page} pages={[page]} teamspaces={[]} onImportCsv={onImportCsv}>
 			<button type='button'>More</button>
 		</PageActionsMenu>,
 	);
@@ -88,5 +88,19 @@ describe("PageActionsMenu", () => {
 
 		expect(screen.queryByRole("menu")).toBeNull();
 		expect(screen.getByLabelText("Markdown file")).toBeTruthy();
+	});
+
+	it("offers Import CSV only when the caller handles it", async () => {
+		const onImportCsv = vi.fn();
+		const menu = await openMenu(onImportCsv);
+
+		await userEvent.click(within(menu).getByRole("menuitem", { name: "Import / Export" }));
+		const submenu = (await screen.findAllByRole("menu")).find((item) => item !== menu);
+		await userEvent.click(
+			within(submenu as HTMLElement).getByRole("menuitem", { name: "Import CSV" }),
+		);
+
+		expect(onImportCsv).toHaveBeenCalledWith(page);
+		expect(screen.queryByRole("menu")).toBeNull();
 	});
 });

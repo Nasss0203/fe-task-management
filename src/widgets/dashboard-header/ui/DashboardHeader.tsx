@@ -9,6 +9,7 @@ import { PageEditedPopover } from "@/features/page-activity/ui/page-edited-popov
 import ShareButton from "@/features/page-share/ui/ShareButton";
 import { formatRelativeTime } from "@/shared/lib/format-relative-time";
 import { Button } from "@/shared/ui/button";
+import { usePageCsvImport } from "@/widgets/database-view/ui/database-view-import-dialog";
 
 interface DashboardHeaderProps {
 	pageId?: string;
@@ -17,6 +18,7 @@ interface DashboardHeaderProps {
 function DashboardHeader({ pageId }: DashboardHeaderProps) {
 	const { data: page } = usePage(pageId);
 	const [activityOpen, setActivityOpen] = useState(false);
+	const csvImport = usePageCsvImport("current_page");
 
 	if (!pageId) return null;
 
@@ -46,7 +48,7 @@ function DashboardHeader({ pageId }: DashboardHeaderProps) {
 
 					<FavoritePageButton page={page} />
 
-					<PageActionsMenu page={page}>
+					<PageActionsMenu page={page} onImportCsv={csvImport.openFor}>
 						<Button
 							variant='ghost'
 							size='icon'
@@ -56,6 +58,8 @@ function DashboardHeader({ pageId }: DashboardHeaderProps) {
 							<MoreHorizontal className='size-4' />
 						</Button>
 					</PageActionsMenu>
+
+					{csvImport.dialog}
 				</>
 			)}
 		</header>

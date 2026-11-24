@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownUp, ExternalLink, Link2, Trash2 } from "lucide-react";
+import { ArrowDownUp, ExternalLink, Link2, Sheet, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 import { useMovePageToTrash } from "@/entities/page/model/page.mutations";
@@ -38,6 +38,7 @@ interface PageActionsMenuProps {
 	teamspaces?: TeamspaceOption[];
 
 	onMoveToTrash?: (page: Page) => void;
+	onImportCsv?: (page: Page) => void;
 }
 
 export function PageActionsMenu({
@@ -46,6 +47,7 @@ export function PageActionsMenu({
 	children,
 	teamspaces,
 	onMoveToTrash,
+	onImportCsv,
 }: PageActionsMenuProps) {
 	const [open, setOpen] = useState(false);
 	const defaultMoveToTrash = useMovePageToTrash();
@@ -175,6 +177,18 @@ export function PageActionsMenu({
 							isImporting={markdownImport.isImporting}
 							onPick={markdownImport.openPicker}
 						/>
+
+						{onImportCsv && (
+							<DropdownMenuItem
+								onSelect={() => {
+									setOpen(false);
+									onImportCsv(page);
+								}}
+							>
+								<Sheet className='size-[15px]' />
+								Import CSV
+							</DropdownMenuItem>
+						)}
 					</DropdownMenuSubContent>
 				</DropdownMenuSub>
 

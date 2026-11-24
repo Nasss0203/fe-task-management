@@ -37,27 +37,27 @@ export function HeaderWorkspace({
 	customBreadcrumbs,
 }: HeaderWorkspaceProps) {
 	return (
-		<header className='flex h-11 shrink-0 items-center gap-2'>
+		<header className='sticky top-0 z-20 flex h-11 shrink-0 items-center gap-2 bg-background'>
 			<div className='flex min-w-0 flex-1 items-center gap-3.5 px-2.5'>
 				<SidebarTrigger className='text-muted-foreground' />
 
-				<Breadcrumb>
-					<BreadcrumbList className='gap-1.5 text-[13.5px] sm:gap-1.5'>
+				<Breadcrumb className='min-w-0'>
+					<BreadcrumbList className='flex-nowrap gap-1.5 text-[13.5px] sm:gap-1.5'>
 						{customBreadcrumbs && customBreadcrumbs.length > 0 ? (
 							customBreadcrumbs.map((crumb, index) => {
 								const isLast = index === customBreadcrumbs.length - 1;
 								return (
 									<React.Fragment key={crumb.label + index}>
-										<BreadcrumbItem>
+										<BreadcrumbItem className='min-w-0'>
 											{isLast || !crumb.href ? (
-												<BreadcrumbPage className='line-clamp-1 font-medium'>
+												<BreadcrumbPage className='block truncate font-medium'>
 													{crumb.label}
 												</BreadcrumbPage>
 											) : (
 												<BreadcrumbLink asChild>
 													<Link
 														href={crumb.href}
-														className='text-muted-foreground hover:text-foreground'
+														className='block truncate text-muted-foreground hover:text-foreground'
 													>
 														{crumb.label}
 													</Link>
@@ -74,8 +74,8 @@ export function HeaderWorkspace({
 							<>
 								{workspaceName && (
 									<>
-										<BreadcrumbItem>
-											<span className='text-muted-foreground'>
+										<BreadcrumbItem className='min-w-0'>
+											<span className='truncate text-muted-foreground'>
 												{workspaceName}
 											</span>
 										</BreadcrumbItem>
@@ -87,8 +87,8 @@ export function HeaderWorkspace({
 								)}
 
 								{pageTitle && (
-									<BreadcrumbItem>
-										<BreadcrumbPage className='line-clamp-1 font-medium'>
+									<BreadcrumbItem className='min-w-0'>
+										<BreadcrumbPage className='block truncate font-medium'>
 											{pageTitle}
 										</BreadcrumbPage>
 									</BreadcrumbItem>
@@ -99,7 +99,7 @@ export function HeaderWorkspace({
 				</Breadcrumb>
 			</div>
 
-			<div className='ml-auto px-3.5'>
+			<div className='ml-auto shrink-0 px-3.5'>
 				{rightAction ?? <DashboardHeader pageId={pageId} />}
 			</div>
 		</header>

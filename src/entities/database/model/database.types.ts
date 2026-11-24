@@ -147,6 +147,15 @@ export interface SetDatabaseRowValueResponse {
 
 export type ImportColumnMapping = string | null | { type: PropertyType };
 
+export type ImportCsvTarget = "child_page" | "current_page";
+
+export const NEW_DATABASE_TITLE_PROPERTY_ID = "title";
+
+export interface ImportCsvAsDatabaseResult extends ImportDatabaseRowsResult {
+	pageId: string | null;
+	databaseId: string | null;
+}
+
 export interface ImportDatabaseRowsResult {
 	headers: string[];
 	mapping: ImportColumnMapping[];

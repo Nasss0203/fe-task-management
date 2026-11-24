@@ -9,13 +9,23 @@ import {
 	type Database,
 	type ImportDatabaseRowsResult,
 } from "@/entities/database/model/database.types";
-import { DatabaseViewImportDialog } from "@/widgets/database-view/ui/database-view-import-dialog";
+import type { Page } from "@/entities/page/model/page.types";
+import {
+	DatabaseViewImportDialog,
+	PageCsvImportDialog,
+} from "@/widgets/database-view/ui/database-view-import-dialog";
 
 const importRows = vi.fn();
+const importCsvAsDatabase = vi.fn();
+const push = vi.fn();
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn() } }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/entities/database/api/database.api", () => ({
-	databaseApi: { importRows: (...args: unknown[]) => importRows(...args) },
+	databaseApi: {
+		importRows: (...args: unknown[]) => importRows(...args),
+		importCsvAsDatabase: (...args: unknown[]) => importCsvAsDatabase(...args),
+	},
 }));
 
 const property = (
@@ -340,5 +350,72 @@ describe("DatabaseViewImportDialog", () => {
 		chooseFile();
 
 		expect(await screen.findByRole("button", { name: "Import 0 rows" })).toBeDisabled();
+	});
+});
+
+describe("PageCsvImportDialog", () => {
+	const page = { id: "page-1", title: "Plan", workspace_id: "ws" } as Page;
+	const newDatabase = (overrides: Partial<ImportDatabaseRowsResult> = {}) => ({
+		...threeColumns({ mapping: ["title", { type: PropertyType.NUMBER }, null], ...overrides }),
+		pageId: null,
+		databaseId: null,
+	});
+
+	const renderPageDialog = (target: "child_page" | "current_page") => {
+		const queryClient = new QueryClient();
+		const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+		render(
+			<QueryClientProvider client={queryClient}>
+				<PageCsvImportDialog page={page} target={target} open onOpenChange={vi.fn()} />
+			</QueryClientProvider>,
+		);
+		return { invalidate };
+	};
+
+	beforeEach(() => {
+		importCsvAsDatabase.mockReset();
+		push.mockReset();
+	});
+
+	it("previews a new database named after the file, then opens the child page", async () => {
+		importCsvAsDatabase
+			.mockResolvedValueOnce(newDatabase())
+			.mockResolvedValueOnce({ ...newDatabase({ createdRows: 1 }), pageId: "page-new", databaseId: "db-new" });
+		const { invalidate } = renderPageDialog("child_page");
+
+		const file = chooseFile(new File(["Task,Points,Team"], "tasks.csv", { type: "text/csv" }));
+
+		expect(await screen.findByLabelText("Property for Task")).toHaveTextContent("Task");
+		expect(screen.getByRole("heading", { name: "tasks" })).toBeTruthy();
+		expect(importCsvAsDatabase).toHaveBeenCalledWith("page-1", file, {
+			mapping: null,
+			dryRun: true,
+			target: "child_page",
+		});
+
+		fireEvent.click(screen.getByRole("button", { name: "Import 1 rows" }));
+
+		await waitFor(() => expect(push).toHaveBeenCalledWith("/page/page-new"));
+		expect(importCsvAsDatabase).toHaveBeenLastCalledWith("page-1", file, {
+			mapping: ["title", { type: PropertyType.NUMBER }, null],
+			dryRun: false,
+			target: "child_page",
+		});
+		expect(invalidate).toHaveBeenCalled();
+	});
+
+	it("stays on the current page when the database is added to it", async () => {
+		importCsvAsDatabase
+			.mockResolvedValueOnce(newDatabase())
+			.mockResolvedValueOnce({ ...newDatabase({ createdRows: 1 }), pageId: "page-1", databaseId: "db-new" });
+		renderPageDialog("current_page");
+
+		chooseFile();
+		await screen.findByLabelText("Property for Task");
+		fireEvent.click(screen.getByRole("button", { name: "Import 1 rows" }));
+
+		await waitFor(() => expect(toast.success).toHaveBeenCalled());
+		expect(importCsvAsDatabase.mock.calls[1][2]).toMatchObject({ target: "current_page" });
+		expect(push).not.toHaveBeenCalled();
 	});
 });
