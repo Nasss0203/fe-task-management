@@ -5,7 +5,10 @@ import { FileDown } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { findPageMentionIds } from "@/entities/comment/lib/mention-text";
+import {
+	findDatabaseMentionIds,
+	findPageMentionIds,
+} from "@/entities/comment/lib/mention-text";
 import { databaseApi } from "@/entities/database/api/database.api";
 import { pageApi } from "@/entities/page/api/page.api";
 import { pageKeys } from "@/entities/page/model/page.queries";
@@ -84,12 +87,13 @@ export function ExportPageMarkdownMenuItem({
 				queryFn: ({ signal }) => pageBlockApi.getByPage(page.id, signal),
 			});
 			const databaseIds = [
-				...new Set(
-					blocks
+				...new Set([
+					...blocks
 						.filter((block) => block.type === PageBlockType.DATABASE_VIEW)
 						.map((block) => block.data_config?.database_id)
 						.filter((id): id is string => typeof id === "string"),
-				),
+					...findDatabaseMentionIds(JSON.stringify(blocks)),
+				]),
 			];
 			const [databaseNames, pageTitles] = await Promise.all([
 				loadDatabaseNames(databaseIds),

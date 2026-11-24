@@ -4,12 +4,14 @@ export type InlineNode =
 	| { type: "bold" | "italic" | "strike"; children: InlineNode[] }
 	| { type: "link"; href: string; children: InlineNode[] }
 	| { type: "mention"; name: string; userId: string }
-	| { type: "page-mention"; pageId: string };
+	| { type: "page-mention"; pageId: string }
+	| { type: "database-mention"; databaseId: string };
 
 const ESCAPABLE = "\\*~`[]()_";
 const LINK = /^\[([^\]]+)]\(((?:https?:\/\/|mailto:)[^\s)]+)\)/i;
 const MENTION = /^@\[([^\]\n]{1,100})\]\(user:([0-9a-f-]{36})\)/i;
 const PAGE_MENTION = /^@\[[^\]\n]{1,100}\]\(page:([0-9a-f-]{36})\)/i;
+const DATABASE_MENTION = /^@\[[^\]\n]{1,100}\]\(database:([0-9a-f-]{36})\)/i;
 const AUTOLINK = /^(?:https?:\/\/|mailto:)[^\s<>]+[^\s<>.,;:!?)\]'"]/i;
 
 const WRAPPERS = [
@@ -83,6 +85,17 @@ export function parseInlineMarks(text: string): InlineNode[] {
 				flush();
 				nodes.push({ type: "page-mention", pageId: pageMention[1].toLowerCase() });
 				index += pageMention[0].length;
+				continue;
+			}
+
+			const databaseMention = DATABASE_MENTION.exec(rest);
+			if (databaseMention) {
+				flush();
+				nodes.push({
+					type: "database-mention",
+					databaseId: databaseMention[1].toLowerCase(),
+				});
+				index += databaseMention[0].length;
 				continue;
 			}
 		}

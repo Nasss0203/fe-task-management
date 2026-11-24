@@ -78,6 +78,22 @@ describe("buildPageMarkdown", () => {
 		);
 	});
 
+	it("writes database mentions as @ and the current database name", () => {
+		const tasks = "66666666-6666-4666-8666-666666666666";
+		const gone = "77777777-7777-4777-8777-777777777777";
+		const markdown = buildPageMarkdown(
+			"Kế hoạch",
+			buildPageBlockTree([
+				block(PageBlockType.TEXT, {
+					text: `Xem @[database](database:${tasks}) và @[database](database:${gone})`,
+				}),
+			]),
+			{ ...options, databaseName: (id) => (id === tasks ? "Release Tasks" : undefined) },
+		);
+
+		expect(markdown).toContain("Xem @Release Tasks và @Database");
+	});
+
 	it("numbers lists, nests children and keeps list items together", () => {
 		const markdown = render([
 			block(PageBlockType.NUMBERED_LIST, { text: "Một" }, { id: "n1" }),

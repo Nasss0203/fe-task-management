@@ -12,7 +12,7 @@ import { NativeCheckbox } from "@/shared/ui/native-checkbox";
 import { BookmarkIcon, ImageIcon, VideoIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 
-import { PageMentionChip } from "./page-mention-chip";
+import { DatabaseMentionChip, PageMentionChip } from "./page-mention-chip";
 import { AttachedFileCard, AttachedVideo } from "./read-only-attachment-media";
 
 interface BlockContentProps {
@@ -558,6 +558,10 @@ function InlineNodes({
 								pageId={node.pageId}
 								pageTitles={pageTitles}
 							/>
+						);
+					case "database-mention":
+						return (
+							<DatabaseMentionChip key={index} databaseId={node.databaseId} />
 						);
 					case "link":
 						return (

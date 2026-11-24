@@ -36,6 +36,9 @@ export const pageKeys = {
 
 	mentionTitles: (workspaceId: string, pageIds: string[]) =>
 		["pages", "mention-titles", workspaceId, ...pageIds] as const,
+
+	databaseMentionTitles: (workspaceId: string, databaseIds: string[]) =>
+		["pages", "database-mention-titles", workspaceId, ...databaseIds] as const,
 };
 
 export function usePageSearch(
@@ -64,6 +67,22 @@ export function usePageMentionTitles(
 	return useQuery({
 		queryKey: pageKeys.mentionTitles(workspaceId ?? "", ids),
 		queryFn: ({ signal }) => pageApi.mentionTitles(workspaceId!, ids, signal),
+		enabled: Boolean(workspaceId) && ids.length > 0 && enabled,
+		staleTime: 30_000,
+	});
+}
+
+export function useDatabaseMentionTitles(
+	workspaceId: string | undefined,
+	databaseIds: string[],
+	enabled = true,
+) {
+	const ids = [...databaseIds].sort();
+
+	return useQuery({
+		queryKey: pageKeys.databaseMentionTitles(workspaceId ?? "", ids),
+		queryFn: ({ signal }) =>
+			pageApi.databaseMentionTitles(workspaceId!, ids, signal),
 		enabled: Boolean(workspaceId) && ids.length > 0 && enabled,
 		staleTime: 30_000,
 	});

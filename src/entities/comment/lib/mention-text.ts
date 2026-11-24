@@ -7,39 +7,76 @@ const MENTION_TOKEN = /@\[([^\]\n]{1,100})\]\(user:([0-9a-f-]{36})\)/gi;
 export interface MentionRef {
 	id: string;
 	name: string;
-	kind?: "user" | "page";
+	kind?: "user" | "page" | "database";
 }
+
+type TitleLookup = Record<string, { title: string } | null | undefined>;
+
+type NameLookup = Record<string, { name: string } | null | undefined>;
 
 const PAGE_MENTION_TOKEN = /@\[([^\]\n]{1,100})\]\(page:([0-9a-f-]{36})\)/gi;
 
-const ANY_MENTION_TOKEN = /@\[([^\]\n]{1,100})\]\((user|page):([0-9a-f-]{36})\)/gi;
+const DATABASE_MENTION_TOKEN =
+	/@\[([^\]\n]{1,100})\]\(database:([0-9a-f-]{36})\)/gi;
+
+const LINKED_MENTION_TOKEN =
+	/@\[([^\]\n]{1,100})\]\((page|database):([0-9a-f-]{36})\)/gi;
+
+const ANY_MENTION_TOKEN =
+	/@\[([^\]\n]{1,100})\]\((user|page|database):([0-9a-f-]{36})\)/gi;
 
 const WORD_CHAR = /[\p{L}\p{N}_]/u;
 
 export const pageMentionToken = (pageId: string) => `@[page](page:${pageId})`;
 
+export const databaseMentionToken = (databaseId: string) =>
+	`@[database](database:${databaseId})`;
+
+function findIds(body: string, token: RegExp): string[] {
+	return [...new Set([...body.matchAll(token)].map((match) => match[2].toLowerCase()))];
+}
+
 export function findPageMentionIds(body: string): string[] {
-	return [
-		...new Set(
-			[...body.matchAll(PAGE_MENTION_TOKEN)].map((match) => match[2].toLowerCase()),
-		),
-	];
+	return findIds(body, PAGE_MENTION_TOKEN);
+}
+
+export function findDatabaseMentionIds(body: string): string[] {
+	return findIds(body, DATABASE_MENTION_TOKEN);
+}
+
+function linkedMentionName(
+	kind: string,
+	id: string,
+	titles: TitleLookup,
+	databaseNames: NameLookup,
+): string | null {
+	if (kind === "database") {
+		const database = databaseNames[id];
+		return database ? database.name || "Untitled" : null;
+	}
+
+	const page = titles[id];
+	return page ? page.title || "Untitled" : null;
 }
 
 export function pageMentionsToDisplay(
 	body: string,
-	titles: Record<string, { title: string } | null | undefined>,
+	titles: TitleLookup,
+	databaseNames: NameLookup = {},
 ): { text: string; mentions: MentionRef[] } {
 	const mentions: MentionRef[] = [];
 
-	const text = body.replace(PAGE_MENTION_TOKEN, (token, _label: string, id: string) => {
-		const page = titles[id.toLowerCase()];
-		if (!page) return token;
+	const text = body.replace(
+		LINKED_MENTION_TOKEN,
+		(token, _label: string, kind: "page" | "database", rawId: string) => {
+			const id = rawId.toLowerCase();
+			const name = linkedMentionName(kind, id, titles, databaseNames);
+			if (name === null) return token;
 
-		const name = page.title || "Untitled";
-		mentions.push({ id: id.toLowerCase(), name, kind: "page" });
-		return `@${name}`;
-	});
+			mentions.push({ id, name, kind });
+			return `@${name}`;
+		},
+	);
 
 	return { text, mentions };
 }
@@ -109,16 +146,18 @@ export function splitDisplayMentions(
 
 export function storedMentionsInOrder(
 	body: string,
-	titles: Record<string, { title: string } | null | undefined>,
+	titles: TitleLookup,
+	databaseNames: NameLookup = {},
 ): MentionRef[] {
 	return [...body.matchAll(ANY_MENTION_TOKEN)].flatMap(
 		([, name, kind, rawId]): MentionRef[] => {
-			const id = rawId.toLowerCase();
-
 			if (kind === "user") return [{ id: rawId, name }];
 
-			const page = titles[id];
-			return page ? [{ id, name: page.title || "Untitled", kind: "page" }] : [];
+			const id = rawId.toLowerCase();
+			const linkedName = linkedMentionName(kind, id, titles, databaseNames);
+			return linkedName === null
+				? []
+				: [{ id, name: linkedName, kind: kind as "page" | "database" }];
 		},
 	);
 }
@@ -152,9 +191,9 @@ const sameTarget = (a: MentionRef, b: MentionRef) =>
 	a.id.toLowerCase() === b.id.toLowerCase() && (a.kind ?? "user") === (b.kind ?? "user");
 
 function toToken(mention: MentionRef): string {
-	return mention.kind === "page"
-		? pageMentionToken(mention.id)
-		: `@[${mention.name}](user:${mention.id})`;
+	if (mention.kind === "page") return pageMentionToken(mention.id);
+	if (mention.kind === "database") return databaseMentionToken(mention.id);
+	return `@[${mention.name}](user:${mention.id})`;
 }
 
 interface DisplayMention {

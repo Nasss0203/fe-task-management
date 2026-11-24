@@ -10,6 +10,7 @@ export interface PageMarkdownOptions {
 
 const USER_MENTION = /@\[([^\]\n]{1,100})\]\(user:[0-9a-f-]{36}\)/gi;
 const PAGE_MENTION = /@\[([^\]\n]{1,100})\]\(page:([0-9a-f-]{36})\)/gi;
+const DATABASE_MENTION = /@\[[^\]\n]{1,100}\]\(database:([0-9a-f-]{36})\)/gi;
 const BLOCK_MARKER = /^(#{1,6}\s|[-+*]\s|>|\d+[.)]\s|-{3,}\s*$|```)/;
 const INVALID_FILE_NAME_CHARS = /[/\\:*?"<>|]/g;
 const LIST_TYPES = new Set<PageBlockType>([
@@ -51,6 +52,11 @@ function convertInline(text: string, options: PageMarkdownOptions): string {
 			PAGE_MENTION,
 			(_, label: string, pageId: string) =>
 				`[${options.pageTitle?.(pageId.toLowerCase()) ?? label}](${options.pageUrl(pageId)})`,
+		)
+		.replace(
+			DATABASE_MENTION,
+			(_, databaseId: string) =>
+				`@${options.databaseName(databaseId.toLowerCase()) ?? "Database"}`,
 		);
 }
 

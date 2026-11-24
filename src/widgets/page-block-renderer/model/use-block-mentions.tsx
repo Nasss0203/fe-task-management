@@ -1,10 +1,11 @@
 "use client";
 
-import { FileText } from "lucide-react";
+import { Database, FileText } from "lucide-react";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 
 import {
 	displayToTokens,
+	findDatabaseMentionIds,
 	findMentionQuery,
 	findPageMentionIds,
 	markDisplayMentions,
@@ -17,13 +18,17 @@ import {
 import { useMentionCandidates } from "@/entities/comment/model/comment.queries";
 import type { MentionCandidate } from "@/entities/comment/model/comment.types";
 import {
+	useDatabaseMentionTitles,
 	usePage,
 	usePageMentionTitles,
 	usePageSearch,
+	useWorkspaceDatabases,
 } from "@/entities/page/model/page.queries";
 import type {
+	DatabaseMentionTitle,
 	PageMentionTitle,
 	PageSearchResult,
+	WorkspaceDatabase,
 } from "@/entities/page/model/page.types";
 import { useDebounce } from "@/shared/hooks/use-debounce";
 import { cn } from "@/shared/lib/utils";
@@ -47,9 +52,19 @@ interface MentionQuery {
 
 type Suggestion =
 	| { kind: "user"; id: string; user: MentionCandidate }
-	| { kind: "page"; id: string; page: PageSearchResult };
+	| { kind: "page"; id: string; page: PageSearchResult }
+	| { kind: "database"; id: string; database: WorkspaceDatabase };
 
 const GROUP_LIMIT = 5;
+
+function foldForSearch(text: string): string {
+	return text
+		.normalize("NFD")
+		.replace(/\p{Diacritic}/gu, "")
+		.replace(/đ/g, "d")
+		.replace(/Đ/g, "D")
+		.toLowerCase();
+}
 
 interface PickedMention {
 	mention: MentionRef;
@@ -85,6 +100,9 @@ export function useBlockMentions({
 	const [pickedPages, setPickedPages] = useState<
 		Record<string, PageMentionTitle>
 	>({});
+	const [pickedDatabases, setPickedDatabases] = useState<
+		Record<string, DatabaseMentionTitle>
+	>({});
 	const listboxId = useId();
 
 	const { data: page } = usePage(pageId, enabled);
@@ -95,11 +113,23 @@ export function useBlockMentions({
 		enabled,
 	);
 	const pageTitles = enabled ? { ...pickedPages, ...storedTitles } : undefined;
+	const { data: storedDatabaseNames } = useDatabaseMentionTitles(
+		workspaceId,
+		findDatabaseMentionIds(storedText),
+		enabled,
+	);
+	const databaseNames = enabled
+		? { ...pickedDatabases, ...storedDatabaseNames }
+		: undefined;
 
 	const userDisplay = tokensToDisplay(storedText);
-	const pageDisplay = pageMentionsToDisplay(userDisplay.text, pageTitles ?? {});
+	const pageDisplay = pageMentionsToDisplay(
+		userDisplay.text,
+		pageTitles ?? {},
+		databaseNames ?? {},
+	);
 	const known = withPicked(
-		storedMentionsInOrder(storedText, pageTitles ?? {}),
+		storedMentionsInOrder(storedText, pageTitles ?? {}, databaseNames ?? {}),
 		unsavedPicks,
 	);
 
@@ -111,6 +141,8 @@ export function useBlockMentions({
 	const open = enabled && query !== null;
 	const { data: candidates = [] } = useMentionCandidates(pageId, search, open);
 	const { data: pages = [] } = usePageSearch(workspaceId, search, open);
+	const { data: databases = [] } = useWorkspaceDatabases(workspaceId, open);
+	const foldedSearch = foldForSearch(search);
 
 	const suggestions: Suggestion[] = query
 		? [
@@ -124,6 +156,16 @@ export function useBlockMentions({
 						kind: "page" as const,
 						id: result.pageId,
 						page: result,
+					})),
+				...databases
+					.filter((database) =>
+						foldForSearch(database.name).includes(foldedSearch),
+					)
+					.slice(0, GROUP_LIMIT)
+					.map((database) => ({
+						kind: "database" as const,
+						id: database.id,
+						database,
 					})),
 			]
 		: [];
@@ -175,11 +217,17 @@ export function useBlockMentions({
 		const mention: MentionRef =
 			suggestion.kind === "user"
 				? { id: suggestion.id, name: suggestion.user.username }
-				: {
-						id: suggestion.id,
-						name: suggestion.page.title || "Untitled",
-						kind: "page",
-					};
+				: suggestion.kind === "page"
+					? {
+							id: suggestion.id,
+							name: suggestion.page.title || "Untitled",
+							kind: "page",
+						}
+					: {
+							id: suggestion.id,
+							name: suggestion.database.name || "Untitled",
+							kind: "database",
+						};
 		const inserted = `@${mention.name} `;
 		const next = value.slice(0, query.start) + inserted + value.slice(query.end);
 		const caret = query.start + inserted.length;
@@ -192,6 +240,16 @@ export function useBlockMentions({
 					pageId: suggestion.id,
 					title: suggestion.page.title,
 					icon: suggestion.page.icon,
+				},
+			}));
+		}
+		if (suggestion.kind === "database") {
+			setPickedDatabases((current) => ({
+				...current,
+				[suggestion.id]: {
+					databaseId: suggestion.id,
+					name: suggestion.database.name,
+					pageId: suggestion.database.pageId,
 				},
 			}));
 		}
@@ -269,6 +327,15 @@ export function useBlockMentions({
 						{suggestion.user.email}
 					</span>
 				</>
+			) : suggestion.kind === "database" ? (
+				<>
+					<span className='flex size-5 shrink-0 items-center justify-center text-muted-foreground'>
+						<Database className='size-4' />
+					</span>
+					<span className='min-w-0 flex-1 truncate'>
+						{suggestion.database.name || "Untitled"}
+					</span>
+				</>
 			) : (
 				<>
 					<span className='flex size-5 shrink-0 items-center justify-center text-muted-foreground'>
@@ -283,6 +350,9 @@ export function useBlockMentions({
 	);
 
 	const firstPageIndex = suggestions.findIndex((item) => item.kind === "page");
+	const firstDatabaseIndex = suggestions.findIndex(
+		(item) => item.kind === "database",
+	);
 
 	return {
 		toStored,
@@ -305,7 +375,7 @@ export function useBlockMentions({
 				<ul
 					id={listboxId}
 					role='listbox'
-					aria-label='Mention a person or page'
+					aria-label='Mention a person, page or database'
 					className='absolute left-0 top-full z-50 mt-1 max-h-72 w-72 overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md'
 				>
 					{suggestions.map((suggestion, index) => [
@@ -325,6 +395,15 @@ export function useBlockMentions({
 								className='px-2 pb-1 pt-1.5 text-xs font-medium text-muted-foreground'
 							>
 								Pages
+							</li>
+						) : null,
+						index === firstDatabaseIndex ? (
+							<li
+								key='databases'
+								role='presentation'
+								className='px-2 pb-1 pt-1.5 text-xs font-medium text-muted-foreground'
+							>
+								Databases
 							</li>
 						) : null,
 						renderOption(suggestion, index),

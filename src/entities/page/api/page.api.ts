@@ -4,6 +4,7 @@ import { ApiResponse } from "@/shared/api";
 
 import type {
 	CreatePageInput,
+	DatabaseMentionTitles,
 	ImportMarkdownPageResult,
 	MovePageInput,
 	Page,
@@ -86,6 +87,19 @@ export const pageApi = {
 			{
 				signal,
 			},
+		);
+
+		return response.data.data;
+	},
+
+	databaseMentionTitles: async (
+		workspaceId: string,
+		databaseIds: string[],
+		signal?: AbortSignal,
+	): Promise<DatabaseMentionTitles> => {
+		const response = await instance.get<ApiResponse<DatabaseMentionTitles>>(
+			`${PAGE_API}/workspace/${workspaceId}/database-mention-titles`,
+			{ params: { ids: databaseIds.join(",") }, signal },
 		);
 
 		return response.data.data;

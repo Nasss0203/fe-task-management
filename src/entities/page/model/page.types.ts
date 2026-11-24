@@ -85,6 +85,14 @@ export interface PageMentionTitle {
 
 export type PageMentionTitles = Record<string, PageMentionTitle | null>;
 
+export interface DatabaseMentionTitle {
+	databaseId: string;
+	name: string;
+	pageId: string;
+}
+
+export type DatabaseMentionTitles = Record<string, DatabaseMentionTitle | null>;
+
 export interface PageSearchResult {
 	pageId: string;
 	title: string;
