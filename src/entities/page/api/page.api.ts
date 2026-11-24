@@ -13,6 +13,7 @@ import type {
 	PageMentionTitles,
 	PageSearchFilters,
 	PageSearchResult,
+	RecentPageVisit,
 	UpdatePageInput,
 	WorkspaceDatabase,
 } from "../model/page.types";
@@ -172,6 +173,28 @@ export const pageApi = {
 			{
 				params: {
 					workspaceId,
+				},
+				signal,
+			},
+		);
+
+		return response.data.data;
+	},
+
+	recordVisit: async (pageId: string): Promise<void> => {
+		await instance.post(`${PAGE_API}/${pageId}/visit`);
+	},
+
+	getRecentVisits: async (
+		workspaceId: string,
+		signal?: AbortSignal,
+	): Promise<RecentPageVisit[]> => {
+		const response = await instance.get<ApiResponse<RecentPageVisit[]>>(
+			`${PAGE_API}/visits/recent`,
+			{
+				params: {
+					workspaceId,
+					limit: 8,
 				},
 				signal,
 			},

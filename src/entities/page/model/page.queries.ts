@@ -1,4 +1,10 @@
-import { keepPreviousData, type Query, useQuery } from "@tanstack/react-query";
+import {
+	keepPreviousData,
+	type Query,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
+import { useEffect } from "react";
 
 import { pageApi } from "../api/page.api";
 import type { PageSearchFilters } from "./page.types";
@@ -20,6 +26,9 @@ export const pageKeys = {
 
 	favorites: (workspaceId: string) =>
 		["pages", "favorites", workspaceId] as const,
+
+	recentVisits: (workspaceId: string) =>
+		["pages", "recent-visits", workspaceId] as const,
 
 	detail: (pageId: string) => ["pages", "detail", pageId] as const,
 
@@ -133,6 +142,33 @@ export function usePageFavorites(workspaceId?: string) {
 
 		enabled: Boolean(workspaceId),
 	});
+}
+
+export function useRecentPageVisits(workspaceId?: string) {
+	return useQuery({
+		queryKey: pageKeys.recentVisits(workspaceId ?? ""),
+
+		queryFn: ({ signal }) => pageApi.getRecentVisits(workspaceId!, signal),
+
+		enabled: Boolean(workspaceId),
+	});
+}
+
+export function useRecordPageVisit(pageId?: string, workspaceId?: string) {
+	const queryClient = useQueryClient();
+
+	useEffect(() => {
+		if (!pageId || !workspaceId) return;
+
+		pageApi
+			.recordVisit(pageId)
+			.then(() =>
+				queryClient.invalidateQueries({
+					queryKey: pageKeys.recentVisits(workspaceId),
+				}),
+			)
+			.catch(() => undefined);
+	}, [pageId, workspaceId, queryClient]);
 }
 
 export function usePage(pageId?: string, enabled = true) {

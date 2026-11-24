@@ -7,7 +7,10 @@ import { useMemo, useState } from "react";
 import { buildPageBlockTree } from "@/entities/page-block/lib/build-page-block-tree";
 import { usePageBlocks } from "@/entities/page-block/model/page-block.queries";
 import { useMyPageEditRequests } from "@/entities/page-edit-request/model/page-edit-request.queries";
-import { usePage } from "@/entities/page/model/page.queries";
+import {
+	usePage,
+	useRecordPageVisit,
+} from "@/entities/page/model/page.queries";
 import {
 	PageContent,
 	PageCover,
@@ -31,6 +34,8 @@ export default function PageDetail() {
 	const [requestEditOpen, setRequestEditOpen] = useState(false);
 
 	const { data: page, isLoading, isError, error } = usePage(params.pageId);
+
+	useRecordPageVisit(page?.id, page?.workspace_id);
 
 	const { data: blocks = [], isLoading: isBlocksLoading } = usePageBlocks(
 		params.pageId,

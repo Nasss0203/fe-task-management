@@ -121,3 +121,7 @@ export interface ImportMarkdownPageResult {
 	blockCount: number;
 	warnings: { line: number; message: string }[];
 }
+
+export type RecentPageVisit = Page & {
+	visitedAt: string;
+};

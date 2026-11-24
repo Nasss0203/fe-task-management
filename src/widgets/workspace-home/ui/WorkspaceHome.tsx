@@ -10,6 +10,7 @@ import { FavoritePagesSection } from "./FavoritePagesSection";
 import { HomeQuickActions } from "./HomeQuickActions";
 import { RecentActivitySection } from "./RecentActivitySection";
 import { RecentContentSection } from "./RecentContentSection";
+import { RecentlyVisitedSection } from "./RecentlyVisitedSection";
 import { SharedPagesSection } from "./SharedPagesSection";
 import { WorkspaceWelcome } from "./WorkspaceWelcome";
 
@@ -45,6 +46,8 @@ export function WorkspaceHome() {
 
 			{/* 2. Quick Actions */}
 			<HomeQuickActions workspaceId={activeWorkspaceId ?? undefined} />
+
+			<RecentlyVisitedSection workspaceId={activeWorkspaceId ?? undefined} />
 
 			{/* 3. Recently updated */}
 			<RecentContentSection workspaceId={activeWorkspaceId ?? undefined} />
