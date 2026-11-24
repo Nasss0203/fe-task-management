@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
-
-const MESSAGE = "You have unsaved changes. Leave this page?";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 /**
  * Warns before leaving while `enabled`: tab close/reload, and in-app link clicks
  * (App Router has no route-change event, so clicks on <a> are intercepted).
  */
 export function useUnsavedChangesGuard(enabled: boolean) {
+	const router = useRouter();
+	const [leaveTarget, setLeaveTarget] = useState<string | null>(null);
+
 	useEffect(() => {
 		if (!enabled) return;
 
@@ -27,10 +29,9 @@ export function useUnsavedChangesGuard(enabled: boolean) {
 			if (url.origin !== window.location.origin) return;
 			if (url.pathname === window.location.pathname) return;
 
-			if (!window.confirm(MESSAGE)) {
-				event.preventDefault();
-				event.stopPropagation();
-			}
+			event.preventDefault();
+			event.stopPropagation();
+			setLeaveTarget(url.pathname + url.search + url.hash);
 		};
 
 		window.addEventListener("beforeunload", handleBeforeUnload);
@@ -42,4 +43,13 @@ export function useUnsavedChangesGuard(enabled: boolean) {
 			document.removeEventListener("click", handleClick, true);
 		};
 	}, [enabled]);
+
+	return {
+		leaveTarget,
+		stay: () => setLeaveTarget(null),
+		leave: () => {
+			if (leaveTarget) router.push(leaveTarget);
+			setLeaveTarget(null);
+		},
+	};
 }

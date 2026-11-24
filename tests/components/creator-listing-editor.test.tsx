@@ -11,6 +11,9 @@ import type {
 } from "@/entities/template/model/template.types";
 import { CreatorListingEditorPage } from "@/widgets/creator-templates";
 
+const router = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
 const template: PageTemplate = {
 	id: "tpl-1",
 	source_page_id: null,
@@ -74,7 +77,10 @@ beforeEach(() => {
 	vi.spyOn(templateApi, "getVersionThumbnail").mockRejectedValue(new Error("none"));
 });
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+	vi.restoreAllMocks();
+	router.push.mockReset();
+});
 
 describe("CreatorListingEditorPage", () => {
 	it("saves a paid price through PATCH listing only", async () => {
@@ -433,5 +439,49 @@ describe("CreatorListingEditorPage", () => {
 
 		await user.click(within(editor).getByRole("button", { name: "Clear columns" }));
 		expect(status).toHaveAttribute("aria-pressed", "false");
+	});
+});
+
+describe("CreatorListingEditorPage leave guard", () => {
+	const backLink = () => screen.getByRole("link", { name: "Roadmap" });
+
+	it("asks in an app dialog before leaving with unsaved changes and leaves on confirm", async () => {
+		const user = userEvent.setup();
+		renderEditor();
+
+		await user.type(await screen.findByLabelText("Name"), " v2");
+		await user.click(backLink());
+
+		const dialog = await screen.findByRole("alertdialog");
+		expect(within(dialog).getByText("Leave without saving?")).toBeInTheDocument();
+		expect(router.push).not.toHaveBeenCalled();
+
+		await user.click(within(dialog).getByRole("button", { name: "Leave" }));
+
+		expect(router.push).toHaveBeenCalledWith("/creator/templates/tpl-1?tab=marketplace");
+		await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+	});
+
+	it("stays on the page with the typed values when the user chooses Stay", async () => {
+		const user = userEvent.setup();
+		renderEditor();
+
+		await user.type(await screen.findByLabelText("Name"), " v2");
+		await user.click(backLink());
+		await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Stay" }));
+
+		await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+		expect(router.push).not.toHaveBeenCalled();
+		expect(screen.getByLabelText("Name")).toHaveValue("Roadmap v2");
+	});
+
+	it("does not ask when nothing changed", async () => {
+		const user = userEvent.setup();
+		renderEditor();
+
+		await screen.findByLabelText("Name");
+		await user.click(backLink());
+
+		expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
 	});
 });

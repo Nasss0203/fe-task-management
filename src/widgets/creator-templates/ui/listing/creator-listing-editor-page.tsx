@@ -131,7 +131,7 @@ function ListingEditor({
 	const state = getListingState(template, listing);
 	const statePresentation = LISTING_STATE_PRESENTATION[state];
 
-	useUnsavedChangesGuard(formState.isDirty && !isSaving);
+	const leaveGuard = useUnsavedChangesGuard(formState.isDirty && !isSaving);
 
 	const onSubmit = form.handleSubmit(async (values) => {
 		const saved = formState.defaultValues ?? {};
@@ -364,6 +364,17 @@ function ListingEditor({
 				confirmLabel='Publish'
 				pending={publishListing.isPending}
 				onConfirm={() => runListingAction("publish")}
+			/>
+			<ConfirmActionDialog
+				open={leaveGuard.leaveTarget !== null}
+				onOpenChange={(open) => !open && leaveGuard.stay()}
+				title='Leave without saving?'
+				description='Your changes to this listing will be lost.'
+				cancelLabel='Stay'
+				confirmLabel='Leave'
+				destructive
+				pending={false}
+				onConfirm={async () => leaveGuard.leave()}
 			/>
 		</FormProvider>
 	);

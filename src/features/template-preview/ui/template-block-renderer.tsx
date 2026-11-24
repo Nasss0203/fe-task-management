@@ -4,6 +4,8 @@ import {
 	type TocHeading,
 } from "@/entities/page-block/lib/assign-toc-headings";
 import {
+	getCalloutIcon,
+	ListMarker,
 	ReadOnlyBookmarkBlock,
 	ReadOnlyCalloutBlock,
 	ReadOnlyEmbedBlock,
@@ -24,9 +26,12 @@ import type {
 	TemplateBlock,
 	TemplateDatabaseSnapshot,
 } from "@/entities/template";
+import { canInteract } from "@/shared/model/interaction-mode";
+import { NativeCheckbox } from "@/shared/ui/native-checkbox";
 import { Separator } from "@/shared/ui/separator";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import type { TemplatePreviewInteractions } from "../model/template-preview-interactions";
+import { EDITABLE_TEXT_TYPES, EditableTextBlock } from "./editable-text-block";
 import { TemplateDatabasePreview } from "./template-database-preview";
 
 export interface TemplateBlockNode extends TemplateBlock {
@@ -39,18 +44,75 @@ interface TemplateBlockRendererProps extends TemplatePreviewInteractions {
 	databases: TemplateDatabaseSnapshot[];
 }
 
-export function TemplateBlockRenderer({
-	block,
-	databases,
-	mode = "readonly",
-	onDatabaseValueChange,
-	onDatabaseViewChange,
-	onTodoCheckedChange,
-}: TemplateBlockRendererProps) {
+function blockText(block: TemplateBlockNode) {
+	const content = block.content ?? {};
+	return typeof content.text === "string" ? content.text : (block.title ?? "");
+}
+
+function editingPrefix(block: TemplateBlockNode, type: string) {
+	const content: Record<string, unknown> = { ...(block.content ?? {}), text: blockText(block) };
+	if (type === "TODO") {
+		return (
+			<NativeCheckbox
+				checked={content.checked === true}
+				readOnly
+				aria-hidden='true'
+				tabIndex={-1}
+				className='mt-1 shrink-0'
+			/>
+		);
+	}
+	if (type === "LIST" || type === "BULLETED_LIST" || type === "NUMBERED_LIST") {
+		return (
+			<ListMarker number={type === "NUMBERED_LIST" ? block.list_number : undefined} />
+		);
+	}
+	if (type === "CALLOUT") {
+		return (
+			<span aria-hidden='true' className='text-lg leading-6'>
+				{getCalloutIcon({ content, style_config: block.style_config })}
+			</span>
+		);
+	}
+	return undefined;
+}
+
+export function TemplateBlockRenderer(props: TemplateBlockRendererProps) {
+	const { block, mode = "readonly", onBlockTextChange } = props;
+	const type = block.type.toUpperCase();
+
+	if (!onBlockTextChange || !canInteract(mode) || !EDITABLE_TEXT_TYPES.has(type)) {
+		return <TemplateBlockLeaf {...props} />;
+	}
+
+	return (
+		<EditableTextBlock
+			blockId={block.id}
+			type={type}
+			level={block.style_config?.level}
+			text={blockText(block)}
+			prefix={editingPrefix(block, type)}
+			onTextChange={onBlockTextChange}
+			onInsertAfter={props.onInsertTextBlockAfter}
+			onDelete={props.onDeleteBlock}
+		>
+			<TemplateBlockLeaf {...props} />
+		</EditableTextBlock>
+	);
+}
+
+function TemplateBlockLeaf(props: TemplateBlockRendererProps) {
+	const {
+		block,
+		databases,
+		mode = "readonly",
+		onDatabaseValueChange,
+		onDatabaseViewChange,
+		onTodoCheckedChange,
+	} = props;
 	const type = block.type.toUpperCase();
 	const content = block.content ?? {};
-	const text =
-		typeof content.text === "string" ? content.text : (block.title ?? "");
+	const text = blockText(block);
 	// Legacy title-only snapshot blocks still use the same presentational leaves.
 	const visualBlock = {
 		content: { ...content, text },
@@ -101,6 +163,8 @@ export function TemplateBlockRenderer({
 					mode={mode}
 					onDatabaseValueChange={onDatabaseValueChange}
 					onDatabaseViewChange={onDatabaseViewChange}
+					onAddRow={props.onAddRow}
+					onDeleteRow={props.onDeleteRow}
 				/>
 			);
 		case "TOGGLE": {
@@ -127,14 +191,8 @@ export function TemplateBlockRenderer({
 							{block.children?.map((child) => (
 								<TemplateBlockRenderer
 									key={child.id}
+									{...props}
 									block={child}
-									databases={databases}
-									mode={mode}
-									onDatabaseValueChange={
-										onDatabaseValueChange
-									}
-									onDatabaseViewChange={onDatabaseViewChange}
-									onTodoCheckedChange={onTodoCheckedChange}
 								/>
 							))}
 						</div>
