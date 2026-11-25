@@ -4,6 +4,7 @@ import type {
 	CreateWorkspaceInput,
 	Workspace,
 	WorkspaceAccess,
+	WorkspaceOverview,
 	WorkspaceStarterDefinition,
 } from "../model/workspace.types";
 
@@ -44,6 +45,18 @@ export const workspaceApi = {
 			{
 				signal,
 			},
+		);
+
+		return response.data.data;
+	},
+
+	getOverview: async (
+		workspaceId: string,
+		signal?: AbortSignal,
+	): Promise<WorkspaceOverview> => {
+		const response = await instance.get<ApiResponse<WorkspaceOverview>>(
+			`${WORKSPACE_API}/${workspaceId}/overview`,
+			{ signal },
 		);
 
 		return response.data.data;

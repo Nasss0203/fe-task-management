@@ -9,6 +9,16 @@ export type EmbedProvider =
 	| "LOOM"
 	| "SPOTIFY";
 
+export const EMBED_PROVIDER_LABELS: Record<EmbedProvider, string> = {
+	FIGMA: "Figma",
+	GOOGLE_MAPS: "Google Maps",
+	GITHUB_GIST: "GitHub",
+	X: "X",
+	VIMEO: "Vimeo",
+	LOOM: "Loom",
+	SPOTIFY: "Spotify",
+};
+
 export interface ResolvedEmbed {
 	provider: EmbedProvider;
 	height: number;

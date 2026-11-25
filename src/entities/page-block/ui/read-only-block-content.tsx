@@ -4,14 +4,19 @@ import {
 	parseInlineMarks,
 } from "@/entities/page-block/lib/parse-inline-marks";
 import { type EmbedLayout, getEmbedLayout } from "@/entities/page-block/lib/embed-layout";
-import { resolveEmbed, type ResolvedEmbed } from "@/entities/page-block/lib/resolve-embed";
+import {
+	EMBED_PROVIDER_LABELS,
+	resolveEmbed,
+	type ResolvedEmbed,
+} from "@/entities/page-block/lib/resolve-embed";
 import type { PageMentionTitles } from "@/entities/page/model/page.types";
 import { canInteract, InteractionMode } from "@/shared/model/interaction-mode";
 import { MermaidDiagram } from "@/shared/ui/mermaid-diagram";
 import { NativeCheckbox } from "@/shared/ui/native-checkbox";
-import { BookmarkIcon, ImageIcon, VideoIcon } from "lucide-react";
+import { BookmarkIcon, ExternalLinkIcon, ImageIcon, VideoIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 
+import { ImageWithFallback } from "./image-with-fallback";
 import { DatabaseMentionChip, PageMentionChip } from "./page-mention-chip";
 import { AttachedFileCard, AttachedVideo } from "./read-only-attachment-media";
 
@@ -479,14 +484,11 @@ export function ReadOnlyBookmarkBlock({ block }: BlockContentProps) {
 				</p>
 			</div>
 			{imageUrl && (
-				<div className='w-40 shrink-0 border-l'>
-					{/* eslint-disable-next-line @next/next/no-img-element */}
-					<img
-						src={imageUrl}
-						alt=''
-						className='h-full min-h-28 w-full object-cover'
-					/>
-				</div>
+				<ImageWithFallback
+					src={imageUrl}
+					wrapperClassName='w-40 shrink-0 border-l'
+					className='h-full min-h-28 w-full object-cover'
+				/>
 			)}
 		</a>
 	);
@@ -656,11 +658,13 @@ export function ReadOnlyCalloutBlock({ block }: BlockContentProps) {
 export function EmbedFrame({
 	embed,
 	title,
+	url,
 	layout = getEmbedLayout(null, embed.height),
 	children,
 }: {
 	embed: ResolvedEmbed;
 	title: string;
+	url?: string;
 	layout?: EmbedLayout;
 	children?: ReactNode;
 }) {
@@ -695,6 +699,17 @@ export function EmbedFrame({
 				/>
 			</div>
 			{children}
+			{url && (
+				<a
+					href={url}
+					target='_blank'
+					rel='noopener noreferrer'
+					className='mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:underline'
+				>
+					<ExternalLinkIcon className='size-3' />
+					Open in {EMBED_PROVIDER_LABELS[embed.provider]}
+				</a>
+			)}
 		</div>
 	);
 }
@@ -721,6 +736,7 @@ export function ReadOnlyEmbedBlock({ block }: BlockContentProps) {
 		<EmbedFrame
 			embed={embed}
 			title={caption || getHostname(url)}
+			url={url}
 			layout={getEmbedLayout(block.style_config, embed.height)}
 		>
 			{caption && (

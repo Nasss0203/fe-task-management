@@ -11,6 +11,9 @@ export const workspaceKeys = {
 
 	access: (workspaceId: string) =>
 		["workspaces", workspaceId, "access"] as const,
+
+	overview: (workspaceId: string) =>
+		["workspaces", workspaceId, "overview"] as const,
 };
 
 export function useWorkspaces() {
@@ -33,6 +36,14 @@ export function useWorkspace(workspaceId: string) {
 	return useQuery({
 		queryKey: workspaceKeys.detail(workspaceId),
 		queryFn: ({ signal }) => workspaceApi.getById(workspaceId, signal),
+		enabled: Boolean(workspaceId),
+	});
+}
+
+export function useWorkspaceOverview(workspaceId?: string) {
+	return useQuery({
+		queryKey: workspaceKeys.overview(workspaceId ?? ""),
+		queryFn: ({ signal }) => workspaceApi.getOverview(workspaceId!, signal),
 		enabled: Boolean(workspaceId),
 	});
 }

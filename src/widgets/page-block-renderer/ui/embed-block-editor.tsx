@@ -270,7 +270,7 @@ export function EmbedBlockEditor({ block, shareToken }: EmbedBlockEditorProps) {
 
 	return (
 		<div className='group/embed w-full'>
-			<EmbedFrame embed={embed} title={caption || url} layout={layout}>
+			<EmbedFrame embed={embed} title={caption || url} url={url} layout={layout}>
 				<div className='absolute right-2 top-2 flex gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover/embed:opacity-100 has-[[data-state=open]]:opacity-100'>
 					<Popover>
 						<PopoverTrigger asChild>

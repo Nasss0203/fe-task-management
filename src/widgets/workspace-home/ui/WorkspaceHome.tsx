@@ -12,6 +12,7 @@ import { RecentActivitySection } from "./RecentActivitySection";
 import { RecentContentSection } from "./RecentContentSection";
 import { RecentlyVisitedSection } from "./RecentlyVisitedSection";
 import { SharedPagesSection } from "./SharedPagesSection";
+import { WorkspaceOverviewSection } from "./WorkspaceOverviewSection";
 import { WorkspaceWelcome } from "./WorkspaceWelcome";
 
 export function WorkspaceHome() {
@@ -43,6 +44,8 @@ export function WorkspaceHome() {
 				userName={userName}
 				isLoading={isLoading}
 			/>
+
+			<WorkspaceOverviewSection workspaceId={activeWorkspaceId ?? undefined} />
 
 			{/* 2. Quick Actions */}
 			<HomeQuickActions workspaceId={activeWorkspaceId ?? undefined} />
