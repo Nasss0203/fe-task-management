@@ -27,6 +27,7 @@ import { FormFieldBlockEditor } from "@/widgets/page-block-renderer/ui/form-fiel
 import { SectionBlockEditor } from "@/widgets/page-block-renderer/ui/section-block-editor";
 import { ToggleBlockEditor } from "@/widgets/page-block-renderer/ui/toggle-block-editor";
 import { VideoBlockEditor } from "@/widgets/page-block-renderer/ui/video-block-editor";
+import { AudioBlockEditor } from "@/widgets/page-block-renderer/ui/audio-block-editor";
 
 interface PageBlockRendererProps {
 	block: PageBlockNode;
@@ -76,6 +77,8 @@ export function PageBlockRenderer({ block, shareToken }: PageBlockRendererProps)
 			return <FileBlockEditor block={block} shareToken={shareToken} />;
 		case PageBlockType.VIDEO:
 			return <VideoBlockEditor block={block} shareToken={shareToken} />;
+		case PageBlockType.AUDIO:
+			return <AudioBlockEditor block={block} shareToken={shareToken} />;
 		case PageBlockType.BOOKMARK:
 			return <BookmarkBlockEditor block={block} shareToken={shareToken} />;
 		case PageBlockType.DATABASE_VIEW: {

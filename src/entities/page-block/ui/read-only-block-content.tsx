@@ -3,6 +3,7 @@ import {
 	type InlineNode,
 	parseInlineMarks,
 } from "@/entities/page-block/lib/parse-inline-marks";
+import { isHttpAudioUrl } from "@/entities/page-block/lib/audio-url";
 import { type EmbedLayout, getEmbedLayout } from "@/entities/page-block/lib/embed-layout";
 import {
 	EMBED_PROVIDER_LABELS,
@@ -13,12 +14,12 @@ import type { PageMentionTitles } from "@/entities/page/model/page.types";
 import { canInteract, InteractionMode } from "@/shared/model/interaction-mode";
 import { MermaidDiagram } from "@/shared/ui/mermaid-diagram";
 import { NativeCheckbox } from "@/shared/ui/native-checkbox";
-import { BookmarkIcon, ExternalLinkIcon, ImageIcon, VideoIcon } from "lucide-react";
+import { BookmarkIcon, ExternalLinkIcon, ImageIcon, MusicIcon, VideoIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 
 import { ImageWithFallback } from "./image-with-fallback";
 import { DatabaseMentionChip, PageMentionChip } from "./page-mention-chip";
-import { AttachedFileCard, AttachedVideo } from "./read-only-attachment-media";
+import { AttachedAudio, AttachedFileCard, AttachedVideo } from "./read-only-attachment-media";
 
 interface BlockContentProps {
 	block: { content: unknown; style_config: Record<string, unknown> | null };
@@ -384,6 +385,43 @@ export function ReadOnlyFileBlock({ block }: BlockContentProps) {
 				fileName.toLowerCase().endsWith(".pdf")
 			}
 		/>
+	);
+}
+
+export function ReadOnlyAudioBlock({ block }: BlockContentProps) {
+	const content = getContent(block);
+	const url = getString(content, "url");
+	const fileName = getString(content, "fileName");
+	const attachmentId = getString(content, "attachmentId");
+	const caption = getString(content, "caption");
+	const placeholder = (label: string, empty?: boolean) => (
+		<div
+			className='flex min-h-14 items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground'
+			data-empty-placeholder={empty ? "" : undefined}
+		>
+			<MusicIcon className='size-4' />
+			{label}
+		</div>
+	);
+
+	return (
+		<figure className='w-full'>
+			{attachmentId ? (
+				<AttachedAudio
+					attachmentId={attachmentId}
+					fallback={placeholder(fileName || "Attached audio")}
+				/>
+			) : url && isHttpAudioUrl(url) ? (
+				<audio src={url} controls preload='metadata' className='w-full' />
+			) : (
+				placeholder("No audio", true)
+			)}
+			{caption && (
+				<figcaption className='mt-1 text-center text-xs text-muted-foreground'>
+					{caption}
+				</figcaption>
+			)}
+		</figure>
 	);
 }
 

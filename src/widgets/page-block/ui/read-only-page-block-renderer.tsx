@@ -17,6 +17,7 @@ import {
 	ReadOnlySimpleTableBlock,
 	ReadOnlyImageBlock,
 	ReadOnlyFileBlock,
+	ReadOnlyAudioBlock,
 	ReadOnlyVideoBlock,
 	ReadOnlyBookmarkBlock,
 	ReadOnlyCalloutBlock,
@@ -341,6 +342,8 @@ export function ReadOnlyPageBlockRenderer({
 			return <ReadOnlyFileBlock block={block} />;
 		case PageBlockType.VIDEO:
 			return <ReadOnlyVideoBlock block={block} />;
+		case PageBlockType.AUDIO:
+			return <ReadOnlyAudioBlock block={block} />;
 		case PageBlockType.BOOKMARK:
 			return <ReadOnlyBookmarkBlock block={block} />;
 		case PageBlockType.DATABASE_VIEW: {

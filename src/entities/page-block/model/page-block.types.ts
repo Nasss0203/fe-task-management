@@ -11,6 +11,7 @@ export enum PageBlockType {
 	TABLE_OF_CONTENTS = "TABLE_OF_CONTENTS",
 	IMAGE = "IMAGE",
 	VIDEO = "VIDEO",
+	AUDIO = "AUDIO",
 	FILE = "FILE",
 	BOOKMARK = "BOOKMARK",
 	EMBED = "EMBED",

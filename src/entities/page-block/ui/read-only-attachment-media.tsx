@@ -33,6 +33,24 @@ export function AttachedVideo({ attachmentId, fallback }: AttachedVideoProps) {
 	);
 }
 
+export function AttachedAudio({ attachmentId, fallback }: AttachedVideoProps) {
+	const { data, refetch } = useAttachmentDownloadUrl(attachmentId);
+
+	if (!data) {
+		return fallback;
+	}
+
+	return (
+		<audio
+			src={data.downloadUrl}
+			controls
+			preload='metadata'
+			onError={() => void refetch()}
+			className='w-full'
+		/>
+	);
+}
+
 interface AttachedFileCardProps {
 	attachmentId: string;
 	fileName: string;

@@ -181,6 +181,9 @@ function renderBlock(block: PageBlockNode, options: PageMarkdownOptions): string
 		case PageBlockType.VIDEO:
 			return media(block, "Video", options);
 
+		case PageBlockType.AUDIO:
+			return media(block, "Âm thanh", options);
+
 		case PageBlockType.FILE:
 			return media(block, "File", options);
 

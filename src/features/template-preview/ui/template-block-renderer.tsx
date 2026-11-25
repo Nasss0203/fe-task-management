@@ -20,6 +20,7 @@ import {
 	ReadOnlySimpleTableBlock,
 	ReadOnlyTextBlock,
 	ReadOnlyTodoBlock,
+	ReadOnlyAudioBlock,
 	ReadOnlyVideoBlock,
 } from "@/entities/page-block/ui/read-only-block-content";
 import type {
@@ -151,6 +152,8 @@ function TemplateBlockLeaf(props: TemplateBlockRendererProps) {
 			return <ReadOnlyFileBlock block={visualBlock} />;
 		case "VIDEO":
 			return <ReadOnlyVideoBlock block={visualBlock} />;
+		case "AUDIO":
+			return <ReadOnlyAudioBlock block={visualBlock} />;
 		case "BOOKMARK":
 			return <ReadOnlyBookmarkBlock block={visualBlock} />;
 		case "DIVIDER":
