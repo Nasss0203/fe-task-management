@@ -83,19 +83,27 @@ export function pageMentionsToDisplay(
 
 export type MentionPart =
 	| { type: "text"; text: string }
-	| { type: "mention"; name: string; userId: string };
+	| { type: "mention"; name: string; userId: string }
+	| { type: "page"; pageId: string }
+	| { type: "database"; databaseId: string };
+
+function tokenPart(name: string, kind: string, id: string): MentionPart {
+	if (kind === "page") return { type: "page", pageId: id.toLowerCase() };
+	if (kind === "database") return { type: "database", databaseId: id.toLowerCase() };
+	return { type: "mention", name, userId: id };
+}
 
 /** Tách nội dung thành chữ thường và mention để hiển thị. */
 export function splitMentions(body: string): MentionPart[] {
 	const parts: MentionPart[] = [];
 	let last = 0;
 
-	for (const match of body.matchAll(MENTION_TOKEN)) {
+	for (const match of body.matchAll(ANY_MENTION_TOKEN)) {
 		const index = match.index ?? 0;
 
 		if (index > last) parts.push({ type: "text", text: body.slice(last, index) });
 
-		parts.push({ type: "mention", name: match[1], userId: match[2] });
+		parts.push(tokenPart(match[1], match[2], match[3]));
 		last = index + match[0].length;
 	}
 

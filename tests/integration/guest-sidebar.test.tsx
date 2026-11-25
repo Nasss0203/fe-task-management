@@ -241,6 +241,8 @@ describe("workspace membership sidebar", () => {
 		const user = userEvent.setup();
 		renderSidebar();
 		expect(await screen.findByText("Shared with me")).toBeInTheDocument();
+		expect(screen.queryByText("Shared child")).not.toBeInTheDocument();
+		await user.click(screen.getByRole("button", { name: "Expand page" }));
 		await user.click(screen.getByRole("button", { name: "Shared child" }));
 		expect(mocks.push).toHaveBeenCalledWith("/page/shared-child");
 		await user.click(screen.getByRole("button", { name: "Collapse page" }));

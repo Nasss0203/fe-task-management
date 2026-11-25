@@ -1,18 +1,10 @@
 "use client";
 
 import { ArrowUp } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import {
-	displayToTokens,
-	findMentionQuery,
-	type MentionRef,
-	splitDisplayMentions,
-	tokensToDisplay,
-} from "@/entities/comment/lib/mention-text";
-import { useMentionCandidates } from "@/entities/comment/model/comment.queries";
-import type { MentionCandidate } from "@/entities/comment/model/comment.types";
-import { useDebounce } from "@/shared/hooks/use-debounce";
+import { tokensToDisplay } from "@/entities/comment/lib/mention-text";
+import { useBlockMentions } from "@/features/mention-picker";
 import { cn } from "@/shared/lib/utils";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 
@@ -31,7 +23,20 @@ interface CommentComposerProps {
 	onCancel?: () => void;
 }
 
-export function CommentComposer({
+export function CommentComposer(props: CommentComposerProps) {
+	const [round, setRound] = useState(0);
+
+	return (
+		<CommentComposerField
+			key={round}
+			{...props}
+			autoFocus={props.autoFocus || round > 0}
+			onSubmitted={() => setRound((current) => current + 1)}
+		/>
+	);
+}
+
+function CommentComposerField({
 	placeholder,
 	initialValue = "",
 	submitLabel,
@@ -42,29 +47,19 @@ export function CommentComposer({
 	className,
 	onSubmit,
 	onCancel,
-}: CommentComposerProps) {
-	const [initial] = useState(() => tokensToDisplay(initialValue));
-	const [value, setValue] = useState(initial.text);
-	const [mentions, setMentions] = useState<MentionRef[]>(initial.mentions);
-	const [mentionQuery, setMentionQuery] = useState<{
-		start: number;
-		search: string;
-	} | null>(null);
-	const [activeIndex, setActiveIndex] = useState(0);
+	onSubmitted,
+}: CommentComposerProps & { onSubmitted: () => void }) {
+	const [value, setValue] = useState(() => tokensToDisplay(initialValue).text);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
-	const listboxId = useId();
-	const overlayRef = useRef<HTMLDivElement>(null);
-
-	const search = useDebounce(mentionQuery?.search ?? "", 200);
-	const { data: candidates = [] } = useMentionCandidates(
-		mentionPageId ?? "",
-		search,
-		Boolean(mentionPageId && mentionQuery),
-	);
-	const suggestions = mentionQuery ? candidates : [];
+	const mentions = useBlockMentions({
+		pageId: mentionPageId ?? "",
+		enabled: Boolean(mentionPageId),
+		storedText: initialValue,
+		value,
+		setValue,
+	});
 
 	const body = value.trim();
-	const hasMentions = mentions.length > 0;
 
 	// Tự cao lên theo số dòng
 	useEffect(() => {
@@ -76,44 +71,11 @@ export function CommentComposer({
 		textarea.style.height = `${textarea.scrollHeight}px`;
 	}, [value]);
 
-	const updateMentionQuery = (text: string, caret: number) => {
-		setMentionQuery(mentionPageId ? findMentionQuery(text, caret) : null);
-		setActiveIndex(0);
-	};
-
-	const pickMention = (user: MentionCandidate) => {
-		const textarea = textareaRef.current;
-
-		if (!mentionQuery || !textarea) return;
-
-		const caret = textarea.selectionStart;
-		const inserted = `@${user.username} `;
-		const next =
-			value.slice(0, mentionQuery.start) + inserted + value.slice(caret);
-
-		setValue(next);
-		setMentions((current) => [
-			...current,
-			{ id: user.id, name: user.username },
-		]);
-		setMentionQuery(null);
-
-		const nextCaret = mentionQuery.start + inserted.length;
-
-		requestAnimationFrame(() => {
-			textarea.focus();
-			textarea.setSelectionRange(nextCaret, nextCaret);
-		});
-	};
-
 	const submit = async () => {
 		if (!body || pending) return;
 
-		await onSubmit(displayToTokens(body, mentions));
-
-		setValue("");
-		setMentions([]);
-		setMentionQuery(null);
+		await onSubmit(mentions.toStored(body));
+		onSubmitted();
 	};
 
 	return (
@@ -133,35 +95,17 @@ export function CommentComposer({
 
 			<div className='relative flex min-w-0 flex-1 items-end gap-2'>
 				<div className='relative min-w-0 flex-1'>
-					{/*
-					 * Textarea không tô màu từng đoạn được: lớp phủ phía dưới vẽ lại chữ (cùng font, khoảng cách)
-					 * với `@Tên` đã chọn được tô màu; chữ của textarea trong suốt, chỉ còn con trỏ.
-					 * Mention không đổi đậm / padding để chữ hai lớp luôn trùng nhau.
-					 */}
-					{hasMentions && (
-						<div
-							ref={overlayRef}
-							aria-hidden='true'
-							className='pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words py-0.5 text-[13.5px] leading-6 text-foreground'
-						>
-							{splitDisplayMentions(value, mentions).map((part, index) =>
-								part.mention ? (
-									<span key={index} className='rounded-sm bg-accent-soft text-ring'>
-										{part.text}
-									</span>
-								) : (
-									part.text
-								),
-							)}
-							{/* Dòng cuối trống vẫn có chiều cao như trong textarea */}
-							{"​"}
-						</div>
+					{mentions.highlight(
+						"py-0.5 text-[13.5px] leading-6 text-foreground",
+						true,
 					)}
 					<textarea
 						ref={textareaRef}
 						onScroll={(event) => {
-							if (overlayRef.current) {
-								overlayRef.current.scrollTop = event.currentTarget.scrollTop;
+							const overlay = event.currentTarget.previousElementSibling;
+
+							if (overlay instanceof HTMLElement) {
+								overlay.scrollTop = event.currentTarget.scrollTop;
 							}
 						}}
 						value={value}
@@ -169,42 +113,14 @@ export function CommentComposer({
 						autoFocus={autoFocus}
 						placeholder={placeholder}
 						aria-label={placeholder}
-						// Có gợi ý mention thì ô nhập là combobox điều khiển danh sách bên dưới
-						role={mentionPageId ? "combobox" : undefined}
-						aria-expanded={mentionPageId ? suggestions.length > 0 : undefined}
-						aria-controls={mentionPageId ? listboxId : undefined}
-						aria-autocomplete={mentionPageId ? "list" : undefined}
+						{...mentions.comboboxProps}
 						onChange={(event) => {
 							setValue(event.target.value);
-							updateMentionQuery(
-								event.target.value,
-								event.target.selectionStart,
-							);
+							mentions.track(event.target);
 						}}
+						onBlur={mentions.close}
 						onKeyDown={(event) => {
-							if (suggestions.length > 0) {
-								if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-									event.preventDefault();
-									const step = event.key === "ArrowDown" ? 1 : -1;
-									setActiveIndex(
-										(index) =>
-											(index + step + suggestions.length) % suggestions.length,
-									);
-									return;
-								}
-
-								if (event.key === "Enter" || event.key === "Tab") {
-									event.preventDefault();
-									pickMention(suggestions[activeIndex] ?? suggestions[0]);
-									return;
-								}
-
-								if (event.key === "Escape") {
-									event.preventDefault();
-									setMentionQuery(null);
-									return;
-								}
-							}
+							if (mentions.handleKeyDown(event)) return;
 
 							// Enter gửi, Shift+Enter xuống dòng; bỏ qua Enter chốt chữ của bộ gõ tiếng Việt
 							if (
@@ -223,48 +139,12 @@ export function CommentComposer({
 						}}
 						className={cn(
 							"relative block max-h-48 min-h-7 w-full resize-none overflow-y-auto break-words bg-transparent py-0.5 text-[13.5px] leading-6 outline-none placeholder:text-faint",
-							hasMentions && "text-transparent caret-foreground",
+							mentions.fieldClassName,
 						)}
 					/>
 				</div>
 
-				{suggestions.length > 0 && (
-					<ul
-						id={listboxId}
-						role='listbox'
-						aria-label='Mention someone'
-						className='absolute left-0 top-full z-50 mt-1 max-h-56 w-64 overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md'
-					>
-						{suggestions.map((user, index) => (
-							<li
-								key={user.id}
-								role='option'
-								aria-selected={index === activeIndex}
-								// mousedown để chọn trước khi textarea mất focus
-								onMouseDown={(event) => {
-									event.preventDefault();
-									pickMention(user);
-								}}
-								onMouseEnter={() => setActiveIndex(index)}
-								className={cn(
-									"flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm",
-									index === activeIndex && "bg-accent text-accent-foreground",
-								)}
-							>
-								<Avatar className='size-5 shrink-0'>
-									<AvatarFallback className='bg-ring text-[9px] font-semibold text-white'>
-										{user.username.charAt(0).toUpperCase()}
-									</AvatarFallback>
-								</Avatar>
-								{/* Tên ưu tiên hiện đủ, email co lại trước */}
-								<span className='max-w-[65%] shrink-0 truncate'>{user.username}</span>
-								<span className='min-w-0 flex-1 truncate text-right text-xs text-muted-foreground'>
-									{user.email}
-								</span>
-							</li>
-						))}
-					</ul>
-				)}
+				{mentions.menu}
 
 				{onCancel && (
 					<button

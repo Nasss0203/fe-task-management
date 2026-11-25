@@ -13,7 +13,7 @@ import {
 import { PageBlockType } from "@/entities/page-block/model/page-block.types";
 
 import { usePageBlockEditor } from "@/widgets/page-block-editor/ui/page-block-editor-context";
-import { useBlockMentions } from "@/widgets/page-block-renderer/model/use-block-mentions";
+import { useBlockMentions } from "@/features/mention-picker";
 import { useInlineMarks } from "@/widgets/page-block-renderer/model/use-inline-marks";
 import { tokensToDisplay } from "@/entities/comment/lib/mention-text";
 

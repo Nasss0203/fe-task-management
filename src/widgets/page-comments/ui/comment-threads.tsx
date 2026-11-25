@@ -16,6 +16,19 @@ import type {
 	Comment,
 	CommentTarget,
 } from "@/entities/comment/model/comment.types";
+import {
+	findDatabaseMentionIds,
+	findPageMentionIds,
+} from "@/entities/comment/lib/mention-text";
+import {
+	useDatabaseMentionTitles,
+	usePage,
+	usePageMentionTitles,
+} from "@/entities/page/model/page.queries";
+import {
+	DatabaseMentionTitlesContext,
+	PageMentionTitlesContext,
+} from "@/entities/page-block/ui/page-mention-chip";
 import { usePageAccess } from "@/entities/page-share/model/page-share.queries";
 import { useUser } from "@/features/auth/model/use-user";
 import { cn } from "@/shared/lib/utils";
@@ -108,6 +121,26 @@ export function CommentThreads({
 
 	const authorName = user?.username ?? "You";
 
+	const lookUpMentions = !shareToken;
+	const { data: page } = usePage(pageId, lookUpMentions);
+	const bodies = comments.map((comment) => comment.body).join("\n");
+	const pageMentions = usePageMentionTitles(
+		page?.workspace_id,
+		findPageMentionIds(bodies),
+		lookUpMentions,
+	);
+	const databaseMentions = useDatabaseMentionTitles(
+		page?.workspace_id,
+		findDatabaseMentionIds(bodies),
+		lookUpMentions,
+	);
+	const pageTitles =
+		lookUpMentions && !pageMentions.isError ? (pageMentions.data ?? {}) : undefined;
+	const databaseNames =
+		lookUpMentions && !databaseMentions.isError
+			? (databaseMentions.data ?? {})
+			: undefined;
+
 	const commentProps = (comment: Comment) => ({
 		comment,
 		// Sửa / xóa cũng cần quyền comment (BE kiểm tra như vậy)
@@ -124,114 +157,118 @@ export function CommentThreads({
 		: Math.max(threads.length - VISIBLE_THREADS, 0);
 
 	return (
-		<div className='max-w-3xl space-y-3'>
-			{resolvedThreads.length > 0 && controlledShowResolved === undefined && (
-				<ToggleButton onClick={() => setShowResolved((current) => !current)}>
-					{showResolved
-						? "Hide resolved"
-						: `Show ${resolvedThreads.length} resolved`}
-				</ToggleButton>
-			)}
+		<PageMentionTitlesContext.Provider value={pageTitles}>
+			<DatabaseMentionTitlesContext.Provider value={databaseNames}>
+				<div className='max-w-3xl space-y-3'>
+					{resolvedThreads.length > 0 && controlledShowResolved === undefined && (
+						<ToggleButton onClick={() => setShowResolved((current) => !current)}>
+							{showResolved
+								? "Hide resolved"
+								: `Show ${resolvedThreads.length} resolved`}
+						</ToggleButton>
+					)}
 
-			{hiddenThreadCount > 0 && (
-				<ToggleButton onClick={() => setShowAllThreads(true)}>
-					Show {hiddenThreadCount} earlier{" "}
-					{hiddenThreadCount === 1 ? "comment" : "comments"}
-				</ToggleButton>
-			)}
+					{hiddenThreadCount > 0 && (
+						<ToggleButton onClick={() => setShowAllThreads(true)}>
+							Show {hiddenThreadCount} earlier{" "}
+							{hiddenThreadCount === 1 ? "comment" : "comments"}
+						</ToggleButton>
+					)}
 
-			{showAllThreads && threads.length > VISIBLE_THREADS && (
-				<ToggleButton onClick={() => setShowAllThreads(false)}>
-					Show less
-				</ToggleButton>
-			)}
+					{showAllThreads && threads.length > VISIBLE_THREADS && (
+						<ToggleButton onClick={() => setShowAllThreads(false)}>
+							Show less
+						</ToggleButton>
+					)}
 
-			{threads.slice(hiddenThreadCount).map(({ root, replies }) => {
-				const hiddenReplyCount = expandedThreads.has(root.id)
-					? 0
-					: Math.max(replies.length - VISIBLE_REPLIES, 0);
+					{threads.slice(hiddenThreadCount).map(({ root, replies }) => {
+						const hiddenReplyCount = expandedThreads.has(root.id)
+							? 0
+							: Math.max(replies.length - VISIBLE_REPLIES, 0);
 
-				return (
-					<div
-						key={root.id}
-						className={cn("space-y-2", root.resolved_at && "opacity-60")}
-					>
-						<CommentItem
-							{...commentProps(root)}
-							onReply={
-								canComment && !root.resolved_at && replyTo !== root.id
-									? () => setReplyTo(root.id)
-									: undefined
-							}
-							onToggleResolved={
-								canComment
-									? () =>
-											resolveComment.mutate({
-												commentId: root.id,
-												resolved: !root.resolved_at,
-											})
-									: undefined
-							}
-						/>
+						return (
+							<div
+								key={root.id}
+								className={cn("space-y-2", root.resolved_at && "opacity-60")}
+							>
+								<CommentItem
+									{...commentProps(root)}
+									onReply={
+										canComment && !root.resolved_at && replyTo !== root.id
+											? () => setReplyTo(root.id)
+											: undefined
+									}
+									onToggleResolved={
+										canComment
+											? () =>
+													resolveComment.mutate({
+														commentId: root.id,
+														resolved: !root.resolved_at,
+													})
+											: undefined
+									}
+								/>
 
-						{(replies.length > 0 || replyTo === root.id) && (
-							<div className='space-y-2 pl-9'>
-								{hiddenReplyCount > 0 && (
-									<ToggleButton
-										onClick={() =>
-											setExpandedThreads((current) =>
-												new Set(current).add(root.id),
-											)
-										}
-									>
-										Show {hiddenReplyCount} earlier{" "}
-										{hiddenReplyCount === 1 ? "reply" : "replies"}
-									</ToggleButton>
-								)}
+								{(replies.length > 0 || replyTo === root.id) && (
+									<div className='space-y-2 pl-9'>
+										{hiddenReplyCount > 0 && (
+											<ToggleButton
+												onClick={() =>
+													setExpandedThreads((current) =>
+														new Set(current).add(root.id),
+													)
+												}
+											>
+												Show {hiddenReplyCount} earlier{" "}
+												{hiddenReplyCount === 1 ? "reply" : "replies"}
+											</ToggleButton>
+										)}
 
-								{replies.slice(hiddenReplyCount).map((reply) => (
-									<CommentItem key={reply.id} {...commentProps(reply)} />
-								))}
+										{replies.slice(hiddenReplyCount).map((reply) => (
+											<CommentItem key={reply.id} {...commentProps(reply)} />
+										))}
 
-								{replyTo === root.id && (
-									<CommentComposer
-										autoFocus
-										authorName={authorName}
-										mentionPageId={pageId}
-										placeholder='Reply…'
-										submitLabel='Reply'
-										pending={createComment.isPending}
-										onCancel={() => setReplyTo(null)}
-										onSubmit={async (body) => {
-											await createComment.mutateAsync({
-												body,
-												parentCommentId: root.id,
-											});
-											setReplyTo(null);
-										}}
-									/>
+										{replyTo === root.id && (
+											<CommentComposer
+												autoFocus
+												authorName={authorName}
+												mentionPageId={pageId}
+												placeholder='Reply…'
+												submitLabel='Reply'
+												pending={createComment.isPending}
+												onCancel={() => setReplyTo(null)}
+												onSubmit={async (body) => {
+													await createComment.mutateAsync({
+														body,
+														parentCommentId: root.id,
+													});
+													setReplyTo(null);
+												}}
+											/>
+										)}
+									</div>
 								)}
 							</div>
-						)}
-					</div>
-				);
-			})}
+						);
+					})}
 
-			{canComment && showComposer && (
-				<CommentComposer
-					autoFocus={autoFocusComposer}
-					authorName={authorName}
-					mentionPageId={pageId}
-					placeholder='Add a comment…'
-					submitLabel='Comment'
-					pending={createComment.isPending}
-					onCancel={onComposerCancel}
-					onSubmit={async (body) => {
-						await createComment.mutateAsync({ body });
-						onPosted?.();
-					}}
-				/>
-			)}
-		</div>
+					{canComment && showComposer && (
+						<CommentComposer
+							autoFocus={autoFocusComposer}
+							authorName={authorName}
+							mentionPageId={pageId}
+							placeholder='Add a comment…'
+							submitLabel='Comment'
+							pending={createComment.isPending}
+							onCancel={onComposerCancel}
+							onSubmit={async (body) => {
+								await createComment.mutateAsync({ body });
+								onPosted?.();
+							}}
+						/>
+					)}
+				</div>
+			</DatabaseMentionTitlesContext.Provider>
+		</PageMentionTitlesContext.Provider>
 	);
 }
