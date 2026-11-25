@@ -33,6 +33,7 @@ const mockPublicSite: PublicSitePage = {
 		updated_at: "2026-09-30",
 	},
 	blocks: [],
+	seo: { title: null, description: null, indexing: false },
 	capabilities: { updates_enabled: false, authenticated: false, can_update: false },
 };
 

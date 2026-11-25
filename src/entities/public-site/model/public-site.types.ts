@@ -87,7 +87,15 @@ export type PublicSitePage = {
 
 	blocks: PublicPageBlock[];
 
+	seo: PublicSiteSeo;
+
 	capabilities: PublicPageCapabilities;
+};
+
+export type PublicSiteSeo = {
+	title: string | null;
+	description: string | null;
+	indexing: boolean;
 };
 
 export type PublicBreadcrumb = {

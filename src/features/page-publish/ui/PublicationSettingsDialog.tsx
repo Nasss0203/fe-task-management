@@ -1,11 +1,17 @@
 "use client";
 
 import { LoaderCircle } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
-import type { PagePublication } from "@/entities/page-publication/model/page-publication.types";
+import {
+	SEO_DESCRIPTION_MAX_LENGTH,
+	SEO_TITLE_MAX_LENGTH,
+	type PagePublication,
+} from "@/entities/page-publication/model/page-publication.types";
 import { useUpdatePublicationSettings } from "@/entities/page-publication/model/page-publication.mutations";
 import { getFriendlyApiErrorMessage } from "@/shared/lib/api-error-message";
 import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
 import {
 	Dialog,
 	DialogContent,
@@ -57,6 +63,16 @@ export function PublicationSettingsDialog({
 }: PublicationSettingsDialogProps) {
 	const updateIncludeDescendants = useUpdatePublicationSettings(pageId);
 	const updateAllowUpdates = useUpdatePublicationSettings(pageId);
+	const updateSeoText = useUpdatePublicationSettings(pageId);
+	const updateSearchIndexing = useUpdatePublicationSettings(pageId);
+
+	const savedSeoTitle = publication?.seo?.title ?? "";
+	const savedSeoDescription = publication?.seo?.description ?? "";
+	const searchIndexing = publication?.seo?.indexing ?? false;
+	const [seoTitle, setSeoTitle] = useState(savedSeoTitle);
+	const [seoDescription, setSeoDescription] = useState(savedSeoDescription);
+	const seoTextChanged =
+		seoTitle.trim() !== savedSeoTitle || seoDescription.trim() !== savedSeoDescription;
 
 	const includeDescendants = publication?.include_descendants ?? draftIncludeDescendants;
 	const allowUpdates = publication?.allow_updates ?? false;
@@ -91,6 +107,36 @@ export function PublicationSettingsDialog({
 			});
 		} catch (error) {
 			showError(error, "Unable to update publication permissions.");
+		}
+	};
+
+	const handleSeoTextSave = async () => {
+		if (!publication) return;
+
+		try {
+			await updateSeoText.mutateAsync({
+				siteId: publication.site_id,
+				payload: {
+					seo_title: seoTitle.trim() || null,
+					seo_description: seoDescription.trim() || null,
+				},
+			});
+			toast.success("SEO settings saved.");
+		} catch (error) {
+			showError(error, "Unable to save SEO settings.");
+		}
+	};
+
+	const handleSearchIndexingChange = async (checked: boolean) => {
+		if (!publication) return;
+
+		try {
+			await updateSearchIndexing.mutateAsync({
+				siteId: publication.site_id,
+				payload: { search_indexing: checked },
+			});
+		} catch (error) {
+			showError(error, "Unable to update search engine indexing.");
 		}
 	};
 
@@ -146,6 +192,77 @@ export function PublicationSettingsDialog({
 									checked={allowUpdates}
 									disabled={!publication || updateAllowUpdates.isPending}
 									onCheckedChange={(checked) => void handleAllowUpdatesChange(checked)}
+								/>
+							</div>
+						</div>
+					</section>
+
+					<section className='space-y-3' aria-labelledby='publication-seo-heading'>
+						<h3 id='publication-seo-heading' className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
+							SEO
+						</h3>
+						<div className='space-y-1.5'>
+							<div className='flex items-center justify-between'>
+								<label htmlFor='publication-seo-title' className='text-sm font-medium'>
+									Site title
+								</label>
+								<span className='text-xs text-muted-foreground'>
+									{seoTitle.length}/{SEO_TITLE_MAX_LENGTH}
+								</span>
+							</div>
+							<Input
+								id='publication-seo-title'
+								value={seoTitle}
+								maxLength={SEO_TITLE_MAX_LENGTH}
+								disabled={!publication}
+								placeholder='Shown in browser tabs and search results'
+								onChange={(event) => setSeoTitle(event.target.value)}
+							/>
+						</div>
+						<div className='space-y-1.5'>
+							<div className='flex items-center justify-between'>
+								<label htmlFor='publication-seo-description' className='text-sm font-medium'>
+									Description
+								</label>
+								<span className='text-xs text-muted-foreground'>
+									{seoDescription.length}/{SEO_DESCRIPTION_MAX_LENGTH}
+								</span>
+							</div>
+							<textarea
+								id='publication-seo-description'
+								className='w-full resize-none rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50'
+								value={seoDescription}
+								maxLength={SEO_DESCRIPTION_MAX_LENGTH}
+								disabled={!publication}
+								rows={3}
+								placeholder='Shown under the title in search results and link previews'
+								onChange={(event) => setSeoDescription(event.target.value)}
+							/>
+						</div>
+						<div className='flex justify-end'>
+							<Button
+								type='button'
+								size='sm'
+								disabled={!publication || !seoTextChanged || updateSeoText.isPending}
+								onClick={() => void handleSeoTextSave()}
+							>
+								{updateSeoText.isPending ? "Saving..." : "Save"}
+							</Button>
+						</div>
+						<div className='flex items-start justify-between gap-6'>
+							<div className='space-y-1'>
+								<p className='text-sm font-medium'>Search engine indexing</p>
+								<p className='text-xs leading-5 text-muted-foreground'>
+									Allow search engines like Google to show this site in results.
+								</p>
+							</div>
+							<div className='flex min-h-5 items-center gap-2'>
+								{updateSearchIndexing.isPending ? <LoaderCircle className='size-4 animate-spin text-muted-foreground' aria-label='Saving Search engine indexing' /> : null}
+								<SettingsSwitch
+									label='Search engine indexing'
+									checked={searchIndexing}
+									disabled={!publication || updateSearchIndexing.isPending}
+									onCheckedChange={(checked) => void handleSearchIndexingChange(checked)}
 								/>
 							</div>
 						</div>

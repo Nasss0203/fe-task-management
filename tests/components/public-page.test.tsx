@@ -14,6 +14,7 @@ const nestedPage: PublicSitePage = {
 	breadcrumbs: [{ page_id: "home", title: "Page 1", path: "/" }, { page_id: "about", title: "About", path: "/about" }],
 	page: { id: "about", title: "About", slug: "about", icon: null, cover_url: null, updated_at: "2026-09-30" },
 	blocks: [],
+	seo: { title: null, description: null, indexing: false },
 	capabilities: { updates_enabled: false, authenticated: false, can_update: false },
 };
 

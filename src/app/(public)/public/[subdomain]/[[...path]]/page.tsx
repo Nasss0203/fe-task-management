@@ -1,77 +1,43 @@
-"use client";
-
-import { isAxiosError } from "axios";
+import type { Metadata } from "next";
 import { use } from "react";
 
-import { usePublicPage } from "@/entities/public-site/model/public-site.queries";
-import { Button } from "@/shared/ui/button";
+import { buildPublicSiteUrl } from "@/entities/page-publication/lib/build-public-site-url";
 import {
-	PublicPage,
-	PublicPageSkeleton,
-} from "@/widgets/public-page/ui/PublicPage";
+	buildPublicSiteMetadata,
+	fetchPublicSitePageForMetadata,
+	resolvePublicSitePath,
+} from "@/entities/public-site/lib/public-site-metadata";
 
-function PublicPageNotFound() {
-	return (
-		<section className='flex min-h-screen items-center justify-center px-6 text-center'>
-			<div className='space-y-2'>
-				<h1 className='text-2xl font-semibold'>Page not found</h1>
-				<p className='text-sm text-muted-foreground'>
-					The page may be unavailable or no longer published.
-				</p>
-			</div>
-		</section>
+import { PublicSiteView } from "./public-site-view";
+
+type PublicSiteRouteParams = Promise<{
+	subdomain: string;
+	path?: string[];
+}>;
+
+export async function generateMetadata({
+	params,
+}: {
+	params: PublicSiteRouteParams;
+}): Promise<Metadata> {
+	const { subdomain, path } = await params;
+	const resolvedPath = resolvePublicSitePath(path);
+	const sitePage = await fetchPublicSitePageForMetadata(subdomain, resolvedPath);
+
+	return buildPublicSiteMetadata(
+		sitePage,
+		buildPublicSiteUrl({ subdomain, path: resolvedPath }),
 	);
 }
 
-export default function PublicSiteRoute({ params: promisedParams }: { params: Promise<{
-		subdomain: string;
-		path?: string[];
-	}> }) {
-	const params = use(promisedParams);
+export default function PublicSiteRoute({
+	params,
+}: {
+	params: PublicSiteRouteParams;
+}) {
+	const { subdomain, path } = use(params);
 
-	const resolvedPath =
-		!params.path || params.path.length === 0
-			? "/"
-			: `/${params.path.join("/")}`;
-
-	const publicPageQuery = usePublicPage(params.subdomain, resolvedPath);
-
-	if (publicPageQuery.isPending) {
-		return <PublicPageSkeleton />;
-	}
-
-	if (publicPageQuery.isError) {
-		if (
-			isAxiosError(publicPageQuery.error) &&
-			publicPageQuery.error.response?.status === 404
-		) {
-			return <PublicPageNotFound />;
-		}
-
-		return (
-			<section className='flex min-h-screen items-center justify-center px-6 text-center'>
-				<div className='space-y-4'>
-					<div className='space-y-2'>
-						<h1 className='text-2xl font-semibold'>
-							Unable to load page
-						</h1>
-						<p className='text-sm text-muted-foreground'>
-							Check your connection and try again.
-						</p>
-					</div>
-
-					<Button
-						type='button'
-						variant='outline'
-						disabled={publicPageQuery.isFetching}
-						onClick={() => void publicPageQuery.refetch()}
-					>
-						{publicPageQuery.isFetching ? "Retrying..." : "Retry"}
-					</Button>
-				</div>
-			</section>
-		);
-	}
-
-	return <PublicPage publicSite={publicPageQuery.data} />;
+	return (
+		<PublicSiteView subdomain={subdomain} path={resolvePublicSitePath(path)} />
+	);
 }
