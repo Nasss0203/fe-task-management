@@ -38,7 +38,7 @@ interface PublicPageProps {
 }
 
 export function PublicPage({ publicSite }: PublicPageProps) {
-	const { page, blocks, breadcrumbs, subdomain, path, capabilities } = publicSite;
+	const { page, blocks, breadcrumbs, subdomain, path, capabilities, theme } = publicSite;
 	const canInteract = true;
 	const canMutate = capabilities.can_update;
 	const [editAccessOpen, setEditAccessOpen] = useState(false);
@@ -117,6 +117,12 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 	return (
 		<div
 			className='flex min-h-screen w-full bg-background text-foreground'
+			style={
+				theme?.accent_color
+					? ({ "--primary": theme.accent_color } as React.CSSProperties)
+					: undefined
+			}
+			data-testid='public-site-frame'
 			data-can-interact={canInteract}
 			data-can-mutate={canMutate}
 		>
@@ -140,7 +146,7 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 						}}
 					>
 					<div className='flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border/40 px-4'>
-						<PublicSiteTitle subdomain={subdomain} />
+						<PublicSiteTitle subdomain={subdomain} logoUrl={theme?.logo_url} />
 						<Button
 							type='button'
 							variant='ghost'
@@ -184,6 +190,7 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 							<SheetTitle className='text-sm font-semibold'>
 								<PublicSiteTitle
 									subdomain={subdomain}
+									logoUrl={theme?.logo_url}
 									onNavigate={() => setMobileDrawerOpen(false)}
 								/>
 							</SheetTitle>

@@ -10,6 +10,9 @@ const mutateAsync = vi.fn();
 vi.mock("@/entities/page-publication/model/page-publication.mutations", () => ({
 	useUpdatePublicationSettings: () => ({ mutateAsync, isPending: false }),
 }));
+vi.mock("@/entities/attachment/model/page.mutations", () => ({
+	useUploadAttachment: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const publication = (seo?: PagePublication["seo"]): PagePublication => ({

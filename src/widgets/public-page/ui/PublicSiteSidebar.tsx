@@ -137,10 +137,11 @@ export function PublicSiteSidebar(props: PublicSiteSidebarProps) {
 
 interface PublicSiteTitleProps {
 	subdomain: string;
+	logoUrl?: string | null;
 	onNavigate?: (path: string) => void;
 }
 
-function PublicSiteTitleInner({ subdomain, onNavigate }: PublicSiteTitleProps) {
+function PublicSiteTitleInner({ subdomain, logoUrl, onNavigate }: PublicSiteTitleProps) {
 	const { data } = usePublicSiteNavigation(subdomain);
 	const rootPage = data?.pages.find(
 		(page) => normalizeNavigationPath(page.path) === "/",
@@ -157,7 +158,14 @@ function PublicSiteTitleInner({ subdomain, onNavigate }: PublicSiteTitleProps) {
 			className='flex min-w-0 items-center gap-2 text-sm font-semibold tracking-tight hover:text-foreground/80'
 			data-testid='public-site-title'
 		>
-			{rootPage.icon ? (
+			{logoUrl ? (
+				<img
+					src={logoUrl}
+					alt=''
+					className='size-5 shrink-0 rounded-sm object-contain'
+					data-testid='public-site-logo'
+				/>
+			) : rootPage.icon ? (
 				<span className='shrink-0 text-base leading-none' aria-hidden='true'>
 					{rootPage.icon}
 				</span>

@@ -72,6 +72,20 @@ describe("buildPublicSiteMetadata", () => {
 		expect(relativeCover.twitter).toMatchObject({ card: "summary" });
 	});
 
+	it("uses the site favicon only when it is an absolute URL", () => {
+		const theme = { logo_url: null, accent_color: null };
+		const withFavicon = buildPublicSiteMetadata(
+			sitePage({ theme: { ...theme, favicon_url: "https://cdn.example.com/icon.png" } }),
+		);
+		const relativeFavicon = buildPublicSiteMetadata(
+			sitePage({ theme: { ...theme, favicon_url: "/icon.png" } }),
+		);
+
+		expect(withFavicon.icons).toEqual({ icon: "https://cdn.example.com/icon.png" });
+		expect(relativeFavicon.icons).toBeUndefined();
+		expect(buildPublicSiteMetadata(sitePage()).icons).toBeUndefined();
+	});
+
 	it("hides a missing or unavailable page from search engines", () => {
 		expect(buildPublicSiteMetadata(null)).toMatchObject({
 			title: "Page not found",

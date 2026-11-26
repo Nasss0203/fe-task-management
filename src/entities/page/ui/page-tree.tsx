@@ -271,6 +271,8 @@ function PageTreeItem<T extends PageTreeBase>({
 							onClick={(event) => {
 								event.stopPropagation();
 
+								setStored(true);
+								saveExpanded(page.id, true);
 								onCreateChild(page);
 							}}
 						>

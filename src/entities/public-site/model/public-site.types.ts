@@ -89,7 +89,15 @@ export type PublicSitePage = {
 
 	seo: PublicSiteSeo;
 
+	theme?: PublicSiteTheme;
+
 	capabilities: PublicPageCapabilities;
+};
+
+export type PublicSiteTheme = {
+	logo_url: string | null;
+	favicon_url: string | null;
+	accent_color: string | null;
 };
 
 export type PublicSiteSeo = {

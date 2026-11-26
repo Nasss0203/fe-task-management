@@ -157,6 +157,30 @@ describe("Public Navigation Sidebar", () => {
 		expect(screen.queryByRole("button", { name: "Toggle navigation" })).not.toBeInTheDocument();
 	});
 
+	it("shows the site logo instead of the root page icon and applies the accent color to the site", async () => {
+		renderWithClient(
+			<PublicPage
+				publicSite={{
+					...mockPublicSite,
+					theme: { logo_url: "https://cdn.test/logo.png", favicon_url: null, accent_color: "#e11d48" },
+				}}
+			/>,
+		);
+
+		const title = await screen.findByTestId("public-site-title");
+		expect(screen.getByTestId("public-site-logo")).toHaveAttribute("src", "https://cdn.test/logo.png");
+		expect(title).toHaveTextContent("Page 1");
+		expect(screen.getByTestId("public-site-frame").style.getPropertyValue("--primary")).toBe("#e11d48");
+	});
+
+	it("keeps the default look for a site without a theme", async () => {
+		renderWithClient(<PublicPage publicSite={mockPublicSite} />);
+
+		await screen.findByTestId("public-site-title");
+		expect(screen.queryByTestId("public-site-logo")).not.toBeInTheDocument();
+		expect(screen.getByTestId("public-site-frame").style.getPropertyValue("--primary")).toBe("");
+	});
+
 	it("keeps the Pages label when navigation fails to load", async () => {
 		vi.mocked(publicSiteApi.getPublicSiteNavigation).mockRejectedValue(new Error("boom"));
 		renderWithClient(<PublicPage publicSite={mockPublicSite} />);

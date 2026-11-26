@@ -31,11 +31,13 @@ export function buildPublicSiteMetadata(
 	const description = seo.description;
 	const image = absoluteUrl(sitePage.page.cover_url);
 	const images = image ? [{ url: image }] : undefined;
+	const favicon = absoluteUrl(sitePage.theme?.favicon_url);
 
 	return {
 		title,
 		description,
 		robots: seo.indexing ? { index: true, follow: true } : HIDDEN_FROM_SEARCH,
+		icons: favicon ? { icon: favicon } : undefined,
 		openGraph: {
 			type: "website",
 			title,

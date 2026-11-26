@@ -52,6 +52,20 @@ describe("PageTree", () => {
 		expect(screen.getByText("child")).toBeInTheDocument();
 	});
 
+	it.each([
+		["a collapsed page", [node("existing")]],
+		["a page without children", []],
+	])("shows the new child page after creating it inside %s", async (_, children) => {
+		const user = userEvent.setup();
+		const pages = (extra: Node[]) => [node("parent", [...children, ...extra])];
+		const view = render(<PageTree pages={pages([])} onOpenPage={() => {}} onCreateChild={() => {}} />);
+
+		await user.click(screen.getByRole("button", { name: "Create child page" }));
+		view.rerender(<PageTree pages={pages([node("new-child")])} onOpenPage={() => {}} onCreateChild={() => {}} />);
+
+		expect(screen.getByText("new-child")).toBeInTheDocument();
+	});
+
 	it("shows the create button before the page actions", () => {
 		render(
 			<PageTree

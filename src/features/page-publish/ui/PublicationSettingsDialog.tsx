@@ -12,6 +12,7 @@ import { useUpdatePublicationSettings } from "@/entities/page-publication/model/
 import { getFriendlyApiErrorMessage } from "@/shared/lib/api-error-message";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
+import { PublicationThemeSection } from "./PublicationThemeSection";
 import {
 	Dialog,
 	DialogContent,
@@ -25,6 +26,7 @@ type PublicationSettingsDialogProps = {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	pageId: string;
+	workspaceId?: string;
 	publication: PagePublication | null;
 	draftIncludeDescendants: boolean;
 	onDraftIncludeDescendantsChange: (value: boolean) => void;
@@ -57,6 +59,7 @@ export function PublicationSettingsDialog({
 	open,
 	onOpenChange,
 	pageId,
+	workspaceId,
 	publication,
 	draftIncludeDescendants,
 	onDraftIncludeDescendantsChange,
@@ -150,7 +153,7 @@ export function PublicationSettingsDialog({
 					</DialogDescription>
 				</DialogHeader>
 
-				<div className='space-y-6 px-5 py-5'>
+				<div className='max-h-[70vh] space-y-6 overflow-y-auto px-5 py-5'>
 					<section className='space-y-3' aria-labelledby='publication-content-heading'>
 						<h3 id='publication-content-heading' className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
 							Content
@@ -267,6 +270,12 @@ export function PublicationSettingsDialog({
 							</div>
 						</div>
 					</section>
+
+					<PublicationThemeSection
+						pageId={pageId}
+						workspaceId={workspaceId}
+						publication={publication}
+					/>
 				</div>
 
 				<DialogFooter className='border-t border-border px-5 py-4'>

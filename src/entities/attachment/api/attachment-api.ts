@@ -22,7 +22,7 @@ export const attachmentApi = {
 		const formData = new FormData();
 
 		formData.append("file", file);
-		formData.append("pageBlockId", pageBlockId);
+		if (pageBlockId) formData.append("pageBlockId", pageBlockId);
 
 		const response = await instance.post<ApiResponse<Attachment>>(
 			`${ATTACHMENT_API}/upload/${workspaceId}`,
