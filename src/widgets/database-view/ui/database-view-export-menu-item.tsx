@@ -1,6 +1,8 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { Download, FileSpreadsheet } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 
 import { useDatabasePeople } from "@/entities/database/model/database.queries";
 import {
@@ -13,6 +15,7 @@ import {
 import { downloadTextFile } from "@/shared/lib/download-text-file";
 
 import { buildCsv, getCsvFileName } from "../lib/build-csv";
+import { buildXlsxSheet, getXlsxFileName } from "../lib/build-xlsx";
 import { getVisibleProperties } from "../lib/view-properties";
 import { MenuItem } from "./menu-item";
 
@@ -29,6 +32,7 @@ export function DatabaseViewExportMenuItem({
 	viewDetail,
 	rows,
 }: DatabaseViewExportMenuItemProps) {
+	const [isExportingXlsx, setIsExportingXlsx] = useState(false);
 	const properties = getVisibleProperties(database, viewDetail);
 	const hasPersonColumn = properties.some(
 		(property) => property.type === PropertyType.PERSON,
@@ -44,13 +48,36 @@ export function DatabaseViewExportMenuItem({
 		);
 	};
 
+	const exportXlsx = async () => {
+		setIsExportingXlsx(true);
+		try {
+			const { default: writeXlsxFile } = await import("write-excel-file/browser");
+			await writeXlsxFile(buildXlsxSheet(properties, rows, peopleQuery.data ?? []), {
+				stickyRowsCount: 1,
+			}).toFile(getXlsxFileName(database.name, view.name));
+		} catch {
+			toast.error("Couldn't export to Excel");
+		} finally {
+			setIsExportingXlsx(false);
+		}
+	};
+
 	return (
-		<MenuItem
-			icon={Download}
-			disabled={waitingForPeople}
-			onClick={exportCsv}
-		>
-			Export CSV
-		</MenuItem>
+		<>
+			<MenuItem
+				icon={Download}
+				disabled={waitingForPeople}
+				onClick={exportCsv}
+			>
+				Export CSV
+			</MenuItem>
+			<MenuItem
+				icon={FileSpreadsheet}
+				disabled={waitingForPeople || isExportingXlsx}
+				onClick={() => void exportXlsx()}
+			>
+				Export Excel
+			</MenuItem>
+		</>
 	);
 }

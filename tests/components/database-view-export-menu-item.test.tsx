@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -12,6 +12,15 @@ import {
 import { DatabaseViewExportMenuItem } from "@/widgets/database-view/ui/database-view-export-menu-item";
 
 let peopleLoading = false;
+
+const xlsx = vi.hoisted(() => {
+	const toFile = vi.fn<(fileName: string) => Promise<void>>();
+	return { toFile, writeXlsxFile: vi.fn(() => ({ toFile })) };
+});
+const toastError = vi.hoisted(() => vi.fn());
+
+vi.mock("write-excel-file/browser", () => ({ default: xlsx.writeXlsxFile }));
+vi.mock("sonner", () => ({ toast: { error: toastError } }));
 
 vi.mock("@/entities/database/model/database.queries", () => ({
 	useDatabasePeople: () => ({
@@ -78,6 +87,10 @@ describe("DatabaseViewExportMenuItem", () => {
 
 	beforeEach(() => {
 		peopleLoading = false;
+		xlsx.writeXlsxFile.mockClear();
+		xlsx.toFile.mockReset();
+		xlsx.toFile.mockResolvedValue(undefined);
+		toastError.mockClear();
 		blobs = [];
 		fileNames = [];
 		URL.createObjectURL = vi.fn((blob: Blob) => {
@@ -128,5 +141,61 @@ describe("DatabaseViewExportMenuItem", () => {
 		);
 
 		expect(screen.getByRole("button", { name: "Export CSV" })).toBeDisabled();
+	});
+
+	it("downloads the visible columns as an Excel file", async () => {
+		render(
+			<DatabaseViewExportMenuItem
+				database={database}
+				view={viewDetail}
+				viewDetail={viewDetail}
+				rows={rows}
+			/>,
+		);
+
+		fireEvent.click(screen.getByRole("button", { name: "Export Excel" }));
+
+		await waitFor(() => expect(xlsx.toFile).toHaveBeenCalledWith("Release Tasks - Sprint.xlsx"));
+		expect(xlsx.writeXlsxFile).toHaveBeenCalledWith(
+			[
+				[
+					{ value: "Name", fontWeight: "bold" },
+					{ value: "Owner", fontWeight: "bold" },
+				],
+				["Việc 1", "Nguyễn Văn A"],
+			],
+			{ stickyRowsCount: 1 },
+		);
+	});
+
+	it("tells the user when the Excel file cannot be created", async () => {
+		xlsx.toFile.mockRejectedValue(new Error("quota"));
+		render(
+			<DatabaseViewExportMenuItem
+				database={database}
+				view={viewDetail}
+				viewDetail={viewDetail}
+				rows={rows}
+			/>,
+		);
+
+		fireEvent.click(screen.getByRole("button", { name: "Export Excel" }));
+
+		await waitFor(() => expect(toastError).toHaveBeenCalledWith("Couldn't export to Excel"));
+		expect(screen.getByRole("button", { name: "Export Excel" })).toBeEnabled();
+	});
+
+	it("waits for people to load before exporting a person column to Excel", () => {
+		peopleLoading = true;
+		render(
+			<DatabaseViewExportMenuItem
+				database={database}
+				view={viewDetail}
+				viewDetail={viewDetail}
+				rows={rows}
+			/>,
+		);
+
+		expect(screen.getByRole("button", { name: "Export Excel" })).toBeDisabled();
 	});
 });

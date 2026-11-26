@@ -18,12 +18,24 @@ function formatDateText(raw: unknown): string {
 	return time ? `${day} ${time}` : day;
 }
 
-function optionNames(property: DatabaseProperty, ids: unknown[]): string {
+export function optionNames(property: DatabaseProperty, ids: unknown[]): string {
 	const nameById = new Map(property.options.map((option) => [option.id, option.name]));
 	return ids
 		.map((id) => (typeof id === "string" ? nameById.get(id) : undefined))
 		.filter((name): name is string => Boolean(name))
 		.join(", ");
+}
+
+export function personNames(
+	value: unknown,
+	peopleById: ReadonlyMap<string, DatabasePerson>,
+): string {
+	return Array.isArray(value)
+		? value
+				.map((id) => (typeof id === "string" ? peopleById.get(id)?.full_name : undefined))
+				.filter((name): name is string => Boolean(name))
+				.join(", ")
+		: "";
 }
 
 export function formatCellForCsv(
@@ -53,12 +65,7 @@ export function formatCellForCsv(
 		}
 
 		case PropertyType.PERSON:
-			return Array.isArray(value)
-				? value
-						.map((id) => (typeof id === "string" ? peopleById.get(id)?.full_name : undefined))
-						.filter((name): name is string => Boolean(name))
-						.join(", ")
-				: "";
+			return personNames(value, peopleById);
 
 		case PropertyType.FILE:
 		case PropertyType.CREATED_TIME:
