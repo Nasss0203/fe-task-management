@@ -1,5 +1,6 @@
 import { formatDistanceToNow } from "date-fns";
-import { LogIn, Unlink } from "lucide-react";
+import { History, LogIn, Unlink } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { useConnectSlack, useDisconnectSlack } from "@/entities/notification/model/slack.mutations";
@@ -8,11 +9,13 @@ import { getApiErrorMessage } from "@/shared/lib/api-error-message";
 import { Button } from "@/shared/ui/button";
 
 import { SettingsGroup, SettingsHeader, SettingsRow } from "./settings-layout";
+import { SlackDeliveryLogDialog } from "./SlackDeliveryLogDialog";
 
 const ConnectionsSection = () => {
 	const { data: status, isLoading } = useSlackStatus();
 	const connectSlack = useConnectSlack();
 	const disconnectSlack = useDisconnectSlack();
+	const [logOpen, setLogOpen] = useState(false);
 
 	const busy = isLoading || connectSlack.isPending || disconnectSlack.isPending;
 	const revoked = status?.connectionError === "ACCESS_REVOKED";
@@ -77,6 +80,12 @@ const ConnectionsSection = () => {
 							</Button>
 						)}
 						{status?.connected && (
+							<Button variant='outline' onClick={() => setLogOpen(true)}>
+								<History className='size-3.5' />
+								View delivery log
+							</Button>
+						)}
+						{status?.connected && (
 							<Button variant='outline' disabled={busy} onClick={disconnect}>
 								<Unlink className='size-3.5' />
 								Disconnect
@@ -85,6 +94,10 @@ const ConnectionsSection = () => {
 					</div>
 				</SettingsRow>
 			</SettingsGroup>
+
+			{status?.connected && (
+				<SlackDeliveryLogDialog open={logOpen} onOpenChange={setLogOpen} />
+			)}
 		</div>
 	);
 };

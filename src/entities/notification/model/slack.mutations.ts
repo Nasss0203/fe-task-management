@@ -26,6 +26,7 @@ export function useDisconnectSlack() {
 				lastDeliveryError: null,
 				missingScopes: [],
 			});
+			queryClient.removeQueries({ queryKey: slackKeys.deliveries() });
 		},
 	});
 }
