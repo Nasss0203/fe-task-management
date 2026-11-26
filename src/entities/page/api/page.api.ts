@@ -4,12 +4,16 @@ import { ApiResponse } from "@/shared/api";
 
 import type {
 	CreatePageInput,
+	DatabaseMentionTitles,
+	ImportMarkdownPageResult,
 	MovePageInput,
 	Page,
 	PagePreset,
 	PagePresetOption,
 	PageMentionTitles,
+	PageSearchFilters,
 	PageSearchResult,
+	RecentPageVisit,
 	UpdatePageInput,
 	WorkspaceDatabase,
 } from "../model/page.types";
@@ -52,10 +56,11 @@ export const pageApi = {
 		workspaceId: string,
 		query: string,
 		signal?: AbortSignal,
+		filters: PageSearchFilters = {},
 	): Promise<PageSearchResult[]> => {
 		const response = await instance.get<ApiResponse<PageSearchResult[]>>(
 			`${PAGE_API}/workspace/${workspaceId}/search`,
-			{ params: { q: query }, signal },
+			{ params: { q: query, ...filters }, signal },
 		);
 
 		return response.data.data;
@@ -83,6 +88,19 @@ export const pageApi = {
 			{
 				signal,
 			},
+		);
+
+		return response.data.data;
+	},
+
+	databaseMentionTitles: async (
+		workspaceId: string,
+		databaseIds: string[],
+		signal?: AbortSignal,
+	): Promise<DatabaseMentionTitles> => {
+		const response = await instance.get<ApiResponse<DatabaseMentionTitles>>(
+			`${PAGE_API}/workspace/${workspaceId}/database-mention-titles`,
+			{ params: { ids: databaseIds.join(",") }, signal },
 		);
 
 		return response.data.data;
@@ -155,6 +173,28 @@ export const pageApi = {
 			{
 				params: {
 					workspaceId,
+				},
+				signal,
+			},
+		);
+
+		return response.data.data;
+	},
+
+	recordVisit: async (pageId: string): Promise<void> => {
+		await instance.post(`${PAGE_API}/${pageId}/visit`);
+	},
+
+	getRecentVisits: async (
+		workspaceId: string,
+		signal?: AbortSignal,
+	): Promise<RecentPageVisit[]> => {
+		const response = await instance.get<ApiResponse<RecentPageVisit[]>>(
+			`${PAGE_API}/visits/recent`,
+			{
+				params: {
+					workspaceId,
+					limit: 8,
 				},
 				signal,
 			},
@@ -241,5 +281,20 @@ export const pageApi = {
 		);
 
 		return response.data;
+	},
+
+	importMarkdown: async (
+		parentPageId: string,
+		file: File,
+	): Promise<ImportMarkdownPageResult> => {
+		const formData = new FormData();
+		formData.append("file", file);
+
+		const response = await instance.post<ApiResponse<ImportMarkdownPageResult>>(
+			`${PAGE_API}/${parentPageId}/import-markdown`,
+			formData,
+		);
+
+		return response.data.data;
 	},
 };

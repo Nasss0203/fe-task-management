@@ -21,6 +21,7 @@ interface ConfirmActionDialogProps {
 	description: ReactNode;
 	children?: ReactNode;
 	confirmLabel: string;
+	cancelLabel?: string;
 	pending: boolean;
 	destructive?: boolean;
 	onConfirm: () => Promise<void>;
@@ -33,6 +34,7 @@ export function ConfirmActionDialog({
 	description,
 	children,
 	confirmLabel,
+	cancelLabel = "Cancel",
 	pending,
 	destructive,
 	onConfirm,
@@ -46,14 +48,10 @@ export function ConfirmActionDialog({
 				</AlertDialogHeader>
 				{children}
 				<AlertDialogFooter>
-					<AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+					<AlertDialogCancel disabled={pending}>{cancelLabel}</AlertDialogCancel>
 					<AlertDialogAction
 						disabled={pending}
-						className={
-							destructive
-								? "bg-destructive text-white hover:bg-destructive/90"
-								: undefined
-						}
+						variant={destructive ? "destructive" : "default"}
 						onClick={async (event) => {
 							// Keep the dialog open until the request settles.
 							event.preventDefault();

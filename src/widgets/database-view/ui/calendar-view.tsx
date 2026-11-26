@@ -35,6 +35,11 @@ import {
 import { toast } from "sonner";
 
 import {
+	browserTimeZone,
+	hasTime,
+	type DatabaseDateValue,
+} from "@/entities/database/lib/date-value";
+import {
 	useAddDatabaseProperty,
 	useSetDatabaseRowValue,
 } from "@/entities/database/model/database.mutations";
@@ -91,7 +96,7 @@ const UNSHOWN_META_TYPES = new Set<PropertyType>([
 	PropertyType.UPDATED_TIME,
 ]);
 
-type DateValue = { start: string; end?: string | null };
+type DateValue = DatabaseDateValue;
 
 interface CalendarViewProps {
 	database: Database;
@@ -181,6 +186,21 @@ function toEventInput(
 	value: DateValue,
 	meta: CalendarRowMeta,
 ): EventInput {
+	if (hasTime(value.start)) {
+		return {
+			id: row.id,
+			title,
+			start: value.start,
+			end:
+				typeof value.end === "string" &&
+				hasTime(value.end) &&
+				value.end > value.start
+					? value.end
+					: undefined,
+			allDay: false,
+			extendedProps: { meta, timeZone: value.timeZone },
+		};
+	}
 	const start = value.start.slice(0, 10);
 	const end = value.end ? value.end.slice(0, 10) : null;
 	return {
@@ -368,7 +388,19 @@ function CalendarMonth({
 
 	// Fires for both moving and resizing (stretching a range) an event.
 	const handleEventChange = ({ event, revert }: EventChangeInfo) =>
-		saveDate(event.id, fromExclusiveRange(event.startStr, event.endStr), revert);
+		saveDate(
+			event.id,
+			event.allDay
+				? fromExclusiveRange(event.startStr, event.endStr)
+				: {
+						start: event.startStr.slice(0, 16),
+						...(event.endStr ? { end: event.endStr.slice(0, 16) } : {}),
+						timeZone:
+							(event.extendedProps.timeZone as string | null | undefined) ??
+							browserTimeZone(),
+					},
+			revert,
+		);
 
 	// Dragging an event back onto the "No date" tray clears its date.
 	const handleEventDragStop = ({ event, jsEvent }: EventDragStopInfo) => {

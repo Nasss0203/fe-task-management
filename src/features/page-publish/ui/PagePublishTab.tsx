@@ -329,6 +329,7 @@ export function PagePublishTab({ pageId }: { pageId: string }) {
 				open={settingsOpen}
 				onOpenChange={setSettingsOpen}
 				pageId={pageId}
+				workspaceId={page?.workspace_id}
 				publication={currentPublication}
 				draftIncludeDescendants={includeDescendants}
 				onDraftIncludeDescendantsChange={setDraftIncludeDescendants}

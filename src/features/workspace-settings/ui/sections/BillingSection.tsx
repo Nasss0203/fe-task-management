@@ -55,6 +55,7 @@ const FEATURE_LABELS: Record<string, string> = {
 	MAX_MEMBERS: "Members",
 	MAX_TEAMSPACES: "Teamspaces",
 	MAX_STORAGE_MB: "Storage",
+	MAX_FILE_SIZE_MB: "Max file size",
 	PUBLIC_PAGE: "Public pages",
 };
 
@@ -87,10 +88,20 @@ function UsageItem({ feature }: { feature: WorkspaceEntitlementFeature }) {
 		);
 	}
 
-	const usage = feature.usage ?? 0;
-	const isStorage = feature.code === "MAX_STORAGE_MB";
+	const isMegabytes = feature.code === "MAX_STORAGE_MB" || feature.code === "MAX_FILE_SIZE_MB";
 	const format = (value: number) =>
-		isStorage ? formatMegabytes(value) : value.toLocaleString("en-US");
+		isMegabytes ? formatMegabytes(value) : value.toLocaleString("en-US");
+
+	if (feature.usage === null) {
+		return (
+			<li className='flex items-center justify-between gap-3 text-[13px] leading-5'>
+				<span>{label}</span>
+				<span className='tabular-nums text-muted-foreground'>{format(feature.limit)}</span>
+			</li>
+		);
+	}
+
+	const usage = feature.usage;
 	const level = usageLevel(usage, feature.limit);
 
 	return (
@@ -205,6 +216,7 @@ const BillingSection = ({ workspaceId }: BillingSectionProps) => {
 		subscription.currentPeriodEnd !== null &&
 		new Date(subscription.currentPeriodEnd).getTime() > renderedAt;
 	const isActivePaid = !isFree && subscription.status === "ACTIVE";
+	const canRenew = canManage && isActivePaid;
 	const canCancel = canManage && isActivePaid && !subscription.cancelAtPeriodEnd;
 	const canResume =
 		canManage && isActivePaid && subscription.cancelAtPeriodEnd && periodEndInFuture;
@@ -270,9 +282,16 @@ const BillingSection = ({ workspaceId }: BillingSectionProps) => {
 									: (currentPlan?.description ?? "")}
 						</p>
 					</div>
-					<Button onClick={openPlans}>
-						{isFree ? "Upgrade plan" : "Change plan"}
-					</Button>
+					<div className='flex flex-wrap gap-2'>
+						{canRenew && (
+							<Button variant='outline' onClick={openPlans}>
+								Renew
+							</Button>
+						)}
+						<Button onClick={openPlans}>
+							{isFree ? "Upgrade plan" : "Change plan"}
+						</Button>
+					</div>
 				</div>
 
 				{showPastDue && (
@@ -345,7 +364,7 @@ const BillingSection = ({ workspaceId }: BillingSectionProps) => {
 							? "Expired on"
 							: subscription.cancelAtPeriodEnd
 								? "Ends on"
-								: "Renews on"
+								: "Expires on"
 					}
 				>
 					<span className='text-[13.5px] text-muted-foreground'>
@@ -474,6 +493,12 @@ function PaymentHistory({ workspaceId }: { workspaceId: string }) {
 										</td>
 										<td className='pr-4 font-medium tabular-nums whitespace-nowrap'>
 											{order.amount.toLocaleString("vi-VN")} {order.currency}
+											{order.creditAmount > 0 && (
+												<span className='block text-xs font-normal text-muted-foreground'>
+													Prorated −{order.creditAmount.toLocaleString("vi-VN")}{" "}
+													{order.currency}
+												</span>
+											)}
 										</td>
 										<td className='text-right'>
 											<span

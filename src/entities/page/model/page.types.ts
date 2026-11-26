@@ -85,6 +85,14 @@ export interface PageMentionTitle {
 
 export type PageMentionTitles = Record<string, PageMentionTitle | null>;
 
+export interface DatabaseMentionTitle {
+	databaseId: string;
+	name: string;
+	pageId: string;
+}
+
+export type DatabaseMentionTitles = Record<string, DatabaseMentionTitle | null>;
+
 export interface PageSearchResult {
 	pageId: string;
 	title: string;
@@ -96,7 +104,24 @@ export interface PageSearchResult {
 	snippet: string | null;
 }
 
+export interface PageSearchFilters {
+	createdBy?: string;
+	teamspaceId?: string;
+	editedWithin?: "1d" | "7d" | "30d";
+}
+
 export interface MovePageInput {
 	parent_page_id: string | null;
 	teamspace_id: string | null;
 }
+
+export interface ImportMarkdownPageResult {
+	pageId: string;
+	title: string;
+	blockCount: number;
+	warnings: { line: number; message: string }[];
+}
+
+export type RecentPageVisit = Page & {
+	visitedAt: string;
+};

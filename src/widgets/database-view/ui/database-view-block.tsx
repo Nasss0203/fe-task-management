@@ -1,5 +1,6 @@
 "use client";
 
+import { Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import {
@@ -20,10 +21,13 @@ import { DatabaseShareTokenContext } from "../model/share-token-context";
 import { AddDatabaseViewPopover } from "./add-database-view-popover";
 import { DatabaseCalendarFeedPopover } from "./database-calendar-feed-popover";
 import { DatabaseTitle } from "./database-title";
+import { DatabaseViewExportMenuItem } from "./database-view-export-menu-item";
+import { DatabaseViewImportDialog } from "./database-view-import-dialog";
 import { DatabaseViewFilterPopover } from "./database-view-filter-popover";
 import { DatabaseViewGroupPopover } from "./database-view-group-popover";
 import { DatabaseViewPropertiesPopover } from "./database-view-properties-popover";
 import { DatabaseViewRenderer } from "./database-view-renderer";
+import { MenuItem } from "./menu-item";
 import { DatabaseViewSortPopover } from "./database-view-sort-popover";
 import { DatabaseViewTab } from "./database-view-tab";
 
@@ -67,6 +71,7 @@ export function DatabaseViewBlock({
 		: rowsQuery;
 
 	const [activeViewId, setActiveViewId] = useState(viewId);
+	const [isImportOpen, setIsImportOpen] = useState(false);
 
 	useEffect(() => {
 		setActiveViewId(viewId);
@@ -141,6 +146,7 @@ export function DatabaseViewBlock({
 							view={view}
 							active={view.id === activeView.id}
 							onSelect={() => selectView(view.id)}
+							onDuplicated={(copy) => selectView(copy.id)}
 							readOnly={readOnly}
 						/>
 					))}
@@ -188,6 +194,19 @@ export function DatabaseViewBlock({
 							view={activeView}
 							properties={database.properties}
 							viewProperties={activeViewDetail.properties}
+							actions={
+								<>
+									<DatabaseViewExportMenuItem
+										database={database}
+										view={activeView}
+										viewDetail={activeViewDetail}
+										rows={visibleRows}
+									/>
+									<MenuItem icon={Upload} onClick={() => setIsImportOpen(true)}>
+										Import CSV
+									</MenuItem>
+								</>
+							}
 						/>
 					)}
 					{activeView.type === DatabaseViewType.CALENDAR && (
@@ -212,6 +231,14 @@ export function DatabaseViewBlock({
 				allRows={rows}
 				readOnly={readOnly}
 			/>
+
+			{!readOnly && (
+				<DatabaseViewImportDialog
+					database={database}
+					open={isImportOpen}
+					onOpenChange={setIsImportOpen}
+				/>
+			)}
 		</div>
 		</DatabaseShareTokenContext.Provider>
 	);

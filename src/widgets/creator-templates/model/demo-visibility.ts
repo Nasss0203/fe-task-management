@@ -132,6 +132,7 @@ export const BLOCK_TYPE_LABELS: Record<string, string> = {
 	TABLE_OF_CONTENTS: "Table of contents",
 	IMAGE: "Image",
 	VIDEO: "Video",
+	AUDIO: "Audio",
 	FILE: "File",
 	BOOKMARK: "Bookmark",
 	EMBED: "Embed",

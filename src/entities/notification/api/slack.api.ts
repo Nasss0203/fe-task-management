@@ -1,9 +1,10 @@
 import { ApiResponse } from "@/shared/api";
 import instance from "@/shared/api/api-client";
 
-import type { SlackConnectionStatus } from "../model/slack.types";
+import type { SlackConnectionStatus, SlackDeliveriesPage } from "../model/slack.types";
 
 const SLACK_API = "/integrations/slack";
+export const SLACK_DELIVERIES_PAGE_SIZE = 20;
 
 export const slackApi = {
 	getStatus: async (): Promise<SlackConnectionStatus> => {
@@ -19,6 +20,15 @@ export const slackApi = {
 		);
 
 		return response.data.data.url;
+	},
+
+	getDeliveries: async (cursor?: string): Promise<SlackDeliveriesPage> => {
+		const response = await instance.get<ApiResponse<SlackDeliveriesPage>>(
+			`${SLACK_API}/deliveries`,
+			{ params: { cursor, limit: SLACK_DELIVERIES_PAGE_SIZE } },
+		);
+
+		return response.data.data;
 	},
 
 	disconnect: async (): Promise<void> => {

@@ -14,6 +14,7 @@ const nestedPage: PublicSitePage = {
 	breadcrumbs: [{ page_id: "home", title: "Page 1", path: "/" }, { page_id: "about", title: "About", path: "/about" }],
 	page: { id: "about", title: "About", slug: "about", icon: null, cover_url: null, updated_at: "2026-09-30" },
 	blocks: [],
+	seo: { title: null, description: null, indexing: false },
 	capabilities: { updates_enabled: false, authenticated: false, can_update: false },
 };
 
@@ -24,6 +25,8 @@ describe("public nested page", () => {
 		expect(screen.getByRole("navigation", { name: "breadcrumb" })).toBeInTheDocument();
 		expect(screen.getByRole("link", { name: "Page 1" })).toHaveAttribute("href", "/");
 		expect(screen.getByText("About", { selector: '[aria-current="page"]' })).toBeInTheDocument();
+		expect(screen.getByText("Last updated Sep 30, 2026")).toBeInTheDocument();
+		expect(screen.getByText("Made with Taskmanly")).toBeInTheDocument();
 	});
 
 	it("edits in place for members who may update the page", () => {

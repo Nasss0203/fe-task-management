@@ -27,7 +27,34 @@ export type PublicationSettingsPayload =
 	| {
 			include_descendants?: never;
 			allow_updates: boolean;
+	  }
+	| {
+			include_descendants?: never;
+			allow_updates?: never;
+			seo_title?: string | null;
+			seo_description?: string | null;
+			search_indexing?: boolean;
+			logo_attachment_id?: string | null;
+			favicon_attachment_id?: string | null;
+			accent_color?: string | null;
 	  };
+
+export type PublicationSeo = {
+	title: string | null;
+	description: string | null;
+	indexing: boolean;
+};
+
+export type PublicationTheme = {
+	logo_attachment_id: string | null;
+	logo_url: string | null;
+	favicon_attachment_id: string | null;
+	favicon_url: string | null;
+	accent_color: string | null;
+};
+
+export const SEO_TITLE_MAX_LENGTH = 70;
+export const SEO_DESCRIPTION_MAX_LENGTH = 200;
 
 export type PagePublicationType = "DIRECT" | "INHERITED";
 
@@ -41,6 +68,8 @@ export type PagePublication = {
 	publication_type: PagePublicationType;
 	include_descendants: boolean;
 	allow_updates: boolean;
+	seo?: PublicationSeo;
+	theme?: PublicationTheme;
 	published: boolean;
 	published_at: string | null;
 	unpublished_at: string | null;

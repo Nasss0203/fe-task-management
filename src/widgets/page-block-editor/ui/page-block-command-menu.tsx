@@ -27,6 +27,7 @@ import {
 	Quote,
 	Table2,
 	Text,
+	MusicIcon,
 	VideoIcon,
 } from "lucide-react";
 
@@ -418,6 +419,13 @@ const MEDIA_BLOCKS: CommandItemData[] = [
 		description: "Embed a video.",
 		type: PageBlockType.VIDEO,
 		icon: VideoIcon,
+	},
+	{
+		id: "audio",
+		label: "Audio",
+		description: "Upload or link an audio file.",
+		type: PageBlockType.AUDIO,
+		icon: MusicIcon,
 	},
 	{
 		id: "bookmark",

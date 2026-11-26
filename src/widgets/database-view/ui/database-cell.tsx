@@ -3,8 +3,16 @@
 import { DatabaseValueControl } from "@/entities/database/ui/database-value-control";
 import { formatDatabaseValue } from "@/entities/database/ui/database-visuals";
 
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Mail, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
+
+import {
+	CONTACT_FORMAT_ERRORS,
+	contactHref,
+	filterContactInput,
+	isValidContactValue,
+} from "@/entities/database/lib/contact-value";
 
 import { useSetDatabaseRowValue } from "@/entities/database/model/database.mutations";
 
@@ -120,6 +128,14 @@ export function DatabaseCell({
 			return;
 		}
 
+		const formatError = CONTACT_FORMAT_ERRORS[property.type];
+
+		if (formatError && !isValidContactValue(property.type, trimmed)) {
+			setInputValue(toInputText(value));
+			toast.error(formatError);
+			return;
+		}
+
 		updateValue(trimmed);
 	};
 
@@ -132,12 +148,13 @@ export function DatabaseCell({
 		case PropertyType.NUMBER: {
 			const isTitle = property.type === PropertyType.TITLE;
 			const isNumber = property.type === PropertyType.NUMBER;
-			const href =
-				property.type === PropertyType.URL && inputValue
-					? /^https?:\/\//i.test(inputValue)
-						? inputValue
-						: `https://${inputValue}`
-					: null;
+			const href = contactHref(property.type, inputValue);
+			const LinkIcon =
+				property.type === PropertyType.EMAIL
+					? Mail
+					: property.type === PropertyType.PHONE
+						? Phone
+						: ExternalLink;
 
 			return (
 				<div className='group/text relative flex items-center'>
@@ -145,7 +162,18 @@ export function DatabaseCell({
 						type={TEXT_INPUT_TYPES[property.type] ?? "text"}
 						aria-label={property.name}
 						value={inputValue}
-						onChange={(event) => setInputValue(event.target.value)}
+						onChange={(event) =>
+							setInputValue(
+								(event.nativeEvent as InputEvent).isComposing
+									? event.target.value
+									: filterContactInput(property.type, event.target.value),
+							)
+						}
+						onCompositionEnd={(event) =>
+							setInputValue(
+								filterContactInput(property.type, event.currentTarget.value),
+							)
+						}
 						onBlur={saveText}
 						onKeyDown={(event) => {
 							if (event.key === "Enter") {
@@ -175,12 +203,12 @@ export function DatabaseCell({
 					{href && (
 						<a
 							href={href}
-							target='_blank'
+							target={property.type === PropertyType.URL ? "_blank" : undefined}
 							rel='noopener noreferrer'
 							aria-label={`Open ${inputValue}`}
 							className='absolute right-1.5 flex size-[22px] items-center justify-center rounded-[5px] bg-muted text-muted-foreground opacity-0 transition-colors hover:bg-sidebar-accent hover:text-foreground group-hover/text:opacity-100 focus-visible:opacity-100'
 						>
-							<ExternalLink className='size-3' />
+							<LinkIcon className='size-3' />
 						</a>
 					)}
 				</div>

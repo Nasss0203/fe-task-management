@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import {
 	buildPageTree,
@@ -28,7 +29,10 @@ import {
 import type { Page, WorkspaceDatabase } from "@/entities/page/model/page.types";
 import { PageTree } from "@/entities/page/ui/page-tree";
 
-import { useCreateTeamspace } from "@/entities/teamspace/model/teamspace.mutations";
+import {
+	useCreateTeamspace,
+	useJoinTeamspace,
+} from "@/entities/teamspace/model/teamspace.mutations";
 import { useMyTeamspaceInvitations } from "@/entities/teamspace/model/teamspace.queries";
 import type { Teamspace } from "@/entities/teamspace/model/teamspace.types";
 
@@ -42,6 +46,7 @@ import {
 } from "@/features/teamspace/manage-teamspace/ui/teamspace-settings-dialog";
 
 import { usePlanLimitNotifier } from "@/features/workspace-billing";
+import { getApiErrorMessage } from "@/shared/lib/api-error-message";
 import { Button } from "@/shared/ui/button";
 import {
 	DropdownMenu,
@@ -52,6 +57,7 @@ import {
 } from "@/shared/ui/dropdown-menu";
 
 import { PageActionsMenu } from "@/features/page/page-actions/ui/page-actions-menu";
+import { usePageCsvImport } from "@/widgets/database-view/ui/database-view-import-dialog";
 import {
 	SidebarGroup,
 	SidebarGroupContent,
@@ -178,6 +184,19 @@ export function NavTeamspaces({
 				<SidebarGroupLabel>Teamspaces</SidebarGroupLabel>
 
 				<div className='flex items-center gap-0.5'>
+					<Button
+						type='button'
+						variant='ghost'
+						size='icon'
+						disabled={createTeamspaceMutation.isPending}
+						className='hidden h-6 w-6 group-hover/teamspaces:flex'
+						onClick={() => {
+							setCreateTeamspaceDialogOpen(true);
+						}}
+					>
+						<Plus size={13} />
+					</Button>
+
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
 							<Button
@@ -205,19 +224,6 @@ export function NavTeamspaces({
 							</DropdownMenuItem>
 						</DropdownMenuContent>
 					</DropdownMenu>
-
-					<Button
-						type='button'
-						variant='ghost'
-						size='icon'
-						disabled={createTeamspaceMutation.isPending}
-						className='hidden h-6 w-6 group-hover/teamspaces:flex'
-						onClick={() => {
-							setCreateTeamspaceDialogOpen(true);
-						}}
-					>
-						<Plus size={13} />
-					</Button>
 				</div>
 			</div>
 
@@ -401,6 +407,7 @@ function TeamspaceItem({
 	onLeave,
 }: TeamspaceItemProps) {
 	const [expanded, setExpanded] = useState(true);
+	const csvImport = usePageCsvImport("child_page");
 
 	const pageTree = buildPageTree(withDatabaseNodes(pages, databases));
 
@@ -409,6 +416,18 @@ function TeamspaceItem({
 	const isMember = Boolean(teamspace.myRole);
 
 	const isOwner = teamspace.myRole === "OWNER";
+
+	const canJoin = !isMember && teamspace.visibility === "OPEN";
+
+	const joinMutation = useJoinTeamspace();
+
+	const handleJoin = () => {
+		joinMutation.mutate(teamspace.id, {
+			onSuccess: () => toast.success(`You joined ${teamspace.name}`),
+			onError: (error) =>
+				toast.error(getApiErrorMessage(error, "Could not join the teamspace.")),
+		});
+	};
 
 	return (
 		<div>
@@ -474,8 +493,39 @@ function TeamspaceItem({
 					{teamspace.name}
 				</button>
 
+				{canJoin && (
+					<button
+						type='button'
+						disabled={joinMutation.isPending}
+						className='mr-1 hidden h-6 shrink-0 items-center rounded-sm px-2 text-xs font-medium text-muted-foreground group-hover/teamspace:flex hover:bg-sidebar-accent-foreground/10 hover:text-sidebar-foreground focus-visible:flex disabled:flex disabled:opacity-50'
+						onClick={(event) => {
+							event.stopPropagation();
+
+							handleJoin();
+						}}
+					>
+						{joinMutation.isPending ? "Joining..." : "Join"}
+					</button>
+				)}
+
 				{isMember && (
 					<div className='mr-1 hidden shrink-0 items-center gap-0.5 group-hover/teamspace:flex has-[[data-state=open]]:flex'>
+						{/* Create root Page */}
+						<button
+							type='button'
+							disabled={isCreatingPage}
+							className='flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-sidebar-accent-foreground/10 hover:text-sidebar-foreground disabled:pointer-events-none disabled:opacity-50'
+							onClick={(event) => {
+								event.stopPropagation();
+
+								onCreateRootPage();
+
+								setExpanded(true);
+							}}
+						>
+							<Plus size={13} />
+						</button>
+
 						{/* More */}
 						<DropdownMenu>
 							<DropdownMenuTrigger asChild>
@@ -517,22 +567,6 @@ function TeamspaceItem({
 								</DropdownMenuItem>
 							</DropdownMenuContent>
 						</DropdownMenu>
-
-						{/* Create root Page */}
-						<button
-							type='button'
-							disabled={isCreatingPage}
-							className='flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-sidebar-accent-foreground/10 hover:text-sidebar-foreground disabled:pointer-events-none disabled:opacity-50'
-							onClick={(event) => {
-								event.stopPropagation();
-
-								onCreateRootPage();
-
-								setExpanded(true);
-							}}
-						>
-							<Plus size={13} />
-						</button>
 					</div>
 				)}
 			</div>
@@ -556,6 +590,7 @@ function TeamspaceItem({
 									pages={allPages}
 									teamspaces={teamspaces}
 									onMoveToTrash={onMovePageToTrash}
+									onImportCsv={csvImport.openFor}
 								>
 									<button
 										type='button'
@@ -578,6 +613,8 @@ function TeamspaceItem({
 					/>
 				</div>
 			)}
+
+			{csvImport.dialog}
 		</div>
 	);
 }

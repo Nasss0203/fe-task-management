@@ -25,6 +25,7 @@ const PLAN_FEATURE_ROWS = [
 	{ code: "MAX_MEMBERS", label: "Members" },
 	{ code: "MAX_TEAMSPACES", label: "Teamspaces" },
 	{ code: "MAX_STORAGE_MB", label: "File storage" },
+	{ code: "MAX_FILE_SIZE_MB", label: "Max file size" },
 	{ code: "PUBLIC_PAGE", label: "Publish pages to the web" },
 ] as const;
 
@@ -36,11 +37,14 @@ function describeFeature(code: string, value: number | boolean): string {
 	if (typeof value === "boolean") return "Publish pages to the web";
 	if (code === "MAX_MEMBERS") return `Up to ${value.toLocaleString("en-US")} members`;
 	if (code === "MAX_TEAMSPACES") return value === 1 ? "1 teamspace" : `${value.toLocaleString("en-US")} teamspaces`;
+	if (code === "MAX_FILE_SIZE_MB") return `Up to ${formatMegabytes(value)} per file`;
 	return `${formatMegabytes(value)} file storage`;
 }
 
 function formatLimit(code: string, value: number): string {
-	return code === "MAX_STORAGE_MB" ? formatMegabytes(value) : value.toLocaleString("en-US");
+	return code === "MAX_STORAGE_MB" || code === "MAX_FILE_SIZE_MB"
+		? formatMegabytes(value)
+		: value.toLocaleString("en-US");
 }
 
 function getMonthlyAmount(plan: BillingPlan): number {

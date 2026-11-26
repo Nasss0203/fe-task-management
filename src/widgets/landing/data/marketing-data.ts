@@ -482,11 +482,13 @@ const fallbackFeatures = (
 	members: number,
 	teamspaces: number,
 	storageMb: number,
+	fileSizeMb: number,
 	publicPage: boolean,
 ): BillingFeature[] => [
 	{ id: `${plan}-members`, featureId: "MAX_MEMBERS", code: "MAX_MEMBERS", name: "Members", description: "", valueType: "NUMBER", value: members },
 	{ id: `${plan}-teamspaces`, featureId: "MAX_TEAMSPACES", code: "MAX_TEAMSPACES", name: "Teamspaces", description: "", valueType: "NUMBER", value: teamspaces },
 	{ id: `${plan}-storage`, featureId: "MAX_STORAGE_MB", code: "MAX_STORAGE_MB", name: "Storage", description: "", valueType: "NUMBER", value: storageMb },
+	{ id: `${plan}-file-size`, featureId: "MAX_FILE_SIZE_MB", code: "MAX_FILE_SIZE_MB", name: "Max file size", description: "", valueType: "NUMBER", value: fileSizeMb },
 	{ id: `${plan}-public-page`, featureId: "PUBLIC_PAGE", code: "PUBLIC_PAGE", name: "Public page", description: "", valueType: "BOOLEAN", value: publicPage },
 ];
 
@@ -501,7 +503,7 @@ export const MARKETING_PRICING_PLANS: BillingPlan[] = [
 		code: "FREE",
 		name: "Free",
 		description: "For individuals and small teams getting started.",
-		features: fallbackFeatures("free", 5, 1, 500, false),
+		features: fallbackFeatures("free", 5, 5, 2048, 200, false),
 		prices: [],
 	},
 	{
@@ -509,7 +511,7 @@ export const MARKETING_PRICING_PLANS: BillingPlan[] = [
 		code: "PLUS",
 		name: "Plus",
 		description: "For growing teams that need higher usage limits.",
-		features: fallbackFeatures("plus", 25, 10, 10240, true),
+		features: fallbackFeatures("plus", 25, 10, 51200, 1024, true),
 		prices: fallbackPrices("plus", 99000, 990000),
 	},
 	{
@@ -517,7 +519,7 @@ export const MARKETING_PRICING_PLANS: BillingPlan[] = [
 		code: "BUSINESS",
 		name: "Business",
 		description: "For larger teams that need expanded capacity.",
-		features: fallbackFeatures("business", 100, 50, 102400, true),
+		features: fallbackFeatures("business", 100, 50, 204800, 2048, true),
 		prices: fallbackPrices("business", 249000, 2490000),
 	},
 ];

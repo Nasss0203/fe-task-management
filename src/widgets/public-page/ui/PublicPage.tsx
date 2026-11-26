@@ -26,7 +26,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { PublicEditAccessDialog } from "./PublicEditAccessDialog";
 import { PublicPageBlockList } from "./PublicPageBlockList";
 import { PublicPageEditor } from "./PublicPageEditor";
-import { PublicSiteSidebar } from "./PublicSiteSidebar";
+import { PublicSiteSidebar, PublicSiteTitle } from "./PublicSiteSidebar";
 
 export const DEFAULT_SIDEBAR_WIDTH = 224;
 export const MIN_SIDEBAR_WIDTH = 180;
@@ -38,7 +38,7 @@ interface PublicPageProps {
 }
 
 export function PublicPage({ publicSite }: PublicPageProps) {
-	const { page, blocks, breadcrumbs, subdomain, path, capabilities } = publicSite;
+	const { page, blocks, breadcrumbs, subdomain, path, capabilities, theme } = publicSite;
 	const canInteract = true;
 	const canMutate = capabilities.can_update;
 	const [editAccessOpen, setEditAccessOpen] = useState(false);
@@ -117,6 +117,12 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 	return (
 		<div
 			className='flex min-h-screen w-full bg-background text-foreground'
+			style={
+				theme?.accent_color
+					? ({ "--primary": theme.accent_color } as React.CSSProperties)
+					: undefined
+			}
+			data-testid='public-site-frame'
 			data-can-interact={canInteract}
 			data-can-mutate={canMutate}
 		>
@@ -139,8 +145,8 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 							opacity: isSidebarCollapsed ? 0 : 1,
 						}}
 					>
-					<div className='flex h-14 shrink-0 items-center justify-between border-b border-border/40 px-4'>
-						<span className='text-sm font-semibold tracking-tight'>Pages</span>
+					<div className='flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border/40 px-4'>
+						<PublicSiteTitle subdomain={subdomain} logoUrl={theme?.logo_url} />
 						<Button
 							type='button'
 							variant='ghost'
@@ -181,7 +187,13 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 						data-testid='public-mobile-sheet'
 					>
 						<SheetHeader className='border-b border-border p-4'>
-							<SheetTitle className='text-sm font-semibold'>Pages</SheetTitle>
+							<SheetTitle className='text-sm font-semibold'>
+								<PublicSiteTitle
+									subdomain={subdomain}
+									logoUrl={theme?.logo_url}
+									onNavigate={() => setMobileDrawerOpen(false)}
+								/>
+							</SheetTitle>
 							<SheetDescription className='sr-only'>
 								Site navigation menu
 							</SheetDescription>
@@ -201,30 +213,35 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 			<div className='flex min-w-0 flex-1 flex-col'>
 				{/* Top bar with Navigation Trigger & Breadcrumbs */}
 				<header className='sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-border/40 bg-background/80 px-5 backdrop-blur-xs'>
-					<Button
-						type='button'
-						variant='ghost'
-						size='icon'
-						aria-label='Toggle navigation'
-						className='size-8 shrink-0 text-muted-foreground hover:text-foreground'
-						onClick={isMobile ? handleToggleNavigation : toggleSidebar}
-					>
-						<PanelLeft className='size-4' />
-					</Button>
+					{isMobile || isSidebarCollapsed ? (
+						<Button
+							type='button'
+							variant='ghost'
+							size='icon'
+							aria-label='Toggle navigation'
+							className='size-8 shrink-0 text-muted-foreground hover:text-foreground'
+							onClick={isMobile ? handleToggleNavigation : toggleSidebar}
+						>
+							<PanelLeft className='size-4' />
+						</Button>
+					) : null}
 
 					{breadcrumbs?.length ? (
-						<Breadcrumb>
-							<BreadcrumbList>
+						<Breadcrumb className='min-w-0'>
+							<BreadcrumbList className='flex-nowrap'>
 								{breadcrumbs.map((crumb, index) => (
 									<Fragment key={`${crumb.page_id}-${index}`}>
 										{index > 0 ? <BreadcrumbSeparator /> : null}
-										<BreadcrumbItem>
+										<BreadcrumbItem className='min-w-0'>
 											{index === breadcrumbs.length - 1 ? (
-												<BreadcrumbPage className='font-medium'>
+												<BreadcrumbPage className='truncate font-medium'>
 													{crumb.title}
 												</BreadcrumbPage>
 											) : (
-												<BreadcrumbLink href={crumb.path}>
+												<BreadcrumbLink
+													href={crumb.path}
+													className='max-w-40 truncate'
+												>
 													{crumb.title}
 												</BreadcrumbLink>
 											)}
@@ -251,7 +268,7 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 				</header>
 
 				{/* Page Content */}
-				<main className='flex-1 p-5'>
+				<main className='flex-1'>
 					<div className='w-full min-w-0'>
 						{page.cover_url ? (
 							<div className='h-56 w-full overflow-hidden sm:h-72'>
@@ -265,7 +282,7 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 							</div>
 						) : null}
 
-						<div className='mx-auto w-full max-w-4xl px-6 py-12 sm:px-10 lg:px-12'>
+						<div className='mx-auto w-full min-w-0 max-w-[1440px] px-12 py-12 md:px-16 lg:px-24'>
 							<header className='space-y-4'>
 								{page.icon ? (
 									<div
@@ -276,7 +293,7 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 									</div>
 								) : null}
 
-								<h1 className='break-words text-4xl font-bold tracking-tight sm:text-5xl'>
+								<h1 className='break-words text-4xl font-bold'>
 									{page.title || "Untitled"}
 								</h1>
 							</header>
@@ -287,10 +304,17 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 								) : (
 									<PublicPageBlockList
 										blocks={blocks}
+										subdomain={subdomain}
+										path={path}
 										onBlockClick={handleBlockClick}
 									/>
 								)}
 							</div>
+
+							<footer className='mt-16 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-6 text-xs text-muted-foreground'>
+								<span>Last updated {formatUpdatedAt(page.updated_at)}</span>
+								<span>Made with Taskmanly</span>
+							</footer>
 						</div>
 					</div>
 				</main>
@@ -309,10 +333,22 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 	);
 }
 
+function formatUpdatedAt(value: string): string {
+	const date = new Date(value);
+	return Number.isNaN(date.getTime())
+		? value
+		: date.toLocaleDateString("en-US", {
+				year: "numeric",
+				month: "short",
+				day: "numeric",
+				timeZone: "UTC",
+			});
+}
+
 export function PublicPageSkeleton() {
 	return (
 		<div
-			className='mx-auto w-full max-w-4xl space-y-10 px-6 py-12 sm:px-10 lg:px-12'
+			className='mx-auto w-full min-w-0 max-w-[1440px] space-y-10 px-12 py-12 md:px-16 lg:px-24'
 			role='status'
 			aria-label='Loading public page'
 		>

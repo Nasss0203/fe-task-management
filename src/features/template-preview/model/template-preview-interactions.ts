@@ -10,4 +10,9 @@ export interface TemplatePreviewInteractions {
 	) => void;
 	onDatabaseViewChange?: (blockId: string, viewId: string) => void;
 	onTodoCheckedChange?: (blockId: string, checked: boolean) => void;
+	onBlockTextChange?: (blockId: string, text: string) => void;
+	onInsertTextBlockAfter?: (blockId: string) => string | null;
+	onDeleteBlock?: (blockId: string) => string | null;
+	onAddRow?: (databaseId: string) => string | null;
+	onDeleteRow?: (databaseId: string, rowId: string) => void;
 }

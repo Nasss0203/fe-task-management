@@ -1,7 +1,26 @@
 import { PageBlockType } from "../model/page-block.types";
 
+export type EmbedProvider =
+	| "FIGMA"
+	| "GOOGLE_MAPS"
+	| "GITHUB_GIST"
+	| "X"
+	| "VIMEO"
+	| "LOOM"
+	| "SPOTIFY";
+
+export const EMBED_PROVIDER_LABELS: Record<EmbedProvider, string> = {
+	FIGMA: "Figma",
+	GOOGLE_MAPS: "Google Maps",
+	GITHUB_GIST: "GitHub",
+	X: "X",
+	VIMEO: "Vimeo",
+	LOOM: "Loom",
+	SPOTIFY: "Spotify",
+};
+
 export interface ResolvedEmbed {
-	type: PageBlockType;
+	provider: EmbedProvider;
 	height: number;
 	src?: string;
 	srcDoc?: string;
@@ -49,12 +68,12 @@ export function resolveEmbed(input: string): ResolvedEmbed | null {
 
 	if (host === "figma.com") {
 		if (segments[0] === "embed") {
-			return { type: PageBlockType.FIGMA, height: 450, src: url.toString() };
+			return { provider: "FIGMA", height: 450, src: url.toString() };
 		}
 
 		if (["file", "design", "proto", "board", "slides"].includes(segments[0])) {
 			return {
-				type: PageBlockType.FIGMA,
+				provider: "FIGMA",
 				height: 450,
 				src: `https://www.figma.com/embed?embed_host=share&url=${encodeURIComponent(url.toString())}`,
 			};
@@ -68,14 +87,14 @@ export function resolveEmbed(input: string): ResolvedEmbed | null {
 		host === "maps.google.com"
 	) {
 		if (host === "google.com" && segments[1] === "embed") {
-			return { type: PageBlockType.GOOGLE_MAPS, height: 360, src: url.toString() };
+			return { provider: "GOOGLE_MAPS", height: 360, src: url.toString() };
 		}
 
 		const query = getMapsQuery(url);
 
 		return query
 			? {
-					type: PageBlockType.GOOGLE_MAPS,
+					provider: "GOOGLE_MAPS",
 					height: 360,
 					src: `https://maps.google.com/maps?q=${encodeURIComponent(query)}&output=embed`,
 				}
@@ -90,7 +109,7 @@ export function resolveEmbed(input: string): ResolvedEmbed | null {
 		}
 
 		return {
-			type: PageBlockType.GITHUB_GIST,
+			provider: "GITHUB_GIST",
 			height: 360,
 			srcDoc: `<base target="_blank"><script src="https://gist.github.com/${user}/${id}.js"></script>`,
 		};
@@ -101,7 +120,7 @@ export function resolveEmbed(input: string): ResolvedEmbed | null {
 
 		return id && /^\d+$/.test(id)
 			? {
-					type: PageBlockType.TWEET,
+					provider: "X",
 					height: 560,
 					src: `https://platform.twitter.com/embed/Tweet.html?id=${id}`,
 				}
@@ -114,7 +133,7 @@ export function resolveEmbed(input: string): ResolvedEmbed | null {
 
 		return id && /^\d+$/.test(id) && (host === "vimeo.com" || segments[0] === "video")
 			? {
-					type: PageBlockType.EMBED,
+					provider: "VIMEO",
 					height: 360,
 					src: `https://player.vimeo.com/video/${id}`,
 				}
@@ -126,7 +145,7 @@ export function resolveEmbed(input: string): ResolvedEmbed | null {
 
 		return ["share", "embed"].includes(segments[0]) && id && /^[0-9a-f]+$/i.test(id)
 			? {
-					type: PageBlockType.EMBED,
+					provider: "LOOM",
 					height: 400,
 					src: `https://www.loom.com/embed/${id}`,
 				}
@@ -141,7 +160,7 @@ export function resolveEmbed(input: string): ResolvedEmbed | null {
 			id &&
 			/^[A-Za-z0-9]+$/.test(id)
 			? {
-					type: PageBlockType.EMBED,
+					provider: "SPOTIFY",
 					height: kind === "track" || kind === "episode" ? 152 : 352,
 					src: `https://open.spotify.com/embed/${kind}/${id}`,
 				}

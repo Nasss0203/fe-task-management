@@ -5,6 +5,10 @@ import type {
 	CalendarFeed,
 	GoogleCalendarSyncStatus,
 	Database,
+	ImportColumnMapping,
+	ImportCsvAsDatabaseResult,
+	ImportCsvTarget,
+	ImportDatabaseRowsResult,
 	DatabasePerson,
 	DatabaseProperty,
 	DatabaseRow,
@@ -133,6 +137,59 @@ export const databaseApi = {
 		const response = await instance.post<ApiResponse<DatabaseRow>>(
 			`${DATABASE_API}/${databaseId}/rows`,
 			{ parentRowId },
+		);
+
+		return response.data.data;
+	},
+
+	importRows: async (
+		databaseId: string,
+		file: File,
+		options: { mapping: ImportColumnMapping[] | null; dryRun: boolean },
+	): Promise<ImportDatabaseRowsResult> => {
+		const formData = new FormData();
+		formData.append("file", file);
+		formData.append("dryRun", String(options.dryRun));
+		formData.append(
+			"timeZone",
+			Intl.DateTimeFormat().resolvedOptions().timeZone,
+		);
+		if (options.mapping) {
+			formData.append("mapping", JSON.stringify(options.mapping));
+		}
+
+		const response = await instance.post<ApiResponse<ImportDatabaseRowsResult>>(
+			`${DATABASE_API}/${databaseId}/rows/import`,
+			formData,
+		);
+
+		return response.data.data;
+	},
+
+	importCsvAsDatabase: async (
+		pageId: string,
+		file: File,
+		options: {
+			target: ImportCsvTarget;
+			mapping: ImportColumnMapping[] | null;
+			dryRun: boolean;
+		},
+	): Promise<ImportCsvAsDatabaseResult> => {
+		const formData = new FormData();
+		formData.append("file", file);
+		formData.append("target", options.target);
+		formData.append("dryRun", String(options.dryRun));
+		formData.append(
+			"timeZone",
+			Intl.DateTimeFormat().resolvedOptions().timeZone,
+		);
+		if (options.mapping) {
+			formData.append("mapping", JSON.stringify(options.mapping));
+		}
+
+		const response = await instance.post<ApiResponse<ImportCsvAsDatabaseResult>>(
+			`/page/${pageId}/import-csv`,
+			formData,
 		);
 
 		return response.data.data;
@@ -270,6 +327,17 @@ export const databaseApi = {
 		const response = await instance.post<ApiResponse<DatabaseView>>(
 			`${DATABASE_API}/${databaseId}/views`,
 			input,
+		);
+
+		return response.data.data;
+	},
+
+	duplicateView: async (
+		databaseId: string,
+		viewId: string,
+	): Promise<DatabaseView> => {
+		const response = await instance.post<ApiResponse<DatabaseView>>(
+			`${DATABASE_API}/${databaseId}/views/${viewId}/duplicate`,
 		);
 
 		return response.data.data;

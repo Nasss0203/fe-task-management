@@ -1,5 +1,7 @@
 "use client";
 import type { TemplatePreviewInteractions } from "../model/template-preview-interactions";
+import { EDITABLE_CELL_TYPES } from "../model/template-preview-cell";
+import { EditableCellValue } from "./editable-cell-value";
 
 import type {
 	TemplateBlock,
@@ -16,7 +18,7 @@ import {
 } from "@/entities/database/ui/database-visuals";
 import { DatabaseValueControl } from "@/entities/database/ui/database-value-control";
 import { canInteract } from "@/shared/model/interaction-mode";
-import { Table2 } from "lucide-react";
+import { Plus, Table2, Trash2 } from "lucide-react";
 import React from "react";
 
 interface TemplateDatabasePreviewProps extends TemplatePreviewInteractions {
@@ -140,7 +142,11 @@ export function TemplateDatabasePreview({
 	mode = "readonly",
 	onDatabaseValueChange,
 	onDatabaseViewChange,
+	onAddRow,
+	onDeleteRow,
 }: TemplateDatabasePreviewProps) {
+	const interactive = canInteract(mode);
+	const canDeleteRow = interactive && Boolean(onDeleteRow);
 	const content = React.useMemo(() => {
 		return (block.content || {}) as Record<string, unknown>;
 	}, [block.content]);
@@ -327,13 +333,16 @@ export function TemplateDatabasePreview({
 									</div>
 								</DatabaseHeaderCell>
 							))}
+							{canDeleteRow && (
+								<th aria-label='Row actions' className='w-9' />
+							)}
 						</tr>
 					</thead>
 					<tbody>
 						{rows.map((row) => (
 							<tr
 								key={row.id}
-								className='border-b last:border-b-0 hover:bg-muted/50'
+								className='group border-b last:border-b-0 hover:bg-muted/50'
 							>
 								{columns.map((col) => (
 									<DatabaseValueCell
@@ -379,6 +388,33 @@ export function TemplateDatabasePreview({
 															: undefined
 													}
 												/>
+											) : interactive &&
+											  onDatabaseValueChange &&
+											  EDITABLE_CELL_TYPES.has(
+													col.type.toUpperCase(),
+											  ) ? (
+												<EditableCellValue
+													type={col.type.toUpperCase()}
+													name={col.name}
+													value={row.valuesByPropertyId.get(
+														col.id,
+													)}
+													onValueChange={(value) =>
+														onDatabaseValueChange(
+															database.id,
+															row.id,
+															col.id,
+															value,
+														)
+													}
+												>
+													{renderCellValue(
+														row.valuesByPropertyId.get(
+															col.id,
+														),
+														col.property,
+													)}
+												</EditableCellValue>
 											) : (
 												renderCellValue(
 													row.valuesByPropertyId.get(
@@ -390,12 +426,27 @@ export function TemplateDatabasePreview({
 										</div>
 									</DatabaseValueCell>
 								))}
+								{canDeleteRow && (
+									<td className='w-9 px-1'>
+										<button
+											type='button'
+											aria-label='Delete row'
+											title='Delete row'
+											onClick={() =>
+												onDeleteRow?.(database.id, row.id)
+											}
+											className='flex size-7 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100'
+										>
+											<Trash2 className='size-4' />
+										</button>
+									</td>
+								)}
 							</tr>
 						))}
 						{rows.length === 0 && (
 							<tr>
 								<td
-									colSpan={columns.length}
+									colSpan={columns.length + (canDeleteRow ? 1 : 0)}
 									className='h-20 text-center text-muted-foreground'
 								>
 									No rows
@@ -404,6 +455,16 @@ export function TemplateDatabasePreview({
 						)}
 					</tbody>
 				</DatabaseTableSurface>
+			)}
+			{interactive && onAddRow && columns.length > 0 && (
+				<button
+					type='button'
+					onClick={() => onAddRow(database.id)}
+					className='mt-1 flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+				>
+					<Plus className='size-4' />
+					New
+				</button>
 			)}
 		</section>
 	);

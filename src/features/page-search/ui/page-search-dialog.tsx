@@ -1,12 +1,18 @@
 "use client";
 
-import { FileText, Loader2 } from "lucide-react";
+import { ChevronDown, FileText, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { usePageSearch } from "@/entities/page/model/page.queries";
-import type { PageSearchResult } from "@/entities/page/model/page.types";
+import type {
+	PageSearchFilters,
+	PageSearchResult,
+} from "@/entities/page/model/page.types";
+import { useTeamspaces } from "@/entities/teamspace/model/teamspace.queries";
+import { useWorkspacePeople } from "@/entities/workspace-member/model/workspace-member.queries";
 import { useDebounce } from "@/shared/hooks/use-debounce";
+import { cn } from "@/shared/lib/utils";
 import {
 	Command,
 	CommandEmpty,
@@ -21,6 +27,13 @@ import {
 	DialogDescription,
 	DialogTitle,
 } from "@/shared/ui/dialog";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuRadioGroup,
+	DropdownMenuRadioItem,
+	DropdownMenuTrigger,
+} from "@/shared/ui/dropdown-menu";
 
 import { usePageSearchDialog } from "../model/use-page-search-dialog";
 
@@ -41,24 +54,123 @@ function ResultIcon({ result }: { result: PageSearchResult }) {
 	);
 }
 
+function isSearchShortcut(event: { key: string; metaKey: boolean; ctrlKey: boolean }) {
+	return event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey);
+}
+
+interface FilterOption {
+	value: string;
+	label: string;
+}
+
+const EDITED_OPTIONS: FilterOption[] = [
+	{ value: "1d", label: "Today" },
+	{ value: "7d", label: "Last 7 days" },
+	{ value: "30d", label: "Last 30 days" },
+];
+
+function SearchFilterMenu({
+	label,
+	anyLabel,
+	value,
+	options,
+	onChange,
+}: {
+	label: string;
+	anyLabel: string;
+	value: string | undefined;
+	options: FilterOption[];
+	onChange: (value: string | undefined) => void;
+}) {
+	const selected = options.find((option) => option.value === value);
+
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger asChild>
+				<button
+					type='button'
+					className={cn(
+						"inline-flex h-7 max-w-[220px] items-center gap-1 rounded-md border px-2 text-xs transition-colors",
+						selected
+							? "border-primary/40 bg-primary/5 text-foreground"
+							: "border-border text-muted-foreground hover:bg-muted",
+					)}
+				>
+					<span className='truncate'>
+						{selected ? `${label}: ${selected.label}` : label}
+					</span>
+					<ChevronDown className='size-3 shrink-0' />
+				</button>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align='start' className='max-h-64 w-56 overflow-y-auto'>
+				<DropdownMenuRadioGroup
+					value={value ?? ""}
+					onValueChange={(next) => onChange(next || undefined)}
+				>
+					<DropdownMenuRadioItem value=''>{anyLabel}</DropdownMenuRadioItem>
+					{options.map((option) => (
+						<DropdownMenuRadioItem key={option.value} value={option.value}>
+							<span className='truncate'>{option.label}</span>
+						</DropdownMenuRadioItem>
+					))}
+				</DropdownMenuRadioGroup>
+			</DropdownMenuContent>
+		</DropdownMenu>
+	);
+}
+
 export function PageSearchDialog({ workspaceId }: { workspaceId: string }) {
 	const router = useRouter();
 	const open = usePageSearchDialog((state) => state.open);
 	const setOpen = usePageSearchDialog((state) => state.setOpen);
 	const [query, setQuery] = useState("");
+	const [filters, setFilters] = useState<PageSearchFilters>({});
 	const debouncedQuery = useDebounce(query.trim(), 250);
+	const hasFilters = Object.keys(filters).length > 0;
 
 	const { data: results = [], isFetching, isError } = usePageSearch(
 		workspaceId,
 		debouncedQuery,
 		open,
+		filters,
 	);
+	const { data: people = [] } = useWorkspacePeople(workspaceId, open);
+	const { data: teamspaces = [] } = useTeamspaces(workspaceId, open);
+
+	const creatorOptions = people.map((person) => ({
+		value: person.user_id,
+		label: person.full_name || person.email,
+	}));
+	const teamspaceOptions = [
+		{ value: "private", label: "Private" },
+		...teamspaces.map((teamspace) => ({
+			value: teamspace.id,
+			label: teamspace.name,
+		})),
+	];
+
+	const setFilter = <K extends keyof PageSearchFilters>(
+		key: K,
+		value: PageSearchFilters[K] | undefined,
+	) => {
+		setFilters((current) => {
+			const next = { ...current };
+			if (value === undefined) delete next[key];
+			else next[key] = value;
+			return next;
+		});
+	};
 
 	useEffect(() => {
 		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
+			if (isSearchShortcut(event)) {
 				event.preventDefault();
-				setOpen(!usePageSearchDialog.getState().open);
+				const next = !usePageSearchDialog.getState().open;
+				setOpen(next);
+				if (!next) {
+					setQuery("");
+					setFilters({});
+				}
 			}
 		};
 		window.addEventListener("keydown", onKeyDown);
@@ -67,7 +179,10 @@ export function PageSearchDialog({ workspaceId }: { workspaceId: string }) {
 
 	const handleOpenChange = (next: boolean) => {
 		setOpen(next);
-		if (!next) setQuery("");
+		if (!next) {
+			setQuery("");
+			setFilters({});
+		}
 	};
 
 	const openPage = (pageId: string) => {
@@ -100,6 +215,48 @@ export function PageSearchDialog({ workspaceId }: { workspaceId: string }) {
 							<Loader2 className='absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground' />
 						)}
 					</div>
+					<div
+						className='flex flex-wrap items-center gap-1.5 border-b border-border px-3 py-2'
+						onKeyDown={(event) => {
+							if (!isSearchShortcut(event)) event.stopPropagation();
+						}}
+					>
+						<SearchFilterMenu
+							label='Created by'
+							anyLabel='Anyone'
+							value={filters.createdBy}
+							options={creatorOptions}
+							onChange={(value) => setFilter("createdBy", value)}
+						/>
+						<SearchFilterMenu
+							label='Teamspace'
+							anyLabel='All teamspaces'
+							value={filters.teamspaceId}
+							options={teamspaceOptions}
+							onChange={(value) => setFilter("teamspaceId", value)}
+						/>
+						<SearchFilterMenu
+							label='Edited'
+							anyLabel='Any time'
+							value={filters.editedWithin}
+							options={EDITED_OPTIONS}
+							onChange={(value) =>
+								setFilter(
+									"editedWithin",
+									value as PageSearchFilters["editedWithin"],
+								)
+							}
+						/>
+						{hasFilters && (
+							<button
+								type='button'
+								onClick={() => setFilters({})}
+								className='h-7 rounded-md px-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground'
+							>
+								Clear
+							</button>
+						)}
+					</div>
 					<CommandList className='max-h-[min(60vh,420px)] p-1'>
 						{isError ? (
 							<div className='py-8 text-center text-sm text-muted-foreground'>
@@ -111,7 +268,9 @@ export function PageSearchDialog({ workspaceId }: { workspaceId: string }) {
 								<CommandEmpty>
 									{debouncedQuery
 										? `No pages match “${debouncedQuery}”.`
-										: "No pages yet."}
+										: hasFilters
+											? "No pages match these filters."
+											: "No pages yet."}
 								</CommandEmpty>
 							)
 						)}

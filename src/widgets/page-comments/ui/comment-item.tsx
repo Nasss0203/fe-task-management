@@ -5,6 +5,10 @@ import { useState } from "react";
 
 import { splitMentions } from "@/entities/comment/lib/mention-text";
 import type { Comment } from "@/entities/comment/model/comment.types";
+import {
+	DatabaseMentionChip,
+	PageMentionChip,
+} from "@/entities/page-block/ui/page-mention-chip";
 import { formatRelativeTime } from "@/shared/lib/format-relative-time";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
@@ -134,8 +138,18 @@ export function CommentItem({
 					/>
 				) : (
 					<p className='whitespace-pre-wrap break-words text-[13.5px] leading-5 text-secondary-foreground'>
-						{splitMentions(comment.body).map((part, index) =>
-							part.type === "mention" ? (
+						{splitMentions(comment.body).map((part, index) => {
+							if (part.type === "page") {
+								return <PageMentionChip key={index} pageId={part.pageId} />;
+							}
+
+							if (part.type === "database") {
+								return (
+									<DatabaseMentionChip key={index} databaseId={part.databaseId} />
+								);
+							}
+
+							return part.type === "mention" ? (
 								<span
 									key={index}
 									className='rounded-sm bg-accent-soft px-0.5 font-medium text-ring'
@@ -144,8 +158,8 @@ export function CommentItem({
 								</span>
 							) : (
 								part.text
-							),
-						)}
+							);
+						})}
 					</p>
 				)}
 			</div>

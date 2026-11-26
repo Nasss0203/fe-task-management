@@ -1,11 +1,21 @@
 import { FileText, LockKeyhole } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
-import { findPageMentionIds } from "@/entities/comment/lib/mention-text";
+import {
+	findDatabaseMentionIds,
+	findPageMentionIds,
+} from "@/entities/comment/lib/mention-text";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 import { PageBlockType } from "@/entities/page-block/model/page-block.types";
-import { PageMentionTitlesContext } from "@/entities/page-block/ui/page-mention-chip";
-import { usePage, usePageMentionTitles } from "@/entities/page/model/page.queries";
+import {
+	DatabaseMentionTitlesContext,
+	PageMentionTitlesContext,
+} from "@/entities/page-block/ui/page-mention-chip";
+import {
+	useDatabaseMentionTitles,
+	usePage,
+	usePageMentionTitles,
+} from "@/entities/page/model/page.queries";
 
 import { ReadOnlyPageBlockRenderer } from "@/widgets/page-block/ui/read-only-page-block-renderer";
 import { BlockCommentsButton } from "@/widgets/page-comments/ui/block-comments-button";
@@ -98,19 +108,34 @@ export function PageBlockList({
 	useScrollToBlockHash(blocks.length > 0);
 
 	const lookUpMentions = !canEdit && !shareToken;
-	const { data: page } = usePage(pageId, lookUpMentions);
+	const { data: page } = usePage(pageId, !shareToken);
+	const blocksText = JSON.stringify(blocks);
 	const mentionTitles = usePageMentionTitles(
 		page?.workspace_id,
-		findPageMentionIds(JSON.stringify(blocks)),
+		findPageMentionIds(blocksText),
 		lookUpMentions,
 	);
 	const readOnlyTitles =
 		lookUpMentions && !mentionTitles.isError
 			? (mentionTitles.data ?? {})
 			: undefined;
+	const databaseMentions = useDatabaseMentionTitles(
+		page?.workspace_id,
+		findDatabaseMentionIds(blocksText),
+		!shareToken,
+	);
+	const databaseNames =
+		!shareToken && !databaseMentions.isError
+			? (databaseMentions.data ?? {})
+			: undefined;
+	const withDatabaseNames = (children: ReactNode) => (
+		<DatabaseMentionTitlesContext.Provider value={databaseNames}>
+			{children}
+		</DatabaseMentionTitlesContext.Provider>
+	);
 
 	if (!canEdit) {
-		return (
+		return withDatabaseNames(
 			<PageMentionTitlesContext.Provider value={readOnlyTitles}>
 				<div className='w-full min-w-0 max-w-full space-y-1'>
 					{blocks.map((block) => (
@@ -139,13 +164,13 @@ export function PageBlockList({
 						</div>
 					)}
 				</div>
-			</PageMentionTitlesContext.Provider>
+			</PageMentionTitlesContext.Provider>,
 		);
 	}
 
 	const orderedBlockIds = getVisibleBlockIds(blocks);
 
-	return (
+	return withDatabaseNames(
 		<PageBlockEditorProvider
 			key={`${pageId}:${shareToken ?? ""}`}
 			orderedBlockIds={orderedBlockIds}
@@ -171,6 +196,6 @@ export function PageBlockList({
 					)}
 				</div>
 			</BlockDragProvider>
-		</PageBlockEditorProvider>
+		</PageBlockEditorProvider>,
 	);
 }

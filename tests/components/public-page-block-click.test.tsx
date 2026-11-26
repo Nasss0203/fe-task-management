@@ -19,7 +19,7 @@ const blocks = [{ id: "b1" }] as unknown as PublicPageBlock[];
 describe("public page block click", () => {
 	it("asks for edit access when a block is clicked, but not when a link is", () => {
 		const onBlockClick = vi.fn();
-		render(<PublicPageBlockList blocks={blocks} onBlockClick={onBlockClick} />);
+		render(<PublicPageBlockList blocks={blocks} subdomain="docs" path="/" onBlockClick={onBlockClick} />);
 
 		fireEvent.click(screen.getByRole("link", { name: "docs link" }));
 		expect(onBlockClick).not.toHaveBeenCalled();
@@ -29,7 +29,7 @@ describe("public page block click", () => {
 	});
 
 	it("does nothing when the site does not allow updates", () => {
-		render(<PublicPageBlockList blocks={blocks} />);
+		render(<PublicPageBlockList blocks={blocks} subdomain="docs" path="/" />);
 		expect(() => fireEvent.click(screen.getByText(/Block text/))).not.toThrow();
 	});
 });

@@ -2,13 +2,21 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { slackApi } from "@/entities/notification/api/slack.api";
-import type { SlackConnectionStatus } from "@/entities/notification/model/slack.types";
+import type {
+	SlackConnectionStatus,
+	SlackDelivery,
+} from "@/entities/notification/model/slack.types";
 import ConnectionsSection from "@/features/workspace-settings/ui/sections/ConnectionsSection";
 
 import { renderWithClient } from "../utils/test-utils";
 
 vi.mock("@/entities/notification/api/slack.api", () => ({
-	slackApi: { getStatus: vi.fn(), getAuthorizeUrl: vi.fn(), disconnect: vi.fn() },
+	slackApi: {
+		getStatus: vi.fn(),
+		getAuthorizeUrl: vi.fn(),
+		getDeliveries: vi.fn(),
+		disconnect: vi.fn(),
+	},
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -20,6 +28,7 @@ const status = (overrides: Partial<SlackConnectionStatus> = {}): SlackConnection
 	lastDeliveredAt: null,
 	lastDeliveryFailedAt: null,
 	lastDeliveryError: null,
+	missingScopes: [],
 	...overrides,
 });
 
@@ -104,6 +113,21 @@ describe("ConnectionsSection", () => {
 		expect(screen.queryByText(/Couldn't deliver/)).not.toBeInTheDocument();
 	});
 
+	it("asks to reconnect when the connection lacks newer Slack permissions", async () => {
+		slack.getStatus.mockResolvedValue(
+			status({ missingScopes: ["commands", "links:read", "links:write"] }),
+		);
+		renderWithClient(<ConnectionsSection />);
+
+		expect(
+			await screen.findByText(
+				"Sending notifications to Acme. Reconnect to enable search and link previews.",
+			),
+		).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Reconnect" })).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Disconnect" })).toBeInTheDocument();
+	});
+
 	it("asks to reconnect when Slack access was revoked", async () => {
 		slack.getStatus.mockResolvedValue(status({ connectionError: "ACCESS_REVOKED" }));
 		renderWithClient(<ConnectionsSection />);
@@ -111,5 +135,85 @@ describe("ConnectionsSection", () => {
 		expect(await screen.findByRole("button", { name: "Reconnect" })).toBeInTheDocument();
 		expect(screen.getByText(/Slack access was revoked/)).toBeInTheDocument();
 		expect(screen.getByRole("button", { name: "Disconnect" })).toBeInTheDocument();
+	});
+	describe("delivery log", () => {
+		beforeEach(() => slack.getDeliveries.mockReset());
+
+		const delivery = (overrides: Partial<SlackDelivery> = {}): SlackDelivery => ({
+			id: "d-1",
+			notificationType: "comment.mentioned",
+			title: "Nam mentioned you",
+			status: "SENT",
+			error: null,
+			attempts: 1,
+			createdAt: new Date().toISOString(),
+			updatedAt: new Date().toISOString(),
+			...overrides,
+		});
+
+		it("lists sent and failed messages with the failure reason", async () => {
+			slack.getStatus.mockResolvedValue(status());
+			slack.getDeliveries.mockResolvedValue({
+				items: [
+					delivery(),
+					delivery({
+						id: "d-2",
+						title: "Page shared",
+						status: "FAILED",
+						error: "RATE_LIMITED",
+						attempts: 5,
+					}),
+				],
+				nextCursor: null,
+			});
+			renderWithClient(<ConnectionsSection />);
+
+			fireEvent.click(await screen.findByRole("button", { name: "View delivery log" }));
+
+			expect(await screen.findByText("Nam mentioned you")).toBeInTheDocument();
+			expect(screen.getAllByTestId("slack-delivery-row")).toHaveLength(2);
+			expect(screen.getByText("Sent")).toBeInTheDocument();
+			expect(screen.getByText("Failed")).toBeInTheDocument();
+			expect(screen.getByText("Slack is limiting requests after 5 attempts")).toBeInTheDocument();
+			expect(screen.getAllByText(/Comment mentioned/)).toHaveLength(2);
+			expect(screen.queryByRole("button", { name: "Load more" })).not.toBeInTheDocument();
+		});
+
+		it("loads the next page with the cursor from the previous one", async () => {
+			slack.getStatus.mockResolvedValue(status());
+			slack.getDeliveries
+				.mockResolvedValueOnce({ items: [delivery()], nextCursor: "d-1" })
+				.mockResolvedValueOnce({
+					items: [delivery({ id: "d-2", title: "Older message" })],
+					nextCursor: null,
+				});
+			renderWithClient(<ConnectionsSection />);
+
+			fireEvent.click(await screen.findByRole("button", { name: "View delivery log" }));
+			fireEvent.click(await screen.findByRole("button", { name: "Load more" }));
+
+			expect(await screen.findByText("Older message")).toBeInTheDocument();
+			expect(slack.getDeliveries).toHaveBeenNthCalledWith(1, undefined);
+			expect(slack.getDeliveries).toHaveBeenNthCalledWith(2, "d-1");
+		});
+
+		it("shows an empty state", async () => {
+			slack.getStatus.mockResolvedValue(status());
+			slack.getDeliveries.mockResolvedValue({ items: [], nextCursor: null });
+			renderWithClient(<ConnectionsSection />);
+
+			fireEvent.click(await screen.findByRole("button", { name: "View delivery log" }));
+
+			expect(await screen.findByText("No messages sent to Slack yet.")).toBeInTheDocument();
+		});
+
+		it("is not offered before Slack is connected", async () => {
+			slack.getStatus.mockResolvedValue(status({ connected: false, slackTeamName: null }));
+			renderWithClient(<ConnectionsSection />);
+
+			await screen.findByRole("button", { name: "Connect" });
+			expect(screen.queryByRole("button", { name: "View delivery log" })).not.toBeInTheDocument();
+			expect(slack.getDeliveries).not.toHaveBeenCalled();
+		});
 	});
 });

@@ -17,7 +17,12 @@ import {
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 import { useUpdatePageBlock } from "@/entities/page-block/model/page-block.mutations";
 import { usePage } from "@/entities/page/model/page.queries";
-import { isPlanLimitError, usePlanLimitNotifier } from "@/features/workspace-billing";
+import {
+	isPlanLimitError,
+	useFileSizeLimitGuard,
+	usePlanLimitNotifier,
+} from "@/features/workspace-billing";
+import { UploadProgressBar, uploadButtonLabel } from "./upload-progress";
 
 interface FileBlockEditorProps {
 	block: PageBlockNode;
@@ -105,6 +110,8 @@ export function FileBlockEditor({ block, shareToken }: FileBlockEditorProps) {
 
 	const uploadAttachment = useUploadAttachment();
 	const notifyPlanLimit = usePlanLimitNotifier(page?.workspace_id);
+	const isWithinFileSizeLimit = useFileSizeLimitGuard(page?.workspace_id);
+	const [uploadPercent, setUploadPercent] = useState(0);
 	const createDownloadUrl = useCreateAttachmentDownloadUrl();
 	const updateBlock = useUpdatePageBlock(shareToken);
 
@@ -158,10 +165,14 @@ export function FileBlockEditor({ block, shareToken }: FileBlockEditorProps) {
 		}
 
 		try {
+			if (!(await isWithinFileSizeLimit(file))) return;
+
+			setUploadPercent(0);
 			const attachment = await uploadAttachment.mutateAsync({
 				workspaceId: page.workspace_id,
 				pageBlockId: block.id,
 				file,
+				onProgress: setUploadPercent,
 			});
 
 			saveContent({
@@ -228,12 +239,16 @@ export function FileBlockEditor({ block, shareToken }: FileBlockEditorProps) {
 								<UploadIcon className='size-3.5' />
 							)}
 
-							{uploadAttachment.isPending
-								? "Uploading..."
-								: "Upload"}
+							{uploadButtonLabel(uploadAttachment.isPending, uploadPercent)}
 						</button>
 					</div>
 				</div>
+
+				{uploadAttachment.isPending && (
+					<div className='mt-2.5'>
+						<UploadProgressBar percent={uploadPercent} />
+					</div>
+				)}
 
 				{shareToken && (
 					<p className='mt-2 text-xs text-muted-foreground'>

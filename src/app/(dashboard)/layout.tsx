@@ -16,7 +16,7 @@ const layout = ({
 	return (
 		<SidebarProvider>
 			<AppSidebar />
-			<SidebarInset className='min-w-0 overflow-hidden'>
+			<SidebarInset className='min-w-0 overflow-clip'>
 				<HeaderWorkspaceContainer />
 
 				<main className='flex min-w-0 max-w-full flex-1 flex-col overflow-hidden py-10'>

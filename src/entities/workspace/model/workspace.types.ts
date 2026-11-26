@@ -11,6 +11,8 @@ export interface Workspace {
 	deletedAt: string | null;
 	deletedBy: string | null;
 	createdBy: string | null;
+
+	membershipType?: WorkspaceMembershipType;
 }
 
 export type WorkspaceStarter =
@@ -57,3 +59,13 @@ export interface WorkspaceAccess {
 	roles: WorkspaceRole[];
 	permissions: string[];
 }
+
+export type WorkspaceOverview = {
+	workspaceId: string;
+	metrics: {
+		members: number;
+		pages: number;
+		databases: number;
+		updatedLast7Days: number;
+	};
+};

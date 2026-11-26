@@ -22,7 +22,7 @@ interface AddPropertyPopoverProps {
 
 // FILE and CREATED_* are left out: there is no upload UI and the backend does
 // not compute the read-only metadata values yet.
-const PROPERTY_GROUPS: {
+export const PROPERTY_GROUPS: {
 	label: string;
 	items: { label: string; type: PropertyType; description: string }[];
 }[] = [

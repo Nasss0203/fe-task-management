@@ -10,6 +10,15 @@ import {
 } from "@/entities/page-block/lib/toggle-inline-mark";
 
 describe("parseInlineMarks", () => {
+	it("parses a database mention token by id only", () => {
+		const tasks = "66666666-6666-4666-8666-666666666666";
+		expect(parseInlineMarks(`See @[database](database:${tasks.toUpperCase()}).`)).toEqual([
+			{ type: "text", text: "See " },
+			{ type: "database-mention", databaseId: tasks },
+			{ type: "text", text: "." },
+		]);
+	});
+
 	it("parses a page mention token by id only", () => {
 		const plan = "33333333-3333-4333-8333-333333333333";
 		expect(parseInlineMarks(`See @[page](page:${plan.toUpperCase()})!`)).toEqual([

@@ -3,15 +3,23 @@ import {
 	type InlineNode,
 	parseInlineMarks,
 } from "@/entities/page-block/lib/parse-inline-marks";
-import { resolveEmbed, type ResolvedEmbed } from "@/entities/page-block/lib/resolve-embed";
+import { isHttpAudioUrl } from "@/entities/page-block/lib/audio-url";
+import { type EmbedLayout, getEmbedLayout } from "@/entities/page-block/lib/embed-layout";
+import {
+	EMBED_PROVIDER_LABELS,
+	resolveEmbed,
+	type ResolvedEmbed,
+} from "@/entities/page-block/lib/resolve-embed";
 import type { PageMentionTitles } from "@/entities/page/model/page.types";
 import { canInteract, InteractionMode } from "@/shared/model/interaction-mode";
 import { MermaidDiagram } from "@/shared/ui/mermaid-diagram";
 import { NativeCheckbox } from "@/shared/ui/native-checkbox";
-import { BookmarkIcon, FileIcon, ImageIcon, VideoIcon } from "lucide-react";
-import { Fragment } from "react";
+import { BookmarkIcon, ExternalLinkIcon, ImageIcon, MusicIcon, VideoIcon } from "lucide-react";
+import { Fragment, type ReactNode } from "react";
 
-import { PageMentionChip } from "./page-mention-chip";
+import { ImageWithFallback } from "./image-with-fallback";
+import { DatabaseMentionChip, PageMentionChip } from "./page-mention-chip";
+import { AttachedAudio, AttachedFileCard, AttachedVideo } from "./read-only-attachment-media";
 
 interface BlockContentProps {
 	block: { content: unknown; style_config: Record<string, unknown> | null };
@@ -131,7 +139,11 @@ function isDirectVideoUrl(url: string): boolean {
 
 export function EmptyValue({ children }: { children: string }) {
 	return (
-		<span className='text-muted-foreground/50' aria-hidden='true'>
+		<span
+			className='text-muted-foreground/50'
+			aria-hidden='true'
+			data-empty-placeholder=''
+		>
 			{children}
 		</span>
 	);
@@ -277,7 +289,10 @@ export function ReadOnlySimpleTableBlock({ block }: BlockContentProps) {
 
 	if (rows.length === 0) {
 		return (
-			<div className='min-h-10 rounded-md border border-border p-3 text-sm text-muted-foreground'>
+			<div
+				className='min-h-10 rounded-md border border-border p-3 text-sm text-muted-foreground'
+				data-empty-placeholder=''
+			>
 				Empty table
 			</div>
 		);
@@ -328,7 +343,10 @@ export function ReadOnlyImageBlock({ block }: BlockContentProps) {
 
 	if (!url) {
 		return (
-			<div className='flex min-h-14 items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground'>
+			<div
+				className='flex min-h-14 items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground'
+				data-empty-placeholder=''
+			>
 				<ImageIcon className='size-4' />
 				No image
 			</div>
@@ -342,7 +360,7 @@ export function ReadOnlyImageBlock({ block }: BlockContentProps) {
 			<img
 				src={url}
 				alt={caption}
-				className='max-h-[520px] max-w-full rounded-md object-contain'
+				className='mx-auto block max-h-[520px] max-w-full rounded-md object-contain'
 			/>
 			{caption && (
 				<figcaption className='mt-1 text-center text-xs text-muted-foreground'>
@@ -356,22 +374,54 @@ export function ReadOnlyImageBlock({ block }: BlockContentProps) {
 export function ReadOnlyFileBlock({ block }: BlockContentProps) {
 	const content = getContent(block);
 	const fileName = getString(content, "fileName");
-	const size = formatFileSize(getNumber(content, "size"));
 
 	return (
-		<div className='flex min-h-14 w-full items-center gap-3 rounded-md border p-3'>
-			<div className='flex size-9 shrink-0 items-center justify-center rounded-md bg-muted'>
-				<FileIcon className='size-4 text-muted-foreground' />
-			</div>
-			<div className='min-w-0 flex-1'>
-				<p className='truncate text-sm font-medium'>
-					{fileName || "No file"}
-				</p>
-				{size && (
-					<p className='text-xs text-muted-foreground'>{size}</p>
-				)}
-			</div>
+		<AttachedFileCard
+			attachmentId={getString(content, "attachmentId")}
+			fileName={fileName}
+			size={formatFileSize(getNumber(content, "size"))}
+			isPdf={
+				getString(content, "mimeType") === "application/pdf" ||
+				fileName.toLowerCase().endsWith(".pdf")
+			}
+		/>
+	);
+}
+
+export function ReadOnlyAudioBlock({ block }: BlockContentProps) {
+	const content = getContent(block);
+	const url = getString(content, "url");
+	const fileName = getString(content, "fileName");
+	const attachmentId = getString(content, "attachmentId");
+	const caption = getString(content, "caption");
+	const placeholder = (label: string, empty?: boolean) => (
+		<div
+			className='flex min-h-14 items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground'
+			data-empty-placeholder={empty ? "" : undefined}
+		>
+			<MusicIcon className='size-4' />
+			{label}
 		</div>
+	);
+
+	return (
+		<figure className='w-full'>
+			{attachmentId ? (
+				<AttachedAudio
+					attachmentId={attachmentId}
+					fallback={placeholder(fileName || "Attached audio")}
+				/>
+			) : url && isHttpAudioUrl(url) ? (
+				<audio src={url} controls preload='metadata' className='w-full' />
+			) : (
+				placeholder("No audio", true)
+			)}
+			{caption && (
+				<figcaption className='mt-1 text-center text-xs text-muted-foreground'>
+					{caption}
+				</figcaption>
+			)}
+		</figure>
 	);
 }
 
@@ -386,7 +436,7 @@ export function ReadOnlyVideoBlock({ block }: BlockContentProps) {
 	return (
 		<figure className='w-full'>
 			{youtubeEmbedUrl ? (
-				<div className='aspect-video w-full max-w-3xl overflow-hidden rounded-md'>
+				<div className='aspect-video w-full overflow-hidden rounded-md'>
 					<iframe
 						src={youtubeEmbedUrl}
 						title={caption || "YouTube video"}
@@ -399,12 +449,25 @@ export function ReadOnlyVideoBlock({ block }: BlockContentProps) {
 				<video
 					src={url}
 					controls
-					className='max-h-[520px] max-w-full rounded-md'
+					className='max-h-[520px] w-full rounded-md bg-black'
+				/>
+			) : attachmentId ? (
+				<AttachedVideo
+					attachmentId={attachmentId}
+					fallback={
+						<div className='flex min-h-14 items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground'>
+							<VideoIcon className='size-4' />
+							{fileName || "Attached video"}
+						</div>
+					}
 				/>
 			) : (
-				<div className='flex min-h-14 items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground'>
+				<div
+					className='flex min-h-14 items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground'
+					data-empty-placeholder=''
+				>
 					<VideoIcon className='size-4' />
-					{attachmentId ? fileName || "Attached video" : "No video"}
+					No video
 				</div>
 			)}
 			{caption && (
@@ -426,7 +489,10 @@ export function ReadOnlyBookmarkBlock({ block }: BlockContentProps) {
 
 	if (!url) {
 		return (
-			<div className='flex min-h-14 items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground'>
+			<div
+				className='flex min-h-14 items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground'
+				data-empty-placeholder=''
+			>
 				<BookmarkIcon className='size-4' />
 				No bookmark
 			</div>
@@ -438,7 +504,7 @@ export function ReadOnlyBookmarkBlock({ block }: BlockContentProps) {
 			href={url}
 			target='_blank'
 			rel='noopener noreferrer'
-			className='group flex w-full max-w-3xl overflow-hidden rounded-md border border-border transition-colors hover:bg-muted/30'
+			className='group flex w-full overflow-hidden rounded-xl border border-border transition-colors hover:bg-muted/30'
 		>
 			<div className='min-w-0 flex flex-1 flex-col justify-between p-3'>
 				<div className='min-w-0'>
@@ -456,14 +522,11 @@ export function ReadOnlyBookmarkBlock({ block }: BlockContentProps) {
 				</p>
 			</div>
 			{imageUrl && (
-				<div className='w-40 shrink-0 border-l'>
-					{/* eslint-disable-next-line @next/next/no-img-element */}
-					<img
-						src={imageUrl}
-						alt=''
-						className='h-full min-h-28 w-full object-cover'
-					/>
-				</div>
+				<ImageWithFallback
+					src={imageUrl}
+					wrapperClassName='w-40 shrink-0 border-l'
+					className='h-full min-h-28 w-full object-cover'
+				/>
 			)}
 		</a>
 	);
@@ -535,6 +598,10 @@ function InlineNodes({
 								pageId={node.pageId}
 								pageTitles={pageTitles}
 							/>
+						);
+					case "database-mention":
+						return (
+							<DatabaseMentionChip key={index} databaseId={node.databaseId} />
 						);
 					case "link":
 						return (
@@ -629,33 +696,66 @@ export function ReadOnlyCalloutBlock({ block }: BlockContentProps) {
 export function EmbedFrame({
 	embed,
 	title,
+	url,
+	layout = getEmbedLayout(null, embed.height),
+	children,
 }: {
 	embed: ResolvedEmbed;
 	title: string;
+	url?: string;
+	layout?: EmbedLayout;
+	children?: ReactNode;
 }) {
 	return (
-		<div className='w-full max-w-3xl overflow-hidden rounded-md border'>
-			<iframe
-				title={title}
-				src={embed.src}
-				srcDoc={embed.srcDoc}
-				height={embed.height}
-				loading='lazy'
-				referrerPolicy='strict-origin-when-cross-origin'
-				sandbox={
-					embed.srcDoc
-						? "allow-scripts allow-popups allow-popups-to-escape-sandbox"
-						: "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation"
-				}
-				allowFullScreen
-				className='block w-full border-0 bg-background'
-			/>
+		<div
+			data-testid='embed-frame'
+			style={{ width: `${layout.width}%` }}
+			className={layout.align === "center" ? "relative mx-auto" : "relative"}
+		>
+			<div
+				style={layout.aspectRatio ? { aspectRatio: layout.aspectRatio } : undefined}
+				className='w-full overflow-hidden rounded-xl border'
+			>
+				<iframe
+					title={title}
+					src={embed.src}
+					srcDoc={embed.srcDoc}
+					height={layout.height ?? undefined}
+					loading='lazy'
+					referrerPolicy='strict-origin-when-cross-origin'
+					sandbox={
+						embed.srcDoc
+							? "allow-scripts allow-popups allow-popups-to-escape-sandbox"
+							: "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation"
+					}
+					allowFullScreen
+					className={
+						layout.aspectRatio
+							? "block size-full border-0 bg-background"
+							: "block w-full border-0 bg-background"
+					}
+				/>
+			</div>
+			{children}
+			{url && (
+				<a
+					href={url}
+					target='_blank'
+					rel='noopener noreferrer'
+					className='mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:underline'
+				>
+					<ExternalLinkIcon className='size-3' />
+					Open in {EMBED_PROVIDER_LABELS[embed.provider]}
+				</a>
+			)}
 		</div>
 	);
 }
 
 export function ReadOnlyEmbedBlock({ block }: BlockContentProps) {
-	const url = getString(getContent(block), "url");
+	const content = getContent(block);
+	const url = getString(content, "url");
+	const caption = getString(content, "caption");
 	const embed = url ? resolveEmbed(url) : null;
 
 	if (!url) {
@@ -670,7 +770,18 @@ export function ReadOnlyEmbedBlock({ block }: BlockContentProps) {
 		);
 	}
 
-	return <EmbedFrame embed={embed} title={getHostname(url)} />;
+	return (
+		<EmbedFrame
+			embed={embed}
+			title={caption || getHostname(url)}
+			url={url}
+			layout={getEmbedLayout(block.style_config, embed.height)}
+		>
+			{caption && (
+				<p className='mt-1 text-center text-xs text-muted-foreground'>{caption}</p>
+			)}
+		</EmbedFrame>
+	);
 }
 
 export function ReadOnlyMermaidBlock({ block }: BlockContentProps) {

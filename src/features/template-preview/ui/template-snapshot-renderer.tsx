@@ -1,5 +1,7 @@
 "use client";
 
+import { useMemo, useState } from "react";
+
 import type { TemplatePreviewInteractions } from "../model/template-preview-interactions";
 
 import type {
@@ -12,6 +14,7 @@ import {
 	PageCover,
 	PageHeader,
 } from "@/entities/page/ui/page-surface";
+import { PreviewEditingContext } from "./editable-text-block";
 import {
 	buildTemplateBlockTree,
 	TemplateBlockRenderer,
@@ -29,48 +32,42 @@ export function TemplateSnapshotRenderer({
 	blocks = [],
 	databases = [],
 	mode = "readonly",
-	onDatabaseValueChange,
-	onDatabaseViewChange,
-	onTodoCheckedChange,
+	...interactions
 }: TemplateSnapshotRendererProps) {
 	const blockTree = buildTemplateBlockTree(blocks);
+	const [editingId, setEditingId] = useState<string | null>(null);
+	const editing = useMemo(() => ({ editingId, setEditingId }), [editingId]);
 
 	return (
-		<div className='w-full min-w-0 bg-background pb-16 text-foreground'>
-			{template?.cover_url && (
-				<PageCover url={template.cover_url} title={template.name} />
-			)}
-
-			<PageHeader icon={template?.icon} title={template?.name} />
-
-			<PageContent>
-				{blockTree.length ? (
-					<div className='w-full min-w-0 max-w-full space-y-2'>
-						{blockTree.map((block) => (
-							<div key={block.id} className='min-w-0 py-0.5'>
-								<TemplateBlockRenderer
-									block={block}
-									databases={databases}
-									mode={mode}
-									onDatabaseValueChange={
-										onDatabaseValueChange
-									}
-									onDatabaseViewChange={
-										onDatabaseViewChange
-									}
-									onTodoCheckedChange={
-										onTodoCheckedChange
-									}
-								/>
-							</div>
-						))}
-					</div>
-				) : (
-					<div className='min-h-32 py-10 text-sm text-muted-foreground'>
-						This page is empty.
-					</div>
+		<PreviewEditingContext.Provider value={editing}>
+			<div className='w-full min-w-0 bg-background pb-16 text-foreground'>
+				{template?.cover_url && (
+					<PageCover url={template.cover_url} title={template.name} />
 				)}
-			</PageContent>
-		</div>
+
+				<PageHeader icon={template?.icon} title={template?.name} />
+
+				<PageContent>
+					{blockTree.length ? (
+						<div className='w-full min-w-0 max-w-full space-y-2'>
+							{blockTree.map((block) => (
+								<div key={block.id} className='min-w-0 py-0.5'>
+									<TemplateBlockRenderer
+										{...interactions}
+										block={block}
+										databases={databases}
+										mode={mode}
+									/>
+								</div>
+							))}
+						</div>
+					) : (
+						<div className='min-h-32 py-10 text-sm text-muted-foreground'>
+							This page is empty.
+						</div>
+					)}
+				</PageContent>
+			</div>
+		</PreviewEditingContext.Provider>
 	);
 }

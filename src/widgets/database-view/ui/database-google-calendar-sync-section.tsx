@@ -46,6 +46,7 @@ const SYNC_ERROR_MESSAGES: Record<GoogleCalendarSyncError, string> = {
 	CALENDAR_MISSING:
 		"The Google calendar was deleted. Pick a Date property to create it again.",
 	GOOGLE_ERROR: "Google did not respond. The next sync will retry.",
+	RATE_LIMITED: "Google is limiting requests. Syncing will resume shortly.",
 };
 
 interface DatabaseGoogleCalendarSyncSectionProps {

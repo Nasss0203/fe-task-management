@@ -33,6 +33,7 @@ const mockPublicSite: PublicSitePage = {
 		updated_at: "2026-09-30",
 	},
 	blocks: [],
+	seo: { title: null, description: null, indexing: false },
 	capabilities: { updates_enabled: false, authenticated: false, can_update: false },
 };
 
@@ -134,7 +135,6 @@ describe("Public Navigation Sidebar", () => {
 		renderWithClient(<PublicPage publicSite={mockPublicSite} />);
 		const sidebar = await screen.findByTestId("public-desktop-sidebar");
 		const handle = screen.getByTestId("public-sidebar-resize-handle");
-		const toggle = screen.getByRole("button", { name: "Toggle navigation" });
 
 		fireEvent.pointerDown(handle, { pointerId: 1, clientX: 224 });
 		fireEvent.pointerMove(handle, { pointerId: 1, clientX: 300 });
@@ -144,8 +144,50 @@ describe("Public Navigation Sidebar", () => {
 		fireEvent.pointerUp(handle, { pointerId: 2, clientX: 100 });
 		expect(sidebar).toHaveStyle({ width: "0px" });
 
-		await userEvent.click(toggle);
+		await userEvent.click(screen.getByRole("button", { name: "Toggle navigation" }));
 		expect(sidebar).toHaveStyle({ width: "300px" });
+	});
+
+	it("shows the site root page as the sidebar title and hides the header toggle while open", async () => {
+		renderWithClient(<PublicPage publicSite={mockPublicSite} />);
+
+		const title = await screen.findByTestId("public-site-title");
+		expect(title).toHaveTextContent("Page 1");
+		expect(title).toHaveAttribute("href", "/");
+		expect(screen.queryByRole("button", { name: "Toggle navigation" })).not.toBeInTheDocument();
+	});
+
+	it("shows the site logo instead of the root page icon and applies the accent color to the site", async () => {
+		renderWithClient(
+			<PublicPage
+				publicSite={{
+					...mockPublicSite,
+					theme: { logo_url: "https://cdn.test/logo.png", favicon_url: null, accent_color: "#e11d48" },
+				}}
+			/>,
+		);
+
+		const title = await screen.findByTestId("public-site-title");
+		expect(screen.getByTestId("public-site-logo")).toHaveAttribute("src", "https://cdn.test/logo.png");
+		expect(title).toHaveTextContent("Page 1");
+		expect(screen.getByTestId("public-site-frame").style.getPropertyValue("--primary")).toBe("#e11d48");
+	});
+
+	it("keeps the default look for a site without a theme", async () => {
+		renderWithClient(<PublicPage publicSite={mockPublicSite} />);
+
+		await screen.findByTestId("public-site-title");
+		expect(screen.queryByTestId("public-site-logo")).not.toBeInTheDocument();
+		expect(screen.getByTestId("public-site-frame").style.getPropertyValue("--primary")).toBe("");
+	});
+
+	it("keeps the Pages label when navigation fails to load", async () => {
+		vi.mocked(publicSiteApi.getPublicSiteNavigation).mockRejectedValue(new Error("boom"));
+		renderWithClient(<PublicPage publicSite={mockPublicSite} />);
+
+		expect(await screen.findByText("Unable to load pages")).toBeInTheDocument();
+		expect(screen.getByText("Pages")).toBeInTheDocument();
+		expect(screen.queryByTestId("public-site-title")).not.toBeInTheDocument();
 	});
 
 	it("renders mobile drawer via Sheet on mobile viewport and closes on item navigate", async () => {

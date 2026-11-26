@@ -44,6 +44,7 @@ const BLOCK_ICONS: Record<string, LucideIcon> = {
 	TODO: CheckSquare,
 	IMAGE: ImageIcon,
 	VIDEO: ImageIcon,
+	AUDIO: ImageIcon,
 	FILE: FileText,
 	BOOKMARK: Link2,
 	EMBED: Link2,

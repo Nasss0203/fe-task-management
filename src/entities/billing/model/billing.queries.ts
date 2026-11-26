@@ -1,7 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 
 import {
 	getBillingPlans,
+	getCheckoutQuote,
 	getWorkspaceEntitlements,
 	getWorkspacePaymentOrders,
 	getWorkspaceSubscription,
@@ -16,7 +17,19 @@ export const billingKeys = {
 		[...billingKeys.all, "workspace-payment-orders", workspaceId] as const,
 	workspaceEntitlements: (workspaceId: string) =>
 		[...billingKeys.all, "workspace-entitlements", workspaceId] as const,
+	checkoutQuote: (workspaceId: string, planPriceId: string) =>
+		[...billingKeys.all, "checkout-quote", workspaceId, planPriceId] as const,
 };
+
+export function useCheckoutQuotes(workspaceId: string, planPriceIds: string[]) {
+	return useQueries({
+		queries: planPriceIds.map((planPriceId) => ({
+			queryKey: billingKeys.checkoutQuote(workspaceId, planPriceId),
+			queryFn: ({ signal }: { signal: AbortSignal }) =>
+				getCheckoutQuote(workspaceId, planPriceId, signal),
+		})),
+	});
+}
 
 export function useWorkspacePaymentOrders(workspaceId: string, enabled = true) {
 	return useQuery({

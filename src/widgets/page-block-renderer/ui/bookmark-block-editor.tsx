@@ -1,13 +1,20 @@
 "use client";
 
-import { BookmarkIcon, ExternalLinkIcon, Loader2Icon } from "lucide-react";
+import {
+	BookmarkIcon,
+	ExternalLinkIcon,
+	Loader2Icon,
+	RefreshCwIcon,
+} from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 import {
 	useResolveBookmarkMetadata,
 	useUpdatePageBlock,
 } from "@/entities/page-block/model/page-block.mutations";
+import { ImageWithFallback } from "@/entities/page-block/ui/image-with-fallback";
 
 interface BookmarkBlockEditorProps {
 	block: PageBlockNode;
@@ -118,6 +125,24 @@ export function BookmarkBlockEditor({ block, shareToken }: BookmarkBlockEditorPr
 		});
 	};
 
+	const handleRefresh = async () => {
+		try {
+			const metadata = await resolveMetadata.mutateAsync(content.url);
+
+			saveContent({
+				...content,
+				url: metadata.url,
+				title: metadata.title,
+				description: metadata.description ?? "",
+				siteName: metadata.siteName ?? "",
+				faviconUrl: metadata.faviconUrl,
+				imageUrl: metadata.imageUrl,
+			});
+		} catch {
+			toast.error("Unable to refresh link preview.");
+		}
+	};
+
 	const handleSaveUrl = async () => {
 		const url = normalizeUrl(urlInput);
 
@@ -198,53 +223,70 @@ export function BookmarkBlockEditor({ block, shareToken }: BookmarkBlockEditorPr
 	}
 
 	return (
-		<a
-			href={content.url}
-			target='_blank'
-			rel='noopener noreferrer'
-			className='group flex w-full max-w-3xl overflow-hidden rounded-lg border border-border transition-colors hover:bg-accent/50'
-		>
-			<div className='min-w-0 flex flex-1 flex-col justify-between p-3'>
-				<div className='min-w-0'>
-					<p className='line-clamp-2 text-sm font-medium'>
-						{content.title || getHostname(content.url)}
-					</p>
-
-					{content.description && (
-						<p className='mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground'>
-							{content.description}
+		<div className='group/bookmark relative w-full'>
+			<a
+				href={content.url}
+				target='_blank'
+				rel='noopener noreferrer'
+				className='group flex w-full overflow-hidden rounded-xl border border-border transition-colors hover:bg-accent/50'
+			>
+				<div className='min-w-0 flex flex-1 flex-col justify-between p-3'>
+					<div className='min-w-0'>
+						<p className='line-clamp-2 text-sm font-medium'>
+							{content.title || getHostname(content.url)}
 						</p>
-					)}
+
+						{content.description && (
+							<p className='mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground'>
+								{content.description}
+							</p>
+						)}
+					</div>
+
+					<div className='mt-3 flex min-w-0 items-center gap-2'>
+						{content.faviconUrl ? (
+							<ImageWithFallback
+								src={content.faviconUrl}
+								className='size-4 shrink-0 rounded-sm object-contain'
+								fallback={
+									<BookmarkIcon className='size-4 shrink-0 text-muted-foreground' />
+								}
+							/>
+						) : (
+							<BookmarkIcon className='size-4 shrink-0 text-muted-foreground' />
+						)}
+
+						<span className='truncate text-xs text-muted-foreground'>
+							{content.siteName || getHostname(content.url)}
+						</span>
+
+						<ExternalLinkIcon className='ml-auto size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100' />
+					</div>
 				</div>
 
-				<div className='mt-3 flex min-w-0 items-center gap-2'>
-					{content.faviconUrl ? (
-						<img
-							src={content.faviconUrl}
-							alt=''
-							className='size-4 shrink-0 rounded-sm object-contain'
-						/>
-					) : (
-						<BookmarkIcon className='size-4 shrink-0 text-muted-foreground' />
-					)}
-
-					<span className='truncate text-xs text-muted-foreground'>
-						{content.siteName || getHostname(content.url)}
-					</span>
-
-					<ExternalLinkIcon className='ml-auto size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100' />
-				</div>
-			</div>
-
-			{content.imageUrl && (
-				<div className='w-40 shrink-0 border-l'>
-					<img
+				{content.imageUrl && (
+					<ImageWithFallback
 						src={content.imageUrl}
-						alt=''
+						wrapperClassName='w-40 shrink-0 border-l'
 						className='h-full min-h-28 w-full object-cover'
 					/>
-				</div>
+				)}
+			</a>
+			{!shareToken && (
+				<button
+					type='button'
+					onClick={() => void handleRefresh()}
+					disabled={resolveMetadata.isPending || updateBlock.isPending}
+					className='absolute top-2 right-2 inline-flex items-center gap-1 rounded-md border border-input bg-background/90 px-2 py-1 text-xs font-medium opacity-0 shadow-xs transition-opacity hover:bg-accent focus-visible:opacity-100 disabled:opacity-100 group-hover/bookmark:opacity-100'
+				>
+					<RefreshCwIcon
+						className={
+							resolveMetadata.isPending ? "size-3 animate-spin" : "size-3"
+						}
+					/>
+					{resolveMetadata.isPending ? "Refreshing..." : "Refresh"}
+				</button>
 			)}
-		</a>
+		</div>
 	);
 }

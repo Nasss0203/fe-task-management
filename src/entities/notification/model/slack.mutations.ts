@@ -24,7 +24,9 @@ export function useDisconnectSlack() {
 				lastDeliveredAt: null,
 				lastDeliveryFailedAt: null,
 				lastDeliveryError: null,
+				missingScopes: [],
 			});
+			queryClient.removeQueries({ queryKey: slackKeys.deliveries() });
 		},
 	});
 }

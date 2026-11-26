@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveEmbed } from "@/entities/page-block/lib/resolve-embed";
-import { PageBlockType } from "@/entities/page-block/model/page-block.types";
 
 describe("resolveEmbed", () => {
 	it("wraps Figma design links in the Figma embed URL", () => {
 		const result = resolveEmbed("https://www.figma.com/design/abc123/My-file");
 
-		expect(result?.type).toBe(PageBlockType.FIGMA);
+		expect(result?.provider).toBe("FIGMA");
 		expect(result?.src).toBe(
 			"https://www.figma.com/embed?embed_host=share&url=https%3A%2F%2Fwww.figma.com%2Fdesign%2Fabc123%2FMy-file",
 		);
@@ -25,7 +24,7 @@ describe("resolveEmbed", () => {
 	it("renders gists through a script inside srcDoc", () => {
 		const result = resolveEmbed("https://gist.github.com/octocat/6cad326836d38bd3a7ae");
 
-		expect(result?.type).toBe(PageBlockType.GITHUB_GIST);
+		expect(result?.provider).toBe("GITHUB_GIST");
 		expect(result?.srcDoc).toContain(
 			'src="https://gist.github.com/octocat/6cad326836d38bd3a7ae.js"',
 		);
@@ -35,14 +34,12 @@ describe("resolveEmbed", () => {
 		expect(resolveEmbed("https://x.com/jack/status/20")?.src).toBe(
 			"https://platform.twitter.com/embed/Tweet.html?id=20",
 		);
-		expect(resolveEmbed("https://twitter.com/jack/status/20")?.type).toBe(
-			PageBlockType.TWEET,
-		);
+		expect(resolveEmbed("https://twitter.com/jack/status/20")?.provider).toBe("X");
 	});
 
-	it("embeds Vimeo, Loom and Spotify links with the generic Embed block", () => {
+	it("embeds Vimeo, Loom and Spotify links under their own provider", () => {
 		expect(resolveEmbed("https://vimeo.com/76979871")).toEqual({
-			type: PageBlockType.EMBED,
+			provider: "VIMEO",
 			height: 360,
 			src: "https://player.vimeo.com/video/76979871",
 		});
@@ -50,17 +47,17 @@ describe("resolveEmbed", () => {
 			"https://player.vimeo.com/video/76979871",
 		);
 		expect(resolveEmbed("https://www.loom.com/share/0281766fa2d04bb788eaf19e65135184")).toEqual({
-			type: PageBlockType.EMBED,
+			provider: "LOOM",
 			height: 400,
 			src: "https://www.loom.com/embed/0281766fa2d04bb788eaf19e65135184",
 		});
 		expect(resolveEmbed("https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC?si=x")).toEqual({
-			type: PageBlockType.EMBED,
+			provider: "SPOTIFY",
 			height: 152,
 			src: "https://open.spotify.com/embed/track/4uLU6hMCjMI75M1A2tKUQC",
 		});
 		expect(resolveEmbed("https://open.spotify.com/intl-vi/playlist/37i9dQZF1DXcBWIGoYBM5M")).toEqual({
-			type: PageBlockType.EMBED,
+			provider: "SPOTIFY",
 			height: 352,
 			src: "https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M",
 		});

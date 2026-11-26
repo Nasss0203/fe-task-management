@@ -19,7 +19,7 @@ import {
 } from "@/widgets/page-block-editor/ui/page-block-editor-context";
 import { cn } from "@/shared/lib/utils";
 import { useInlineMarks } from "@/widgets/page-block-renderer/model/use-inline-marks";
-import { useBlockMentions } from "@/widgets/page-block-renderer/model/use-block-mentions";
+import { useBlockMentions } from "@/features/mention-picker";
 import { tokensToDisplay } from "@/entities/comment/lib/mention-text";
 
 interface ListBlockEditorProps {

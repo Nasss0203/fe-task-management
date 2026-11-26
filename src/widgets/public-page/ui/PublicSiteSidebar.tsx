@@ -1,8 +1,11 @@
 import { QueryClient, QueryClientContext, QueryClientProvider } from "@tanstack/react-query";
-import { useContext, useMemo, useState } from "react";
+import { FileText } from "lucide-react";
+import Link from "next/link";
+import { type ReactNode, useContext, useMemo, useState } from "react";
 import {
 	buildPublicNavigationTree,
 	getAncestorPageIds,
+	normalizeNavigationPath,
 } from "@/entities/public-site/lib/build-public-navigation-tree";
 import { usePublicSiteNavigation } from "@/entities/public-site/model/public-site.queries";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -106,7 +109,7 @@ function PublicSiteSidebarInner({
 	);
 }
 
-export function PublicSiteSidebar(props: PublicSiteSidebarProps) {
+function PublicQueryBoundary({ children }: { children: ReactNode }) {
 	const client = useContext(QueryClientContext);
 	const [fallbackClient] = useState(
 		() =>
@@ -117,11 +120,67 @@ export function PublicSiteSidebar(props: PublicSiteSidebarProps) {
 
 	if (!client) {
 		return (
-			<QueryClientProvider client={fallbackClient}>
-				<PublicSiteSidebarInner {...props} />
-			</QueryClientProvider>
+			<QueryClientProvider client={fallbackClient}>{children}</QueryClientProvider>
 		);
 	}
 
-	return <PublicSiteSidebarInner {...props} />;
+	return children;
+}
+
+export function PublicSiteSidebar(props: PublicSiteSidebarProps) {
+	return (
+		<PublicQueryBoundary>
+			<PublicSiteSidebarInner {...props} />
+		</PublicQueryBoundary>
+	);
+}
+
+interface PublicSiteTitleProps {
+	subdomain: string;
+	logoUrl?: string | null;
+	onNavigate?: (path: string) => void;
+}
+
+function PublicSiteTitleInner({ subdomain, logoUrl, onNavigate }: PublicSiteTitleProps) {
+	const { data } = usePublicSiteNavigation(subdomain);
+	const rootPage = data?.pages.find(
+		(page) => normalizeNavigationPath(page.path) === "/",
+	);
+
+	if (!rootPage) {
+		return <span className='text-sm font-semibold tracking-tight'>Pages</span>;
+	}
+
+	return (
+		<Link
+			href={rootPage.path}
+			onClick={() => onNavigate?.(rootPage.path)}
+			className='flex min-w-0 items-center gap-2 text-sm font-semibold tracking-tight hover:text-foreground/80'
+			data-testid='public-site-title'
+		>
+			{logoUrl ? (
+				<img
+					src={logoUrl}
+					alt=''
+					className='size-5 shrink-0 rounded-sm object-contain'
+					data-testid='public-site-logo'
+				/>
+			) : rootPage.icon ? (
+				<span className='shrink-0 text-base leading-none' aria-hidden='true'>
+					{rootPage.icon}
+				</span>
+			) : (
+				<FileText className='size-4 shrink-0 text-muted-foreground' aria-hidden='true' />
+			)}
+			<span className='truncate'>{rootPage.title || "Untitled"}</span>
+		</Link>
+	);
+}
+
+export function PublicSiteTitle(props: PublicSiteTitleProps) {
+	return (
+		<PublicQueryBoundary>
+			<PublicSiteTitleInner {...props} />
+		</PublicQueryBoundary>
+	);
 }

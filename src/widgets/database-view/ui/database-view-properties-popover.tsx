@@ -1,6 +1,7 @@
 "use client";
 
 import {
+	ArrowDownUp,
 	ChevronRight,
 	Eye,
 	EyeOff,
@@ -9,7 +10,7 @@ import {
 	Settings2,
 	SlidersHorizontal,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import {
@@ -38,6 +39,7 @@ interface DatabaseViewPropertiesPopoverProps {
 	view: DatabaseView;
 	properties: DatabaseProperty[];
 	viewProperties: DatabaseViewProperty[];
+	actions?: ReactNode;
 }
 
 const LAYOUT_LABELS: Record<string, string> = {
@@ -47,7 +49,12 @@ const LAYOUT_LABELS: Record<string, string> = {
 	LIST: "List",
 };
 
-type Page = "main" | "visibility" | "properties" | { propertyId: string };
+type Page =
+	| "main"
+	| "visibility"
+	| "properties"
+	| "transfer"
+	| { propertyId: string };
 
 /** Notion-style "View settings": rename, property visibility, edit properties. */
 export function DatabaseViewPropertiesPopover({
@@ -55,6 +62,7 @@ export function DatabaseViewPropertiesPopover({
 	view,
 	properties,
 	viewProperties,
+	actions,
 }: DatabaseViewPropertiesPopoverProps) {
 	const [open, setOpen] = useState(false);
 	const [page, setPage] = useState<Page>("main");
@@ -152,6 +160,15 @@ export function DatabaseViewPropertiesPopover({
 			);
 		}
 
+		if (page === "transfer") {
+			return (
+				<div>
+					<MenuPageHeader title='Import / Export' onBack={() => setPage("main")} />
+					<div onClick={() => setOpen(false)}>{actions}</div>
+				</div>
+			);
+		}
+
 		if (page === "properties") {
 			return (
 				<div>
@@ -227,7 +244,6 @@ export function DatabaseViewPropertiesPopover({
 				>
 					Property visibility
 				</MenuItem>
-				<MenuSeparator />
 				<MenuItem
 					icon={Settings2}
 					hint={`${properties.length}`}
@@ -236,6 +252,14 @@ export function DatabaseViewPropertiesPopover({
 				>
 					Edit properties
 				</MenuItem>
+				{actions && (
+					<>
+						<MenuSeparator />
+						<MenuItem icon={ArrowDownUp} submenu onClick={() => setPage("transfer")}>
+							Import / Export
+						</MenuItem>
+					</>
+				)}
 			</div>
 		);
 	})();

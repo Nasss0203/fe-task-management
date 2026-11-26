@@ -1,6 +1,13 @@
-import { keepPreviousData, type Query, useQuery } from "@tanstack/react-query";
+import {
+	keepPreviousData,
+	type Query,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
+import { useEffect } from "react";
 
 import { pageApi } from "../api/page.api";
+import type { PageSearchFilters } from "./page.types";
 
 export const pageKeys = {
 	all: ["pages"] as const,
@@ -20,6 +27,9 @@ export const pageKeys = {
 	favorites: (workspaceId: string) =>
 		["pages", "favorites", workspaceId] as const,
 
+	recentVisits: (workspaceId: string) =>
+		["pages", "recent-visits", workspaceId] as const,
+
 	detail: (pageId: string) => ["pages", "detail", pageId] as const,
 
 	sharedDetail: (pageId: string, shareToken: string) =>
@@ -27,21 +37,29 @@ export const pageKeys = {
 
 	trash: (workspaceId: string) => ["pages", "trash", workspaceId] as const,
 
-	search: (workspaceId: string, query: string) =>
-		["pages", "search", workspaceId, query] as const,
+	search: (
+		workspaceId: string,
+		query: string,
+		filters: PageSearchFilters = {},
+	) => ["pages", "search", workspaceId, query, filters] as const,
 
 	mentionTitles: (workspaceId: string, pageIds: string[]) =>
 		["pages", "mention-titles", workspaceId, ...pageIds] as const,
+
+	databaseMentionTitles: (workspaceId: string, databaseIds: string[]) =>
+		["pages", "database-mention-titles", workspaceId, ...databaseIds] as const,
 };
 
 export function usePageSearch(
 	workspaceId: string | undefined,
 	query: string,
 	enabled = true,
+	filters: PageSearchFilters = {},
 ) {
 	return useQuery({
-		queryKey: pageKeys.search(workspaceId ?? "", query),
-		queryFn: ({ signal }) => pageApi.search(workspaceId!, query, signal),
+		queryKey: pageKeys.search(workspaceId ?? "", query, filters),
+		queryFn: ({ signal }) =>
+			pageApi.search(workspaceId!, query, signal, filters),
 		enabled: Boolean(workspaceId) && enabled,
 		placeholderData: keepPreviousData,
 		staleTime: 30_000,
@@ -58,6 +76,22 @@ export function usePageMentionTitles(
 	return useQuery({
 		queryKey: pageKeys.mentionTitles(workspaceId ?? "", ids),
 		queryFn: ({ signal }) => pageApi.mentionTitles(workspaceId!, ids, signal),
+		enabled: Boolean(workspaceId) && ids.length > 0 && enabled,
+		staleTime: 30_000,
+	});
+}
+
+export function useDatabaseMentionTitles(
+	workspaceId: string | undefined,
+	databaseIds: string[],
+	enabled = true,
+) {
+	const ids = [...databaseIds].sort();
+
+	return useQuery({
+		queryKey: pageKeys.databaseMentionTitles(workspaceId ?? "", ids),
+		queryFn: ({ signal }) =>
+			pageApi.databaseMentionTitles(workspaceId!, ids, signal),
 		enabled: Boolean(workspaceId) && ids.length > 0 && enabled,
 		staleTime: 30_000,
 	});
@@ -108,6 +142,33 @@ export function usePageFavorites(workspaceId?: string) {
 
 		enabled: Boolean(workspaceId),
 	});
+}
+
+export function useRecentPageVisits(workspaceId?: string) {
+	return useQuery({
+		queryKey: pageKeys.recentVisits(workspaceId ?? ""),
+
+		queryFn: ({ signal }) => pageApi.getRecentVisits(workspaceId!, signal),
+
+		enabled: Boolean(workspaceId),
+	});
+}
+
+export function useRecordPageVisit(pageId?: string, workspaceId?: string) {
+	const queryClient = useQueryClient();
+
+	useEffect(() => {
+		if (!pageId || !workspaceId) return;
+
+		pageApi
+			.recordVisit(pageId)
+			.then(() =>
+				queryClient.invalidateQueries({
+					queryKey: pageKeys.recentVisits(workspaceId),
+				}),
+			)
+			.catch(() => undefined);
+	}, [pageId, workspaceId, queryClient]);
 }
 
 export function usePage(pageId?: string, enabled = true) {

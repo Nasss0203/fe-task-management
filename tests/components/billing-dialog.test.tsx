@@ -3,11 +3,15 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { BillingPlansResponse } from "@/entities/billing/model/billing.types";
+import type {
+	BillingPlansResponse,
+	WorkspaceSubscription,
+} from "@/entities/billing/model/billing.types";
 import { BillingDialog, useBillingDialog } from "@/features/workspace-billing";
 
 const billingApi = vi.hoisted(() => ({
 	getBillingPlans: vi.fn(),
+	getCheckoutQuote: vi.fn(),
 	createBillingCheckout: vi.fn(),
 	navigateToBillingCheckout: vi.fn(),
 }));
@@ -66,14 +70,54 @@ const plans: BillingPlansResponse = {
 	],
 };
 
-function renderDialog() {
+const freeSubscription: WorkspaceSubscription = {
+	subscriptionId: null,
+	workspaceId: "ws-1",
+	plan: { id: "plan-free", code: "FREE", name: "Free" },
+	planPriceId: null,
+	provider: null,
+	status: "ACTIVE",
+	currentPeriodStart: null,
+	currentPeriodEnd: null,
+	cancelAtPeriodEnd: false,
+	accessEndsAt: null,
+};
+
+const plusSubscription = (
+	overrides: Partial<WorkspaceSubscription> = {},
+): WorkspaceSubscription => ({
+	subscriptionId: "sub-1",
+	workspaceId: "ws-1",
+	plan: { id: "plan-plus", code: "PLUS", name: "Plus" },
+	planPriceId: "plus-m-sepay",
+	provider: "SEPAY",
+	status: "ACTIVE",
+	currentPeriodStart: "2099-11-19T07:04:22.000Z",
+	currentPeriodEnd: "2099-12-19T07:04:22.000Z",
+	cancelAtPeriodEnd: false,
+	accessEndsAt: "2099-12-22T07:04:22.000Z",
+	...overrides,
+});
+
+const businessPlan = {
+	id: "plan-business",
+	code: "BUSINESS",
+	name: "Business",
+	description: "Large teams",
+	features: [],
+	prices: [
+		{ id: "business-m-sepay", billingInterval: "MONTHLY" as const, currency: "VND", amount: 249000, provider: "SEPAY" as const },
+	],
+};
+
+function renderDialog(subscription: WorkspaceSubscription = freeSubscription) {
 	const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 	return render(
 		<QueryClientProvider client={client}>
 			<BillingDialog
 				workspaceId='ws-1'
 				workspaceName='Marketing'
-				currentPlanCode='FREE'
+				subscription={subscription}
 			/>
 		</QueryClientProvider>,
 	);
@@ -166,6 +210,117 @@ describe("BillingDialog", () => {
 
 		expect(within(dialog).getByRole("button", { name: /Stripe test/ })).toBeInTheDocument();
 		expect(within(dialog).queryByRole("button", { name: /SePay/ })).not.toBeInTheDocument();
+	});
+
+	it("tells the owner that paying the current plan adds one more period", async () => {
+		const user = userEvent.setup();
+		renderDialog(plusSubscription());
+		act(() => useBillingDialog.getState().setOpen(true));
+
+		const plus = await screen.findByRole("region", { name: "Plus" });
+		expect(
+			within(plus).getByText(/Thanh toán gói hiện tại sẽ cộng thêm một kỳ/),
+		).toHaveTextContent("Kỳ mới kết thúc ngày 19/01/2100.");
+		expect(
+			within(screen.getByRole("region", { name: "Free" })).queryByText(/cộng thêm một kỳ/),
+		).not.toBeInTheDocument();
+
+		await user.click(screen.getByRole("button", { name: "Theo năm" }));
+		expect(within(plus).getByText(/Kỳ mới kết thúc ngày 19\/12\/2100\./)).toBeInTheDocument();
+	});
+
+	it("keeps the period end within shorter months", async () => {
+		renderDialog(
+			plusSubscription({
+				currentPeriodEnd: "2099-01-31T05:00:00.000Z",
+				accessEndsAt: "2099-02-03T05:00:00.000Z",
+			}),
+		);
+		act(() => useBillingDialog.getState().setOpen(true));
+
+		const plus = await screen.findByRole("region", { name: "Plus" });
+		expect(within(plus).getByText(/Kỳ mới kết thúc ngày 28\/02\/2099\./)).toBeInTheDocument();
+	});
+
+	it("shows no renewal note once paid access has ended", async () => {
+		renderDialog(
+			plusSubscription({
+				currentPeriodEnd: "2000-01-01T00:00:00.000Z",
+				accessEndsAt: "2000-01-04T00:00:00.000Z",
+			}),
+		);
+		act(() => useBillingDialog.getState().setOpen(true));
+
+		const plus = await screen.findByRole("region", { name: "Plus" });
+		await within(plus).findByRole("button", { name: /SePay/ });
+		expect(within(plus).queryByText(/cộng thêm một kỳ/)).not.toBeInTheDocument();
+	});
+
+	it("shows the credit for the days left when moving to a higher plan", async () => {
+		billingApi.getBillingPlans.mockResolvedValue({
+			items: [...plans.items, businessPlan],
+		});
+		billingApi.getCheckoutQuote.mockResolvedValue({
+			planPriceId: "business-m-sepay",
+			listAmount: 249000,
+			creditAmount: 85800,
+			amount: 163200,
+			currency: "VND",
+			blocked: null,
+		});
+		renderDialog(plusSubscription());
+		act(() => useBillingDialog.getState().setOpen(true));
+
+		const business = await screen.findByRole("region", { name: "Business" });
+		expect(
+			await within(business).findByText(/Trừ 85\.800.*từ số ngày còn lại/),
+		).toHaveTextContent(/Còn 163\.200/);
+		expect(within(business).getByText(/249\.000/)).toHaveClass("line-through");
+		expect(billingApi.getCheckoutQuote).toHaveBeenCalledTimes(1);
+		expect(billingApi.getCheckoutQuote).toHaveBeenCalledWith(
+			"ws-1",
+			"business-m-sepay",
+			expect.anything(),
+		);
+		expect(within(business).getByRole("button", { name: /SePay/ })).toBeEnabled();
+	});
+
+	it("locks a lower plan until the current period ends", async () => {
+		billingApi.getBillingPlans.mockResolvedValue({
+			items: [...plans.items, businessPlan],
+		});
+		billingApi.getCheckoutQuote.mockResolvedValue({
+			planPriceId: "plus-m-sepay",
+			listAmount: 99000,
+			creditAmount: 0,
+			amount: 99000,
+			currency: "VND",
+			blocked: {
+				code: "PLAN_DOWNGRADE_NOT_ALLOWED",
+				availableFrom: "2099-12-19T07:04:22.000Z",
+			},
+		});
+		renderDialog(
+			plusSubscription({
+				plan: { id: "plan-business", code: "BUSINESS", name: "Business" },
+				planPriceId: "business-m-sepay",
+			}),
+		);
+		act(() => useBillingDialog.getState().setOpen(true));
+
+		const plus = await screen.findByRole("region", { name: "Plus" });
+		expect(
+			await within(plus).findByText(/gói thấp hơn được sau ngày 19\/12\/2099/),
+		).toBeInTheDocument();
+		expect(within(plus).getByRole("button", { name: /SePay/ })).toBeDisabled();
+	});
+
+	it("asks for no quote while the workspace is on Free", async () => {
+		renderDialog();
+		act(() => useBillingDialog.getState().setOpen(true));
+
+		await screen.findByRole("button", { name: /SePay/ });
+		expect(billingApi.getCheckoutQuote).not.toHaveBeenCalled();
 	});
 
 	it("opens from ?upgrade=1 and removes the param", async () => {

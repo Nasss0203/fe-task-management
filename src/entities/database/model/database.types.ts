@@ -123,7 +123,8 @@ export type GoogleCalendarSyncError =
 	| "ACCESS_LOST"
 	| "DATE_PROPERTY_MISSING"
 	| "CALENDAR_MISSING"
-	| "GOOGLE_ERROR";
+	| "GOOGLE_ERROR"
+	| "RATE_LIMITED";
 
 export interface GoogleCalendarSyncStatus {
 	connected: boolean;
@@ -142,4 +143,34 @@ export interface SetDatabaseRowValueResponse {
 	rowId: string;
 	propertyId: string;
 	value: unknown;
+}
+
+export type ImportColumnMapping = string | null | { type: PropertyType };
+
+export type ImportCsvTarget = "child_page" | "current_page";
+
+export const NEW_DATABASE_TITLE_PROPERTY_ID = "title";
+
+export interface ImportCsvAsDatabaseResult extends ImportDatabaseRowsResult {
+	pageId: string | null;
+	databaseId: string | null;
+}
+
+export interface ImportDatabaseRowsResult {
+	headers: string[];
+	mapping: ImportColumnMapping[];
+	suggestedTypes: (PropertyType | null)[];
+	newProperties: {
+		column: number;
+		propertyId: string;
+		name: string;
+		type: PropertyType;
+	}[];
+	totalRows: number;
+	validRows: number;
+	skippedRows: number;
+	createdRows: number;
+	preview: string[][];
+	newOptions: { propertyId: string; name: string; color: string | null }[];
+	errors: { row: number; column: string; message: string }[];
 }

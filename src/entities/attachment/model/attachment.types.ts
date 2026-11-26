@@ -19,8 +19,9 @@ export interface Attachment {
 
 export interface UploadAttachmentInput {
 	workspaceId: string;
-	pageBlockId: string;
+	pageBlockId?: string;
 	file: File;
+	onProgress?: (percent: number) => void;
 }
 
 export interface AttachmentDownloadUrl {

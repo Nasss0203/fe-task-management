@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
 	displayToTokens,
+	findDatabaseMentionIds,
+	findPageMentionIds,
+	pageMentionsToDisplay,
 	markDisplayMentions,
 	mentionOrdinalAt,
 	splitDisplayMentions,
@@ -129,5 +132,33 @@ describe("displayToTokens boundaries and order", () => {
 		).toEqual([meetingTwo, { id: AN, name: "Nam" }, meetingOne]);
 		expect(mentionOrdinalAt("@Meeting x @Meeting", 11, "Meeting")).toBe(1);
 		expect(mentionOrdinalAt("@Meeting x @Meeting", 0, "Meeting")).toBe(0);
+	});
+});
+
+describe("database mentions", () => {
+	const DB = "66666666-6666-4666-8666-666666666666";
+	const PAGE = "33333333-3333-4333-8333-333333333333";
+	const body = `@[Lan](user:${LAN}) @[page](page:${PAGE}) @[database](database:${DB.toUpperCase()})`;
+
+	it("finds database ids apart from page ids", () => {
+		expect(findDatabaseMentionIds(body)).toEqual([DB]);
+		expect(findPageMentionIds(body)).toEqual([PAGE]);
+	});
+
+	it("shows a readable database by name and turns it back into the same token", () => {
+		const titles = { [PAGE]: { title: "Plan" } };
+		const names = { [DB]: { name: "Tasks" } };
+		const display = pageMentionsToDisplay(tokensToDisplay(body).text, titles, names);
+
+		expect(display.text).toBe("@Lan @Plan @Tasks");
+		expect(displayToTokens(display.text, storedMentionsInOrder(body, titles, names))).toBe(
+			`@[Lan](user:${LAN}) @[page](page:${PAGE}) @[database](database:${DB})`,
+		);
+	});
+
+	it("keeps the token of a database the viewer cannot read", () => {
+		expect(pageMentionsToDisplay(`x @[database](database:${DB})`, {}, { [DB]: null }).text).toBe(
+			`x @[database](database:${DB})`,
+		);
 	});
 });

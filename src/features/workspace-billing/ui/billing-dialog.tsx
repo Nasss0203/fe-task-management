@@ -16,11 +16,17 @@ import {
 	createBillingCheckout,
 	navigateToBillingCheckout,
 } from "@/entities/billing/api/billing.api";
-import { useBillingPlans } from "@/entities/billing/model/billing.queries";
+import {
+	useBillingPlans,
+	useCheckoutQuotes,
+} from "@/entities/billing/model/billing.queries";
 import type {
 	BillingFeature,
 	BillingInterval,
+	BillingPlan,
 	BillingPrice,
+	CheckoutQuote,
+	WorkspaceSubscription,
 } from "@/entities/billing/model/billing.types";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
@@ -33,6 +39,7 @@ import {
 } from "@/shared/ui/dialog";
 import { Skeleton } from "@/shared/ui/skeleton";
 
+import { addBillingPeriod } from "../lib/billing-period";
 import { formatMegabytes } from "../lib/plan-limit";
 import {
 	BILLING_DIALOG_PARAM,
@@ -48,12 +55,37 @@ const PAYMENT_METHODS = {
 
 const PROVIDER_ORDER = ["SEPAY", "STRIPE"];
 
+function pricesFor(plan: BillingPlan, interval: BillingInterval): BillingPrice[] {
+	return plan.prices
+		.filter((price) => price.billingInterval === interval)
+		.sort(
+			(a, b) =>
+				PROVIDER_ORDER.indexOf(a.provider) - PROVIDER_ORDER.indexOf(b.provider),
+		);
+}
+
+function lowestOf(prices: BillingPrice[]): BillingPrice | null {
+	return prices.reduce<BillingPrice | null>(
+		(lowest, price) => (!lowest || price.amount < lowest.amount ? price : lowest),
+		null,
+	);
+}
+
 function formatPrice(amount: number, currency: string): string {
 	return new Intl.NumberFormat("vi-VN", {
 		style: "currency",
 		currency,
 		maximumFractionDigits: 0,
 	}).format(amount);
+}
+
+function formatPeriodDate(date: Date): string {
+	return date.toLocaleDateString("vi-VN", {
+		day: "2-digit",
+		month: "2-digit",
+		year: "numeric",
+		timeZone: "Asia/Ho_Chi_Minh",
+	});
 }
 
 export function formatFeature(feature: BillingFeature): string {
@@ -66,6 +98,8 @@ export function formatFeature(feature: BillingFeature): string {
 			return `Tối đa ${value} teamspace`;
 		case "MAX_STORAGE_MB":
 			return `${formatMegabytes(Number(value))} lưu trữ`;
+		case "MAX_FILE_SIZE_MB":
+			return `Tối đa ${formatMegabytes(Number(value))} mỗi file`;
 		case "PUBLIC_PAGE":
 			return value
 				? "Cho phép xuất bản trang công khai"
@@ -77,9 +111,33 @@ export function formatFeature(feature: BillingFeature): string {
 	}
 }
 
+function blockedMessage(blocked: NonNullable<CheckoutQuote["blocked"]>): string {
+	const date = formatPeriodDate(new Date(blocked.availableFrom));
+	return blocked.code === "PLAN_DOWNGRADE_NOT_ALLOWED"
+		? `Đổi sang gói thấp hơn được sau ngày ${date}, khi kỳ hiện tại kết thúc.`
+		: `Số ngày còn lại của gói hiện tại quá nhiều để đổi gói. Đổi được từ ngày ${date}.`;
+}
+
 function getErrorMessage(error: unknown): string {
-	if (isAxiosError<{ message?: string | string[] }>(error)) {
-		const message = error.response?.data?.message;
+	if (
+		isAxiosError<{
+			message?: string | string[];
+			code?: string;
+			details?: { availableFrom?: string };
+		}>(error)
+	) {
+		const data = error.response?.data;
+		if (
+			(data?.code === "PLAN_DOWNGRADE_NOT_ALLOWED" ||
+				data?.code === "PLAN_CHANGE_CREDIT_TOO_HIGH") &&
+			data.details?.availableFrom
+		) {
+			return blockedMessage({
+				code: data.code,
+				availableFrom: data.details.availableFrom,
+			});
+		}
+		const message = data?.message;
 		if (Array.isArray(message)) return message.join(", ");
 		if (message) return message;
 	}
@@ -96,15 +154,15 @@ const INTERVALS = [
 interface BillingDialogProps {
 	workspaceId: string;
 	workspaceName: string;
-	/** Plan code of the workspace's subscription, to mark the current plan. */
-	currentPlanCode?: string;
+	/** The workspace's subscription, to mark the current plan and show renewal dates. */
+	subscription?: WorkspaceSubscription;
 }
 
 /** Plans and checkout for one workspace, in a dialog (replaces the /billing page). */
 export function BillingDialog({
 	workspaceId,
 	workspaceName,
-	currentPlanCode,
+	subscription,
 }: BillingDialogProps) {
 	const open = useBillingDialog((state) => state.open);
 	const setOpen = useBillingDialog((state) => state.setOpen);
@@ -134,7 +192,7 @@ export function BillingDialog({
 				{open && (
 					<BillingPlans
 						workspaceId={workspaceId}
-						currentPlanCode={currentPlanCode}
+						subscription={subscription}
 						onBusyChange={setBusy}
 					/>
 				)}
@@ -145,16 +203,40 @@ export function BillingDialog({
 
 function BillingPlans({
 	workspaceId,
-	currentPlanCode,
+	subscription,
 	onBusyChange,
 }: Omit<BillingDialogProps, "workspaceName"> & {
 	onBusyChange: (busy: boolean) => void;
 }) {
 	const [interval, setInterval] = useState<BillingInterval>("MONTHLY");
+	const [openedAt] = useState(Date.now);
+	const currentPlanCode = subscription?.plan.code;
+	const renewFrom =
+		subscription &&
+		currentPlanCode !== "FREE" &&
+		subscription.currentPeriodEnd &&
+		subscription.accessEndsAt &&
+		new Date(subscription.accessEndsAt).getTime() > openedAt
+			? new Date(subscription.currentPeriodEnd)
+			: null;
 	const [loadingPriceId, setLoadingPriceId] = useState<string | null>(null);
 	// Blocks double clicks before React re-renders the disabled state.
 	const checkoutLock = useRef(false);
 	const { data, isPending, isError, refetch } = useBillingPlans();
+	const canChangePlan =
+		subscription?.status === "ACTIVE" && currentPlanCode !== "FREE";
+	const quotePriceIds = canChangePlan
+		? (data?.items ?? []).flatMap((plan) => {
+				if (plan.code === "FREE" || plan.code === currentPlanCode) return [];
+				const lowest = lowestOf(pricesFor(plan, interval));
+				return lowest ? [lowest.id] : [];
+			})
+		: [];
+	const quoteByPriceId = new Map(
+		useCheckoutQuotes(workspaceId, quotePriceIds).flatMap((result) =>
+			result.data ? [[result.data.planPriceId, result.data] as const] : [],
+		),
+	);
 
 	async function handleCheckout(price: BillingPrice) {
 		if (checkoutLock.current) return;
@@ -231,20 +313,14 @@ function BillingPlans({
 			) : (
 				<div className='grid gap-4 lg:grid-cols-3'>
 					{data?.items.map((plan) => {
-						const prices = plan.prices
-							.filter((price) => price.billingInterval === interval)
-							.sort(
-								(a, b) =>
-									PROVIDER_ORDER.indexOf(a.provider) -
-									PROVIDER_ORDER.indexOf(b.provider),
-							);
+						const prices = pricesFor(plan, interval);
 						const isFree = plan.code === "FREE";
 						const isCurrent = plan.code === currentPlanCode;
-						const lowestPrice = prices.reduce<BillingPrice | null>(
-							(lowest, price) =>
-								!lowest || price.amount < lowest.amount ? price : lowest,
-							null,
-						);
+						const lowestPrice = lowestOf(prices);
+						const quote = lowestPrice
+							? quoteByPriceId.get(lowestPrice.id)
+							: undefined;
+						const hasCredit = Boolean(quote && quote.creditAmount > 0);
 						const pricesDiffer = new Set(prices.map((price) => price.amount)).size > 1;
 
 						return (
@@ -269,7 +345,12 @@ function BillingPlans({
 								</p>
 
 								<p className='mt-4 flex items-baseline gap-1'>
-									<span className='text-2xl font-semibold tracking-tight'>
+									<span
+										className={cn(
+											"text-2xl font-semibold tracking-tight",
+											hasCredit && "text-muted-foreground line-through",
+										)}
+									>
 										{isFree
 											? "Miễn phí"
 											: lowestPrice
@@ -282,6 +363,15 @@ function BillingPlans({
 										</span>
 									)}
 								</p>
+								{quote && hasCredit && (
+									<p className='mt-1 text-sm'>
+										Trừ {formatPrice(quote.creditAmount, quote.currency)} từ số
+										ngày còn lại · Còn{" "}
+										<span className='font-semibold'>
+											{formatPrice(quote.amount, quote.currency)}
+										</span>
+									</p>
+								)}
 
 								<ul className='my-5 flex flex-col gap-2 text-sm'>
 									{plan.features
@@ -308,6 +398,18 @@ function BillingPlans({
 										</p>
 									) : (
 										<>
+											{isCurrent && renewFrom && (
+												<p className='rounded-lg bg-muted px-3 py-2.5 text-sm'>
+													Thanh toán gói hiện tại sẽ cộng thêm một kỳ. Kỳ mới kết
+													thúc ngày{" "}
+													{formatPeriodDate(addBillingPeriod(renewFrom, interval))}.
+												</p>
+											)}
+											{quote?.blocked && (
+												<p className='rounded-lg bg-muted px-3 py-2.5 text-sm'>
+													{blockedMessage(quote.blocked)}
+												</p>
+											)}
 											<p className='text-xs font-medium text-muted-foreground'>
 												Thanh toán bằng
 											</p>
@@ -318,7 +420,7 @@ function BillingPlans({
 													<button
 														key={price.id}
 														type='button'
-														disabled={loadingPriceId !== null}
+														disabled={loadingPriceId !== null || Boolean(quote?.blocked)}
 														onClick={() => void handleCheckout(price)}
 														className='group flex h-14 w-full items-center gap-3 rounded-lg border px-3 text-left transition-colors hover:border-foreground/30 hover:bg-secondary/60 disabled:cursor-not-allowed disabled:opacity-50'
 													>

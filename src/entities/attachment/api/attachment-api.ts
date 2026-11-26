@@ -17,15 +17,21 @@ export const attachmentApi = {
 		workspaceId,
 		pageBlockId,
 		file,
+		onProgress,
 	}: UploadAttachmentInput): Promise<Attachment> => {
 		const formData = new FormData();
 
 		formData.append("file", file);
-		formData.append("pageBlockId", pageBlockId);
+		if (pageBlockId) formData.append("pageBlockId", pageBlockId);
 
 		const response = await instance.post<ApiResponse<Attachment>>(
 			`${ATTACHMENT_API}/upload/${workspaceId}`,
 			formData,
+			{
+				timeout: 0,
+				onUploadProgress: (event) =>
+					onProgress?.(Math.round((event.progress ?? 0) * 100)),
+			},
 		);
 
 		return response.data.data;

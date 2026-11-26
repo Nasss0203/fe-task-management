@@ -11,4 +11,12 @@ describe("public site API", () => {
 		expect(get).toHaveBeenCalledWith("/public/sites/asss", { params: { path: "/about" }, signal });
 		vi.restoreAllMocks();
 	});
+
+	it("asks for a public file URL with the page path", async () => {
+		const payload = { downloadUrl: "https://storage.test/signed", expiresIn: 300 };
+		const get = vi.spyOn(publicApiClient, "get").mockResolvedValue({ data: { statusCode: 200, data: payload } });
+		expect(await publicSiteApi.createAttachmentDownloadUrl("asss", "/about", "att-1")).toBe(payload);
+		expect(get).toHaveBeenCalledWith("/public/sites/asss/attachments/att-1/download-url", { params: { path: "/about" } });
+		vi.restoreAllMocks();
+	});
 });

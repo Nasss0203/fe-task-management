@@ -10,7 +10,12 @@ import {
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 import { useUpdatePageBlock } from "@/entities/page-block/model/page-block.mutations";
 import { usePage } from "@/entities/page/model/page.queries";
-import { isPlanLimitError, usePlanLimitNotifier } from "@/features/workspace-billing";
+import {
+	isPlanLimitError,
+	useFileSizeLimitGuard,
+	usePlanLimitNotifier,
+} from "@/features/workspace-billing";
+import { UploadProgressBar, uploadButtonLabel } from "./upload-progress";
 
 interface VideoBlockEditorProps {
 	block: PageBlockNode;
@@ -141,6 +146,8 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 
 	const uploadAttachment = useUploadAttachment();
 	const notifyPlanLimit = usePlanLimitNotifier(page?.workspace_id);
+	const isWithinFileSizeLimit = useFileSizeLimitGuard(page?.workspace_id);
+	const [uploadPercent, setUploadPercent] = useState(0);
 	const createDownloadUrl = useCreateAttachmentDownloadUrl();
 	const updateBlock = useUpdatePageBlock(shareToken);
 
@@ -197,10 +204,14 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 		}
 
 		try {
+			if (!(await isWithinFileSizeLimit(file))) return;
+
+			setUploadPercent(0);
 			const attachment = await uploadAttachment.mutateAsync({
 				workspaceId: page.workspace_id,
 				pageBlockId: block.id,
 				file,
+				onProgress: setUploadPercent,
 			});
 
 			saveContent({
@@ -319,9 +330,7 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 									<UploadIcon className='size-3.5' />
 								)}
 
-								{uploadAttachment.isPending
-									? "Uploading..."
-									: "Upload"}
+								{uploadButtonLabel(uploadAttachment.isPending, uploadPercent)}
 							</button>
 
 							<button
@@ -334,6 +343,12 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 								Embed link
 							</button>
 						</div>
+					</div>
+				)}
+
+				{uploadAttachment.isPending && (
+					<div className='mt-2.5'>
+						<UploadProgressBar percent={uploadPercent} />
 					</div>
 				)}
 
@@ -362,14 +377,14 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 		<div className='w-full'>
 			{content.attachmentId ? (
 				createDownloadUrl.isPending && !signedVideoUrl ? (
-					<div className='flex aspect-video w-full max-w-3xl items-center justify-center rounded-md border bg-muted/20'>
+					<div className='flex aspect-video w-full items-center justify-center rounded-md border bg-muted/20'>
 						<Loader2Icon className='size-5 animate-spin text-muted-foreground' />
 					</div>
 				) : signedVideoUrl ? (
 					<video
 						src={signedVideoUrl}
 						controls
-						className='max-h-[520px] max-w-full rounded-md'
+						className='max-h-[520px] w-full rounded-md bg-black'
 					/>
 				) : (
 					<div className='rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive'>
@@ -377,7 +392,7 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 					</div>
 				)
 			) : youtubeEmbedUrl ? (
-				<div className='aspect-video w-full max-w-3xl overflow-hidden rounded-md'>
+				<div className='aspect-video w-full overflow-hidden rounded-md'>
 					<iframe
 						src={youtubeEmbedUrl}
 						title={content.caption || "YouTube video"}
@@ -390,7 +405,7 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 				<video
 					src={content.url}
 					controls
-					className='max-h-[520px] max-w-full rounded-md'
+					className='max-h-[520px] w-full rounded-md bg-black'
 				/>
 			) : (
 				<div className='rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive'>

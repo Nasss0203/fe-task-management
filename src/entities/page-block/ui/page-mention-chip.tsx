@@ -1,13 +1,44 @@
 "use client";
 
+import { Database } from "lucide-react";
 import Link from "next/link";
 import { createContext, useContext } from "react";
 
-import type { PageMentionTitles } from "@/entities/page/model/page.types";
+import type {
+	DatabaseMentionTitles,
+	PageMentionTitles,
+} from "@/entities/page/model/page.types";
 
 export const PageMentionTitlesContext = createContext<
 	Partial<PageMentionTitles> | undefined
 >(undefined);
+
+export const DatabaseMentionTitlesContext = createContext<
+	Partial<DatabaseMentionTitles> | undefined
+>(undefined);
+
+export function DatabaseMentionChip({ databaseId }: { databaseId: string }) {
+	const names = useContext(DatabaseMentionTitlesContext);
+	const database = names?.[databaseId];
+
+	if (database) {
+		return (
+			<Link
+				href={`/database/${database.databaseId}`}
+				className='rounded-sm bg-accent-soft px-0.5 font-medium text-ring underline-offset-2 hover:underline'
+			>
+				<Database className='mr-0.5 inline size-[0.9em] align-[-0.1em]' />
+				{database.name || "Untitled"}
+			</Link>
+		);
+	}
+
+	return (
+		<span className='rounded-sm bg-muted px-0.5 font-medium text-muted-foreground'>
+			{names && database === undefined ? "@…" : "No access"}
+		</span>
+	);
+}
 
 export function PageMentionChip({
 	pageId,

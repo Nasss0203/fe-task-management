@@ -1,5 +1,6 @@
 import { formatDistanceToNow } from "date-fns";
-import { LogIn, Unlink } from "lucide-react";
+import { History, LogIn, Unlink } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { useConnectSlack, useDisconnectSlack } from "@/entities/notification/model/slack.mutations";
@@ -8,14 +9,17 @@ import { getApiErrorMessage } from "@/shared/lib/api-error-message";
 import { Button } from "@/shared/ui/button";
 
 import { SettingsGroup, SettingsHeader, SettingsRow } from "./settings-layout";
+import { SlackDeliveryLogDialog } from "./SlackDeliveryLogDialog";
 
 const ConnectionsSection = () => {
 	const { data: status, isLoading } = useSlackStatus();
 	const connectSlack = useConnectSlack();
 	const disconnectSlack = useDisconnectSlack();
+	const [logOpen, setLogOpen] = useState(false);
 
 	const busy = isLoading || connectSlack.isPending || disconnectSlack.isPending;
 	const revoked = status?.connectionError === "ACCESS_REVOKED";
+	const needsMoreScopes = Boolean(status?.connected && !revoked && status.missingScopes.length > 0);
 
 	const connect = () =>
 		connectSlack.mutate(`${window.location.pathname}${window.location.search}`, {
@@ -53,6 +57,12 @@ const ConnectionsSection = () => {
 					? `Last message sent ${formatDistanceToNow(lastDeliveredAt, { addSuffix: true })}.`
 					: null;
 
+	const notes = [
+		description,
+		deliveryNote,
+		needsMoreScopes ? "Reconnect to enable search and link previews." : null,
+	].filter(Boolean);
+
 	return (
 		<div>
 			<SettingsHeader
@@ -61,15 +71,18 @@ const ConnectionsSection = () => {
 			/>
 
 			<SettingsGroup title='Notifications'>
-				<SettingsRow
-					label='Slack'
-					description={deliveryNote ? `${description} ${deliveryNote}` : description}
-				>
+				<SettingsRow label='Slack' description={notes.join(" ")}>
 					<div className='flex gap-2'>
-						{(!status?.connected || revoked) && (
+						{(!status?.connected || revoked || needsMoreScopes) && (
 							<Button variant='outline' disabled={busy} onClick={connect}>
 								<LogIn className='size-3.5' />
 								{status?.connected ? "Reconnect" : "Connect"}
+							</Button>
+						)}
+						{status?.connected && (
+							<Button variant='outline' onClick={() => setLogOpen(true)}>
+								<History className='size-3.5' />
+								View delivery log
 							</Button>
 						)}
 						{status?.connected && (
@@ -81,6 +94,10 @@ const ConnectionsSection = () => {
 					</div>
 				</SettingsRow>
 			</SettingsGroup>
+
+			{status?.connected && (
+				<SlackDeliveryLogDialog open={logOpen} onOpenChange={setLogOpen} />
+			)}
 		</div>
 	);
 };
