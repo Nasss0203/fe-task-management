@@ -11,12 +11,25 @@ export interface PlanLimitError {
 
 export type PlanLimitAction = "upgrade" | "manage-storage" | null;
 
+export interface LimitRequestTarget {
+	feature: string;
+	currentLimit: number;
+}
+
 export interface PlanLimitNotice {
 	title: string;
 	description: string;
 	action: PlanLimitAction;
 	actionLabel: string | null;
+	requestMore: LimitRequestTarget | null;
 }
+
+export const REQUESTABLE_LIMIT_FEATURES = [
+	"MAX_MEMBERS",
+	"MAX_TEAMSPACES",
+	"MAX_STORAGE_MB",
+	"MAX_FILE_SIZE_MB",
+];
 
 const LIMIT_COPY: Record<string, { title: string; unit: (count: number) => string }> = {
 	MAX_MEMBERS: {
@@ -140,7 +153,7 @@ function describeLimit(
 		? "Publishing isn't included in your plan"
 		: (LIMIT_COPY[feature]?.title ?? "Plan limit reached");
 	const current = isPublishing ? "" : `Your plan includes ${formatAmount(feature, limit)}. `;
-	const base = { title };
+	const base = { title, requestMore: null };
 
 	if (hasHigherPlanLimit(plans, feature, limit)) {
 		const offer = findUpgradePlan(plans, feature, limit);
@@ -167,17 +180,25 @@ function describeLimit(
 		};
 	}
 
+	const requestMore =
+		canManageBilling && typeof limit === "number" && REQUESTABLE_LIMIT_FEATURES.includes(feature)
+			? { feature, currentLimit: limit }
+			: null;
+	const askHint = requestMore ? " You can request more for this workspace." : "";
+
 	if (feature === "MAX_STORAGE_MB") {
 		return {
 			...base,
-			description: `${current}This is the highest storage available. Delete files you no longer need to free up space.`,
+			requestMore,
+			description: `${current}This is the highest storage available. Delete files you no longer need to free up space.${askHint}`,
 			action: "manage-storage",
 			actionLabel: "Manage storage",
 		};
 	}
 	return {
 		...base,
-		description: `${current}This is the highest limit available on any plan.`,
+		requestMore,
+		description: `${current}This is the highest limit available on any plan.${askHint}`,
 		action: null,
 		actionLabel: null,
 	};

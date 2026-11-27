@@ -48,7 +48,9 @@ async function showPlanLimitDialog(
 		loadPlans(queryClient),
 		loadCanManageBilling(queryClient, workspaceId),
 	]);
-	usePlanLimitDialog.getState().show(describePlanLimit(limitError, plans, canManageBilling));
+	usePlanLimitDialog
+		.getState()
+		.show(describePlanLimit(limitError, plans, canManageBilling), workspaceId);
 }
 
 export function usePlanLimitNotifier(workspaceId: string | undefined) {

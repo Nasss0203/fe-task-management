@@ -6,8 +6,10 @@ import type {
 	BillingPlansResponse,
 	CheckoutQuote,
 	CreateBillingCheckoutInput,
+	CreateWorkspaceLimitRequestInput,
 	PaymentOrderHistoryItem,
 	WorkspaceEntitlements,
+	WorkspaceLimitRequest,
 	WorkspaceSubscription,
 } from "../model/billing.types";
 
@@ -49,6 +51,17 @@ export async function getWorkspaceEntitlements(
 	const response = await apiClient.get<
 		BillingApiResponse<WorkspaceEntitlements>
 	>(`/billing/workspaces/${workspaceId}/entitlements`, { signal });
+
+	return response.data.data;
+}
+
+export async function createWorkspaceLimitRequest(
+	workspaceId: string,
+	input: CreateWorkspaceLimitRequestInput,
+): Promise<WorkspaceLimitRequest> {
+	const response = await apiClient.post<
+		BillingApiResponse<WorkspaceLimitRequest>
+	>(`/billing/workspaces/${workspaceId}/limit-requests`, input);
 
 	return response.data.data;
 }

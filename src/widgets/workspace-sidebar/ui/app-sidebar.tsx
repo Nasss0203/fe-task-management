@@ -260,6 +260,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
 		// Lỗi chỉ báo toast, không để lỗi chưa bắt làm vỡ trang
 		selectWorkspaceMutation.mutate(workspaceId, {
+			onSuccess: () => {
+				if (pathname !== "/dashboard") {
+					router.push("/dashboard");
+				}
+			},
 			onError: (error) =>
 				toast.error(
 					getApiErrorMessage(error, "Could not open this workspace."),

@@ -120,6 +120,24 @@ export function getNotificationPresentation(
 				tone: "danger",
 			};
 
+		case "workspace.limit_request_approved":
+			return {
+				icon: CheckCircle2,
+				title: notification.title,
+				description: notification.message,
+				category: "workspace",
+				tone: "success",
+			};
+
+		case "workspace.limit_request_rejected":
+			return {
+				icon: XCircle,
+				title: notification.title,
+				description: notification.message,
+				category: "workspace",
+				tone: "danger",
+			};
+
 		case "teamspace.invitation_received":
 			return {
 				icon: Users,

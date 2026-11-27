@@ -141,3 +141,25 @@ export interface CheckoutQuote {
 		availableFrom: string;
 	} | null;
 }
+
+export type WorkspaceLimitRequestStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export interface WorkspaceLimitRequest {
+	id: string;
+	workspaceId: string;
+	featureCode: string;
+	requestedAmount: number;
+	reason: string;
+	status: WorkspaceLimitRequestStatus;
+	requestedBy: string | null;
+	grantedAmount: number | null;
+	rejectionReason: string | null;
+	reviewedAt: string | null;
+	createdAt: string;
+}
+
+export interface CreateWorkspaceLimitRequestInput {
+	featureCode: string;
+	requestedAmount: number;
+	reason: string;
+}

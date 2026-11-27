@@ -15,11 +15,13 @@ import { useSettingsDialog } from "@/features/workspace-settings/model/use-setti
 const getBillingPlans = vi.hoisted(() => vi.fn());
 const getWorkspaceEntitlements = vi.hoisted(() => vi.fn());
 const getAccess = vi.hoisted(() => vi.fn());
+const createWorkspaceLimitRequest = vi.hoisted(() => vi.fn());
 
 vi.mock("@/entities/billing/api/billing.api", async (importOriginal) => ({
 	...(await importOriginal<object>()),
 	getBillingPlans,
 	getWorkspaceEntitlements,
+	createWorkspaceLimitRequest,
 }));
 vi.mock("@/entities/workspace/api/workspace.api", async (importOriginal) => {
 	const original = await importOriginal<{ workspaceApi: object }>();
@@ -85,7 +87,7 @@ async function shownNotice(): Promise<PlanLimitNotice> {
 
 afterEach(() => {
 	vi.clearAllMocks();
-	usePlanLimitDialog.setState({ notice: null });
+	usePlanLimitDialog.setState({ notice: null, workspaceId: null });
 	useBillingDialog.setState({ open: false });
 	useSettingsDialog.setState({ open: false });
 });
@@ -125,6 +127,42 @@ describe("usePlanLimitNotifier", () => {
 			title: "Storage limit reached",
 			action: "manage-storage",
 			actionLabel: "Manage storage",
+		});
+	});
+
+	it("lets an owner on the highest plan request more members", async () => {
+		const notify = renderNotifier(true);
+
+		notify.current(limitError("MAX_TEAMSPACES", 50));
+
+		expect(await shownNotice()).toMatchObject({
+			description:
+				"Your plan includes 50 teamspaces. This is the highest limit available on any plan. You can request more for this workspace.",
+			action: null,
+			requestMore: { feature: "MAX_TEAMSPACES", currentLimit: 50 },
+		});
+		expect(usePlanLimitDialog.getState().workspaceId).toBe("ws-1");
+	});
+
+	it("does not offer Request more to a member or while a higher plan exists", async () => {
+		const member = renderNotifier(false);
+		member.current(limitError("MAX_TEAMSPACES", 50));
+		expect((await shownNotice()).requestMore).toBeNull();
+
+		usePlanLimitDialog.setState({ notice: null });
+		const owner = renderNotifier(true);
+		owner.current(limitError("MAX_TEAMSPACES", 10));
+		expect((await shownNotice()).requestMore).toBeNull();
+	});
+
+	it("keeps Manage storage and adds Request more on the highest storage plan", async () => {
+		const notify = renderNotifier(true);
+
+		notify.current(limitError("MAX_STORAGE_MB", 102400));
+
+		expect(await shownNotice()).toMatchObject({
+			action: "manage-storage",
+			requestMore: { feature: "MAX_STORAGE_MB", currentLimit: 102400 },
 		});
 	});
 
@@ -251,7 +289,82 @@ describe("PlanLimitDialog", () => {
 		description: "Your plan includes 1 teamspace.",
 		action: "upgrade",
 		actionLabel: "Upgrade to Plus",
+		requestMore: null,
 		...overrides,
+	});
+
+	const renderWithClient = () =>
+		render(
+			<QueryClientProvider client={new QueryClient({ defaultOptions: { mutations: { retry: false } } })}>
+				<PlanLimitDialog />
+			</QueryClientProvider>,
+		);
+
+	const highestPlanNotice = () =>
+		notice({
+			title: "Member limit reached",
+			action: null,
+			actionLabel: null,
+			requestMore: { feature: "MAX_MEMBERS", currentLimit: 25 },
+		});
+
+	it("sends a limit request with the amount and reason, then closes", async () => {
+		const user = userEvent.setup();
+		createWorkspaceLimitRequest.mockResolvedValue({ id: "request-1", status: "PENDING" });
+		usePlanLimitDialog.setState({ notice: highestPlanNotice(), workspaceId: "ws-1" });
+		renderWithClient();
+
+		await user.click(screen.getByRole("button", { name: "Request more" }));
+		const amount = screen.getByLabelText("Members you need");
+		await user.clear(amount);
+		await user.type(amount, "40");
+		await user.type(screen.getByLabelText("Why do you need more?"), "  Hiring next month ");
+		await user.click(screen.getByRole("button", { name: "Send request" }));
+
+		await waitFor(() => expect(usePlanLimitDialog.getState().notice).toBeNull());
+		expect(createWorkspaceLimitRequest).toHaveBeenCalledWith("ws-1", {
+			featureCode: "MAX_MEMBERS",
+			requestedAmount: 40,
+			reason: "Hiring next month",
+		});
+	});
+
+	it("says a request is already pending on 409 and keeps the form open", async () => {
+		const user = userEvent.setup();
+		createWorkspaceLimitRequest.mockRejectedValue(
+			new AxiosError("Conflict", "ERR_BAD_REQUEST", undefined, undefined, {
+				status: 409,
+				statusText: "Conflict",
+				headers: {},
+				config: { headers: new AxiosHeaders() },
+				data: { message: "pending" },
+			}),
+		);
+		usePlanLimitDialog.setState({ notice: highestPlanNotice(), workspaceId: "ws-1" });
+		renderWithClient();
+
+		await user.click(screen.getByRole("button", { name: "Request more" }));
+		await user.type(screen.getByLabelText("Why do you need more?"), "Hiring");
+		await user.click(screen.getByRole("button", { name: "Send request" }));
+
+		expect(await screen.findByRole("alert")).toHaveTextContent(
+			"A request for this limit is already pending review.",
+		);
+		expect(usePlanLimitDialog.getState().notice).not.toBeNull();
+	});
+
+	it("does not send an amount that is not above the current limit", async () => {
+		const user = userEvent.setup();
+		usePlanLimitDialog.setState({ notice: highestPlanNotice(), workspaceId: "ws-1" });
+		renderWithClient();
+
+		await user.click(screen.getByRole("button", { name: "Request more" }));
+		const amount = screen.getByLabelText("Members you need");
+		await user.clear(amount);
+		await user.type(amount, "25");
+		await user.type(screen.getByLabelText("Why do you need more?"), "Hiring");
+
+		expect(screen.getByRole("button", { name: "Send request" })).toBeDisabled();
 	});
 
 	it("closes and opens the billing dialog on Upgrade", async () => {

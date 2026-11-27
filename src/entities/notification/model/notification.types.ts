@@ -19,6 +19,8 @@ export type NotificationType =
 	| "workspace.invite_accepted"
 	| "workspace.member_joined"
 	| "workspace.member_removed"
+	| "workspace.limit_request_approved"
+	| "workspace.limit_request_rejected"
 	| "teamspace.invitation_received"
 	| "teamspace.ownership_transferred"
 	| "page.access.requested"
