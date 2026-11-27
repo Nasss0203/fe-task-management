@@ -12,8 +12,11 @@ const { stubModule } = vi.hoisted(() => ({
 	},
 }));
 
+const setPageLock = vi.hoisted(() => vi.fn());
+
 vi.mock("@/entities/page/model/page.mutations", () => ({
 	useMovePageToTrash: () => ({ mutate: vi.fn() }),
+	useSetPageLock: () => ({ mutate: setPageLock, isPending: false }),
 }));
 vi.mock("@/features/page/favorite-page/ui/favorite-page-menu-item", stubModule("FavoritePageMenuItem", "Add to Favorites"));
 vi.mock("@/features/page/duplicate-page/ui/duplicate-page-menu-item", stubModule("DuplicatePageMenuItem", "Duplicate"));
@@ -32,10 +35,14 @@ vi.mock("@/features/page/import-page-markdown/ui/import-page-markdown-menu-item"
 
 const page = { id: "page-1", title: "Plan", workspace_id: "ws" } as Page;
 
-const openMenu = async (onImportCsv?: (page: Page) => void, onOpenActivity?: () => void) => {
+const openMenu = async (
+	onImportCsv?: (page: Page) => void,
+	onOpenActivity?: () => void,
+	menuPage: Page = page,
+) => {
 	render(
 		<PageActionsMenu
-			page={page}
+			page={menuPage}
 			pages={[page]}
 			teamspaces={[]}
 			onImportCsv={onImportCsv}
@@ -118,5 +125,34 @@ describe("PageActionsMenu", () => {
 
 		expect(onImportCsv).toHaveBeenCalledWith(page);
 		expect(screen.queryByRole("menu")).toBeNull();
+	});
+
+	it("offers Lock page to someone who can lock it", async () => {
+		const menu = await openMenu(undefined, undefined, { ...page, canLock: true });
+
+		await userEvent.click(within(menu).getByRole("menuitem", { name: "Lock page" }));
+
+		expect(setPageLock).toHaveBeenCalledWith(
+			{ pageId: "page-1", workspaceId: "ws", locked: true },
+			expect.any(Object),
+		);
+		expect(screen.queryByRole("menu")).toBeNull();
+	});
+
+	it("offers Unlock page and hides Rename on a locked page", async () => {
+		const menu = await openMenu(undefined, undefined, {
+			...page,
+			canLock: true,
+			isLocked: true,
+		});
+
+		expect(within(menu).getByRole("menuitem", { name: "Unlock page" })).toBeTruthy();
+		expect(within(menu).queryByRole("menuitem", { name: "Rename" })).toBeNull();
+	});
+
+	it("hides the lock action from someone who cannot lock the page", async () => {
+		const menu = await openMenu(undefined, undefined, { ...page, isLocked: true });
+
+		expect(within(menu).queryByRole("menuitem", { name: /lock page/i })).toBeNull();
 	});
 });

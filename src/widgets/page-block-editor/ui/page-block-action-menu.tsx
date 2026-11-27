@@ -54,7 +54,7 @@ interface PageBlockActionMenuProps {
 
 type MenuMode = "actions" | "turn-into";
 
-function getText(block: PageBlockNode): string {
+export function getText(block: PageBlockNode): string {
 	const content = block.content;
 
 	if (

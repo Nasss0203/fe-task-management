@@ -21,6 +21,14 @@ export interface Page {
 
 	canEdit: boolean;
 
+	canLock?: boolean;
+
+	isLocked?: boolean;
+
+	lockedAt?: string | null;
+
+	lockedBy?: string | null;
+
 	created_by: string;
 
 	createdAt: string;

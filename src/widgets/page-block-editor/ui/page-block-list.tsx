@@ -1,11 +1,17 @@
 import { FileText, LockKeyhole } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
+import { attachmentApi } from "@/entities/attachment/api/attachment-api";
+
 import {
 	findDatabaseMentionIds,
 	findPageMentionIds,
 } from "@/entities/comment/lib/mention-text";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
+import {
+	type AttachmentUrlSource,
+	AttachmentUrlSourceProvider,
+} from "@/entities/page-block/model/attachment-url-source";
 import { PageBlockType } from "@/entities/page-block/model/page-block.types";
 import {
 	DatabaseMentionTitlesContext,
@@ -26,11 +32,13 @@ import { BlockDragProvider } from "./block-drag-provider";
 import { EmptyPageBlockRow } from "./empty-page-block-row";
 import { PageBlockEditorProvider } from "./page-block-editor-context";
 import { PageBlockEditorRow } from "./page-block-editor-row";
+import { ReadOnlyBlockActionMenu } from "./read-only-block-action-menu";
 
 interface PageBlockListProps {
 	pageId: string;
 	blocks: PageBlockNode[];
 	canEdit: boolean;
+	isLocked?: boolean;
 
 	/**
 	 * Có giá trị khi Page được mở từ:
@@ -57,12 +65,22 @@ function getVisibleBlockIds(blocks: PageBlockNode[]): string[] {
 	});
 }
 
+const appAttachmentUrlSource: AttachmentUrlSource = {
+	scope: "app",
+	createDownloadUrl: attachmentApi.createDownloadUrl,
+};
+
 interface ReadOnlyBlockRowProps {
 	block: PageBlockNode;
 	shareToken?: string;
+	showActions: boolean;
 }
 
-function ReadOnlyBlockRow({ block, shareToken }: ReadOnlyBlockRowProps) {
+function ReadOnlyBlockRow({
+	block,
+	shareToken,
+	showActions,
+}: ReadOnlyBlockRowProps) {
 	const [commentOpen, setCommentOpen] = useState(false);
 
 	return (
@@ -72,12 +90,19 @@ function ReadOnlyBlockRow({ block, shareToken }: ReadOnlyBlockRowProps) {
 		>
 			<div className='size-7' aria-hidden='true' />
 
-			<div
-				className='flex size-7 items-center justify-center'
-				aria-hidden='true'
-			>
-				<LockKeyhole className='size-3.5 text-muted-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-70' />
-			</div>
+			{showActions ? (
+				<ReadOnlyBlockActionMenu
+					block={block}
+					onComment={() => setCommentOpen(true)}
+				/>
+			) : (
+				<div
+					className='flex size-7 items-center justify-center'
+					aria-hidden='true'
+				>
+					<LockKeyhole className='size-3.5 text-muted-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-70' />
+				</div>
+			)}
 
 			<div className='min-w-0 py-0.5 pl-1'>
 				<ReadOnlyPageBlockRenderer
@@ -103,6 +128,7 @@ export function PageBlockList({
 	pageId,
 	blocks,
 	canEdit,
+	isLocked = false,
 	shareToken,
 }: PageBlockListProps) {
 	useScrollToBlockHash(blocks.length > 0);
@@ -136,35 +162,40 @@ export function PageBlockList({
 
 	if (!canEdit) {
 		return withDatabaseNames(
-			<PageMentionTitlesContext.Provider value={readOnlyTitles}>
-				<div className='w-full min-w-0 max-w-full space-y-1'>
-					{blocks.map((block) => (
-						<ReadOnlyBlockRow
-							key={block.id}
-							block={block}
-							shareToken={shareToken}
-						/>
-					))}
+			<AttachmentUrlSourceProvider
+				value={shareToken ? null : appAttachmentUrlSource}
+			>
+				<PageMentionTitlesContext.Provider value={readOnlyTitles}>
+					<div className='w-full min-w-0 max-w-full space-y-1'>
+						{blocks.map((block) => (
+							<ReadOnlyBlockRow
+								key={block.id}
+								block={block}
+								shareToken={shareToken}
+								showActions={isLocked}
+							/>
+						))}
 
-					{blocks.length === 0 && (
-						<div className='flex min-h-32 w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border/80 bg-muted/15 px-6 text-center'>
-							<div className='flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground'>
-								<FileText className='size-5' />
+						{blocks.length === 0 && (
+							<div className='flex min-h-32 w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border/80 bg-muted/15 px-6 text-center'>
+								<div className='flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground'>
+									<FileText className='size-5' />
+								</div>
+
+								<div className='space-y-1'>
+									<p className='text-sm font-medium text-foreground/80'>
+										Trang này chưa có nội dung
+									</p>
+
+									<p className='text-xs text-muted-foreground'>
+										Bạn đang xem trang ở chế độ chỉ đọc.
+									</p>
+								</div>
 							</div>
-
-							<div className='space-y-1'>
-								<p className='text-sm font-medium text-foreground/80'>
-									Trang này chưa có nội dung
-								</p>
-
-								<p className='text-xs text-muted-foreground'>
-									Bạn đang xem trang ở chế độ chỉ đọc.
-								</p>
-							</div>
-						</div>
-					)}
-				</div>
-			</PageMentionTitlesContext.Provider>,
+						)}
+					</div>
+				</PageMentionTitlesContext.Provider>
+			</AttachmentUrlSourceProvider>,
 		);
 	}
 

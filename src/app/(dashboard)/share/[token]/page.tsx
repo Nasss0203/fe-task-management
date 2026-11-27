@@ -68,6 +68,7 @@ export default function SharedPageDetail() {
 	const pageQuery = hasLinkAccess ? sharedPageQuery : normalPageQuery;
 	const blocksQuery = hasLinkAccess ? sharedBlocksQuery : normalBlocksQuery;
 	const page = pageQuery.data;
+	const isLocked = Boolean(page?.isLocked);
 	const blockTree = useMemo(
 		() => buildPageBlockTree(blocksQuery.data ?? []),
 		[blocksQuery.data],
@@ -182,13 +183,14 @@ export default function SharedPageDetail() {
 			<div className='mx-auto mt-14 w-full min-w-0 max-w-[1440px] px-12 md:px-16 lg:px-24'>
 				{/* Link chỉ cho xem: bấm vào nội dung thì hỏi xin quyền sửa */}
 				<PageEditAccessBoundary
-					canEdit={canEditPage || !hasLinkAccess}
+					canEdit={isLocked || canEditPage || !hasLinkAccess}
 					onRequestEdit={() => setEditAccessOpen(true)}
 				>
 					<PageBlockList
 						pageId={page.id}
 						blocks={blockTree}
-						canEdit={canEditPage}
+						canEdit={canEditPage && !isLocked}
+						isLocked={isLocked}
 						shareToken={hasLinkAccess ? token : undefined}
 					/>
 				</PageEditAccessBoundary>

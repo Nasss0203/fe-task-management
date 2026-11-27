@@ -52,6 +52,10 @@ export const pageApi = {
 		return response.data.data;
 	},
 
+	setLock: async (pageId: string, locked: boolean): Promise<void> => {
+		await instance.patch(`${PAGE_API}/${pageId}/lock`, { locked });
+	},
+
 	search: async (
 		workspaceId: string,
 		query: string,

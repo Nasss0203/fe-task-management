@@ -18,6 +18,7 @@ import {
 	type TeamspaceOption,
 } from "@/features/page/move-page/ui/move-page-menu";
 import { FavoritePageMenuItem } from "@/features/page/favorite-page/ui/favorite-page-menu-item";
+import { LockPageMenuItem } from "@/features/page/lock-page/ui/lock-page-menu-item";
 import { RenamePageMenu } from "@/features/page/rename-page/ui/rename-page-menu";
 import { SaveAsTemplateMenuItem } from "@/features/page/save-as-template/ui/save-as-template-menu-item";
 
@@ -153,9 +154,18 @@ export function PageActionsMenu({
 				/>
 
 				{/* Rename */}
-				<RenamePageMenu
+				{!page.isLocked && (
+					<RenamePageMenu
+						page={page}
+						onRenamed={() => {
+							setOpen(false);
+						}}
+					/>
+				)}
+
+				<LockPageMenuItem
 					page={page}
-					onRenamed={() => {
+					onDone={() => {
 						setOpen(false);
 					}}
 				/>
