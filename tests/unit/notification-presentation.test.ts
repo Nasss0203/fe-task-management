@@ -1,4 +1,4 @@
-import { Crown } from "lucide-react";
+import { Crown, XCircle } from "lucide-react";
 import { describe, expect, it } from "vitest";
 
 import { getNotificationPresentation } from "@/entities/notification/lib/notification-presentation";
@@ -31,6 +31,26 @@ describe("getNotificationPresentation", () => {
 			description: 'Bạn được chuyển quyền owner của Teamspace "Backend".',
 			category: "teamspace",
 			tone: "teamspace",
+		});
+	});
+
+	it("shows a revoked limit as a workspace notification in the danger tone", () => {
+		expect(
+			getNotificationPresentation({
+				...ownershipTransferred,
+				senderType: "SYSTEM",
+				actorId: null,
+				sourceType: "workspace",
+				type: "workspace.limit_grant_revoked",
+				title: "Higher limit revoked",
+				message: "Acme is back to 15 teamspaces. Reason: Granted by mistake",
+			}),
+		).toEqual({
+			icon: XCircle,
+			title: "Higher limit revoked",
+			description: "Acme is back to 15 teamspaces. Reason: Granted by mistake",
+			category: "workspace",
+			tone: "danger",
 		});
 	});
 });

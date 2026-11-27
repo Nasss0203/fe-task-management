@@ -28,7 +28,6 @@ export const REQUESTABLE_LIMIT_FEATURES = [
 	"MAX_MEMBERS",
 	"MAX_TEAMSPACES",
 	"MAX_STORAGE_MB",
-	"MAX_FILE_SIZE_MB",
 ];
 
 const LIMIT_COPY: Record<string, { title: string; unit: (count: number) => string }> = {
@@ -64,6 +63,11 @@ export function formatMegabytes(megabytes: number): string {
 	return megabytes >= 1024
 		? `${Number((megabytes / 1024).toFixed(1))} GB`
 		: `${Number(megabytes.toFixed(1))} MB`;
+}
+
+export function suggestedLimitAmounts(currentLimit: number): number[] {
+	const amounts = [Math.ceil(currentLimit * 1.5), currentLimit * 2, currentLimit * 3];
+	return [...new Set(amounts.filter((amount) => amount > currentLimit))];
 }
 
 export function getPlanLimitError(error: unknown): PlanLimitError | null {

@@ -130,6 +130,7 @@ export function getNotificationPresentation(
 			};
 
 		case "workspace.limit_request_rejected":
+		case "workspace.limit_grant_revoked":
 			return {
 				icon: XCircle,
 				title: notification.title,

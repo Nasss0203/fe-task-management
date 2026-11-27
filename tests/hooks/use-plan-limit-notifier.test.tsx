@@ -166,6 +166,16 @@ describe("usePlanLimitNotifier", () => {
 		});
 	});
 
+	it("does not offer Request more for the file size limit on the highest plan", async () => {
+		const notify = renderNotifier(true);
+
+		notify.current(limitError("MAX_FILE_SIZE_MB", 1024));
+
+		const notice = await shownNotice();
+		expect(notice.requestMore).toBeNull();
+		expect(notice.description).not.toContain("request more");
+	});
+
 	it("explains publishing as a plan feature", async () => {
 		const notify = renderNotifier(true);
 
@@ -308,17 +318,52 @@ describe("PlanLimitDialog", () => {
 			requestMore: { feature: "MAX_MEMBERS", currentLimit: 25 },
 		});
 
-	it("sends a limit request with the amount and reason, then closes", async () => {
+	it("offers 1.5x, 2x and 3x of the current limit with 2x picked, and needs a reason", async () => {
+		const user = userEvent.setup();
+		usePlanLimitDialog.setState({ notice: highestPlanNotice(), workspaceId: "ws-1" });
+		renderWithClient();
+
+		await user.click(screen.getByRole("button", { name: "Request more" }));
+
+		expect(screen.getByRole("button", { name: "38" })).toHaveAttribute("aria-pressed", "false");
+		expect(screen.getByRole("button", { name: "50" })).toHaveAttribute("aria-pressed", "true");
+		expect(screen.getByRole("button", { name: "75" })).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Send request" })).toBeDisabled();
+	});
+
+	it("sends the picked amount and reason, then closes", async () => {
 		const user = userEvent.setup();
 		createWorkspaceLimitRequest.mockResolvedValue({ id: "request-1", status: "PENDING" });
 		usePlanLimitDialog.setState({ notice: highestPlanNotice(), workspaceId: "ws-1" });
 		renderWithClient();
 
 		await user.click(screen.getByRole("button", { name: "Request more" }));
-		const amount = screen.getByLabelText("Members you need");
+		await user.click(screen.getByRole("button", { name: "75" }));
+		await user.click(screen.getByRole("button", { name: "Our team is growing" }));
+		await user.click(screen.getByRole("button", { name: "Send request" }));
+
+		await waitFor(() => expect(usePlanLimitDialog.getState().notice).toBeNull());
+		expect(createWorkspaceLimitRequest).toHaveBeenCalledWith("ws-1", {
+			featureCode: "MAX_MEMBERS",
+			requestedAmount: 75,
+			reason: "Our team is growing",
+		});
+	});
+
+	it("sends a custom amount and a typed reason for Other", async () => {
+		const user = userEvent.setup();
+		createWorkspaceLimitRequest.mockResolvedValue({ id: "request-1", status: "PENDING" });
+		usePlanLimitDialog.setState({ notice: highestPlanNotice(), workspaceId: "ws-1" });
+		renderWithClient();
+
+		await user.click(screen.getByRole("button", { name: "Request more" }));
+		await user.click(screen.getByRole("button", { name: "Custom" }));
+		const amount = screen.getByLabelText("Custom amount");
 		await user.clear(amount);
 		await user.type(amount, "40");
-		await user.type(screen.getByLabelText("Why do you need more?"), "  Hiring next month ");
+		await user.click(screen.getByRole("button", { name: "Other" }));
+		expect(screen.getByRole("button", { name: "Send request" })).toBeDisabled();
+		await user.type(screen.getByLabelText("Your reason"), "  Hiring next month ");
 		await user.click(screen.getByRole("button", { name: "Send request" }));
 
 		await waitFor(() => expect(usePlanLimitDialog.getState().notice).toBeNull());
@@ -344,7 +389,7 @@ describe("PlanLimitDialog", () => {
 		renderWithClient();
 
 		await user.click(screen.getByRole("button", { name: "Request more" }));
-		await user.type(screen.getByLabelText("Why do you need more?"), "Hiring");
+		await user.click(screen.getByRole("button", { name: "Our team is growing" }));
 		await user.click(screen.getByRole("button", { name: "Send request" }));
 
 		expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -353,16 +398,17 @@ describe("PlanLimitDialog", () => {
 		expect(usePlanLimitDialog.getState().notice).not.toBeNull();
 	});
 
-	it("does not send an amount that is not above the current limit", async () => {
+	it("does not send a custom amount that is not above the current limit", async () => {
 		const user = userEvent.setup();
 		usePlanLimitDialog.setState({ notice: highestPlanNotice(), workspaceId: "ws-1" });
 		renderWithClient();
 
 		await user.click(screen.getByRole("button", { name: "Request more" }));
-		const amount = screen.getByLabelText("Members you need");
+		await user.click(screen.getByRole("button", { name: "Custom" }));
+		const amount = screen.getByLabelText("Custom amount");
 		await user.clear(amount);
 		await user.type(amount, "25");
-		await user.type(screen.getByLabelText("Why do you need more?"), "Hiring");
+		await user.click(screen.getByRole("button", { name: "Our team is growing" }));
 
 		expect(screen.getByRole("button", { name: "Send request" })).toBeDisabled();
 	});
