@@ -1,6 +1,6 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
+import { Check, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -86,7 +86,7 @@ export function NotificationItemShell({
 	return (
 		<div
 			className={cn(
-				"border-b px-3.5 py-3 transition-colors hover:bg-accent/50",
+				"group/notification rounded-md px-2.5 py-2.5 transition-colors duration-150 hover:bg-accent/60 focus-within:bg-accent/40",
 				isUnread && "bg-sidebar",
 			)}
 		>
@@ -131,9 +131,21 @@ export function NotificationItemShell({
 				</div>
 
 				{isUnread && (
-					<span className='mt-1.5 size-[7px] shrink-0 rounded-full bg-brand-indigo'>
-						<span className='sr-only'>Unread</span>
-					</span>
+					<div className='relative flex size-[22px] shrink-0 items-start justify-center'>
+						<span className='mt-1.5 size-[7px] rounded-full bg-brand-indigo transition-opacity group-focus-within/notification:opacity-0 group-hover/notification:opacity-0'>
+							<span className='sr-only'>Unread</span>
+						</span>
+						<button
+							type='button'
+							disabled={isMarkingRead}
+							onClick={markRead}
+							aria-label='Mark as read'
+							title='Mark as read'
+							className='absolute inset-0 flex items-center justify-center rounded-md text-muted-foreground opacity-0 outline-none transition-opacity hover:bg-background hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-sidebar-ring group-hover/notification:opacity-100'
+						>
+							<Check className='size-3.5' />
+						</button>
+					</div>
 				)}
 			</div>
 		</div>

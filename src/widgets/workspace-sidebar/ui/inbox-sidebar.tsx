@@ -16,6 +16,7 @@ import {
 	useMemo,
 	useRef,
 	useState,
+	type MouseEvent,
 	type ReactNode,
 } from "react";
 
@@ -28,6 +29,7 @@ import { useNotifications } from "@/entities/notification/model/notification.que
 import type {
 	Notification,
 	NotificationFilters,
+	NotificationSourceType,
 } from "@/entities/notification/model/notification.types";
 
 import { groupNotificationsByDate } from "@/entities/notification/lib/notification-date";
@@ -44,59 +46,43 @@ import {
 import { Skeleton } from "@/shared/ui/skeleton";
 import { NotificationFeedItem } from "./notifications/notification-feed-item";
 
-type InboxFilter =
-	| "all"
-	| "unread"
-	| "pages"
-	| "workspaces"
-	| "teamspaces"
-	| "comments"
-	| "system";
+type InboxTab = "all" | "unread";
 
-interface FilterOption {
-	value: InboxFilter;
-	label: string;
-}
-
-const FILTER_OPTIONS: FilterOption[] = [
-	{
-		value: "all",
-		label: "All notifications",
-	},
-	{
-		value: "unread",
-		label: "Unread",
-	},
-	{
-		value: "pages",
-		label: "Pages",
-	},
-	{
-		value: "workspaces",
-		label: "Workspaces",
-	},
-	{
-		value: "teamspaces",
-		label: "Teamspaces",
-	},
-	{
-		value: "comments",
-		label: "Comments",
-	},
-	{
-		value: "system",
-		label: "System",
-	},
+const TABS: { value: InboxTab; label: string }[] = [
+	{ value: "all", label: "All" },
+	{ value: "unread", label: "Unread" },
 ];
+
+type InboxCategory = Extract<
+	NotificationSourceType,
+	"page" | "workspace" | "teamspace" | "comment" | "system"
+>;
+
+const CATEGORY_OPTIONS: { value: InboxCategory; label: string }[] = [
+	{ value: "page", label: "Pages" },
+	{ value: "workspace", label: "Workspaces" },
+	{ value: "teamspace", label: "Teamspaces" },
+	{ value: "comment", label: "Comments" },
+	{ value: "system", label: "System" },
+];
+
+const formatUnreadCount = (count: number) => (count > 99 ? "99+" : String(count));
 
 interface InboxSidebarProps {
 	/** Polled by AppSidebar; passed down so the count is fetched by one observer only. */
 	unreadCount: number;
 	onClose?: () => void;
+	onNavigate?: () => void;
 }
 
-export function InboxSidebar({ unreadCount, onClose }: InboxSidebarProps) {
-	const [filter, setFilter] = useState<InboxFilter>("all");
+export function InboxSidebar({
+	unreadCount,
+	onClose,
+	onNavigate,
+}: InboxSidebarProps) {
+	const [tab, setTab] = useState<InboxTab>("all");
+
+	const [category, setCategory] = useState<InboxCategory | null>(null);
 
 	const queryClient = useQueryClient();
 
@@ -117,46 +103,13 @@ export function InboxSidebar({ unreadCount, onClose }: InboxSidebarProps) {
 		previousUnreadCount.current = unreadCount;
 	}, [unreadCount, queryClient]);
 
-	const activeFilterLabel =
-		FILTER_OPTIONS.find((option) => option.value === filter)?.label ?? "";
-
-	const notificationFilters = useMemo<NotificationFilters>(() => {
-		switch (filter) {
-			case "unread":
-				return {
-					unreadOnly: true,
-				};
-
-			case "pages":
-				return {
-					sourceType: "page",
-				};
-
-			case "workspaces":
-				return {
-					sourceType: "workspace",
-				};
-
-			case "teamspaces":
-				return {
-					sourceType: "teamspace",
-				};
-
-			case "comments":
-				return {
-					sourceType: "comment",
-				};
-
-			case "system":
-				return {
-					sourceType: "system",
-				};
-
-			case "all":
-			default:
-				return {};
-		}
-	}, [filter]);
+	const notificationFilters = useMemo<NotificationFilters>(
+		() => ({
+			...(tab === "unread" && { unreadOnly: true }),
+			...(category && { sourceType: category }),
+		}),
+		[tab, category],
+	);
 
 	const {
 		data,
@@ -175,6 +128,10 @@ export function InboxSidebar({ unreadCount, onClose }: InboxSidebarProps) {
 		[notifications],
 	);
 
+	const categoryLabel = CATEGORY_OPTIONS.find(
+		(option) => option.value === category,
+	)?.label;
+
 	const handleRead = (notification: Notification) => {
 		if (notification.readAt) {
 			return;
@@ -183,21 +140,21 @@ export function InboxSidebar({ unreadCount, onClose }: InboxSidebarProps) {
 		markReadMutation.mutate(notification.id);
 	};
 
+	const handleListClick = (event: MouseEvent<HTMLDivElement>) => {
+		if ((event.target as Element).closest("a[href]")) {
+			onNavigate?.();
+		}
+	};
+
 	return (
 		<div className='flex min-h-0 flex-1 flex-col bg-background'>
 			{/* Header */}
 			<div className='flex h-11 shrink-0 items-center gap-1.5 pl-4 pr-3'>
-				<span className='min-w-0 flex-1 truncate text-[13.5px] font-semibold text-foreground'>
+				<h2 className='min-w-0 flex-1 truncate text-[13.5px] font-semibold text-foreground'>
 					Inbox
-					{unreadCount > 0 && (
-						<span className='sr-only'>
-							{" "}
-							{unreadCount > 99 ? "99+" : unreadCount} unread
-						</span>
-					)}
-				</span>
+				</h2>
 
-				<div className='flex items-center gap-1.5'>
+				<div className='flex items-center gap-1'>
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
 							<Button
@@ -205,7 +162,7 @@ export function InboxSidebar({ unreadCount, onClose }: InboxSidebarProps) {
 								size='icon-sm'
 								className={cn(
 									"text-muted-foreground data-[state=open]:bg-accent",
-									filter !== "all" && "bg-accent text-foreground",
+									category && "bg-accent text-foreground",
 								)}
 								aria-label='Filter notifications'
 								title='Filter notifications'
@@ -215,20 +172,23 @@ export function InboxSidebar({ unreadCount, onClose }: InboxSidebarProps) {
 						</DropdownMenuTrigger>
 
 						<DropdownMenuContent align='end' className='w-50'>
-							<DropdownMenuLabel>
-								Filter notifications
-							</DropdownMenuLabel>
+							<DropdownMenuLabel>Show notifications from</DropdownMenuLabel>
 
 							<DropdownMenuSeparator />
 
-							{FILTER_OPTIONS.map((option) => (
+							<DropdownMenuItem onSelect={() => setCategory(null)}>
+								<span>Everything</span>
+								{category === null && <Check className='ml-auto size-[15px]' />}
+							</DropdownMenuItem>
+
+							{CATEGORY_OPTIONS.map((option) => (
 								<DropdownMenuItem
 									key={option.value}
-									onSelect={() => setFilter(option.value)}
+									onSelect={() => setCategory(option.value)}
 								>
 									<span>{option.label}</span>
 
-									{filter === option.value && (
+									{category === option.value && (
 										<Check className='ml-auto size-[15px]' />
 									)}
 								</DropdownMenuItem>
@@ -263,14 +223,56 @@ export function InboxSidebar({ unreadCount, onClose }: InboxSidebarProps) {
 				</div>
 			</div>
 
-			<div className='flex shrink-0 gap-4 border-b px-4'>
-				<span className='-mb-px border-b-2 border-foreground py-2 text-[13px] font-medium leading-[19px] text-foreground'>
-					{activeFilterLabel}
-				</span>
+			<div className='flex shrink-0 items-center gap-4 border-b px-4'>
+				<div role='tablist' aria-label='Notifications' className='flex gap-4'>
+					{TABS.map((option) => {
+						const selected = tab === option.value;
+						return (
+							<button
+								key={option.value}
+								type='button'
+								role='tab'
+								aria-selected={selected}
+								onClick={() => setTab(option.value)}
+								className={cn(
+									"-mb-px flex items-center gap-1.5 border-b-2 py-2 text-[13px] leading-[19px] outline-none transition-colors focus-visible:text-foreground",
+									selected
+										? "border-foreground font-medium text-foreground"
+										: "border-transparent text-muted-foreground hover:text-foreground",
+								)}
+							>
+								{option.label}
+								{option.value === "unread" && unreadCount > 0 && (
+									<span className='rounded-full bg-brand-indigo/15 px-1.5 text-[11px] font-medium leading-4 text-brand-indigo'>
+										{formatUnreadCount(unreadCount)}
+									</span>
+								)}
+							</button>
+						);
+					})}
+				</div>
+
+				{categoryLabel && (
+					<span className='ml-auto flex h-[22px] items-center gap-1 rounded-full bg-accent pl-2 pr-1 text-[12px] text-foreground'>
+						{categoryLabel}
+						<button
+							type='button'
+							onClick={() => setCategory(null)}
+							aria-label={`Clear ${categoryLabel} filter`}
+							className='rounded-full p-0.5 text-muted-foreground hover:text-foreground'
+						>
+							<X className='size-3' />
+						</button>
+					</span>
+				)}
 			</div>
 
 			{/* Content */}
-			<div className='min-h-0 flex-1 overflow-y-auto'>
+			<div
+				role='tabpanel'
+				className='min-h-0 flex-1 overflow-y-auto'
+				onClick={handleListClick}
+			>
 				{isLoading ? (
 					<NotificationListSkeleton />
 				) : isError ? (
@@ -288,7 +290,7 @@ export function InboxSidebar({ unreadCount, onClose }: InboxSidebarProps) {
 						}
 					/>
 				) : notifications.length === 0 ? (
-					filter === "unread" ? (
+					tab === "unread" ? (
 						<InboxState
 							icon={CheckCheck}
 							title="You're all caught up"
@@ -305,11 +307,11 @@ export function InboxSidebar({ unreadCount, onClose }: InboxSidebarProps) {
 					<>
 						{groupedNotifications.map((group) => (
 							<section key={group.label} aria-label={group.label}>
-								<h3 className='sticky top-0 z-10 border-b bg-background px-3.5 pb-1.5 pt-2.5 text-xs font-medium text-muted-foreground'>
+								<h3 className='sticky top-0 z-10 bg-background/95 px-4 pb-1 pt-3 text-xs font-medium text-muted-foreground backdrop-blur-sm'>
 									{group.label}
 								</h3>
 
-								<div>
+								<div className='px-1.5 pb-1'>
 									{group.notifications.map((notification) => (
 										<NotificationFeedItem
 											key={notification.id}
@@ -327,20 +329,10 @@ export function InboxSidebar({ unreadCount, onClose }: InboxSidebarProps) {
 						))}
 
 						{hasNextPage && (
-							<div className='px-1.5 py-2'>
-								<Button
-									variant='ghost'
-									size='sm'
-									className='px-2.5 text-[12.5px] font-normal text-muted-foreground'
-									disabled={isFetchingNextPage}
-									onClick={() => fetchNextPage()}
-								>
-									{isFetchingNextPage && (
-										<Loader2 className='size-3.5 animate-spin' />
-									)}
-									{isFetchingNextPage ? "Loading..." : "Load more"}
-								</Button>
-							</div>
+							<LoadMoreTrigger
+								isFetching={isFetchingNextPage}
+								onLoadMore={() => void fetchNextPage()}
+							/>
 						)}
 					</>
 				)}
@@ -349,16 +341,60 @@ export function InboxSidebar({ unreadCount, onClose }: InboxSidebarProps) {
 	);
 }
 
+interface LoadMoreTriggerProps {
+	isFetching: boolean;
+	onLoadMore: () => void;
+}
+
+function LoadMoreTrigger({ isFetching, onLoadMore }: LoadMoreTriggerProps) {
+	const sentinelRef = useRef<HTMLDivElement>(null);
+	const canObserve = typeof IntersectionObserver !== "undefined";
+
+	useEffect(() => {
+		const sentinel = sentinelRef.current;
+		if (!canObserve || !sentinel || isFetching) return;
+
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) onLoadMore();
+			},
+			{ rootMargin: "120px" },
+		);
+		observer.observe(sentinel);
+
+		return () => observer.disconnect();
+	}, [canObserve, isFetching, onLoadMore]);
+
+	return (
+		<div ref={sentinelRef} className='flex justify-center px-1.5 py-3'>
+			{isFetching ? (
+				<span className='flex items-center gap-1.5 text-[12.5px] text-muted-foreground'>
+					<Loader2 className='size-3.5 animate-spin' />
+					Loading...
+				</span>
+			) : (
+				!canObserve && (
+					<Button
+						variant='ghost'
+						size='sm'
+						className='px-2.5 text-[12.5px] font-normal text-muted-foreground'
+						onClick={onLoadMore}
+					>
+						Load more
+					</Button>
+				)
+			)}
+		</div>
+	);
+}
+
 function NotificationListSkeleton() {
 	return (
-		<div aria-busy='true'>
+		<div aria-busy='true' className='px-1.5 pt-2'>
 			<span className='sr-only'>Loading notifications</span>
 
 			{Array.from({ length: 5 }, (_, index) => (
-				<div
-					key={index}
-					className='flex items-start gap-2.5 border-b px-3.5 py-3'
-				>
+				<div key={index} className='flex items-start gap-2.5 px-2.5 py-3'>
 					<Skeleton className='size-[26px] rounded-full' />
 
 					<div className='flex-1 space-y-1.5'>

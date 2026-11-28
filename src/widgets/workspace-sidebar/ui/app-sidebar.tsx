@@ -11,7 +11,7 @@ import {
 	Trash2,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
 import { useWorkspaceSubscription } from "@/entities/billing/model/billing.queries";
@@ -49,6 +49,7 @@ import {
 import { TeamSwitcher } from "@/widgets/workspace-sidebar/ui/team-switcher";
 
 import { useUnreadNotificationCount } from "@/entities/notification/model/notification.queries";
+import { InboxFlyout, type InboxCloseReason } from "./inbox-flyout";
 import { InboxSidebar } from "./inbox-sidebar";
 import { NavSharedPages } from "./nav-shared-pages";
 import { NavTeamspaces } from "./nav-teamspaces";
@@ -150,6 +151,18 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 	const { isMobile } = useSidebar();
 
 	const isInboxPanelOpen = view === SidebarView.INBOX && !isMobile;
+
+	const closeInbox = useCallback(
+		(reason: InboxCloseReason | "navigate") => {
+			setView(SidebarView.WORKSPACE);
+			if (reason === "escape") {
+				document
+					.querySelector<HTMLElement>("[data-nav-action='inbox']")
+					?.focus();
+			}
+		},
+		[],
+	);
 
 	const activePageId =
 		pathname.startsWith("/page/") || pathname.startsWith("/database/")
@@ -290,7 +303,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 				break;
 
 			case "inbox":
-				setView(SidebarView.INBOX);
+				setView((current) =>
+					current === SidebarView.INBOX
+						? SidebarView.WORKSPACE
+						: SidebarView.INBOX,
+				);
 				break;
 
 			case "ai":
@@ -333,7 +350,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
 	return (
 		<>
-			<Sidebar className='border-sidebar-border' {...props}>
+			<Sidebar
+				className='border-sidebar-border has-[[data-inbox-flyout]]:z-30'
+				{...props}
+			>
 				<SidebarHeader>
 					{!isLoading &&
 						!isError &&
@@ -488,22 +508,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
 				<SidebarResizeHandle />
 
-				{isInboxPanelOpen && (
-					<div className='absolute left-full top-0 flex h-full w-[340px] flex-col border-r bg-background text-foreground'>
+				{!isMobile && (
+					<InboxFlyout open={isInboxPanelOpen} onClose={closeInbox}>
 						<InboxSidebar
 							unreadCount={unreadCount}
-							onClose={() => setView(SidebarView.WORKSPACE)}
+							onClose={() => closeInbox("escape")}
+							onNavigate={() => closeInbox("navigate")}
 						/>
-					</div>
+					</InboxFlyout>
 				)}
 			</Sidebar>
-
-			{isInboxPanelOpen && (
-				<div
-					aria-hidden='true'
-					className='hidden w-[340px] shrink-0 md:block'
-				/>
-			)}
 		</>
 	);
 }

@@ -88,9 +88,20 @@ describe("NotificationItemShell", () => {
 
 		expect(screen.queryByRole("link")).not.toBeInTheDocument();
 
-		await userEvent.click(screen.getByRole("button"));
+		await userEvent.click(
+			screen.getByRole("button", { name: /Lời mời tham gia Teamspace/ }),
+		);
 
 		expect(onRead).toHaveBeenCalledTimes(1);
+	});
+
+	it("marks an unread notification read from its hover button without opening it", async () => {
+		const item = notification();
+		const onRead = renderShell(item);
+
+		await userEvent.click(screen.getByRole("button", { name: "Mark as read" }));
+
+		expect(onRead).toHaveBeenCalledWith(item);
 	});
 
 	it("does not mark an already read notification again", async () => {
@@ -99,6 +110,7 @@ describe("NotificationItemShell", () => {
 		);
 
 		expect(screen.queryByText("Unread")).not.toBeInTheDocument();
+		expect(screen.queryByRole("button", { name: "Mark as read" })).not.toBeInTheDocument();
 
 		await userEvent.click(screen.getByRole("button"));
 
