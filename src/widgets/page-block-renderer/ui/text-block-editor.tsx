@@ -7,7 +7,6 @@ import {
 	useCreatePageBlock,
 	useCreatePageBlockColumns,
 	useDeletePageBlock,
-	useCreateForm,
 	useWrapInSection,
 	useTransformToDatabaseBlock,
 	useUpdatePageBlock,
@@ -55,7 +54,6 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 	const createBlock = useCreatePageBlock(shareToken);
 	const createColumns = useCreatePageBlockColumns(shareToken);
 	const wrapInSection = useWrapInSection(shareToken);
-	const createForm = useCreateForm();
 
 	const [value, setValue] = useState(
 		() => tokensToDisplay(getText(block)).text,
@@ -157,32 +155,8 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 		styleConfig,
 		viewType,
 		columnCount,
-		isForm,
-		isQuiz,
 	}: PageBlockCommand) => {
 		if (slashIndex === null) {
-			return;
-		}
-
-		if (isForm) {
-			setCommandOpen(false);
-			setSlashIndex(null);
-			const text = value.slice(0, slashIndex) + value.slice(slashIndex + 1);
-			setValue(text);
-			if (mentions.toStored(text) !== getText(block)) {
-				await updateBlock.mutateAsync({
-					blockId: block.id,
-					pageId: block.page_id,
-					content: { text: mentions.toStored(text) },
-				});
-			}
-			const { section } = await createForm.mutateAsync({
-				pageId: block.page_id,
-				parentBlockId: block.parent_block_id,
-				afterBlockId: block.id,
-				quiz: isQuiz,
-			});
-			requestFocus(section.id);
 			return;
 		}
 

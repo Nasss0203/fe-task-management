@@ -7,28 +7,22 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import {
-	DatabaseViewType,
-	PropertyType,
-} from "@/entities/database/model/database.types";
+import { DatabaseViewType } from "@/entities/database/model/database.types";
 
 import { databaseApi } from "@/entities/database/api/database.api";
 import { pageBlockApi } from "@/entities/page-block/api/page-block.api";
 
-import { pageApi } from "@/entities/page/api/page.api";
 import {
 	isDatabaseListQuery,
 	pageKeys,
 } from "@/entities/page/model/page.queries";
 
 import {
-	FormAnswerValue,
 	PageBlockJson,
 	PageBlockStyleConfig,
 	PageBlockType,
 } from "@/entities/page-block/model/page-block.types";
 
-import { databaseKeys } from "@/entities/database/model/database.queries";
 import { usePageBlockRowId } from "./page-block-row-scope";
 
 import { Page } from "@/entities/page/model/page.types";
@@ -387,153 +381,6 @@ export function useCreatePageBlockColumns(shareToken?: string) {
 			});
 		},
 		onError: () => notifyBlockWriteError(shareToken),
-	});
-}
-
-interface SubmitPageFormInput {
-	sectionBlockId: string;
-	databaseId: string;
-	answers: Record<string, unknown>;
-}
-
-export function useSubmitPageForm(shareToken?: string) {
-	const queryClient = useQueryClient();
-
-	return useMutation({
-		mutationFn: ({ sectionBlockId, answers }: SubmitPageFormInput) =>
-			pageBlockApi.submitForm(sectionBlockId, answers, shareToken),
-
-		onSuccess: async (_, variables) => {
-			await queryClient.invalidateQueries({
-				queryKey: databaseKeys.rows(variables.databaseId),
-			});
-		},
-	});
-}
-
-interface SetFormAnswerKeyInput {
-	sectionBlockId: string;
-	fieldBlockId: string;
-	correctValue: FormAnswerValue | null;
-	points: number;
-}
-
-export function useSetFormAnswerKey() {
-	const queryClient = useQueryClient();
-
-	return useMutation({
-		mutationFn: ({
-			sectionBlockId,
-			fieldBlockId,
-			correctValue,
-			points,
-		}: SetFormAnswerKeyInput) =>
-			pageBlockApi.setAnswerKey(sectionBlockId, fieldBlockId, {
-				correct_value: correctValue,
-				points,
-			}),
-
-		onSuccess: async (_, variables) => {
-			await queryClient.invalidateQueries({
-				queryKey: pageBlockKeys.answerKeys(variables.sectionBlockId),
-			});
-		},
-	});
-}
-
-interface CreateFormInput {
-	pageId: string;
-	parentBlockId: string | null;
-	afterBlockId?: string | null;
-	quiz?: boolean;
-}
-
-/**
- * Answers go to a sibling page: pages inherit shares from their parent,
- * so a child page would open the answers to everyone the form is shared with.
- */
-export function useCreateForm() {
-	const queryClient = useQueryClient();
-
-	return useMutation({
-		mutationFn: async ({
-			pageId,
-			parentBlockId,
-			afterBlockId,
-			quiz,
-		}: CreateFormInput) => {
-			const responsesTitle = quiz ? "Quiz responses" : "Form responses";
-			const page = await pageApi.getById(pageId);
-			const responsesPage = await pageApi.create({
-				workspace_id: page.workspace_id,
-				teamspace_id: page.teamspace_id,
-				parent_page_id: page.parent_page_id,
-				title: responsesTitle,
-			});
-			const { database } = await createDatabaseWithBlock(
-				{ pageId: responsesPage.id, name: responsesTitle },
-				true,
-			);
-			const respondent = await databaseApi.addProperty(database.id, {
-				name: "Submitted by",
-				type: PropertyType.PERSON,
-			});
-			const score = quiz
-				? await databaseApi.addProperty(database.id, {
-						name: "Score",
-						type: PropertyType.NUMBER,
-					})
-				: null;
-			const title = database.properties.find(
-				(property) => property.type === PropertyType.TITLE,
-			);
-
-			const section = await pageBlockApi.create({
-				page_id: pageId,
-				parent_block_id: parentBlockId,
-				after_block_id: afterBlockId ?? null,
-				type: PageBlockType.SECTION,
-				content: { title: "", description: "" },
-				data_config: {
-					form: {
-						database_id: database.id,
-						respondent_property_id: respondent.id,
-					},
-					...(score && {
-						quiz: {
-							show_result: "score",
-							max_attempts: null,
-							score_property_id: score.id,
-						},
-					}),
-				},
-			});
-
-			if (title) {
-				await pageBlockApi.create({
-					page_id: pageId,
-					parent_block_id: section.id,
-					type: PageBlockType.FORM_FIELD,
-					content: { label: title.name },
-					data_config: { property_id: title.id, required: true },
-				});
-			}
-
-			return { section, workspaceId: page.workspace_id };
-		},
-
-		onSuccess: async ({ workspaceId }, { pageId }) => {
-			await Promise.all([
-				queryClient.invalidateQueries({
-					queryKey: blockListKey(pageId),
-					exact: true,
-				}),
-				queryClient.invalidateQueries({
-					queryKey: pageKeys.byWorkspace(workspaceId),
-				}),
-			]);
-		},
-		onError: () => notifyBlockWriteError(),
 	});
 }
 

@@ -354,16 +354,14 @@ export function PageBlockActionMenu({
 						Copy link to block
 					</CommandItem>
 
-					{block.type !== PageBlockType.FORM_FIELD && (
-						<CommandItem
-							onSelect={() => void handleDuplicate()}
-							className='h-[30px] cursor-pointer gap-[9px] text-[13.5px]'
-						>
-							<Copy className='size-[15px]' />
-							Duplicate
-							<CommandShortcut>Ctrl+D</CommandShortcut>
-						</CommandItem>
-					)}
+					<CommandItem
+						onSelect={() => void handleDuplicate()}
+						className='h-[30px] cursor-pointer gap-[9px] text-[13.5px]'
+					>
+						<Copy className='size-[15px]' />
+						Duplicate
+						<CommandShortcut>Ctrl+D</CommandShortcut>
+					</CommandItem>
 
 					{onComment && (
 						<CommandItem

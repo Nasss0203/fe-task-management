@@ -5,7 +5,6 @@ import {
 	CalendarDays,
 	AppWindow,
 	CheckSquare,
-	ClipboardList,
 	Columns2,
 	Columns3,
 	LayoutPanelTop,
@@ -13,7 +12,6 @@ import {
 	Code2,
 	FileIcon,
 	GitFork,
-	GraduationCap,
 	Lightbulb,
 	List,
 	ListTree,
@@ -57,11 +55,6 @@ export interface PageBlockCommand {
 
 	/** Set for "2 columns" / "3 columns": the number of columns to create. */
 	columnCount?: number;
-
-	/** Set for "Form": a Section linked to a new database of answers. */
-	isForm?: boolean;
-
-	isQuiz?: boolean;
 }
 
 interface PageBlockCommandMenuProps {
@@ -85,10 +78,6 @@ export interface CommandItemData {
 	viewType?: DatabaseViewType;
 
 	columnCount?: number;
-
-	isForm?: boolean;
-
-	isQuiz?: boolean;
 
 	icon: React.ComponentType<{
 		className?: string;
@@ -316,25 +305,6 @@ const SECTION_BLOCK: CommandItemData = {
 	icon: LayoutPanelTop,
 };
 
-const FORM_BLOCK: CommandItemData = {
-	id: "form",
-	label: "Form",
-	description: "Collect answers into a new table.",
-	type: PageBlockType.SECTION,
-	isForm: true,
-	icon: ClipboardList,
-};
-
-const QUIZ_BLOCK: CommandItemData = {
-	id: "quiz",
-	label: "Quiz",
-	description: "A form that scores answers automatically.",
-	type: PageBlockType.SECTION,
-	isForm: true,
-	isQuiz: true,
-	icon: GraduationCap,
-};
-
 export function layoutBlocksFor(
 	inColumn: boolean,
 	inSection: boolean,
@@ -465,10 +435,6 @@ function BlockCommandItem({
 					viewType: command.viewType,
 
 					columnCount: command.columnCount,
-
-					isForm: command.isForm,
-
-					isQuiz: command.isQuiz,
 				})
 			}
 			className='
@@ -525,11 +491,7 @@ export function PageBlockCommandMenu({
 }: PageBlockCommandMenuProps) {
 	// No database inside a task's content (the API refuses it too).
 	const inTask = usePageBlockRowId() !== null;
-	const inSection = useIsInSection();
-	const layoutBlocks = [
-		...(allowDatabase && !inTask && !inSection ? [FORM_BLOCK, QUIZ_BLOCK] : []),
-		...layoutBlocksFor(useIsInColumn(), inSection),
-	];
+	const layoutBlocks = layoutBlocksFor(useIsInColumn(), useIsInSection());
 	return (
 		<Command
 			className='
