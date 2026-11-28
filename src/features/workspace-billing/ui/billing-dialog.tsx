@@ -4,12 +4,12 @@ import { isAxiosError } from "axios";
 import {
 	Check,
 	ChevronRight,
-	CreditCard,
 	Loader2,
 	QrCode,
 	RotateCw,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { SiStripe } from "react-icons/si";
 import { toast } from "sonner";
 
 import {
@@ -49,8 +49,13 @@ import {
 const HIDDEN_FEATURE_CODES = new Set(["AI_REQUESTS_MONTHLY"]);
 
 const PAYMENT_METHODS = {
-	SEPAY: { label: "Chuyển khoản QR", provider: "SePay", Icon: QrCode },
-	STRIPE: { label: "Thẻ Visa/Mastercard", provider: "Stripe test", Icon: CreditCard },
+	SEPAY: { label: "Chuyển khoản QR", provider: "SePay", Icon: QrCode, iconClassName: "" },
+	STRIPE: {
+		label: "Thẻ Visa/Mastercard",
+		provider: "Stripe test",
+		Icon: SiStripe,
+		iconClassName: "text-[#635BFF]",
+	},
 } as const;
 
 const PROVIDER_ORDER = ["SEPAY", "STRIPE"];
@@ -428,7 +433,7 @@ function BillingPlans({
 															{isLoading ? (
 																<Loader2 className='size-4 animate-spin' />
 															) : (
-																<method.Icon aria-hidden className='size-4' />
+																<method.Icon aria-hidden className={cn("size-4", method.iconClassName)} />
 															)}
 														</span>
 														<span className='min-w-0 flex-1'>

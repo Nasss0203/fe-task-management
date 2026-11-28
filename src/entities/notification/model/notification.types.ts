@@ -22,6 +22,8 @@ export type NotificationType =
 	| "workspace.limit_request_approved"
 	| "workspace.limit_request_rejected"
 	| "workspace.limit_grant_revoked"
+	| "workspace.export_ready"
+	| "workspace.export_failed"
 	| "teamspace.invitation_received"
 	| "teamspace.ownership_transferred"
 	| "page.access.requested"

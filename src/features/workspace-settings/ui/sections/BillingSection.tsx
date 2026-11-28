@@ -1,5 +1,6 @@
 import { Check, Minus, RotateCw } from "lucide-react";
 import { useState } from "react";
+import { SiStripe } from "react-icons/si";
 import { toast } from "sonner";
 
 import {
@@ -372,12 +373,17 @@ const BillingSection = ({ workspaceId }: BillingSectionProps) => {
 					</span>
 				</SettingsRow>
 				<SettingsRow label='Payment method'>
-					<span className='text-[13.5px] text-muted-foreground'>
-						{subscription.provider === "STRIPE"
-							? "Card (Stripe)"
-							: subscription.provider === "SEPAY"
-								? "Bank transfer (SePay)"
-								: "—"}
+					<span className='flex items-center gap-1.5 text-[13.5px] text-muted-foreground'>
+						{subscription.provider === "STRIPE" ? (
+							<>
+								<SiStripe aria-hidden className='size-4 text-[#635BFF]' />
+								Card (Stripe)
+							</>
+						) : subscription.provider === "SEPAY" ? (
+							"Bank transfer (SePay)"
+						) : (
+							"—"
+						)}
 					</span>
 				</SettingsRow>
 				{canCancel && (

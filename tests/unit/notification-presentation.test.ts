@@ -1,4 +1,4 @@
-import { Crown, XCircle } from "lucide-react";
+import { Crown, Download, XCircle } from "lucide-react";
 import { describe, expect, it } from "vitest";
 
 import { getNotificationPresentation } from "@/entities/notification/lib/notification-presentation";
@@ -51,6 +51,29 @@ describe("getNotificationPresentation", () => {
 			description: "Acme is back to 15 teamspaces. Reason: Granted by mistake",
 			category: "workspace",
 			tone: "danger",
+		});
+	});
+
+	it.each([
+		["workspace.export_ready", Download, "success"],
+		["workspace.export_failed", XCircle, "danger"],
+	] as const)("shows %s as a workspace notification", (type, icon, tone) => {
+		expect(
+			getNotificationPresentation({
+				...ownershipTransferred,
+				senderType: "SYSTEM",
+				actorId: null,
+				sourceType: "workspace",
+				type,
+				title: "Workspace export",
+				message: null,
+			}),
+		).toEqual({
+			icon,
+			title: "Workspace export",
+			description: null,
+			category: "workspace",
+			tone,
 		});
 	});
 });

@@ -39,7 +39,7 @@ import {
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import { useSettingsDialog } from "../../model/use-settings-dialog";
-import { SettingsHeader, formatSettingsDate } from "./settings-layout";
+import { SettingsHeader, formatBytes, formatSettingsDate } from "./settings-layout";
 
 const ALL = "all";
 
@@ -66,18 +66,6 @@ const SORT_LABELS: Record<StorageFileSort, string> = {
 	created_desc: "Newest first",
 	created_asc: "Oldest first",
 };
-
-function formatBytes(bytes: number): string {
-	if (bytes < 1024) return `${bytes} B`;
-	const units = ["KB", "MB", "GB", "TB"];
-	let value = bytes / 1024;
-	let unit = 0;
-	while (value >= 1024 && unit < units.length - 1) {
-		value /= 1024;
-		unit += 1;
-	}
-	return `${value.toFixed(1)} ${units[unit]}`;
-}
 
 const selectTriggerClass =
 	"min-w-0 border-input bg-background px-2.5 text-[13px] shadow-none data-[size=sm]:h-[30px]";

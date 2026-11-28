@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { SiStripe } from "react-icons/si";
 
 import { billingKeys } from "@/entities/billing/model/billing.queries";
 import apiClient from "@/shared/api/api-client";
@@ -361,10 +362,15 @@ function PaymentResult({
 						</div>
 						<div className='flex justify-between gap-4'>
 							<dt className='text-muted-foreground'>Phương thức</dt>
-							<dd>
-								{order.provider === "STRIPE"
-									? "Thẻ · Stripe"
-									: "Chuyển khoản · SePay"}
+							<dd className='flex items-center gap-1.5'>
+								{order.provider === "STRIPE" ? (
+									<>
+										<SiStripe aria-hidden className='size-4 text-[#635BFF]' />
+										Thẻ · Stripe
+									</>
+								) : (
+									"Chuyển khoản · SePay"
+								)}
 							</dd>
 						</div>
 					</dl>

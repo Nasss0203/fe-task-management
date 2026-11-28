@@ -3,6 +3,7 @@ import {
 	Bell,
 	CheckCircle2,
 	Crown,
+	Download,
 	KeyRound,
 	MessageCircle,
 	UserMinus,
@@ -129,8 +130,18 @@ export function getNotificationPresentation(
 				tone: "success",
 			};
 
+		case "workspace.export_ready":
+			return {
+				icon: Download,
+				title: notification.title,
+				description: notification.message,
+				category: "workspace",
+				tone: "success",
+			};
+
 		case "workspace.limit_request_rejected":
 		case "workspace.limit_grant_revoked":
+		case "workspace.export_failed":
 			return {
 				icon: XCircle,
 				title: notification.title,

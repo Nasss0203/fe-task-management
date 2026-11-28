@@ -41,6 +41,7 @@ import {
 	SettingsRow,
 	formatSettingsDate,
 } from "./settings-layout";
+import WorkspaceExportGroup from "./WorkspaceExportGroup";
 
 const DEFAULT_WORKSPACE_ICON = "🏠";
 const WORKSPACE_ICON_CHOICES = [
@@ -276,6 +277,10 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 					</span>
 				</SettingsRow>
 			</SettingsGroup>
+
+			{access?.membership_type === "MEMBER" && (
+				<WorkspaceExportGroup workspaceId={workspaceId} />
+			)}
 
 			{canDelete && (
 				<DangerZone>
