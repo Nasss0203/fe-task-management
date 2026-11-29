@@ -1,7 +1,11 @@
 import { AxiosError } from "axios";
 import { describe, expect, it } from "vitest";
 
-import { getAiChatErrorMessage, getUnifiedAskError } from "@/widgets/ai-chat/model/ai-chat-error";
+import { getAiChatErrorMessage as getAiChatErrorMessageWith, getUnifiedAskError as getUnifiedAskErrorWith } from "@/widgets/ai-chat/model/ai-chat-error";
+import { createAiChatTranslator } from "../utils/ai-chat-translator";
+
+const getAiChatErrorMessage = getAiChatErrorMessageWith.bind(null, createAiChatTranslator());
+const getUnifiedAskError = getUnifiedAskErrorWith.bind(null, createAiChatTranslator());
 
 function tooMany(code?: string): AxiosError {
 	return new AxiosError("remote error", "ERR_BAD_RESPONSE", undefined, undefined, {

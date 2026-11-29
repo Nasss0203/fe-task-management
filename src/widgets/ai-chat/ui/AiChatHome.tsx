@@ -4,18 +4,22 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
+import { vi } from "date-fns/locale/vi";
 import { ChevronRight, FileText, Loader2, MessageSquare, Sparkles } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { useAiChat } from "../model/use-ai-chat";
 import { EMPTY_AI_CHAT_THREAD, useAiChatStore } from "../model/use-ai-chat-store";
 
 import { AiChatComposer } from "./AiChatComposer";
-import { getQuickActionIcon, QUICK_ACTIONS } from "./AiChatEmptyState";
+import { getQuickActionIcon, getQuickActions } from "./AiChatEmptyState";
 
 export const AI_CHAT_THREAD_PATH = "/dashboard/ai/chat";
 
 /** Ask AI landing: composer on top, recent chats below. Chatting happens on its own page. */
 export function AiChatHome() {
+	const t = useTranslations("aiChat");
+	const locale = useLocale();
 	const router = useRouter();
 	const {
 		chatScope,
@@ -67,10 +71,10 @@ export function AiChatHome() {
 						<Sparkles className='size-6' />
 					</div>
 					<h1 className='text-[28px] font-bold leading-[42px] tracking-tight text-foreground'>
-						How can I help you today?
+						{t("home.title")}
 					</h1>
 					<p className='mt-1.5 text-[14px] leading-[21px] text-muted-foreground'>
-						Write, create a page, or update an existing page in your workspace.
+						{t("home.description")}
 					</p>
 				</div>
 
@@ -81,10 +85,10 @@ export function AiChatHome() {
 					>
 						<Loader2 className='size-3.5 shrink-0 animate-spin' />
 						<span className='min-w-0 flex-1'>
-							AI is still responding in your current chat.
+							{t("home.stillResponding")}
 						</span>
 						<span className='inline-flex shrink-0 items-center gap-0.5 font-semibold'>
-							Open chat
+							{t("home.openChat")}
 							<ChevronRight className='size-3.5' />
 						</span>
 					</Link>
@@ -98,7 +102,7 @@ export function AiChatHome() {
 				/>
 
 				<div className='mt-1.5 flex flex-wrap justify-center gap-2'>
-					{QUICK_ACTIONS.map((action) => (
+					{getQuickActions(t).map((action) => (
 						<button
 							key={action.id}
 							type='button'
@@ -117,22 +121,22 @@ export function AiChatHome() {
 						id='ai-recent-chats'
 						className='mb-1.5 px-3 text-[12.5px] font-medium leading-[19px] text-muted-foreground'
 					>
-						Recent chats
+						{t("home.recentChats")}
 					</h2>
 
 					{loading ? (
 						<p className='flex items-center gap-2 px-3 py-3 text-xs text-muted-foreground'>
-							<Loader2 className='size-3.5 animate-spin' /> Loading conversations...
+							<Loader2 className='size-3.5 animate-spin' /> {t("history.loading")}
 						</p>
 					) : null}
 					{error && (
 						<p role='alert' className='px-3 py-3 text-xs text-destructive'>
-							Unable to load chat history.
+							{t("history.loadFailed")}
 						</p>
 					)}
 					{!loading && !error && conversations.length === 0 ? (
 						<p className='rounded-xl border border-dashed border-border/60 px-4 py-8 text-center text-xs text-muted-foreground'>
-							No chats yet. Your conversations will appear here.
+							{t("home.empty")}
 						</p>
 					) : !loading && (!error || listDenied) && conversations.length > 0 ? (
 						<div className='max-h-[280px] overflow-y-auto pr-1 sm:max-h-[320px]'>
@@ -151,14 +155,15 @@ export function AiChatHome() {
 												<MessageSquare className='size-[15px] shrink-0 text-muted-foreground' />
 											)}
 											<span className='min-w-0 flex-1 truncate text-[13.5px] font-normal leading-5 text-foreground'>
-												{conversation.title || "Untitled chat"}
+												{conversation.title || t("history.untitled")}
 											</span>
 											<span className='shrink-0 rounded-[10px] bg-muted px-2 py-0.5 text-[11.5px] font-medium leading-[17px] text-muted-foreground'>
-												{conversation.scope === "PAGE" ? "Page changes" : "Chat"}
+												{conversation.scope === "PAGE" ? t("home.pageChanges") : t("history.chat")}
 											</span>
 											<span className='shrink-0 text-[12px] leading-[18px] text-faint'>
 												{formatDistanceToNow(new Date(conversation.updated_at), {
 													addSuffix: true,
+													locale: locale === "vi" ? vi : undefined,
 												})}
 											</span>
 										</button>
@@ -178,7 +183,7 @@ export function AiChatHome() {
 									className='mt-1 inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground disabled:opacity-50'
 								>
 									{loadingMore && <Loader2 className='size-3 animate-spin' />}
-									{loadingMore ? "Loading..." : "Load more chats"}
+									{loadingMore ? t("history.loadingMore") : t("home.loadMore")}
 								</button>
 							)}
 						</div>
@@ -199,7 +204,7 @@ export function AiChatHome() {
 							}}
 							className='mt-2 px-3 text-xs text-muted-foreground underline'
 						>
-							Retry chat history
+							{t("history.retry")}
 						</button>
 					)}
 				</section>

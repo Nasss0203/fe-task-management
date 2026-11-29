@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import type { AiChatPendingStage } from "../model/use-ai-chat";
 import type { AiChatMessage } from "../model/types";
@@ -27,41 +28,8 @@ interface AiMessageListProps {
 	generationContext?: { workspaceId: string | null; pageId?: string; conversationId?: string | null };
 }
 
-const pendingStageContent: Record<
-	AiChatPendingStage,
-	{
-		title: string;
-		description: string;
-	}
-> = {
-	preparing: {
-		title: "Preparing your request...",
-		description: "Connecting to Taskmanly AI.",
-	},
-
-	writing: {
-		title: "AI is writing a response...",
-		description: "Processing your text and preparing an answer.",
-	},
-
-	"composing-page": {
-		title: "AI is creating a page draft...",
-		description: "Generating page content for you to review.",
-	},
-
-	"planning-modification": {
-		title: "AI is generating a modification plan...",
-		description: "Analyzing your request and preparing page changes.",
-	},
-
-	"loading-preview": {
-		title: "Loading your plan preview...",
-		description: "Getting the generated plan ready for review.",
-	},
-};
-
 function AiPendingMessage({ stage }: { stage: AiChatPendingStage }) {
-	const { title, description } = pendingStageContent[stage];
+	const t = useTranslations(`aiChat.pending.${stage}`);
 
 	return (
 		<div
@@ -80,10 +48,10 @@ function AiPendingMessage({ stage }: { stage: AiChatPendingStage }) {
 
 				<div className='min-w-0 flex-1 space-y-0.5'>
 					<p className='text-[13.5px] font-medium leading-5 text-foreground'>
-						{title}
+						{t("title")}
 					</p>
 					<p className='text-[12.5px] leading-[18px] text-muted-foreground'>
-						{description}
+						{t("description")}
 					</p>
 				</div>
 			</div>
@@ -106,6 +74,7 @@ export function AiMessageList({
 	onRetryUnifiedAskPreview,
 	generationContext,
 }: AiMessageListProps) {
+	const t = useTranslations("aiChat.chat");
 	const messagesEndRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
@@ -124,7 +93,7 @@ export function AiMessageList({
 							onClick={onLoadMore}
 							className="inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-[12.5px] text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground disabled:opacity-50">
 							{loadingMore && <Loader2 className="size-3 animate-spin" />}
-							{loadingMore ? "Loading messages..." : "Load earlier messages"}
+							{loadingMore ? t("loadingMessages") : t("loadEarlier")}
 						</button>
 					</div>
 				)}

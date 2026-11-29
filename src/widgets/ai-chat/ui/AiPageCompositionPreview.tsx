@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, FileText, Table2, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
 import type { AiGeneration } from "@/entities/ai-assistant/model/ai-assistant.types";
@@ -33,10 +34,6 @@ const STATUS: Record<AiGeneration["status"], AiDraftStatus> = {
   FAILED: "failed",
 };
 
-function plural(count: number, singular: string, pluralForm: string) {
-  return `${count} ${count === 1 ? singular : pluralForm}`;
-}
-
 function formatRowValue(
   value: PageCompositionRowValue | undefined,
   database: PageCompositionDatabase,
@@ -56,6 +53,7 @@ function formatRowValue(
 }
 
 function CompositionDatabaseTable({ database }: { database: PageCompositionDatabase }) {
+  const t = useTranslations("aiChat.composition");
   return (
     <div className="space-y-1.5">
       <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
@@ -83,7 +81,7 @@ function CompositionDatabaseTable({ database }: { database: PageCompositionDatab
             ))}
             {database.rows.length === 0 && (
               <tr className="border-t border-border/40">
-                <td colSpan={database.properties.length} className="px-2 py-1.5 italic text-muted-foreground">No rows</td>
+                <td colSpan={database.properties.length} className="px-2 py-1.5 italic text-muted-foreground">{t("noRows")}</td>
               </tr>
             )}
           </tbody>
@@ -139,6 +137,7 @@ export function AiPageCompositionPreview({
   onConfirm,
   onDiscard,
 }: AiPageCompositionPreviewProps) {
+  const t = useTranslations("aiChat");
   const [openedContent, setOpenedContent] = useState<string | null>(null);
   const [approvedContent, setApprovedContent] = useState<string | null>(null);
   const reviewId = useId();
@@ -159,9 +158,9 @@ export function AiPageCompositionPreview({
   const canConfirm = !requireContentReview || openedContent === reviewKey && approvedContent === reviewKey;
   const { blocks, databases, database_rows: rows } = preview.summary;
   const counts = [
-    plural(blocks, "block", "blocks"),
-    databases > 0 && plural(databases, "database", "databases"),
-    rows > 0 && plural(rows, "row", "rows"),
+    t("counts.blocks", { count: blocks }),
+    databases > 0 && t("counts.databases", { count: databases }),
+    rows > 0 && t("counts.rows", { count: rows }),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -181,7 +180,7 @@ export function AiPageCompositionPreview({
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
             <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-              New page draft
+              {t("composition.title")}
             </p>
 
             <AiDraftStatusBadge status={STATUS[generation.status]} />
@@ -199,8 +198,8 @@ export function AiPageCompositionPreview({
         <div className="space-y-2.5 px-4 pb-4">
           <details className="rounded-[8px] border border-border p-3"
             onToggle={(event) => { if (event.currentTarget.open) setOpenedContent(reviewKey); }}>
-            <summary className="cursor-pointer text-[12.5px] font-medium text-foreground">Review full generated content</summary>
-            <p className="mt-1.5 text-xs text-muted-foreground">Read-only page content, including all blocks, databases and row values. Check any details AI may have inferred.</p>
+            <summary className="cursor-pointer text-[12.5px] font-medium text-foreground">{t("composition.reviewContent")}</summary>
+            <p className="mt-1.5 text-xs text-muted-foreground">{t("composition.reviewDescription")}</p>
             <div className="mt-3 max-h-80 overflow-auto rounded-[6px] bg-muted/30 p-3">
               <CompositionContent draft={generation.output_data as PageCompositionDraft} />
             </div>
@@ -210,14 +209,14 @@ export function AiPageCompositionPreview({
               disabled={disabled || openedContent !== reviewKey}
               onChange={(event) => setApprovedContent(event.target.checked ? reviewKey : null)}
               className="mt-0.5 size-3.5 rounded-[3px] accent-[#5e6ad2]" />
-            I have reviewed the generated content and want to create this page.
+            {t("composition.reviewed")}
           </label>}
         </div>
       )}
       {isCompleted && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-muted/25 px-4 py-2.5">
           <p className="text-xs text-muted-foreground">
-            The page is created only after you confirm.
+            {t("composition.notice")}
           </p>
 
           <div className="flex items-center gap-2">
@@ -230,7 +229,7 @@ export function AiPageCompositionPreview({
               className="h-[30px] rounded-[6px] border-input bg-background px-3 text-[13px] font-medium text-foreground shadow-none hover:bg-accent/50"
             >
               <Trash2 className="size-3.5" />
-              Discard
+              {t("plan.discard")}
             </Button>
 
             <Button
@@ -241,7 +240,7 @@ export function AiPageCompositionPreview({
               className="h-[30px] rounded-[6px] px-3 text-[13px]"
             >
               <Check className="size-3.5" />
-              Confirm
+              {t("composition.confirm")}
             </Button>
           </div>
         </div>

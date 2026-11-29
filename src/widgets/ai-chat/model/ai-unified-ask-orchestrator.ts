@@ -2,24 +2,28 @@ import type { AiAskResponse, AiConversation, AiGeneration, AskAiRequest } from "
 import { mapAiAskResponse, isValidAiGeneration, sameAiPayload, type MappedAiAskResponse } from "./ai-ask-response-mapper";
 import { isAiModificationPlan, isRecord } from "./ai-capability";
 import { canReuseVerifiedAiConversation, getAiConversationVerification, isVerifiedAiConversationContext } from "./ai-history-conversations";
-import { getAiChatErrorMessage, getUnifiedAskError } from "./ai-chat-error";
+import { getUnifiedAskError } from "./ai-chat-error";
 import { AiModificationActionError } from "./ai-modification-action";
 import { acquireAiChatOperation, operationBinding, type AiChatOperation, type AiChatView } from "./ai-unified-ask-context";
 import { sameAiThreadBinding } from "./ai-history-reconciliation";
 import { getAiSelectionRevision, aiHistorySelectionKey, getSelectedAiConversation } from "./ai-history-selection";
 import { useAiChatStore } from "./use-ai-chat-store";
-import type { AiAccessDenial, AiChatMessage, AiLocalFeedbackKind, AiOperationToken, UnifiedAskInput } from "./types";
+import type { AiAccessDenial, AiChatMessage, AiChatTranslator, AiLocalFeedbackKind, AiOperationToken, UnifiedAskInput } from "./types";
 
 type PlanResult = Extract<MappedAiAskResponse, { kind: "plan" | "needs-context" }>;
 
-const CONVERSATION_SWITCH_NOTICE = "Started a new conversation for this request. Your previous conversation is still in History.";
+export const MAX_INSTRUCTION_LENGTH = 4000;
+
+const TEMPLATE_MARKERS = [
+	"[topic]", "[sections]", "[text to improve]", "[text to summarize]", "[text to expand]",
+	"[chủ đề]", "[các phần]", "[văn bản cần cải thiện]", "[văn bản cần tóm tắt]", "[văn bản cần mở rộng]",
+];
 
 /** Validation only: these are editable template markers, never intent hints. */
-export function getUnifiedAskInstructionError(instruction: string): string | null {
-	if (!instruction.trim()) return "Enter a request before sending.";
-	if (instruction.length > 4000) return "Use 4,000 characters or fewer. Your text has not been shortened.";
-	if (["[topic]", "[sections]", "[text to improve]", "[text to summarize]", "[text to expand]"]
-		.some((marker) => instruction.includes(marker))) return "Replace the template placeholders before sending.";
+export function getUnifiedAskInstructionError(instruction: string): "empty" | "tooLong" | "placeholder" | null {
+	if (!instruction.trim()) return "empty";
+	if (instruction.length > MAX_INSTRUCTION_LENGTH) return "tooLong";
+	if (TEMPLATE_MARKERS.some((marker) => instruction.includes(marker))) return "placeholder";
 	return null;
 }
 
@@ -36,6 +40,7 @@ export function validateUnifiedPlanGeneration(generation: AiGeneration, expected
 }
 
 interface Dependencies {
+	t: AiChatTranslator;
 	view: AiChatView;
 	liveView: () => AiChatView | null;
 	ask: (request: AskAiRequest) => Promise<AiAskResponse>;
@@ -47,6 +52,7 @@ interface Dependencies {
 
 /** Unified orchestration shared by Chat UI, handoff and candidate continuation. */
 export function createUnifiedAskOrchestrator(deps: Dependencies) {
+	const { t } = deps;
 	const store = () => useAiChatStore.getState();
 	const context = (operation: AiChatOperation) => ({ userId: operation.token.userId,
 		workspaceId: operation.token.workspaceId, currentPageId: operation.token.pageId });
@@ -57,12 +63,11 @@ export function createUnifiedAskOrchestrator(deps: Dependencies) {
 		let metadata: AiConversation;
 		try { metadata = await deps.readConversation(id); }
 		catch (error) {
-			if (deny(error, operation, id)) throw new AiModificationActionError(getAiChatErrorMessage(error, "This conversation is unavailable."));
+			if (deny(error, operation, id)) throw new AiModificationActionError("conversationUnavailable", error);
 			throw error;
 		}
 		const verified = getAiConversationVerification(operation.token.userId, id, { isSuccess: true, isError: false, data: metadata });
-		if (!isVerifiedAiConversationContext(verified, context(operation))) throw new AiModificationActionError(
-			"This conversation cannot continue in the current context. Select another conversation or start a new chat.");
+		if (!isVerifiedAiConversationContext(verified, context(operation))) throw new AiModificationActionError("wrongContext");
 		return verified;
 	};
 	const refresh = (id: string, operation: AiChatOperation) => {
@@ -87,9 +92,9 @@ export function createUnifiedAskOrchestrator(deps: Dependencies) {
 		try {
 			const generation = await deps.getGeneration(mapped.generationId);
 			if (!operation.isCurrent()) return false;
-			if (!validateUnifiedPlanGeneration(generation, mapped, request)) throw new AiModificationActionError("The draft did not match this request.");
-			return put(operation, turnId, mapped.plan.status === "PLAN_READY" ? "Review the proposed changes before applying. No changes have been applied."
-				: "More context is needed. Submit a complete instruction with the additional details.", "other", {
+			if (!validateUnifiedPlanGeneration(generation, mapped, request)) throw new AiModificationActionError("draftMismatch");
+			return put(operation, turnId, mapped.plan.status === "PLAN_READY" ? t("feedback.reviewPlan")
+				: t("feedback.needsContext"), "other", {
 				capability: "GENERATE_PAGE_MODIFICATION_PLAN", generation,
 				...(mapped.sources ? { sources: mapped.sources } : {}),
 				origin: { source: "generation-overlay", localId: replaceId ?? crypto.randomUUID(), turnId,
@@ -97,7 +102,7 @@ export function createUnifiedAskOrchestrator(deps: Dependencies) {
 			}, replaceId);
 		} catch (error) {
 			if (deny(error, operation, mapped.conversationId, mapped.generationId)) return false;
-			return put(operation, turnId, "The draft was created, but its preview could not be loaded or verified. Retry loading the preview; do not resend the request.", "error", {
+			return put(operation, turnId, t("feedback.previewFailed"), "error", {
 				previewRecovery: { request, binding: operationBinding(operation.token), generationId: mapped.generationId,
 					conversationId: mapped.conversationId, plan: mapped.plan, preview: mapped.preview, turnId,
 					...(mapped.sources ? { sources: mapped.sources } : {}) },
@@ -107,7 +112,7 @@ export function createUnifiedAskOrchestrator(deps: Dependencies) {
 	const route = async (operation: AiChatOperation, request: AskAiRequest, mapped: MappedAiAskResponse, turnId: string, replaceId?: string) => {
 		if (!operation.isCurrent()) return false;
 		if (mapped.kind === "invalid" || mapped.kind === "unknown-capability") return put(operation, turnId,
-			"This AI response could not be verified. No draft actions are available. Check conversation history before sending again.", "error", {}, replaceId);
+			t("feedback.unverifiedResponse"), "error", {}, replaceId);
 		if (mapped.kind === "feedback") return put(operation, turnId, mapped.feedback,
 			mapped.status === "NEEDS_CLARIFICATION" ? "clarification" : mapped.status.startsWith("UNSUPPORTED") ? "unsupported" : "other", {}, replaceId);
 		if (mapped.kind === "answer") {
@@ -131,7 +136,7 @@ export function createUnifiedAskOrchestrator(deps: Dependencies) {
 		if (!operation.isCurrent()) return false;
 		const intent = mapped.kind === "generation" ? mapped.capability === "GENERATE_PAGE_COMPOSITION" ? "CREATE_PAGE" : "WRITING" : "MODIFY_PAGE";
 		if (!canReuseVerifiedAiConversation(verified, context(operation), intent, mapped.kind === "generation" ? undefined : mapped.plan.pageId)) {
-			return put(operation, turnId, "The returned draft does not match this conversation scope or page. Select the appropriate conversation before continuing.", "error", {}, replaceId);
+			return put(operation, turnId, t("feedback.scopeMismatch"), "error", {}, replaceId);
 		}
 		// Chat nhiều lượt: the server opened a new conversation because the sent one
 		// did not fit (verified above like any other); this turn moves with it.
@@ -139,7 +144,7 @@ export function createUnifiedAskOrchestrator(deps: Dependencies) {
 		if (mapped.conversationSwitched) {
 			if (!operation.switchConversation(mapped.conversationId, turnId)) return false;
 			// The notice takes the candidate list's place; the result follows it.
-			put(operation, turnId, CONVERSATION_SWITCH_NOTICE, "other", {}, replaceId);
+			put(operation, turnId, t("feedback.conversationSwitched"), "other", {}, replaceId);
 			resultReplaceId = undefined;
 		} else if (!operation.bindConversation(mapped.conversationId)) return false;
 		if (mapped.kind !== "generation") {
@@ -149,9 +154,9 @@ export function createUnifiedAskOrchestrator(deps: Dependencies) {
 		}
 		const generation = mapped.generation;
 		if (generation.status === "FAILED" || generation.status === "PROCESSING") {
-			put(operation, turnId, "The draft is not ready. Check conversation history for its latest status.", "error", {}, resultReplaceId);
+			put(operation, turnId, t("feedback.draftNotReady"), "error", {}, resultReplaceId);
 		} else {
-			const text = isRecord(generation.output_data) && typeof generation.output_data.text === "string" ? generation.output_data.text : "A page draft is ready for review. The page has not been created.";
+			const text = isRecord(generation.output_data) && typeof generation.output_data.text === "string" ? generation.output_data.text : t("feedback.pageDraftReady");
 			put(operation, turnId, text, "other", { capability: generation.capability, generation,
 				origin: { source: "generation-overlay", localId: resultReplaceId ?? crypto.randomUUID(), turnId,
 					conversationId: mapped.conversationId, generationId: mapped.generationId, requestId: request.requestId ?? undefined },
@@ -195,7 +200,7 @@ export function createUnifiedAskOrchestrator(deps: Dependencies) {
 			return await route(operation, request, mapAiAskResponse(response, request), turnId, continuation?.messageId);
 		} catch (error) {
 			if (deny(error, operation, operation.conversationId())) return false;
-			const feedback = getUnifiedAskError(error);
+			const feedback = getUnifiedAskError(t, error);
 			put(operation, turnId, feedback.message, feedback.kind, {}, continuation?.messageId);
 			return false;
 		} finally { store().releaseOperation(operation.token); }

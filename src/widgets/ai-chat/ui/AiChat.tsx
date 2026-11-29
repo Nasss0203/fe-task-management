@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { getAiGeneration } from "@/entities/ai-assistant/api/ai-assistant.api";
 import type { AiPageAccessContext } from "@/entities/ai-assistant/model/ai-assistant.access";
@@ -28,6 +29,7 @@ interface AiChatProps {
 }
 
 export function AiChat({ showHeader = false, currentPageId, pageAccess }: AiChatProps) {
+	const t = useTranslations("aiChat");
 	const router = useRouter();
 	const [draftPreview, setDraftPreview] = useState<{
 		requestId: number;
@@ -153,7 +155,7 @@ export function AiChat({ showHeader = false, currentPageId, pageAccess }: AiChat
 		} catch (error) {
 			if (!shareToken || draftRequestRef.current === requestId) handleGenerationAccessError?.(error, generationId, conversationId);
 			if (draftRequestRef.current === requestId) {
-				toast.error(getAiChatErrorMessage(error, "Unable to open AI draft."));
+				toast.error(getAiChatErrorMessage(t, error, t("errors.openDraft")));
 			}
 		} finally {
 			if (draftRequestRef.current === requestId) setLoadingDraft(null);
@@ -229,14 +231,14 @@ export function AiChat({ showHeader = false, currentPageId, pageAccess }: AiChat
 				<div className="mt-3 max-h-[45%] shrink-0 overflow-y-auto rounded-[10px] border border-border bg-muted/20 p-3">
 					{isLoadingDraft ? (
 						<p className="flex items-center gap-2 text-xs text-muted-foreground">
-							<Loader2 className="size-4 animate-spin text-[#5e6ad2]" /> Loading draft...
+							<Loader2 className="size-4 animate-spin text-[#5e6ad2]" /> {t("chat.loadingDraft")}
 						</p>
 					) : visibleDraft ? (
 						<>
 							<div className="mb-2.5 flex items-center justify-between gap-2">
-								<p className="text-xs font-medium text-muted-foreground">Saved generation preview</p>
+								<p className="text-xs font-medium text-muted-foreground">{t("chat.savedPreview")}</p>
 								<Button variant="ghost" size="icon-xs" onClick={() => setDraftPreview(null)}
-									aria-label="Close preview" title="Close preview"
+									aria-label={t("chat.closePreview")} title={t("chat.closePreview")}
 									className="text-muted-foreground hover:text-foreground"><X className="size-3.5" /></Button>
 							</div>
 							<AiMessageItem
@@ -265,12 +267,12 @@ export function AiChat({ showHeader = false, currentPageId, pageAccess }: AiChat
 
 			{isHistoryLoading && (
 				<p role="status" className="flex flex-1 items-center justify-center gap-2 text-sm text-muted-foreground">
-					<Loader2 className="size-4 animate-spin text-[#5e6ad2]" /> Restoring conversation...
+					<Loader2 className="size-4 animate-spin text-[#5e6ad2]" /> {t("chat.restoring")}
 				</p>
 			)}
 			{selectedConversationId && (messagesQuery.isError || generationsQuery.isError) && (
 				<p role="alert" className="mt-3 rounded-[8px] bg-[#fdecec] px-3 py-2.5 text-[12.5px] leading-[18px] text-[#e5484d] dark:bg-red-500/15 dark:text-red-300">
-					Unable to restore this conversation. Select another chat or start a new one.
+					{t("chat.restoreFailed")}
 				</p>
 			)}
 

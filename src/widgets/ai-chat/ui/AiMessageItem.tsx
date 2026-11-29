@@ -1,6 +1,7 @@
 "use client";
 
 import { FileText, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRef } from "react";
 import { Button } from "@/shared/ui/button";
@@ -42,14 +43,15 @@ export function isReviewableAiGeneration(generation: AiGeneration, context: { wo
 
 /** Users tell same-named Pages apart by where they live, never by raw IDs. */
 function CandidateLocation({ page }: { page: AiPageResolutionCandidate }) {
+	const t = useTranslations("aiChat.message");
 	const { data: pages } = usePagesByWorkspace(page.workspaceId, Boolean(page.parentPageId));
 	const { data: teamspaces } = useTeamspaces(page.workspaceId, Boolean(page.teamspaceId));
 	const parent = page.parentPageId ? pages?.find((item) => item.id === page.parentPageId)?.title?.trim() : undefined;
 	const teamspace = page.teamspaceId ? teamspaces?.find((item) => item.id === page.teamspaceId)?.name?.trim() : undefined;
 	return (
 		<p className='truncate text-[11px] text-muted-foreground'>
-			{page.parentPageId ? (parent ? `Inside “${parent}”` : "Subpage") : "Top-level page"}
-			{page.teamspaceId ? (teamspace ? ` · ${teamspace}` : " · Teamspace") : ""}
+			{page.parentPageId ? (parent ? t("inside", { parent }) : t("subpage")) : t("topLevel")}
+			{page.teamspaceId ? (teamspace ? ` · ${teamspace}` : ` · ${t("teamspace")}`) : ""}
 		</p>
 	);
 }
@@ -76,6 +78,7 @@ export function AiMessageItem({
 	onRetryUnifiedAskPreview,
 	generationContext,
 }: AiMessageItemProps) {
+	const t = useTranslations("aiChat.message");
 	const actionRef = useRef(false);
 	const runOnce = (callback: () => void) => {
 		if (disabled || actionRef.current) return;
@@ -134,13 +137,13 @@ export function AiMessageItem({
 				)}
 
 				{invalidGeneration && <p role="alert" className="rounded-[8px] bg-[#fdecec] px-3 py-2.5 text-[12.5px] leading-[18px] text-[#e5484d] dark:bg-red-500/15 dark:text-red-300">
-					This draft could not be verified. Refresh history before taking any action.
+					{t("unverified")}
 				</p>}
 				{message.previewRecovery && (
 					<Button type="button" size="sm" variant="outline" disabled={disabled || !onRetryUnifiedAskPreview}
 						onClick={() => runOnce(() => onRetryUnifiedAskPreview?.(message.id))}
 						className="h-7 rounded-[6px] text-xs text-muted-foreground hover:text-foreground">
-						Retry loading preview
+						{t("retryPreview")}
 					</Button>
 				)}
 				{candidates && (
@@ -148,14 +151,14 @@ export function AiMessageItem({
 						{candidates.map((page) => (
 							<li
 								key={page.pageId}
-								title={page.title || "Untitled"}
+								title={page.title || t("untitled")}
 								className='flex items-center gap-3 border-b border-border/40 px-3 py-2.5 last:border-b-0'
 							>
 								<FileText className='size-4 shrink-0 text-muted-foreground' />
 
 								<div className='min-w-0 flex-1'>
 									<p className='truncate text-sm font-medium text-foreground'>
-										{page.title || "Untitled"}
+										{page.title || t("untitled")}
 									</p>
 									{/* M7: why this Page was offered, from the block that matched. */}
 									{page.excerpt && (
@@ -171,7 +174,7 @@ export function AiMessageItem({
 									disabled={disabled || !selectCandidate}
 									onClick={() => runOnce(() => selectCandidate?.(message.id, page.pageId))}
 								>
-									Select
+									{t("select")}
 								</Button>
 							</li>
 						))}
@@ -193,12 +196,12 @@ export function AiMessageItem({
 						{/* M8: what the draft was based on; each title opens its Page. */}
 						{message.sources?.length ? (
 							<p className='text-xs text-muted-foreground'>
-								Dựa trên:{" "}
+								{t("basedOn")}{" "}
 								{message.sources.map((source, index) => (
 									<span key={source.pageId}>
 										{index > 0 && ", "}
 										<Link href={`/page/${source.pageId}`} className='font-medium underline-offset-2 hover:text-foreground hover:underline'>
-											{source.title || "Untitled"}
+											{source.title || t("untitled")}
 										</Link>
 									</span>
 								))}

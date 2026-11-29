@@ -1,9 +1,10 @@
 "use client";
 
 import { ArrowUp } from "lucide-react";
+import { useTranslations } from "next-intl";
 import React, { useEffect, useId, useRef } from "react";
 import { Button } from "@/shared/ui/button";
-import { getUnifiedAskInstructionError } from "../model/ai-unified-ask-orchestrator";
+import { getUnifiedAskInstructionError, MAX_INSTRUCTION_LENGTH } from "../model/ai-unified-ask-orchestrator";
 
 interface AiChatComposerProps {
   value: string;
@@ -14,6 +15,7 @@ interface AiChatComposerProps {
 }
 
 export function AiChatComposer({ value, onChange, onSend, currentPageId, disabled = false }: AiChatComposerProps) {
+  const t = useTranslations("aiChat");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const composingRef = useRef(false);
   const sendingRef = useRef(false);
@@ -21,8 +23,8 @@ export function AiChatComposer({ value, onChange, onSend, currentPageId, disable
   const errorId = `${inputId}-error`;
   const noticeId = `${inputId}-notice`;
   const placeholder = currentPageId
-    ? "Ask AI what you'd like to do with this page..."
-    : "Ask AI to write, create a page, or update a page...";
+    ? t("composer.pagePlaceholder")
+    : t("composer.placeholder");
   const validationError = value.length ? getUnifiedAskInstructionError(value) : null;
   const canSend = Boolean(value.trim()) && !validationError && !disabled;
   const showExternalNotice = process.env.NEXT_PUBLIC_AI_EXTERNAL_PROVIDER === "gemini";
@@ -63,12 +65,12 @@ export function AiChatComposer({ value, onChange, onSend, currentPageId, disable
           placeholder={placeholder} rows={1} disabled={disabled} aria-label={placeholder}
           aria-invalid={Boolean(validationError)} aria-describedby={describedBy}
           className="block min-h-[28px] max-h-40 w-full resize-none border-0 bg-transparent p-0 text-[14px] leading-[21px] text-foreground placeholder:text-faint outline-none focus:ring-0" />
-        {validationError && <p id={errorId} role="alert" className="mt-2 text-xs text-destructive">{validationError}</p>}
+        {validationError && <p id={errorId} role="alert" className="mt-2 text-xs text-destructive">{t(`instructionErrors.${validationError}`, { limit: MAX_INSTRUCTION_LENGTH })}</p>}
         <div className="mt-1.5 flex items-center justify-between gap-2">
-          <span className="text-[11px] text-faint">{value.length.toLocaleString()} / 4,000</span>
+          <span className="text-[11px] text-faint">{t("composer.count", { count: value.length, limit: MAX_INSTRUCTION_LENGTH })}</span>
           <div className="flex items-center gap-2">
-            <span className="hidden text-[11px] text-faint sm:inline">Enter to send · Shift + Enter for new line</span>
-            <Button type="submit" size="icon-xs" disabled={!canSend} aria-label="Send message"
+            <span className="hidden text-[11px] text-faint sm:inline">{t("composer.hint")}</span>
+            <Button type="submit" size="icon-xs" disabled={!canSend} aria-label={t("composer.send")}
               className="flex size-[30px] items-center justify-center rounded-full bg-foreground text-background shadow-none transition-colors hover:bg-foreground/90 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100">
               <ArrowUp className="size-[15px]" />
             </Button>
@@ -77,7 +79,7 @@ export function AiChatComposer({ value, onChange, onSend, currentPageId, disable
       </form>
       {showExternalNotice && (
         <p id={noticeId} className="mt-1.5 px-1 text-[11px] leading-4 text-faint">
-          Some AI requests may be sent to Google Gemini, including your instruction, selected text and the page content the request needs. On the free plan, Google may use this data to improve its products. Avoid sharing sensitive information.
+          {t("composer.externalNotice")}
         </p>
       )}
     </div>

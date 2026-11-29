@@ -852,6 +852,10 @@
 		"landingContact": {
 			"title": "Contact & FAQ — Taskmanly",
 			"description": "Get in touch with the Taskmanly team or find answers to frequently asked questions about our collaborative workspace platform."
+		},
+		"askAi": {
+			"title": "Ask AI - Taskmanly",
+			"description": "Workspace AI assistant for notes, brainstorming, and image generation."
 		}
 	},
 	"share": {
@@ -3820,6 +3824,290 @@
 					"answer": "Taskmanly AI understands your workspace context, drafting technical specs, summarizing long docs, extracting actionable checklist items, and organizing unstructured ideas."
 				}
 			}
+		}
+	},
+	"aiChat": {
+		"home": {
+			"title": "How can I help you today?",
+			"description": "Write, create a page, or update an existing page in your workspace.",
+			"stillResponding": "AI is still responding in your current chat.",
+			"openChat": "Open chat",
+			"recentChats": "Recent chats",
+			"empty": "No chats yet. Your conversations will appear here.",
+			"pageChanges": "Page changes",
+			"loadMore": "Load more chats"
+		},
+		"emptyState": {
+			"description": "Ask AI to improve your writing or create content for your workspace."
+		},
+		"quickActions": {
+			"create-page": {
+				"label": "Create a page",
+				"prompt": "Create a new page about [topic], including [sections]."
+			},
+			"improve-writing": {
+				"label": "Improve writing",
+				"prompt": "Improve the wording of the following text:\n[text to improve]"
+			},
+			"summarize": {
+				"label": "Summarize",
+				"prompt": "Summarize the following text:\n[text to summarize]"
+			},
+			"expand-writing": {
+				"label": "Expand writing",
+				"prompt": "Expand the following text while keeping its main ideas:\n[text to expand]"
+			}
+		},
+		"composer": {
+			"pagePlaceholder": "Ask AI what you'd like to do with this page...",
+			"placeholder": "Ask AI to write, create a page, or update a page...",
+			"count": "{count, number} / {limit, number}",
+			"hint": "Enter to send · Shift + Enter for new line",
+			"send": "Send message",
+			"externalNotice": "Some AI requests may be sent to Google Gemini, including your instruction, selected text and the page content the request needs. On the free plan, Google may use this data to improve its products. Avoid sharing sensitive information."
+		},
+		"instructionErrors": {
+			"empty": "Enter a request before sending.",
+			"tooLong": "Use {limit, number} characters or fewer. Your text has not been shortened.",
+			"placeholder": "Replace the template placeholders before sending."
+		},
+		"history": {
+			"trigger": "History",
+			"title": "Chat history",
+			"newChat": "New chat",
+			"loading": "Loading conversations...",
+			"loadFailed": "Unable to load chat history.",
+			"empty": "No saved conversations yet.",
+			"untitled": "Untitled chat",
+			"archived": "Archived",
+			"page": "Page",
+			"chat": "Chat",
+			"retry": "Retry chat history",
+			"loadingMore": "Loading...",
+			"loadMoreConversations": "Load more conversations",
+			"drafts": "Drafts in this chat",
+			"pageDraft": "Page draft",
+			"pageModification": "Page modification",
+			"loadMoreDrafts": "Load more drafts"
+		},
+		"status": {
+			"review": "Awaiting review",
+			"preview": "Preview",
+			"needs-info": "Needs more info",
+			"processing": "Generating",
+			"stale": "Outdated",
+			"applied": "Applied",
+			"discarded": "Discarded",
+			"failed": "Failed"
+		},
+		"chat": {
+			"loadingDraft": "Loading draft...",
+			"savedPreview": "Saved generation preview",
+			"closePreview": "Close preview",
+			"restoring": "Restoring conversation...",
+			"restoreFailed": "Unable to restore this conversation. Select another chat or start a new one.",
+			"loadingMessages": "Loading messages...",
+			"loadEarlier": "Load earlier messages"
+		},
+		"pending": {
+			"preparing": {
+				"title": "Preparing your request...",
+				"description": "Connecting to Taskmanly AI."
+			},
+			"writing": {
+				"title": "AI is writing a response...",
+				"description": "Processing your text and preparing an answer."
+			},
+			"composing-page": {
+				"title": "AI is creating a page draft...",
+				"description": "Generating page content for you to review."
+			},
+			"planning-modification": {
+				"title": "AI is generating a modification plan...",
+				"description": "Analyzing your request and preparing page changes."
+			},
+			"loading-preview": {
+				"title": "Loading your plan preview...",
+				"description": "Getting the generated plan ready for review."
+			}
+		},
+		"message": {
+			"inside": "Inside “{parent}”",
+			"subpage": "Subpage",
+			"topLevel": "Top-level page",
+			"teamspace": "Teamspace",
+			"unverified": "This draft could not be verified. Refresh history before taking any action.",
+			"retryPreview": "Retry loading preview",
+			"untitled": "Untitled",
+			"select": "Select",
+			"basedOn": "Dựa trên:"
+		},
+		"counts": {
+			"operations": "{count, plural, one {# operation} other {# operations}}",
+			"blocks": "{count, plural, one {# block} other {# blocks}}",
+			"databases": "{count, plural, one {# database} other {# databases}}",
+			"rows": "{count, plural, one {# row} other {# rows}}",
+			"todos": "{count, plural, one {# to-do} other {# to-dos}}",
+			"edits": "{count, plural, one {# edit} other {# edits}}",
+			"deletions": "{count, plural, one {# deletion} other {# deletions}}"
+		},
+		"dialog": {
+			"applyTitle": "Apply page changes?",
+			"discardTitle": "Discard AI draft?",
+			"applyDescription": "This action writes the proposed changes to the target Page. Review the target and operations before continuing.",
+			"discardDescription": "This discards the saved draft without changing the Page.",
+			"target": "Target Page:",
+			"loading": "Loading…",
+			"untitled": "Untitled page",
+			"verifying": "Verifying draft...",
+			"verifyFailed": "Unable to verify this draft. Refresh your chat and try again.",
+			"deleteWarning": "{count, plural, one {# block} other {# blocks}}{nested, plural, =0 {} one { (and # nested block)} other { (and # nested blocks)}} will be removed. You can undo this for 24 hours.",
+			"processing": "Processing request...",
+			"cancel": "Cancel",
+			"confirmApply": "Confirm apply",
+			"confirmDiscard": "Confirm discard"
+		},
+		"plan": {
+			"emptyValue": "Empty",
+			"yes": "Yes",
+			"no": "No",
+			"noFields": "No fields provided.",
+			"missingOption": "{id} (không còn trong bảng)",
+			"blockTypes": {
+				"TEXT": "Text",
+				"HEADER": "Heading",
+				"QUOTE": "Quote",
+				"TODO": "To-do",
+				"TOGGLE": "Toggle"
+			},
+			"existingBlock": "an existing block",
+			"insideAfter": "Inside <parent></parent>, after <after></after>",
+			"endOf": "At the end of <parent></parent>",
+			"after": "After <after></after>",
+			"endOfPage": "At the end of the page",
+			"noContent": "This block has no content fields.",
+			"emptyBlock": "Empty block",
+			"checked": "Checked:",
+			"notChecked": "Not checked:",
+			"addBlocks": "Add {count, plural, one {# block} other {# blocks}}",
+			"addRows": "Add {count, plural, one {# row} other {# rows}}",
+			"deleteBlocks": "Delete {count, plural, one {# block} other {# blocks}}",
+			"editBlocks": "Edit {count, plural, one {# block} other {# blocks}}",
+			"updateTodos": "Update {count, plural, one {# to-do} other {# to-dos}}",
+			"toDatabase": "To database <name></name>",
+			"loadingDatabase": "Loading database...",
+			"toUnknownDatabase": "To a database",
+			"metadataFailed": "Unable to load database metadata. Property IDs are shown instead of names. Review the proposed values carefully.",
+			"loadingProperties": "Loading database properties...",
+			"row": "Row {number}",
+			"emptyRow": "This row has no property values.",
+			"untitledBlock": "Untitled block",
+			"nestedBlocks": "+ {count, plural, one {# nested block} other {# nested blocks}}",
+			"more": "and {count} more",
+			"deleteSubtitle": "Removed from the page; can be undone for 24 hours",
+			"delete": "Delete",
+			"undoNotice": "Deleted blocks can be restored for 24 hours.",
+			"restored": "Restored {count, plural, one {# block} other {# blocks}}.",
+			"nothingToRestore": "Nothing to restore: these blocks are already back.",
+			"undoFailed": "Unable to undo these changes.",
+			"undone": "Undone",
+			"undo": "Undo",
+			"editSubtitle": "Only the text changes",
+			"edit": "Edit",
+			"todoSubtitle": "Only the checkbox changes",
+			"willCheck": "Not done → Done",
+			"willUncheck": "Done → Not done",
+			"check": "Check",
+			"uncheck": "Uncheck",
+			"title": "Page modification plan",
+			"openPage": "Open page",
+			"proposedChanges": "Proposed changes",
+			"noOperations": "No operations were proposed.",
+			"needsInfo": "AI needs more information to continue",
+			"nothingChanges": "Nothing changes until you apply.",
+			"orDiscard": "Or discard this draft.",
+			"discard": "Discard",
+			"apply": "Apply changes",
+			"previewOnly": "Preview only. No changes have been applied."
+		},
+		"composition": {
+			"noRows": "No rows",
+			"title": "New page draft",
+			"reviewContent": "Review full generated content",
+			"reviewDescription": "Read-only page content, including all blocks, databases and row values. Check any details AI may have inferred.",
+			"reviewed": "I have reviewed the generated content and want to create this page.",
+			"notice": "The page is created only after you confirm.",
+			"confirm": "Confirm"
+		},
+		"errors": {
+			"outcomeUnknown": "The outcome is unknown. The server may still save a draft. Check conversation history before sending again.",
+			"badRequest": "The request could not be accepted. Check the instruction and conversation scope, then choose another chat if needed.",
+			"askNotFound": "The conversation or page is unavailable. Check your selection or start a new chat.",
+			"askFailed": "Unable to complete this AI request.",
+			"sessionExpired": "Your session has expired. Please sign in again.",
+			"forbidden": "You don't have permission to access this page or workspace.",
+			"notFound": "This conversation, page or draft is no longer available. Select another chat or start a new one.",
+			"conflict": "This AI draft is no longer current, or it has already been handled. Generate a new modification plan before applying changes.",
+			"dailyLimit": "You have used today's AI requests. Please try again tomorrow.",
+			"rateLimit": "Too many AI requests. Please wait a minute and try again.",
+			"unavailable": "The AI service is temporarily unavailable. Please try again.",
+			"resourceAccess": "Unable to access this AI resource.",
+			"pageAccess": "Unable to access this page.",
+			"pagePreview": "Unable to generate a preview for that page.",
+			"noResponse": "Unable to get a response from AI.",
+			"noWorkspace": "No workspace available.",
+			"createPage": "Unable to create the page.",
+			"applyChanges": "Unable to apply the page changes.",
+			"discardDraft": "Unable to discard the AI draft.",
+			"openDraft": "Unable to open AI draft.",
+			"alreadyHandled": "This AI draft has already been handled.",
+			"stale": "The page changed after this draft was created. Send your request again to get a new draft."
+		},
+		"actionErrors": {
+			"otherWorkspace": "This draft belongs to another workspace. Switch back to its original workspace.",
+			"otherPage": "This modification plan belongs to another page. Open its original page to continue.",
+			"notReady": "This AI draft is not ready for this action. Refresh your chat and create a new plan if needed.",
+			"conversationUnavailable": "This conversation is unavailable.",
+			"wrongContext": "This conversation cannot continue in the current context. Select another conversation or start a new chat.",
+			"draftMismatch": "The draft did not match this request.",
+			"draftAccess": "Unable to access this AI draft.",
+			"pageMismatch": "The draft does not match the current Page.",
+			"notActionable": "This draft does not belong to the current conversation/context, or is no longer actionable.",
+			"unverifiedDraft": "This page draft could not be verified.",
+			"unverifiedResult": "The action completed, but its result could not be verified. Refresh history before trying again.",
+			"malformed": "This modification draft is malformed.",
+			"noTarget": "The draft has no valid target Page. Refresh your chat."
+		},
+		"success": {
+			"pageCreated": "Page created successfully.",
+			"changesApplied": "Page changes applied successfully.",
+			"draftDiscarded": "AI draft discarded."
+		},
+		"feedback": {
+			"conversationSwitched": "Started a new conversation for this request. Your previous conversation is still in History.",
+			"reviewPlan": "Review the proposed changes before applying. No changes have been applied.",
+			"needsContext": "More context is needed. Submit a complete instruction with the additional details.",
+			"previewFailed": "The draft was created, but its preview could not be loaded or verified. Retry loading the preview; do not resend the request.",
+			"unverifiedResponse": "This AI response could not be verified. No draft actions are available. Check conversation history before sending again.",
+			"scopeMismatch": "The returned draft does not match this conversation scope or page. Select the appropriate conversation before continuing.",
+			"draftNotReady": "The draft is not ready. Check conversation history for its latest status.",
+			"pageDraftReady": "A page draft is ready for review. The page has not been created.",
+			"changesPrepared": "I've prepared changes for this page. Review them before applying.",
+			"moreContext": "I need more context before I can safely modify this page.",
+			"pagePrepared": "I've prepared a page draft. Review it before creating the page.",
+			"requestFailed": "I couldn't complete your request. {reason}"
+		},
+		"instruction": {
+			"unsupported": "Only adding blocks or database rows is currently supported.",
+			"notModification": "This request does not modify an existing page. Choose Create page or a Writing action instead.",
+			"missingItems": "Which items should the checklist have? Send the full request with the items, for example: “Thêm checklist gồm in tài liệu, đặt phòng vào trang Kế hoạch Q4”.",
+			"missingPage": "Which page do you want to edit? Include its name, for example: “Thêm checklist vào page Release 2.0”.",
+			"unresolvedPage": "I couldn't determine which page you meant. Please specify its exact name.",
+			"unclear": "Could you clarify what changes you want to make to an existing page?",
+			"pageNotFound": "I couldn't find a page with that name that you can access in this workspace. Check the name and try again.",
+			"ambiguousPage": "Multiple pages match that name. Choose the page you want to modify:",
+			"planReady": "Preview for “{title}” is ready. No changes have been applied.",
+			"planNeedsContext": "More information is needed before editing “{title}”."
 		}
 	}
 }

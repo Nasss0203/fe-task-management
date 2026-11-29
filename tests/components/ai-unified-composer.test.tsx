@@ -2,8 +2,11 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { AiChatComposer } from "@/widgets/ai-chat/ui/AiChatComposer";
-import { AiChatEmptyState, QUICK_ACTIONS } from "@/widgets/ai-chat/ui/AiChatEmptyState";
+import { AiChatEmptyState, getQuickActions } from "@/widgets/ai-chat/ui/AiChatEmptyState";
+import { createAiChatTranslator } from "../utils/ai-chat-translator";
 import { getAiChatScope, useAiChatStore } from "@/widgets/ai-chat/model/use-ai-chat-store";
+
+const QUICK_ACTIONS = getQuickActions(createAiChatTranslator());
 
 function mount(value = "Write a summary", disabled = false, page?: string) {
   const onSend = vi.fn();

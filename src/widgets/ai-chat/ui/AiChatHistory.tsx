@@ -9,6 +9,7 @@ import {
 	MessageSquare,
 	Plus,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import type {
 	AiConversation,
@@ -17,6 +18,8 @@ import type {
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
+
+import type { AiDraftStatus } from "./AiDraftStatusBadge";
 
 interface AiChatHistoryProps {
 	conversations: AiConversation[];
@@ -38,12 +41,12 @@ interface AiChatHistoryProps {
 	onOpenGeneration: (generationId: string) => void;
 }
 
-const DRAFT_STATUS_LABEL: Record<AiGeneration["status"], string> = {
-	PROCESSING: "Generating",
-	COMPLETED: "Awaiting review",
-	APPLIED: "Applied",
-	DISCARDED: "Discarded",
-	FAILED: "Failed",
+const DRAFT_STATUS_KEY: Record<AiGeneration["status"], AiDraftStatus> = {
+	PROCESSING: "processing",
+	COMPLETED: "review",
+	APPLIED: "applied",
+	DISCARDED: "discarded",
+	FAILED: "failed",
 };
 
 const DRAFT_STATUS_STYLE: Record<AiGeneration["status"], string> = {
@@ -64,6 +67,7 @@ export function AiChatHistory({
 	loadingMoreGenerations, disabled, onSelectConversation, onNewChat,
 	onLoadConversations, onLoadGenerations, onOpenGeneration,
 }: AiChatHistoryProps) {
+	const t = useTranslations("aiChat");
 	const [open, setOpen] = useState(false);
 	const conversations = conversationsDenied ? [] : cachedConversations;
 	const drafts = generations.filter((generation) =>
@@ -82,7 +86,7 @@ export function AiChatHistory({
 				<Button type="button" variant="ghost" size="sm"
 					className="h-7 gap-1.5 rounded-[6px] px-2 text-[13px] font-normal text-muted-foreground hover:bg-accent/50 hover:text-foreground">
 					<Clock3 className="size-3.5" aria-hidden="true" />
-					History
+					{t("history.trigger")}
 					{conversations.length > 0 && (
 						<span className="rounded-full bg-muted px-1.5 text-[10px] font-medium">
 							{conversations.length}
@@ -93,23 +97,23 @@ export function AiChatHistory({
 
 			<PopoverContent align="end" className="w-80 rounded-[10px] border-border p-0">
 				<div className="flex items-center justify-between border-b border-border/60 px-3.5 py-2">
-					<p className="text-xs font-medium text-foreground">Chat history</p>
+					<p className="text-xs font-medium text-foreground">{t("history.title")}</p>
 					<Button type="button" variant="ghost" size="xs" disabled={disabled}
 						onClick={pick(onNewChat)}
 						className="text-muted-foreground hover:text-foreground">
-						<Plus /> New chat
+						<Plus /> {t("history.newChat")}
 					</Button>
 				</div>
 
 				<div className="max-h-96 space-y-0.5 overflow-y-auto p-2">
 					{loading && (
 						<p className="flex items-center gap-2 px-2 py-1.5 text-xs text-muted-foreground">
-							<Loader2 className="size-3.5 animate-spin" /> Loading conversations...
+							<Loader2 className="size-3.5 animate-spin" /> {t("history.loading")}
 						</p>
 					)}
-					{error && <p role="alert" className="px-2 py-1.5 text-xs text-destructive">Unable to load chat history.</p>}
+					{error && <p role="alert" className="px-2 py-1.5 text-xs text-destructive">{t("history.loadFailed")}</p>}
 					{!loading && !error && conversations.length === 0 && (
-						<p className="px-2 py-1.5 text-xs text-muted-foreground">No saved conversations yet.</p>
+						<p className="px-2 py-1.5 text-xs text-muted-foreground">{t("history.empty")}</p>
 					)}
 
 					{conversations.map((conversation) => {
@@ -125,15 +129,15 @@ export function AiChatHistory({
 								aria-current={selected ? "true" : undefined}
 								onClick={pick(() => onSelectConversation(conversation.id))}
 								className={cn(rowClassName, selected && "bg-muted font-medium")}
-								title={conversation.title ?? "Untitled chat"}
+								title={conversation.title ?? t("history.untitled")}
 							>
 								<ConversationIcon className="size-3.5 shrink-0 text-muted-foreground" />
-								<span className="min-w-0 flex-1 truncate">{conversation.title || "Untitled chat"}</span>
+								<span className="min-w-0 flex-1 truncate">{conversation.title || t("history.untitled")}</span>
 								{conversation.status === "ARCHIVED" && (
-									<span className="shrink-0 text-[10px] text-muted-foreground">Archived</span>
+									<span className="shrink-0 text-[10px] text-muted-foreground">{t("history.archived")}</span>
 								)}
 								<span className="shrink-0 rounded-[10px] bg-muted px-2 py-0.5 text-[10.5px] font-medium text-muted-foreground">
-									{conversation.scope === "PAGE" ? "Page" : "Chat"}
+									{conversation.scope === "PAGE" ? t("history.page") : t("history.chat")}
 								</span>
 							</button>
 						);
@@ -141,20 +145,20 @@ export function AiChatHistory({
 
 					{(conversationsDenied || error) && onRetryConversations && (
 						<button type="button" disabled={loadingMoreConversations} onClick={onRetryConversations}
-							className={cn(rowClassName, "justify-center text-muted-foreground")}>Retry chat history</button>
+							className={cn(rowClassName, "justify-center text-muted-foreground")}>{t("history.retry")}</button>
 					)}
 					{!conversationsDenied && hasMoreConversations && (
 						<button type="button"
 							disabled={disabled || loadingMoreConversations}
 							onClick={onLoadConversations}
 							className={cn(rowClassName, "text-xs text-muted-foreground")}>
-							{loadingMoreConversations ? "Loading..." : "Load more conversations"}
+							{loadingMoreConversations ? t("history.loadingMore") : t("history.loadMoreConversations")}
 						</button>
 					)}
 
 					{selectedConversationId && drafts.length > 0 && (
 						<div className="mt-1.5 border-t border-border/60 pt-1.5">
-							<p className="px-2 pb-1 text-[11px] font-medium text-muted-foreground">Drafts in this chat</p>
+							<p className="px-2 pb-1 text-[11px] font-medium text-muted-foreground">{t("history.drafts")}</p>
 							{drafts.map((generation) => {
 								const isPageDraft = generation.capability === "GENERATE_PAGE_COMPOSITION";
 								const Icon = isPageDraft ? FileText : ListChecks;
@@ -166,13 +170,13 @@ export function AiChatHistory({
 										className={rowClassName}>
 										<Icon className="size-3.5 shrink-0 text-muted-foreground" />
 										<span className="min-w-0 flex-1 truncate">
-											{isPageDraft ? "Page draft" : "Page modification"}
+											{isPageDraft ? t("history.pageDraft") : t("history.pageModification")}
 										</span>
 										<span className={cn(
 											"shrink-0 rounded-[10px] px-2 py-0.5 text-[11px] font-medium leading-[17px]",
 											DRAFT_STATUS_STYLE[generation.status],
 										)}>
-											{DRAFT_STATUS_LABEL[generation.status]}
+											{t(`status.${DRAFT_STATUS_KEY[generation.status]}`)}
 										</span>
 									</button>
 								);
@@ -182,7 +186,7 @@ export function AiChatHistory({
 									disabled={disabled || loadingMoreGenerations}
 									onClick={onLoadGenerations}
 									className={cn(rowClassName, "text-xs text-muted-foreground")}>
-									{loadingMoreGenerations ? "Loading..." : "Load more drafts"}
+									{loadingMoreGenerations ? t("history.loadingMore") : t("history.loadMoreDrafts")}
 								</button>
 							)}
 						</div>

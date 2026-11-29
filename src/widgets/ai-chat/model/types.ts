@@ -137,6 +137,8 @@ export interface UnifiedAskInput {
 	selectedPageId?: string | null;
 }
 
+export type AiChatTranslator = (key: string, values?: Record<string, string | number>) => string;
+
 export interface QuickActionItem {
 	id: string;
 	label: string;

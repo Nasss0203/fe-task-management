@@ -1,9 +1,13 @@
 import type { AiGeneration, AiModificationPlan } from "@/entities/ai-assistant/model/ai-assistant.types";
 
+export type AiModificationActionErrorKey =
+	| "otherWorkspace" | "otherPage" | "notReady" | "conversationUnavailable" | "wrongContext" | "draftMismatch"
+	| "draftAccess" | "pageMismatch" | "notActionable" | "unverifiedDraft" | "unverifiedResult" | "malformed" | "noTarget";
+
 /** Only messages authored by the client are safe to surface as-is. */
 export class AiModificationActionError extends Error {
-	constructor(message: string) {
-		super(message);
+	constructor(readonly key: AiModificationActionErrorKey, cause?: unknown) {
+		super(key, { cause });
 		this.name = "AiModificationActionError";
 	}
 }
@@ -18,10 +22,10 @@ export function assertModificationDraftTarget(
 	allowNeedsContext = false,
 ): asserts generation is AiGeneration & { output_data: AiModificationPlan } {
 	if (!workspaceId || generation.workspace_id !== workspaceId) {
-		throw new AiModificationActionError("This draft belongs to another workspace. Switch back to its original workspace.");
+		throw new AiModificationActionError("otherWorkspace");
 	}
 	if (currentPageId && currentPageId !== pageId) {
-		throw new AiModificationActionError("This modification plan belongs to another page. Open its original page to continue.");
+		throw new AiModificationActionError("otherPage");
 	}
 	const plan = generation.output_data;
 	if (generation.capability !== "GENERATE_PAGE_MODIFICATION_PLAN" ||
@@ -32,6 +36,6 @@ export function assertModificationDraftTarget(
 		(plan.status !== "PLAN_READY" && !(allowNeedsContext && plan.status === "NEED_MORE_CONTEXT")) ||
 		!("operations" in plan) || !Array.isArray(plan.operations) ||
 		(!allowNeedsContext && plan.operations.length === 0)) {
-		throw new AiModificationActionError("This AI draft is not ready for this action. Refresh your chat and create a new plan if needed.");
+		throw new AiModificationActionError("notReady");
 	}
 }

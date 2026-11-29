@@ -852,6 +852,10 @@
 		"landingContact": {
 			"title": "Liên hệ và hỏi đáp — Taskmanly",
 			"description": "Liên hệ đội ngũ Taskmanly hoặc xem câu trả lời cho các câu hỏi thường gặp về nền tảng workspace cộng tác."
+		},
+		"askAi": {
+			"title": "Hỏi AI - Taskmanly",
+			"description": "Trợ lý AI của workspace để ghi chú, tìm ý tưởng và tạo ảnh."
 		}
 	},
 	"share": {
@@ -3820,6 +3824,290 @@
 					"answer": "Taskmanly AI hiểu ngữ cảnh workspace của bạn: soạn đặc tả kỹ thuật, tóm tắt tài liệu dài, rút ra việc cần làm và sắp xếp ý tưởng rời rạc."
 				}
 			}
+		}
+	},
+	"aiChat": {
+		"home": {
+			"title": "Hôm nay tôi giúp gì được cho bạn?",
+			"description": "Viết nội dung, tạo page mới hoặc cập nhật page có sẵn trong workspace.",
+			"stillResponding": "AI vẫn đang trả lời trong cuộc trò chuyện hiện tại.",
+			"openChat": "Mở cuộc trò chuyện",
+			"recentChats": "Cuộc trò chuyện gần đây",
+			"empty": "Chưa có cuộc trò chuyện nào. Các cuộc trò chuyện của bạn sẽ hiện ở đây.",
+			"pageChanges": "Thay đổi page",
+			"loadMore": "Tải thêm cuộc trò chuyện"
+		},
+		"emptyState": {
+			"description": "Nhờ AI cải thiện bài viết hoặc tạo nội dung cho workspace của bạn."
+		},
+		"quickActions": {
+			"create-page": {
+				"label": "Tạo page",
+				"prompt": "Tạo page mới về [chủ đề], gồm [các phần]."
+			},
+			"improve-writing": {
+				"label": "Cải thiện bài viết",
+				"prompt": "Cải thiện cách diễn đạt của văn bản sau:\n[văn bản cần cải thiện]"
+			},
+			"summarize": {
+				"label": "Tóm tắt",
+				"prompt": "Tóm tắt văn bản sau:\n[văn bản cần tóm tắt]"
+			},
+			"expand-writing": {
+				"label": "Mở rộng bài viết",
+				"prompt": "Mở rộng văn bản sau nhưng giữ các ý chính:\n[văn bản cần mở rộng]"
+			}
+		},
+		"composer": {
+			"pagePlaceholder": "Nhập việc bạn muốn AI làm với page này...",
+			"placeholder": "Nhờ AI viết, tạo page hoặc cập nhật page...",
+			"count": "{count, number} / {limit, number}",
+			"hint": "Enter để gửi · Shift + Enter để xuống dòng",
+			"send": "Gửi tin nhắn",
+			"externalNotice": "Một số yêu cầu AI có thể được gửi tới Google Gemini, gồm nội dung yêu cầu, đoạn văn bản bạn chọn và phần nội dung page cần dùng. Ở gói miễn phí, Google có thể dùng dữ liệu này để cải thiện sản phẩm. Không nên chia sẻ thông tin nhạy cảm."
+		},
+		"instructionErrors": {
+			"empty": "Nhập yêu cầu trước khi gửi.",
+			"tooLong": "Chỉ dùng tối đa {limit, number} ký tự. Nội dung của bạn chưa bị cắt bớt.",
+			"placeholder": "Điền các mục trong ngoặc vuông của câu gợi ý trước khi gửi."
+		},
+		"history": {
+			"trigger": "Lịch sử",
+			"title": "Lịch sử trò chuyện",
+			"newChat": "Cuộc trò chuyện mới",
+			"loading": "Đang tải cuộc trò chuyện...",
+			"loadFailed": "Không tải được lịch sử trò chuyện.",
+			"empty": "Chưa có cuộc trò chuyện nào được lưu.",
+			"untitled": "Cuộc trò chuyện chưa có tên",
+			"archived": "Đã lưu trữ",
+			"page": "Page",
+			"chat": "Trò chuyện",
+			"retry": "Tải lại lịch sử trò chuyện",
+			"loadingMore": "Đang tải...",
+			"loadMoreConversations": "Tải thêm cuộc trò chuyện",
+			"drafts": "Bản nháp trong cuộc trò chuyện này",
+			"pageDraft": "Bản nháp page",
+			"pageModification": "Bản nháp sửa page",
+			"loadMoreDrafts": "Tải thêm bản nháp"
+		},
+		"status": {
+			"review": "Chờ xem lại",
+			"preview": "Xem trước",
+			"needs-info": "Cần thêm thông tin",
+			"processing": "Đang tạo",
+			"stale": "Đã cũ",
+			"applied": "Đã áp dụng",
+			"discarded": "Đã huỷ",
+			"failed": "Thất bại"
+		},
+		"chat": {
+			"loadingDraft": "Đang tải bản nháp...",
+			"savedPreview": "Xem trước bản nháp đã lưu",
+			"closePreview": "Đóng phần xem trước",
+			"restoring": "Đang khôi phục cuộc trò chuyện...",
+			"restoreFailed": "Không khôi phục được cuộc trò chuyện này. Hãy chọn cuộc trò chuyện khác hoặc tạo cuộc trò chuyện mới.",
+			"loadingMessages": "Đang tải tin nhắn...",
+			"loadEarlier": "Tải tin nhắn cũ hơn"
+		},
+		"pending": {
+			"preparing": {
+				"title": "Đang chuẩn bị yêu cầu...",
+				"description": "Đang kết nối với Taskmanly AI."
+			},
+			"writing": {
+				"title": "AI đang viết câu trả lời...",
+				"description": "Đang xử lý văn bản và chuẩn bị câu trả lời."
+			},
+			"composing-page": {
+				"title": "AI đang tạo bản nháp page...",
+				"description": "Đang tạo nội dung page để bạn xem lại."
+			},
+			"planning-modification": {
+				"title": "AI đang lập danh sách thay đổi...",
+				"description": "Đang phân tích yêu cầu và chuẩn bị các thay đổi cho page."
+			},
+			"loading-preview": {
+				"title": "Đang tải phần xem trước...",
+				"description": "Đang chuẩn bị các thay đổi để bạn xem lại."
+			}
+		},
+		"message": {
+			"inside": "Trong “{parent}”",
+			"subpage": "Page con",
+			"topLevel": "Page cấp cao nhất",
+			"teamspace": "Teamspace",
+			"unverified": "Không xác minh được bản nháp này. Hãy tải lại lịch sử trước khi thao tác tiếp.",
+			"retryPreview": "Tải lại phần xem trước",
+			"untitled": "Không có tiêu đề",
+			"select": "Chọn",
+			"basedOn": "Dựa trên:"
+		},
+		"counts": {
+			"operations": "{count, number} thao tác",
+			"blocks": "{count, number} block",
+			"databases": "{count, number} database",
+			"rows": "{count, number} dòng",
+			"todos": "{count, number} việc cần làm",
+			"edits": "{count, number} chỗ sửa",
+			"deletions": "{count, number} block bị xoá"
+		},
+		"dialog": {
+			"applyTitle": "Áp dụng thay đổi cho page?",
+			"discardTitle": "Huỷ bản nháp AI?",
+			"applyDescription": "Các thay đổi được đề xuất sẽ được ghi vào page đích. Hãy kiểm tra page đích và các thao tác trước khi tiếp tục.",
+			"discardDescription": "Bản nháp đã lưu sẽ bị huỷ, page không thay đổi.",
+			"target": "Page đích:",
+			"loading": "Đang tải…",
+			"untitled": "Page không có tiêu đề",
+			"verifying": "Đang xác minh bản nháp...",
+			"verifyFailed": "Không xác minh được bản nháp này. Hãy tải lại cuộc trò chuyện rồi thử lại.",
+			"deleteWarning": "{count, number} block{nested, plural, =0 {} other { (và # block con)}} sẽ bị xoá. Bạn có thể hoàn tác trong 24 giờ.",
+			"processing": "Đang xử lý yêu cầu...",
+			"cancel": "Huỷ",
+			"confirmApply": "Xác nhận áp dụng",
+			"confirmDiscard": "Xác nhận huỷ bản nháp"
+		},
+		"plan": {
+			"emptyValue": "Trống",
+			"yes": "Có",
+			"no": "Không",
+			"noFields": "Không có trường dữ liệu nào.",
+			"missingOption": "{id} (không còn trong bảng)",
+			"blockTypes": {
+				"TEXT": "Văn bản",
+				"HEADER": "Tiêu đề",
+				"QUOTE": "Trích dẫn",
+				"TODO": "Việc cần làm",
+				"TOGGLE": "Toggle"
+			},
+			"existingBlock": "một block có sẵn",
+			"insideAfter": "Trong <parent></parent>, sau <after></after>",
+			"endOf": "Ở cuối <parent></parent>",
+			"after": "Sau <after></after>",
+			"endOfPage": "Ở cuối page",
+			"noContent": "Block này không có trường nội dung nào.",
+			"emptyBlock": "Block trống",
+			"checked": "Đã đánh dấu:",
+			"notChecked": "Chưa đánh dấu:",
+			"addBlocks": "Thêm {count, number} block",
+			"addRows": "Thêm {count, number} dòng",
+			"deleteBlocks": "Xoá {count, number} block",
+			"editBlocks": "Sửa {count, number} block",
+			"updateTodos": "Cập nhật {count, number} việc cần làm",
+			"toDatabase": "Vào database <name></name>",
+			"loadingDatabase": "Đang tải database...",
+			"toUnknownDatabase": "Vào một database",
+			"metadataFailed": "Không tải được thông tin database. Đang hiện ID thay cho tên thuộc tính. Hãy kiểm tra kỹ các giá trị được đề xuất.",
+			"loadingProperties": "Đang tải thuộc tính database...",
+			"row": "Dòng {number}",
+			"emptyRow": "Dòng này không có giá trị thuộc tính nào.",
+			"untitledBlock": "Block chưa có tên",
+			"nestedBlocks": "+ {count, number} block con",
+			"more": "và {count} block khác",
+			"deleteSubtitle": "Bị xoá khỏi page; có thể hoàn tác trong 24 giờ",
+			"delete": "Xoá",
+			"undoNotice": "Có thể khôi phục các block đã xoá trong 24 giờ.",
+			"restored": "Đã khôi phục {count, number} block.",
+			"nothingToRestore": "Không có gì để khôi phục: các block này đã có lại trên page.",
+			"undoFailed": "Không hoàn tác được các thay đổi này.",
+			"undone": "Đã hoàn tác",
+			"undo": "Hoàn tác",
+			"editSubtitle": "Chỉ thay đổi phần chữ",
+			"edit": "Sửa",
+			"todoSubtitle": "Chỉ thay đổi ô đánh dấu",
+			"willCheck": "Chưa xong → Đã xong",
+			"willUncheck": "Đã xong → Chưa xong",
+			"check": "Đánh dấu",
+			"uncheck": "Bỏ đánh dấu",
+			"title": "Các thay đổi cho page",
+			"openPage": "Mở page",
+			"proposedChanges": "Thay đổi được đề xuất",
+			"noOperations": "Không có thao tác nào được đề xuất.",
+			"needsInfo": "AI cần thêm thông tin để tiếp tục",
+			"nothingChanges": "Page chỉ thay đổi khi bạn áp dụng.",
+			"orDiscard": "Hoặc huỷ bản nháp này.",
+			"discard": "Huỷ bản nháp",
+			"apply": "Áp dụng thay đổi",
+			"previewOnly": "Chỉ là bản xem trước. Chưa áp dụng thay đổi nào."
+		},
+		"composition": {
+			"noRows": "Chưa có dòng nào",
+			"title": "Bản nháp page mới",
+			"reviewContent": "Xem toàn bộ nội dung đã tạo",
+			"reviewDescription": "Nội dung page chỉ để xem, gồm mọi block, database và giá trị từng dòng. Hãy kiểm tra những chi tiết AI có thể đã tự suy ra.",
+			"reviewed": "Tôi đã xem lại nội dung được tạo và muốn tạo page này.",
+			"notice": "Page chỉ được tạo sau khi bạn xác nhận.",
+			"confirm": "Xác nhận"
+		},
+		"errors": {
+			"outcomeUnknown": "Chưa rõ kết quả. Máy chủ vẫn có thể lưu bản nháp. Hãy kiểm tra lịch sử trò chuyện trước khi gửi lại.",
+			"badRequest": "Yêu cầu không được chấp nhận. Hãy kiểm tra nội dung yêu cầu và phạm vi cuộc trò chuyện, rồi chọn cuộc trò chuyện khác nếu cần.",
+			"askNotFound": "Cuộc trò chuyện hoặc page không còn khả dụng. Hãy kiểm tra lại lựa chọn hoặc tạo cuộc trò chuyện mới.",
+			"askFailed": "Không hoàn thành được yêu cầu AI này.",
+			"sessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+			"forbidden": "Bạn không có quyền truy cập page hoặc workspace này.",
+			"notFound": "Cuộc trò chuyện, page hoặc bản nháp này không còn nữa. Hãy chọn cuộc trò chuyện khác hoặc tạo cuộc trò chuyện mới.",
+			"conflict": "Bản nháp AI này đã cũ hoặc đã được xử lý. Hãy yêu cầu AI tạo bản nháp mới trước khi áp dụng thay đổi.",
+			"dailyLimit": "Bạn đã dùng hết lượt AI của hôm nay. Vui lòng thử lại vào ngày mai.",
+			"rateLimit": "Quá nhiều yêu cầu AI. Vui lòng đợi một phút rồi thử lại.",
+			"unavailable": "Dịch vụ AI tạm thời không khả dụng. Vui lòng thử lại.",
+			"resourceAccess": "Không truy cập được nội dung AI này.",
+			"pageAccess": "Không truy cập được page này.",
+			"pagePreview": "Không tạo được bản xem trước cho page đó.",
+			"noResponse": "Không nhận được phản hồi từ AI.",
+			"noWorkspace": "Chưa có workspace nào.",
+			"createPage": "Không tạo được page.",
+			"applyChanges": "Không áp dụng được thay đổi cho page.",
+			"discardDraft": "Không huỷ được bản nháp AI.",
+			"openDraft": "Không mở được bản nháp AI.",
+			"alreadyHandled": "Bản nháp AI này đã được xử lý.",
+			"stale": "Page đã thay đổi sau khi bản nháp này được tạo. Hãy gửi lại yêu cầu để nhận bản nháp mới."
+		},
+		"actionErrors": {
+			"otherWorkspace": "Bản nháp này thuộc workspace khác. Hãy chuyển về workspace ban đầu.",
+			"otherPage": "Các thay đổi này thuộc page khác. Hãy mở page ban đầu để tiếp tục.",
+			"notReady": "Bản nháp AI này chưa sẵn sàng cho thao tác này. Hãy tải lại cuộc trò chuyện và tạo bản nháp mới nếu cần.",
+			"conversationUnavailable": "Cuộc trò chuyện này không khả dụng.",
+			"wrongContext": "Không thể tiếp tục cuộc trò chuyện này ở đây. Hãy chọn cuộc trò chuyện khác hoặc tạo cuộc trò chuyện mới.",
+			"draftMismatch": "Bản nháp không khớp với yêu cầu này.",
+			"draftAccess": "Không truy cập được bản nháp AI này.",
+			"pageMismatch": "Bản nháp không khớp với page hiện tại.",
+			"notActionable": "Bản nháp này không thuộc cuộc trò chuyện hoặc page hiện tại, hoặc không còn thao tác được nữa.",
+			"unverifiedDraft": "Không xác minh được bản nháp page này.",
+			"unverifiedResult": "Thao tác đã xong nhưng không xác minh được kết quả. Hãy tải lại lịch sử trước khi thử lại.",
+			"malformed": "Dữ liệu của bản nháp sửa page này không hợp lệ.",
+			"noTarget": "Bản nháp không có page đích hợp lệ. Hãy tải lại cuộc trò chuyện."
+		},
+		"success": {
+			"pageCreated": "Đã tạo page.",
+			"changesApplied": "Đã áp dụng thay đổi cho page.",
+			"draftDiscarded": "Đã huỷ bản nháp AI."
+		},
+		"feedback": {
+			"conversationSwitched": "Đã tạo cuộc trò chuyện mới cho yêu cầu này. Cuộc trò chuyện trước vẫn còn trong Lịch sử.",
+			"reviewPlan": "Hãy xem lại các thay đổi được đề xuất trước khi áp dụng. Chưa áp dụng thay đổi nào.",
+			"needsContext": "Cần thêm thông tin. Hãy gửi lại yêu cầu đầy đủ kèm các chi tiết còn thiếu.",
+			"previewFailed": "Đã tạo bản nháp nhưng không tải hoặc xác minh được phần xem trước. Hãy tải lại phần xem trước, không gửi lại yêu cầu.",
+			"unverifiedResponse": "Không xác minh được phản hồi này của AI nên không thể thao tác với bản nháp. Hãy kiểm tra lịch sử trò chuyện trước khi gửi lại.",
+			"scopeMismatch": "Bản nháp nhận được không khớp với phạm vi cuộc trò chuyện hoặc page này. Hãy chọn đúng cuộc trò chuyện trước khi tiếp tục.",
+			"draftNotReady": "Bản nháp chưa sẵn sàng. Hãy xem trạng thái mới nhất trong lịch sử trò chuyện.",
+			"pageDraftReady": "Bản nháp page đã sẵn sàng để xem lại. Page chưa được tạo.",
+			"changesPrepared": "Tôi đã chuẩn bị các thay đổi cho page này. Hãy xem lại trước khi áp dụng.",
+			"moreContext": "Tôi cần thêm thông tin để sửa page này an toàn.",
+			"pagePrepared": "Tôi đã chuẩn bị một bản nháp page. Hãy xem lại trước khi tạo page.",
+			"requestFailed": "Tôi không hoàn thành được yêu cầu của bạn. {reason}"
+		},
+		"instruction": {
+			"unsupported": "Hiện chỉ hỗ trợ thêm block hoặc dòng trong database.",
+			"notModification": "Yêu cầu này không sửa page có sẵn. Hãy chọn tạo page hoặc một thao tác viết.",
+			"missingItems": "Checklist cần có những mục nào? Hãy gửi lại yêu cầu đầy đủ kèm các mục, ví dụ: “Thêm checklist gồm in tài liệu, đặt phòng vào trang Kế hoạch Q4”.",
+			"missingPage": "Bạn muốn sửa page nào? Hãy ghi rõ tên, ví dụ: “Thêm checklist vào page Release 2.0”.",
+			"unresolvedPage": "Tôi không xác định được bạn muốn nói tới page nào. Vui lòng ghi đúng tên page.",
+			"unclear": "Bạn có thể nói rõ hơn muốn thay đổi gì trên page có sẵn không?",
+			"pageNotFound": "Trong workspace này, tôi không tìm thấy page nào có tên đó mà bạn có quyền truy cập. Hãy kiểm tra lại tên rồi thử lại.",
+			"ambiguousPage": "Có nhiều page trùng tên này. Hãy chọn page bạn muốn sửa:",
+			"planReady": "Đã có bản xem trước cho “{title}”. Chưa áp dụng thay đổi nào.",
+			"planNeedsContext": "Cần thêm thông tin trước khi sửa “{title}”."
 		}
 	}
 }

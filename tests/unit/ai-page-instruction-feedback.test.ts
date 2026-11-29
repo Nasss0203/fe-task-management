@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { getPageInstructionFeedback } from "@/widgets/ai-chat/model/page-instruction-feedback";
+import { getPageInstructionFeedback as getPageInstructionFeedbackWith } from "@/widgets/ai-chat/model/page-instruction-feedback";
+import { createAiChatTranslator } from "../utils/ai-chat-translator";
 import type { GeneratePagePlanFromInstructionResponse } from "@/entities/ai-assistant/model/ai-assistant.types";
+
+const getPageInstructionFeedback = getPageInstructionFeedbackWith.bind(null, createAiChatTranslator());
 
 const intent = { intent: "MODIFY_PAGE", referenceType: "TITLE", pageReference: "Sprint Planning", instruction: "Add QA", needsClarification: false } as const;
 
