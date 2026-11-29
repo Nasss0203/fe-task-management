@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { useRequestEditAccess } from "@/entities/page-access-request/model/page-access-request.mutations";
@@ -33,16 +34,17 @@ export function PublicEditAccessDialog({
 	open,
 	onOpenChange,
 }: PublicEditAccessDialogProps) {
+	const t = useTranslations("publicSite.editAccess");
 	const myRequestQuery = useMyPageAccessRequest(pageId, open && authenticated);
 	const requestMutation = useRequestEditAccess(pageId, source);
 	const pending = Boolean(myRequestQuery.data);
 
 	const handleRequest = () => {
 		requestMutation.mutate(undefined, {
-			onSuccess: () => toast.success("Edit access requested"),
+			onSuccess: () => toast.success(t("requested")),
 			onError: (error) =>
 				toast.error(
-					getApiErrorMessage(error, "Could not request edit access."),
+					getApiErrorMessage(error, t("requestFailed")),
 				),
 		});
 	};
@@ -59,40 +61,40 @@ export function PublicEditAccessDialog({
 				<DialogHeader>
 					<DialogTitle>
 						{!authenticated
-							? "Sign in to edit"
+							? t("signInTitle")
 							: pending
-								? "Edit access requested"
-								: "Request edit access"}
+								? t("requested")
+								: t("request")}
 					</DialogTitle>
 
 					<DialogDescription>
 						{!authenticated
-							? "This page can be edited by members with permission. Sign in to continue."
+							? t("signInDescription")
 							: pending
-								? "Your request is waiting for approval from the page owner."
-								: "You can only view this page. Ask the page owner for edit access?"}
+								? t("pendingDescription")
+								: t("description")}
 					</DialogDescription>
 				</DialogHeader>
 
 				<DialogFooter>
 					<Button variant='outline' onClick={() => onOpenChange(false)}>
-						{pending ? "Close" : "Cancel"}
+						{pending ? t("close") : t("cancel")}
 					</Button>
 
 					{!authenticated ? (
 						<Button asChild>
-							<Link href={signInHref}>Sign in</Link>
+							<Link href={signInHref}>{t("signIn")}</Link>
 						</Button>
 					) : pending ? (
-						<Button disabled>Request sent</Button>
+						<Button disabled>{t("requestSent")}</Button>
 					) : (
 						<Button
 							disabled={myRequestQuery.isLoading || requestMutation.isPending}
 							onClick={handleRequest}
 						>
 							{requestMutation.isPending
-								? "Requesting..."
-								: "Request edit access"}
+								? t("requesting")
+								: t("request")}
 						</Button>
 					)}
 				</DialogFooter>

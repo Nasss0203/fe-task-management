@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import { CheckoutResultView } from "@/features/template-purchase";
 
-export const metadata: Metadata = {
-	title: "Payment cancelled — Taskmanly",
-	robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations("metadata.checkoutCancel");
+	return { title: t("title"), robots: { index: false } };
+}
 
 type CheckoutReturnPageProps = {
 	searchParams: Promise<Record<string, string | string[] | undefined>>;

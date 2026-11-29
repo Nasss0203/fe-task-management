@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 import { buildPageBlockTree } from "@/entities/page-block/lib/build-page-block-tree";
@@ -13,12 +14,13 @@ import { PageBlockList } from "@/widgets/page-block-editor/ui/page-block-list";
  * reads live blocks) shows them on the next load.
  */
 export function PublicPageEditor({ pageId }: { pageId: string }) {
+	const t = useTranslations("publicSite");
 	const { data: blocks = [], isLoading } = usePageBlocks(pageId);
 	const blockTree = useMemo(() => buildPageBlockTree(blocks), [blocks]);
 
 	if (isLoading) {
 		return (
-			<div className='space-y-3' role='status' aria-label='Loading editor'>
+			<div className='space-y-3' role='status' aria-label={t("loadingEditor")}>
 				<Skeleton className='h-5 w-full' />
 				<Skeleton className='h-5 w-4/5' />
 			</div>

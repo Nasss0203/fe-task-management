@@ -1,6 +1,7 @@
 "use client";
 
 import { isAxiosError } from "axios";
+import { useTranslations } from "next-intl";
 
 import { usePublicPage } from "@/entities/public-site/model/public-site.queries";
 import { Button } from "@/shared/ui/button";
@@ -10,12 +11,14 @@ import {
 } from "@/widgets/public-page/ui/PublicPage";
 
 function PublicPageNotFound() {
+	const t = useTranslations("publicSite");
+
 	return (
 		<section className='flex min-h-screen items-center justify-center px-6 text-center'>
 			<div className='space-y-2'>
-				<h1 className='text-2xl font-semibold'>Page not found</h1>
+				<h1 className='text-2xl font-semibold'>{t("notFound")}</h1>
 				<p className='text-sm text-muted-foreground'>
-					The page may be unavailable or no longer published.
+					{t("notFoundDescription")}
 				</p>
 			</div>
 		</section>
@@ -29,6 +32,7 @@ export function PublicSiteView({
 	subdomain: string;
 	path: string;
 }) {
+	const t = useTranslations("publicSite");
 	const publicPageQuery = usePublicPage(subdomain, path);
 
 	if (publicPageQuery.isPending) {
@@ -48,10 +52,10 @@ export function PublicSiteView({
 				<div className='space-y-4'>
 					<div className='space-y-2'>
 						<h1 className='text-2xl font-semibold'>
-							Unable to load page
+							{t("loadFailed")}
 						</h1>
 						<p className='text-sm text-muted-foreground'>
-							Check your connection and try again.
+							{t("loadFailedDescription")}
 						</p>
 					</div>
 
@@ -61,7 +65,7 @@ export function PublicSiteView({
 						disabled={publicPageQuery.isFetching}
 						onClick={() => void publicPageQuery.refetch()}
 					>
-						{publicPageQuery.isFetching ? "Retrying..." : "Retry"}
+						{publicPageQuery.isFetching ? t("retrying") : t("retry")}
 					</Button>
 				</div>
 			</section>

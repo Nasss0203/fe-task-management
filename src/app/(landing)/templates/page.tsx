@@ -3,12 +3,12 @@ import {
 	TemplatesSection,
 } from "@/widgets/landing/templates";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = {
-	title: "Starter Templates — Team Wikis, Notes & Database Views | Taskmanly",
-	description:
-		"Explore curated templates for engineering wikis, meeting notes, knowledge bases, and content planning to jumpstart your Taskmanly workspace.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations("metadata.landingTemplates");
+	return { title: t("title"), description: t("description") };
+}
 
 export default function TemplatesPage() {
 	return (

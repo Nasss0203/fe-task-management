@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientContext, QueryClientProvider } from "@tanstack/react-query";
 import { FileText } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useContext, useMemo, useState } from "react";
 import {
 	buildPublicNavigationTree,
@@ -19,11 +20,13 @@ interface PublicSiteSidebarProps {
 }
 
 function PublicNavigationSkeleton() {
+	const t = useTranslations("publicSite");
+
 	return (
 		<div
 			className='space-y-2 p-3'
 			role='status'
-			aria-label='Loading navigation'
+			aria-label={t("loadingNavigation")}
 		>
 			<Skeleton className='h-7 w-3/4' />
 			<Skeleton className='ml-4 h-7 w-2/3' />
@@ -40,6 +43,7 @@ function PublicSiteSidebarInner({
 	onNavigate,
 	className,
 }: PublicSiteSidebarProps) {
+	const t = useTranslations("publicSite");
 	const { data, isPending, isError } = usePublicSiteNavigation(subdomain);
 	const pages = useMemo(() => data?.pages ?? [], [data?.pages]);
 
@@ -84,7 +88,7 @@ function PublicSiteSidebarInner({
 		return (
 			<div className={className}>
 				<p className='p-4 text-xs text-muted-foreground' role='alert'>
-					Unable to load pages
+					{t("pagesFailed")}
 				</p>
 			</div>
 		);
@@ -96,7 +100,7 @@ function PublicSiteSidebarInner({
 
 	return (
 		<div className={className}>
-			<nav aria-label='Public site navigation' className='p-2'>
+			<nav aria-label={t("navigation")} className='p-2'>
 				<PublicNavigationTree
 					nodes={tree}
 					currentPath={currentPath}
@@ -142,13 +146,14 @@ interface PublicSiteTitleProps {
 }
 
 function PublicSiteTitleInner({ subdomain, logoUrl, onNavigate }: PublicSiteTitleProps) {
+	const t = useTranslations("publicSite");
 	const { data } = usePublicSiteNavigation(subdomain);
 	const rootPage = data?.pages.find(
 		(page) => normalizeNavigationPath(page.path) === "/",
 	);
 
 	if (!rootPage) {
-		return <span className='text-sm font-semibold tracking-tight'>Pages</span>;
+		return <span className='text-sm font-semibold tracking-tight'>{t("pages")}</span>;
 	}
 
 	return (
@@ -172,7 +177,7 @@ function PublicSiteTitleInner({ subdomain, logoUrl, onNavigate }: PublicSiteTitl
 			) : (
 				<FileText className='size-4 shrink-0 text-muted-foreground' aria-hidden='true' />
 			)}
-			<span className='truncate'>{rootPage.title || "Untitled"}</span>
+			<span className='truncate'>{rootPage.title || t("untitled")}</span>
 		</Link>
 	);
 }

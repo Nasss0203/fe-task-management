@@ -2,10 +2,12 @@
 
 import { PanelLeft } from "lucide-react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Fragment } from "react/jsx-runtime";
 import type { PublicSitePage } from "@/entities/public-site/model/public-site.types";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
+import { toIntlLocale } from "@/shared/lib/locale-format";
 import {
 	Breadcrumb,
 	BreadcrumbItem,
@@ -38,6 +40,8 @@ interface PublicPageProps {
 }
 
 export function PublicPage({ publicSite }: PublicPageProps) {
+	const t = useTranslations("publicSite");
+	const locale = useLocale();
 	const { page, blocks, breadcrumbs, subdomain, path, capabilities, theme } = publicSite;
 	const canInteract = true;
 	const canMutate = capabilities.can_update;
@@ -152,7 +156,7 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 							variant='ghost'
 							size='icon'
 							className='size-7 text-muted-foreground hover:text-foreground'
-							aria-label='Close sidebar'
+							aria-label={t("closeSidebar")}
 							onClick={toggleSidebar}
 						>
 							<PanelLeft className='size-4' />
@@ -167,7 +171,7 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 					<div
 						role='separator'
 						aria-orientation='vertical'
-						aria-label='Resize page navigation'
+						aria-label={t("resizeNavigation")}
 						data-testid='public-sidebar-resize-handle'
 						className='absolute top-0 right-0 z-30 h-full w-1.5 cursor-col-resize touch-none transition-colors hover:bg-ring/60 active:bg-ring'
 						onPointerDown={handleResizeStart}
@@ -195,7 +199,7 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 								/>
 							</SheetTitle>
 							<SheetDescription className='sr-only'>
-								Site navigation menu
+								{t("navigationMenu")}
 							</SheetDescription>
 						</SheetHeader>
 						<div className='flex-1 overflow-y-auto'>
@@ -218,7 +222,7 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 							type='button'
 							variant='ghost'
 							size='icon'
-							aria-label='Toggle navigation'
+							aria-label={t("toggleNavigation")}
 							className='size-8 shrink-0 text-muted-foreground hover:text-foreground'
 							onClick={isMobile ? handleToggleNavigation : toggleSidebar}
 						>
@@ -255,13 +259,13 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 					{canMutate ? (
 						<div className='ml-auto flex shrink-0 items-center gap-2 text-xs'>
 							<span className='rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary'>
-								Editing
+								{t("editing")}
 							</span>
 							<Link
 								href={`/page/${page.id}`}
 								className='text-muted-foreground hover:text-foreground'
 							>
-								Open in app
+								{t("openInApp")}
 							</Link>
 						</div>
 					) : null}
@@ -294,7 +298,7 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 								) : null}
 
 								<h1 className='break-words text-4xl font-bold'>
-									{page.title || "Untitled"}
+									{page.title || t("untitled")}
 								</h1>
 							</header>
 
@@ -312,8 +316,8 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 							</div>
 
 							<footer className='mt-16 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-6 text-xs text-muted-foreground'>
-								<span>Last updated {formatUpdatedAt(page.updated_at)}</span>
-								<span>Made with Taskmanly</span>
+								<span>{t("lastUpdated", { date: formatUpdatedAt(page.updated_at, locale) })}</span>
+								<span>{t("madeWith")}</span>
 							</footer>
 						</div>
 					</div>
@@ -333,11 +337,11 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 	);
 }
 
-function formatUpdatedAt(value: string): string {
+function formatUpdatedAt(value: string, locale: string): string {
 	const date = new Date(value);
 	return Number.isNaN(date.getTime())
 		? value
-		: date.toLocaleDateString("en-US", {
+		: date.toLocaleDateString(toIntlLocale(locale), {
 				year: "numeric",
 				month: "short",
 				day: "numeric",
@@ -346,11 +350,13 @@ function formatUpdatedAt(value: string): string {
 }
 
 export function PublicPageSkeleton() {
+	const t = useTranslations("publicSite");
+
 	return (
 		<div
 			className='mx-auto w-full min-w-0 max-w-[1440px] space-y-10 px-12 py-12 md:px-16 lg:px-24'
 			role='status'
-			aria-label='Loading public page'
+			aria-label={t("loadingPage")}
 		>
 			<div className='space-y-4'>
 				<Skeleton className='size-12 rounded-lg' />

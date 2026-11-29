@@ -856,6 +856,24 @@
 		"askAi": {
 			"title": "Ask AI - Taskmanly",
 			"description": "Workspace AI assistant for notes, brainstorming, and image generation."
+		},
+		"landingTemplates": {
+			"title": "Starter Templates — Team Wikis, Notes & Database Views | Taskmanly",
+			"description": "Explore curated templates for engineering wikis, meeting notes, knowledge bases, and content planning to jumpstart your Taskmanly workspace."
+		},
+		"landingTemplateDetail": {
+			"title": "Template Detail — Taskmanly",
+			"description": "Explore template details, preview interactive layouts, and jumpstart your Taskmanly workspace."
+		},
+		"landingCreator": {
+			"title": "Creator — Taskmanly",
+			"description": "Templates published by this creator on the Taskmanly marketplace."
+		},
+		"checkoutSuccess": {
+			"title": "Checkout — Taskmanly"
+		},
+		"checkoutCancel": {
+			"title": "Payment cancelled — Taskmanly"
 		}
 	},
 	"share": {
@@ -3824,6 +3842,11 @@
 					"answer": "Taskmanly AI understands your workspace context, drafting technical specs, summarizing long docs, extracting actionable checklist items, and organizing unstructured ideas."
 				}
 			}
+		},
+		"templatesPage": {
+			"eyebrow": "Curated Starter Frameworks",
+			"title": "Templates for every <muted>team and workflow.</muted>",
+			"description": "Jumpstart your setup with ready-to-use templates for docs, databases, knowledge bases, and team workflows."
 		}
 	},
 	"aiChat": {
@@ -4108,6 +4131,59 @@
 			"ambiguousPage": "Multiple pages match that name. Choose the page you want to modify:",
 			"planReady": "Preview for “{title}” is ready. No changes have been applied.",
 			"planNeedsContext": "More information is needed before editing “{title}”."
+		}
+	},
+	"templateDemo": {
+		"loading": "Loading template preview...",
+		"notFound": "Template preview not found.",
+		"loadFailed": "Unable to load template preview.",
+		"back": "Back to template",
+		"reset": "Reset demo",
+		"get": "Get template",
+		"limited": "Limited preview · {hidden} hidden. Get the template to see everything.",
+		"demoVersion": "You're viewing a demo version of this template.",
+		"someContent": "some content",
+		"sections": "{count, plural, one {# section} other {# sections}}",
+		"rows": "{count, plural, one {# row} other {# rows}}",
+		"sectionsAndRows": "{sections} and {rows}"
+	},
+	"publicSite": {
+		"notFound": "Page not found",
+		"notFoundDescription": "The page may be unavailable or no longer published.",
+		"loadFailed": "Unable to load page",
+		"loadFailedDescription": "Check your connection and try again.",
+		"retry": "Retry",
+		"retrying": "Retrying...",
+		"untitled": "Untitled",
+		"closeSidebar": "Close sidebar",
+		"resizeNavigation": "Resize page navigation",
+		"navigationMenu": "Site navigation menu",
+		"toggleNavigation": "Toggle navigation",
+		"editing": "Editing",
+		"openInApp": "Open in app",
+		"lastUpdated": "Last updated {date}",
+		"madeWith": "Made with Taskmanly",
+		"loadingPage": "Loading public page",
+		"loadingEditor": "Loading editor",
+		"loadingNavigation": "Loading navigation",
+		"pagesFailed": "Unable to load pages",
+		"navigation": "Public site navigation",
+		"pages": "Pages",
+		"collapse": "Collapse {title}",
+		"expand": "Expand {title}",
+		"editAccess": {
+			"signInTitle": "Sign in to edit",
+			"signInDescription": "This page can be edited by members with permission. Sign in to continue.",
+			"signIn": "Sign in",
+			"requested": "Edit access requested",
+			"pendingDescription": "Your request is waiting for approval from the page owner.",
+			"request": "Request edit access",
+			"description": "You can only view this page. Ask the page owner for edit access?",
+			"requestFailed": "Could not request edit access.",
+			"requestSent": "Request sent",
+			"requesting": "Requesting...",
+			"close": "Close",
+			"cancel": "Cancel"
 		}
 	}
 }

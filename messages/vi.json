@@ -856,6 +856,24 @@
 		"askAi": {
 			"title": "Hỏi AI - Taskmanly",
 			"description": "Trợ lý AI của workspace để ghi chú, tìm ý tưởng và tạo ảnh."
+		},
+		"landingTemplates": {
+			"title": "Template khởi đầu — Wiki nhóm, ghi chú và view database | Taskmanly",
+			"description": "Khám phá các template chọn lọc cho wiki kỹ thuật, ghi chú cuộc họp, kho kiến thức và kế hoạch nội dung để khởi động workspace Taskmanly."
+		},
+		"landingTemplateDetail": {
+			"title": "Chi tiết template — Taskmanly",
+			"description": "Xem chi tiết template, dùng thử bố cục tương tác và khởi động workspace Taskmanly."
+		},
+		"landingCreator": {
+			"title": "Tác giả — Taskmanly",
+			"description": "Các template tác giả này đã xuất bản trên marketplace của Taskmanly."
+		},
+		"checkoutSuccess": {
+			"title": "Thanh toán — Taskmanly"
+		},
+		"checkoutCancel": {
+			"title": "Đã huỷ thanh toán — Taskmanly"
 		}
 	},
 	"share": {
@@ -3824,6 +3842,11 @@
 					"answer": "Taskmanly AI hiểu ngữ cảnh workspace của bạn: soạn đặc tả kỹ thuật, tóm tắt tài liệu dài, rút ra việc cần làm và sắp xếp ý tưởng rời rạc."
 				}
 			}
+		},
+		"templatesPage": {
+			"eyebrow": "Bộ khung khởi đầu chọn lọc",
+			"title": "Template cho mọi <muted>nhóm và quy trình làm việc.</muted>",
+			"description": "Bắt đầu nhanh với các template dùng được ngay cho tài liệu, database, kho kiến thức và quy trình làm việc nhóm."
 		}
 	},
 	"aiChat": {
@@ -4108,6 +4131,59 @@
 			"ambiguousPage": "Có nhiều page trùng tên này. Hãy chọn page bạn muốn sửa:",
 			"planReady": "Đã có bản xem trước cho “{title}”. Chưa áp dụng thay đổi nào.",
 			"planNeedsContext": "Cần thêm thông tin trước khi sửa “{title}”."
+		}
+	},
+	"templateDemo": {
+		"loading": "Đang tải bản xem thử...",
+		"notFound": "Không tìm thấy bản xem thử của template.",
+		"loadFailed": "Không tải được bản xem thử của template.",
+		"back": "Quay lại template",
+		"reset": "Đặt lại demo",
+		"get": "Lấy template",
+		"limited": "Bản xem trước giới hạn · đã ẩn {hidden}. Lấy template để xem toàn bộ.",
+		"demoVersion": "Bạn đang xem bản demo của template này.",
+		"someContent": "một số nội dung",
+		"sections": "{count, plural, other {# phần}}",
+		"rows": "{count, plural, other {# hàng}}",
+		"sectionsAndRows": "{sections} và {rows}"
+	},
+	"publicSite": {
+		"notFound": "Không tìm thấy page",
+		"notFoundDescription": "Page có thể không khả dụng hoặc không còn được xuất bản.",
+		"loadFailed": "Không tải được page",
+		"loadFailedDescription": "Kiểm tra kết nối rồi thử lại.",
+		"retry": "Thử lại",
+		"retrying": "Đang thử lại...",
+		"untitled": "Không có tiêu đề",
+		"closeSidebar": "Đóng sidebar",
+		"resizeNavigation": "Đổi độ rộng danh sách page",
+		"navigationMenu": "Menu điều hướng của site",
+		"toggleNavigation": "Mở hoặc đóng menu điều hướng",
+		"editing": "Đang chỉnh sửa",
+		"openInApp": "Mở trong app",
+		"lastUpdated": "Cập nhật lần cuối {date}",
+		"madeWith": "Tạo bằng Taskmanly",
+		"loadingPage": "Đang tải page công khai",
+		"loadingEditor": "Đang tải trình chỉnh sửa",
+		"loadingNavigation": "Đang tải menu điều hướng",
+		"pagesFailed": "Không tải được danh sách page",
+		"navigation": "Điều hướng site công khai",
+		"pages": "Các page",
+		"collapse": "Thu gọn {title}",
+		"expand": "Mở rộng {title}",
+		"editAccess": {
+			"signInTitle": "Đăng nhập để chỉnh sửa",
+			"signInDescription": "Thành viên có quyền mới chỉnh sửa được page này. Đăng nhập để tiếp tục.",
+			"signIn": "Đăng nhập",
+			"requested": "Đã xin quyền chỉnh sửa",
+			"pendingDescription": "Yêu cầu của bạn đang chờ chủ page duyệt.",
+			"request": "Xin quyền chỉnh sửa",
+			"description": "Bạn chỉ có quyền xem page này. Gửi yêu cầu xin chủ page cấp quyền chỉnh sửa?",
+			"requestFailed": "Không gửi được yêu cầu xin quyền chỉnh sửa.",
+			"requestSent": "Đã gửi yêu cầu",
+			"requesting": "Đang gửi...",
+			"close": "Đóng",
+			"cancel": "Huỷ"
 		}
 	}
 }
