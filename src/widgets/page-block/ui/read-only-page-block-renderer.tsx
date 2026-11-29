@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { EMBED_BLOCK_TYPES } from "@/entities/page-block/lib/resolve-embed";
@@ -62,13 +63,14 @@ function ReadOnlySectionBlock({
 	shareToken,
 	disableDatabaseView,
 }: ReadOnlyPageBlockRendererProps) {
+	const t = useTranslations("blocks");
 	const [isOpen, setIsOpen] = useState(block.is_open);
 	const title = getString(getContent(block), "title");
 	const description = getString(getContent(block), "description");
 
 	return (
 		<section
-			aria-label={title || "Untitled section"}
+			aria-label={title || t("untitledSection")}
 			className={`w-full rounded-lg border border-border/60 px-3 py-2 ${CALLOUT_TONES[getCalloutTone(block.style_config)].className}`}
 		>
 			<button
@@ -86,7 +88,7 @@ function ReadOnlySectionBlock({
 					)}
 				</span>
 				<span className='min-w-0 flex-1 text-base font-semibold leading-7'>
-					{title || <EmptyValue>Untitled section</EmptyValue>}
+					{title || <EmptyValue>{t("untitledSection")}</EmptyValue>}
 				</span>
 				{!isOpen && block.children.length > 0 && (
 					<span className='shrink-0 text-xs text-muted-foreground'>
@@ -164,6 +166,7 @@ function ReadOnlyToggleBlock({
 	shareToken,
 	disableDatabaseView,
 }: ReadOnlyPageBlockRendererProps) {
+	const t = useTranslations("blocks");
 	const text = getString(getContent(block), "text");
 	const [isOpen, setIsOpen] = useState(block.is_open);
 
@@ -185,7 +188,7 @@ function ReadOnlyToggleBlock({
 				</span>
 
 				<p className='min-h-6 whitespace-pre-wrap text-[15px] font-medium leading-6'>
-					{text || <EmptyValue>Toggle</EmptyValue>}
+					{text || <EmptyValue>{t("toggle")}</EmptyValue>}
 				</p>
 			</button>
 
@@ -215,6 +218,7 @@ export function ReadOnlyPageBlockRenderer({
 	shareToken,
 	disableDatabaseView = false,
 }: ReadOnlyPageBlockRendererProps) {
+	const t = useTranslations("blocks");
 	if (EMBED_BLOCK_TYPES.includes(block.type)) {
 		return <ReadOnlyEmbedBlock block={block} />;
 	}
@@ -296,7 +300,7 @@ export function ReadOnlyPageBlockRenderer({
 
 				return (
 					<div className='rounded-md border border-dashed border-input p-3 text-sm text-muted-foreground'>
-						This database is not available.
+						{t("databaseUnavailable")}
 					</div>
 				);
 			}
@@ -306,7 +310,7 @@ export function ReadOnlyPageBlockRenderer({
 			if (!config) {
 				return (
 					<div className='text-sm text-destructive'>
-						Invalid database view configuration
+						{t("invalidView")}
 					</div>
 				);
 			}
@@ -322,7 +326,7 @@ export function ReadOnlyPageBlockRenderer({
 		default:
 			return (
 				<div className='min-h-7 text-sm text-muted-foreground'>
-					Unsupported block: {block.type}
+					{t("unsupported")} {block.type}
 				</div>
 			);
 	}

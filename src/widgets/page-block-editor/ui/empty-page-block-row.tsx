@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
@@ -24,6 +25,7 @@ interface EmptyPageBlockRowProps {
 }
 
 export function EmptyPageBlockRow({ pageId, shareToken }: EmptyPageBlockRowProps) {
+	const t = useTranslations("blocks");
 	const [open, setOpen] = useState(false);
 
 	const createBlockMutation = useCreatePageBlock(shareToken);
@@ -87,7 +89,7 @@ export function EmptyPageBlockRow({ pageId, shareToken }: EmptyPageBlockRowProps
 				<PopoverTrigger asChild>
 					<button
 						type='button'
-						aria-label='Add block'
+						aria-label={t("addBlock")}
 						disabled={isPending}
 						className='
               mr-2 flex size-7 items-center
@@ -129,7 +131,7 @@ export function EmptyPageBlockRow({ pageId, shareToken }: EmptyPageBlockRowProps
           text-muted-foreground/60
         '
 			>
-				Press &apos;/&apos; for commands
+				{t("pressSlash")}
 			</button>
 		</div>
 	);

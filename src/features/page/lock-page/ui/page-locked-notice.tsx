@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Lock } from "lucide-react";
 import { toast } from "sonner";
 
@@ -14,6 +15,7 @@ interface PageLockedNoticeProps {
 }
 
 export function PageLockedNotice({ page }: PageLockedNoticeProps) {
+	const t = useTranslations("pageLocked");
 	const setPageLock = useSetPageLock();
 
 	if (!page.isLocked) {
@@ -26,7 +28,7 @@ export function PageLockedNotice({ page }: PageLockedNoticeProps) {
 			className='flex items-center gap-2 pl-[52px] text-sm text-muted-foreground'
 		>
 			<Lock className='size-3.5' />
-			<span>This page is locked</span>
+			<span>{t("title")}</span>
 
 			{page.canLock && (
 				<Button
@@ -44,14 +46,14 @@ export function PageLockedNotice({ page }: PageLockedNoticeProps) {
 							{
 								onError: (error) => {
 									toast.error(
-										getApiErrorMessage(error, "Unable to unlock the page."),
+										getApiErrorMessage(error, t("unlockFailed")),
 									);
 								},
 							},
 						);
 					}}
 				>
-					Unlock
+					{t("unlock")}
 				</Button>
 			)}
 		</div>

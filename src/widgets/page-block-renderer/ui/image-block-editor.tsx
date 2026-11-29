@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ImageIcon, LinkIcon, UploadIcon } from "lucide-react";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 
@@ -49,6 +50,7 @@ function getImageContent(block: PageBlockNode): ImageContent {
 }
 
 export function ImageBlockEditor({ block, shareToken }: ImageBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const [content, setContent] = useState<ImageContent>(() =>
 		getImageContent(block),
 	);
@@ -149,7 +151,7 @@ export function ImageBlockEditor({ block, shareToken }: ImageBlockEditorProps) {
 							type='url'
 							value={urlInput}
 							autoFocus
-							placeholder='Paste an image URL...'
+							placeholder={t("pasteImage")}
 							onChange={(event) =>
 								setUrlInput(event.target.value)
 							}
@@ -172,7 +174,7 @@ export function ImageBlockEditor({ block, shareToken }: ImageBlockEditorProps) {
 							disabled={!urlInput.trim()}
 							className='inline-flex h-7.5 items-center rounded-md bg-primary px-2.5 text-[12.5px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50'
 						>
-							Embed
+							{t("embed")}
 						</button>
 					</div>
 				) : (
@@ -184,7 +186,7 @@ export function ImageBlockEditor({ block, shareToken }: ImageBlockEditorProps) {
 
 							<div className='min-w-0'>
 								<div className='text-[13.5px] font-medium text-muted-foreground'>
-									Add an image
+									{t("addImage")}
 								</div>
 							</div>
 						</div>
@@ -205,8 +207,8 @@ export function ImageBlockEditor({ block, shareToken }: ImageBlockEditorProps) {
 								<UploadIcon className='size-3.5' />
 
 								{uploadAttachment.isPending
-									? "Uploading..."
-									: "Upload"}
+									? t("uploading")
+									: t("upload")}
 							</button>
 
 							<button
@@ -216,7 +218,7 @@ export function ImageBlockEditor({ block, shareToken }: ImageBlockEditorProps) {
 								className='inline-flex h-7.5 items-center gap-1.5 rounded-md border border-input bg-background px-2.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50'
 							>
 								<LinkIcon className='size-3.5' />
-								Embed link
+								{t("embedLink")}
 							</button>
 						</div>
 					</div>
@@ -224,13 +226,13 @@ export function ImageBlockEditor({ block, shareToken }: ImageBlockEditorProps) {
 
 				{shareToken && (
 					<p className='mt-2 text-xs text-muted-foreground'>
-						File uploads are not supported through share links.
+						{t("noShareUpload")}
 					</p>
 				)}
 
 				{uploadAttachment.isError && !isPlanLimitError(uploadAttachment.error) && (
 					<p className='mt-2 text-xs text-destructive'>
-						Upload image failed.
+						{t("uploadImageFailed")}
 					</p>
 				)}
 			</div>
@@ -241,14 +243,14 @@ export function ImageBlockEditor({ block, shareToken }: ImageBlockEditorProps) {
 		<div className='w-full'>
 			<img
 				src={content.url}
-				alt={content.caption || "Image"}
+				alt={content.caption || t("image")}
 				className='mx-auto block max-h-[520px] max-w-full rounded-md object-contain'
 			/>
 
 			<input
 				key='image-caption-input'
 				value={content.caption ?? ""}
-				placeholder='Add a caption...'
+				placeholder={t("addCaption")}
 				onChange={(event) => {
 					setContent((current) => ({
 						...current,

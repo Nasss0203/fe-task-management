@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ArrowUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -49,6 +50,7 @@ function CommentComposerField({
 	onCancel,
 	onSubmitted,
 }: CommentComposerProps & { onSubmitted: () => void }) {
+	const t = useTranslations("comments");
 	const [value, setValue] = useState(() => tokensToDisplay(initialValue).text);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 	const mentions = useBlockMentions({
@@ -152,7 +154,7 @@ function CommentComposerField({
 						onClick={onCancel}
 						className='mb-0.5 shrink-0 rounded-md px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground'
 					>
-						Cancel
+						{t("cancel")}
 					</button>
 				)}
 

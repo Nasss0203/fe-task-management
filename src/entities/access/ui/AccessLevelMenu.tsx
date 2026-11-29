@@ -1,5 +1,6 @@
 // entities/access/ui/AccessLevelMenu.tsx
 
+import { useTranslations } from "next-intl";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -15,30 +16,20 @@ export type AccessLevel = "full" | "edit" | "comment" | "view";
 
 interface AccessOption {
 	value: AccessLevel;
-	label: string;
-	description: string;
 }
 
 const ACCESS_OPTIONS: AccessOption[] = [
 	{
 		value: "full",
-		label: "Full access",
-		description: "Edit and manage sharing",
 	},
 	{
 		value: "edit",
-		label: "Can edit",
-		description: "Edit page content",
 	},
 	{
 		value: "comment",
-		label: "Can comment",
-		description: "View and comment",
 	},
 	{
 		value: "view",
-		label: "Can view",
-		description: "View only",
 	},
 ];
 
@@ -65,6 +56,7 @@ export function AccessLevelMenu({
 	disabled = false,
 	readOnly = false,
 }: AccessLevelMenuProps) {
+	const t = useTranslations("accessMenu");
 	const current = ACCESS_OPTIONS.find(
 		(option) => option.value === currentLevel,
 	);
@@ -103,7 +95,7 @@ export function AccessLevelMenu({
 					disabled={disabled}
 					className='flex h-7 items-center gap-1 rounded-md px-2 text-[12.5px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50'
 				>
-					{triggerLabel ?? current?.label ?? "Access"}
+					{triggerLabel ?? (current ? t(`levels.${current.value}`) : t("access"))}
 
 					<ChevronDown className='size-3' />
 				</button>
@@ -112,12 +104,12 @@ export function AccessLevelMenu({
 			<DropdownMenuContent align='end' className='w-64 p-3'>
 				{/* Current access */}
 				<DropdownMenuLabel className='px-0 py-0 text-[11px] font-normal text-muted-foreground'>
-					Current access
+					{t("current")}
 				</DropdownMenuLabel>
 
 				<div className='px-0 py-1.5'>
 					<p className='text-xs font-medium'>
-						{current?.label ?? "Unknown access"}
+						{current ? t(`levels.${current.value}`) : t("unknown")}
 					</p>
 
 					{inheritedFrom && (
@@ -132,7 +124,7 @@ export function AccessLevelMenu({
 
 				{/* User access */}
 				<DropdownMenuLabel className='px-0 py-0 text-[11px] font-normal text-muted-foreground'>
-					User access
+					{t("userAccess")}
 				</DropdownMenuLabel>
 
 				{availableOptions.map((option) => {
@@ -147,14 +139,12 @@ export function AccessLevelMenu({
 						>
 							<div className='min-w-0'>
 								<p className='text-xs font-medium'>
-									{option.label}
+									{t(`levels.${option.value}`)}
 								</p>
 
-								{option.description && (
-									<p className='text-[11px] text-muted-foreground'>
-										{option.description}
-									</p>
-								)}
+								<p className='text-[11px] text-muted-foreground'>
+									{t(`descriptions.${option.value}`)}
+								</p>
 							</div>
 
 							{isCurrent && (
@@ -176,7 +166,7 @@ export function AccessLevelMenu({
 							className='flex cursor-pointer items-center gap-2 px-0 py-1.5 text-xs'
 						>
 							<Trash2 className='size-3.5' />
-							Remove
+							{t("remove")}
 						</DropdownMenuItem>
 					</>
 				)}

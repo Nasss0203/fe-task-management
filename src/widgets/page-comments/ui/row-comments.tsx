@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 
 import { useComments } from "@/entities/comment/model/comment.queries";
@@ -24,6 +25,7 @@ export function RowComments({
 	scrollIntoView = false,
 	shareToken,
 }: RowCommentsProps) {
+	const t = useTranslations("comments");
 	const target: CommentTarget = { type: "DATABASE_ROW", id: rowId };
 	const sectionRef = useRef<HTMLElement>(null);
 
@@ -46,11 +48,11 @@ export function RowComments({
 	return (
 		<section
 			ref={sectionRef}
-			aria-label='Comments'
+			aria-label={t("title")}
 			className='mt-6 scroll-mt-4 border-t border-border pt-4'
 		>
 			<h3 className='mb-3 text-[13.5px] font-semibold text-foreground'>
-				Comments
+				{t("title")}
 				{comments.length > 0 && (
 					<span className='ml-1.5 text-[12.5px] font-normal text-faint'>{comments.length}</span>
 				)}

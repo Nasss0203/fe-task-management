@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { MessageSquare } from "lucide-react";
 import { useState } from "react";
 
@@ -24,6 +25,7 @@ interface PageDiscussionProps {
  * Đặt trong phần tử cha có class `group/page-title` để nút "Add comment" hiện khi hover tiêu đề.
  */
 export function PageDiscussion({ pageId, shareToken }: PageDiscussionProps) {
+	const t = useTranslations("comments");
 	const [composerOpen, setComposerOpen] = useState(false);
 	const [showResolved, setShowResolved] = useState(false);
 
@@ -41,7 +43,7 @@ export function PageDiscussion({ pageId, shareToken }: PageDiscussionProps) {
 	const showThreads = hasOpenThread || composerOpen || showResolved;
 
 	return (
-		<section aria-label='Page comments' className={DISCUSSION_COLUMN}>
+		<section aria-label={t("pageComments")} className={DISCUSSION_COLUMN}>
 			<div
 				className={cn(
 					"-ml-1.5 flex items-center gap-1 text-[13px] text-faint opacity-0 transition-opacity focus-within:opacity-100 group-hover/page-title:opacity-100 [@media(hover:none)]:opacity-100",
@@ -55,7 +57,7 @@ export function PageDiscussion({ pageId, shareToken }: PageDiscussionProps) {
 						className='flex items-center gap-1.5 rounded-md px-1.5 py-1 hover:bg-accent hover:text-foreground'
 					>
 						<MessageSquare className='size-3.5' />
-						Add comment
+						{t("add")}
 					</button>
 				)}
 				{resolvedCount > 0 && (
@@ -64,7 +66,7 @@ export function PageDiscussion({ pageId, shareToken }: PageDiscussionProps) {
 						onClick={() => setShowResolved((current) => !current)}
 						className='rounded-md px-1.5 py-1 hover:bg-accent hover:text-foreground'
 					>
-						{showResolved ? "Hide resolved" : `${resolvedCount} resolved`}
+						{showResolved ? t("hideResolved") : t("resolvedCount", { count: resolvedCount })}
 					</button>
 				)}
 			</div>

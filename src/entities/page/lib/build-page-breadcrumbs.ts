@@ -15,8 +15,9 @@ const MAX_ANCESTORS = 3;
 export function buildPageBreadcrumbs(
 	page: Pick<Page, "id" | "title" | "parent_page_id" | "teamspace_id">,
 	pages: Pick<Page, "id" | "title" | "parent_page_id">[],
-	options: { workspaceName?: string; teamspaceName?: string } = {},
+	options: { workspaceName?: string; teamspaceName?: string; untitled?: string } = {},
 ): PageCrumb[] {
+	const untitled = options.untitled ?? "Untitled";
 	const byId = new Map(pages.map((item) => [item.id, item]));
 	const ancestors: PageCrumb[] = [];
 	const seen = new Set([page.id]);
@@ -28,7 +29,7 @@ export function buildPageBreadcrumbs(
 	) {
 		seen.add(parent.id);
 		ancestors.unshift({
-			label: parent.title || "Untitled",
+			label: parent.title || untitled,
 			href: `/page/${parent.id}`,
 		});
 	}
@@ -42,6 +43,6 @@ export function buildPageBreadcrumbs(
 		...(options.workspaceName ? [{ label: options.workspaceName }] : []),
 		...(options.teamspaceName ? [{ label: options.teamspaceName }] : []),
 		...shownAncestors,
-		{ label: page.title || "Untitled" },
+		{ label: page.title || untitled },
 	];
 }

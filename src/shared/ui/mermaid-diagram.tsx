@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { useEffect, useId, useState } from "react";
 
@@ -8,6 +9,7 @@ interface MermaidDiagramProps {
 }
 
 export function MermaidDiagram({ code }: MermaidDiagramProps) {
+	const t = useTranslations("ui");
 	const id = `mermaid-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
 	const { resolvedTheme } = useTheme();
 	const [svg, setSvg] = useState("");
@@ -68,7 +70,7 @@ export function MermaidDiagram({ code }: MermaidDiagramProps) {
 					setError(
 						renderError instanceof Error
 							? renderError.message
-							: "Invalid diagram",
+							: t("invalidDiagram"),
 					);
 				}
 			}
@@ -77,7 +79,7 @@ export function MermaidDiagram({ code }: MermaidDiagramProps) {
 		return () => {
 			active = false;
 		};
-	}, [code, id, resolvedTheme]);
+	}, [code, id, resolvedTheme, t]);
 
 	if (error) {
 		return (
@@ -95,7 +97,7 @@ export function MermaidDiagram({ code }: MermaidDiagramProps) {
 	return (
 		<div
 			role='img'
-			aria-label='Mermaid diagram'
+			aria-label={t("mermaid")}
 			className='flex w-full justify-center overflow-x-auto [&_svg]:h-auto [&_svg]:max-w-full'
 			dangerouslySetInnerHTML={{ __html: svg }}
 		/>

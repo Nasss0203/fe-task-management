@@ -1,12 +1,14 @@
 import { formatDistanceToNow } from "date-fns";
 import { History, LogIn, Unlink } from "lucide-react";
 import { vi } from "date-fns/locale/vi";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { useConnectSlack, useDisconnectSlack } from "@/entities/notification/model/slack.mutations";
 import { useSlackStatus } from "@/entities/notification/model/slack.queries";
+import slackIcon from "@/shared/assets/slack.svg";
 import { getApiErrorMessage } from "@/shared/lib/api-error-message";
 import { Button } from "@/shared/ui/button";
 
@@ -80,7 +82,15 @@ const ConnectionsSection = () => {
 			/>
 
 			<SettingsGroup title={t("notifications")}>
-				<SettingsRow label='Slack' description={notes.join(" ")}>
+				<SettingsRow
+					label={
+						<span className='flex items-center gap-2'>
+							<Image src={slackIcon} alt='' width={16} height={16} />
+							Slack
+						</span>
+					}
+					description={notes.join(" ")}
+				>
 					<div className='flex gap-2'>
 						{(!status?.connected || revoked || needsMoreScopes) && (
 							<Button variant='outline' disabled={busy} onClick={connect}>

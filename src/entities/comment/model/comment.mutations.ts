@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -7,8 +8,12 @@ import { commentApi } from "../api/comment.api";
 import { commentKeys } from "./comment.queries";
 import type { CommentTarget } from "./comment.types";
 
-function notifyCommentError(error: unknown) {
-	toast.error(getApiErrorMessage(error, "Could not save the comment."));
+function useNotifyCommentError() {
+	const t = useTranslations("comments");
+
+	return (error: unknown) => {
+		toast.error(getApiErrorMessage(error, t("saveFailed")));
+	};
 }
 
 function useInvalidateComments(target: CommentTarget) {
@@ -24,6 +29,7 @@ function useInvalidateComments(target: CommentTarget) {
 }
 
 export function useCreateComment(target: CommentTarget) {
+	const notifyCommentError = useNotifyCommentError();
 	const invalidate = useInvalidateComments(target);
 
 	return useMutation({
@@ -35,6 +41,7 @@ export function useCreateComment(target: CommentTarget) {
 }
 
 export function useUpdateComment(target: CommentTarget) {
+	const notifyCommentError = useNotifyCommentError();
 	const invalidate = useInvalidateComments(target);
 
 	return useMutation({
@@ -46,6 +53,7 @@ export function useUpdateComment(target: CommentTarget) {
 }
 
 export function useDeleteComment(target: CommentTarget) {
+	const notifyCommentError = useNotifyCommentError();
 	const invalidate = useInvalidateComments(target);
 
 	return useMutation({
@@ -57,6 +65,7 @@ export function useDeleteComment(target: CommentTarget) {
 
 /** Đánh dấu thread đã xong / mở lại (chỉ comment gốc). */
 export function useResolveComment(target: CommentTarget) {
+	const notifyCommentError = useNotifyCommentError();
 	const invalidate = useInvalidateComments(target);
 
 	return useMutation({

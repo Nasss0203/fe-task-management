@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { MessageSquare } from "lucide-react";
 
 import { useBlockCommentCounts } from "@/entities/comment/model/comment.queries";
@@ -28,6 +29,7 @@ export function BlockCommentsButton({
 	hoverOnlyClassName,
 	shareToken,
 }: BlockCommentsButtonProps) {
+	const t = useTranslations("comments");
 	const canComment = useCanComment(pageId, !shareToken);
 	const { data: counts } = useBlockCommentCounts(pageId, true, shareToken);
 
@@ -42,7 +44,7 @@ export function BlockCommentsButton({
 					type='button'
 					// Người chỉ xem vẫn mở được comment (xem PageEditAccessBoundary)
 					data-read-only-allowed=''
-					aria-label={count > 0 ? `${count} comments` : "Comment on block"}
+					aria-label={count > 0 ? t("count", { count }) : t("onBlock")}
 					className={cn(
 						"ml-1 flex h-7 w-8 items-center justify-center gap-0.5 rounded-md text-xs text-muted-foreground hover:bg-accent hover:text-foreground",
 						// Block chưa có comment: chỉ hiện khi hover; có rồi thì luôn hiện để biết đang có trao đổi
@@ -63,7 +65,7 @@ export function BlockCommentsButton({
 				className='max-h-[min(28rem,70vh)] w-96 overflow-y-auto rounded-[10px] p-3.5'
 			>
 				<p className='mb-3 text-[12.5px] font-medium text-muted-foreground'>
-					Comments
+					{t("title")}
 				</p>
 
 				<CommentThreads

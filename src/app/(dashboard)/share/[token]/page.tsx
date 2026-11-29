@@ -171,7 +171,7 @@ export default function SharedPageDetail() {
 			<div className='mx-auto flex max-w-[1440px] items-center gap-1 px-12 pt-10 md:px-16 lg:px-24'>
 				<div className='mb-3 text-5xl'>{page.icon || "📄"}</div>
 				<h1 className='text-4xl font-bold'>
-					{page.title || "Untitled"}
+					{page.title || tCommon("untitled")}
 				</h1>
 			</div>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	ArrowLeft,
 	ChevronRight,
@@ -40,6 +41,7 @@ import { useIsInColumn, useIsInSection } from "./column-scope";
 import {
 	type CommandItemData,
 	layoutBlocksFor,
+	useCommandText,
 	TURN_INTO_BLOCKS,
 } from "./page-block-command-menu";
 import { usePageBlockEditor } from "./page-block-editor-context";
@@ -76,6 +78,8 @@ export function PageBlockActionMenu({
 	onClose,
 	onComment,
 }: PageBlockActionMenuProps) {
+	const t = useTranslations("blockMenu");
+	const commandText = useCommandText();
 	const [mode, setMode] = useState<MenuMode>("actions");
 
 	const { requestFocus } = usePageBlockEditor();
@@ -249,13 +253,13 @@ export function PageBlockActionMenu({
 						<ArrowLeft className='size-4' />
 					</button>
 
-					<span className='ml-1 text-[13.5px] font-medium'>Turn into</span>
+					<span className='ml-1 text-[13.5px] font-medium'>{t("turnInto")}</span>
 				</div>
 
-				<CommandInput placeholder='Search blocks...' className='h-9' />
+				<CommandInput placeholder={t("searchBlocks")} className='h-9' />
 
 				<CommandList className='max-h-[300px] min-h-0'>
-					<CommandEmpty>No results.</CommandEmpty>
+					<CommandEmpty>{t("noResults")}</CommandEmpty>
 
 					<CommandGroup>
 						{turnIntoOptions.map((option) => {
@@ -264,7 +268,7 @@ export function PageBlockActionMenu({
 							return (
 								<CommandItem
 									key={option.id}
-									value={option.label}
+									value={`${commandText(option).label} ${option.label}`}
 									onSelect={() =>
 										void handleTurnInto(option)
 									}
@@ -278,11 +282,11 @@ export function PageBlockActionMenu({
 								>
 									<Icon className='size-[15px] text-muted-foreground' />
 
-									<span>{option.label}</span>
+									<span>{commandText(option).label}</span>
 
 									{isCurrentOption(option) && (
 										<span className='ml-auto text-xs text-muted-foreground'>
-											Current
+											{t("current")}
 										</span>
 									)}
 								</CommandItem>
@@ -311,21 +315,21 @@ export function PageBlockActionMenu({
 				}
 			}}
 		>
-			<CommandInput placeholder='Search actions...' className='h-9' />
+			<CommandInput placeholder={t("searchActions")} className='h-9' />
 
 			<CommandList className='max-h-[380px] min-h-0'>
-				<CommandEmpty>No actions found.</CommandEmpty>
+				<CommandEmpty>{t("noActions")}</CommandEmpty>
 
 				{/* Block specific */}
 				{block.type === PageBlockType.CODE && (
 					<>
-						<CommandGroup heading='Code'>
+						<CommandGroup heading={t("code")}>
 							<CommandItem
 								onSelect={() => void handleCopyCode()}
 								className='h-[30px] cursor-pointer gap-[9px] text-[13.5px]'
 							>
 								<Code2 className='size-[15px]' />
-								Copy code
+								{t("copyCode")}
 							</CommandItem>
 						</CommandGroup>
 
@@ -341,7 +345,7 @@ export function PageBlockActionMenu({
 					>
 						<RotateCcw className='size-[15px]' />
 
-						<span>Turn into</span>
+						<span>{t("turnInto")}</span>
 
 						<ChevronRight className='ml-auto size-3 text-muted-foreground' />
 					</CommandItem>
@@ -351,7 +355,7 @@ export function PageBlockActionMenu({
 						className='h-[30px] cursor-pointer gap-[9px] text-[13.5px]'
 					>
 						<Link className='size-[15px]' />
-						Copy link to block
+						{t("copyLink")}
 					</CommandItem>
 
 					<CommandItem
@@ -359,7 +363,7 @@ export function PageBlockActionMenu({
 						className='h-[30px] cursor-pointer gap-[9px] text-[13.5px]'
 					>
 						<Copy className='size-[15px]' />
-						Duplicate
+						{t("duplicate")}
 						<CommandShortcut>Ctrl+D</CommandShortcut>
 					</CommandItem>
 
@@ -372,7 +376,7 @@ export function PageBlockActionMenu({
 							className='h-[30px] cursor-pointer gap-[9px] text-[13.5px]'
 						>
 							<MessageSquare className='size-[15px]' />
-							Comment
+							{t("comment")}
 						</CommandItem>
 					)}
 				</CommandGroup>
@@ -392,7 +396,7 @@ export function PageBlockActionMenu({
                         '
 					>
 						<Trash2 className='size-[15px]' />
-						Delete
+						{t("delete")}
 						<CommandShortcut>Del</CommandShortcut>
 					</CommandItem>
 				</CommandGroup>
@@ -407,7 +411,7 @@ export function PageBlockActionMenu({
                     text-muted-foreground
                 '
 			>
-				Block · {block.type}
+				{t("blockPrefix")} {block.type}
 			</div>
 		</Command>
 	);

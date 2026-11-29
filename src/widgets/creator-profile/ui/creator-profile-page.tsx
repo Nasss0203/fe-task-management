@@ -8,6 +8,7 @@ import {
 	CREATOR_LINK_KEYS,
 	CreatorAvatar,
 	type CreatorImageKind,
+	CreatorLinkIcon,
 	type CreatorLinkKey,
 	type MyCreatorProfile,
 	useMyCreatorProfile,
@@ -383,6 +384,7 @@ function ProfileForm({
 								htmlFor={`creator-link-${key}`}
 								className='w-[90px] shrink-0 text-[13px] font-normal text-muted-foreground'
 							>
+								<CreatorLinkIcon linkKey={key} />
 								{LINK_FIELDS[key].label}
 							</Label>
 							<Input

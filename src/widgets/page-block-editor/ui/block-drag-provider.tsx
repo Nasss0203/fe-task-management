@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	DndContext,
 	DragOverlay,
@@ -57,9 +58,9 @@ const deepestUnderPointer: CollisionDetection = (args) =>
 		return area(a.id) - area(b.id);
 	});
 
-function blockLabel(block: PageBlockNode | undefined): string {
+function blockLabel(block: PageBlockNode | undefined, fallback: string): string {
 	const text = (block?.content as { text?: unknown } | null)?.text;
-	return typeof text === "string" && text.trim() ? text : "Block";
+	return typeof text === "string" && text.trim() ? text : fallback;
 }
 
 interface BlockDragProviderProps {
@@ -76,6 +77,7 @@ export function BlockDragProvider({
 	shareToken,
 	children,
 }: BlockDragProviderProps) {
+	const t = useTranslations("blocks");
 	const [draggingId, setDraggingId] = useState<string | null>(null);
 	const [target, setTargetState] = useState<DropTarget | null>(null);
 	// The drop reads this: state set by the last move may not have rendered yet.
@@ -152,7 +154,7 @@ export function BlockDragProvider({
 						<div className='flex max-w-xs items-center gap-1.5 rounded-md border bg-popover px-2 py-1 text-sm shadow-elevated'>
 							<GripVertical className='size-3.5 shrink-0 text-muted-foreground' />
 							<span className='truncate'>
-								{blockLabel(byId.get(draggingId))}
+								{blockLabel(byId.get(draggingId), t("block"))}
 							</span>
 						</div>
 					)}

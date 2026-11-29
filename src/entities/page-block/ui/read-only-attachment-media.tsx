@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	ChevronDownIcon,
 	ChevronRightIcon,
@@ -64,6 +65,7 @@ export function AttachedFileCard({
 	size,
 	isPdf,
 }: AttachedFileCardProps) {
+	const t = useTranslations("blocks");
 	const { data, isError, fetchStatus } =
 		useAttachmentDownloadUrl(attachmentId);
 	const [previewOpen, setPreviewOpen] = useState(true);
@@ -79,7 +81,7 @@ export function AttachedFileCard({
 					<button
 						type='button'
 						onClick={() => setPreviewOpen((open) => !open)}
-						aria-label={previewOpen ? "Hide preview" : "Show preview"}
+						aria-label={previewOpen ? t("hidePreview") : t("showPreview")}
 						aria-expanded={previewOpen}
 						className='flex size-9 shrink-0 items-center justify-center rounded-md bg-muted transition-colors hover:bg-muted/70'
 					>
@@ -96,7 +98,7 @@ export function AttachedFileCard({
 				)}
 				<div className='min-w-0 flex-1'>
 					<p className='truncate text-sm font-medium'>
-						{fileName || "No file"}
+						{fileName || t("noFile")}
 					</p>
 					{size && (
 						<p className='text-xs text-muted-foreground'>
@@ -112,7 +114,7 @@ export function AttachedFileCard({
 						rel='noopener noreferrer'
 						className='shrink-0 rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-muted'
 					>
-						{isPdf ? "Open" : "Download"}
+						{isPdf ? t("open") : t("download")}
 					</a>
 				) : null}
 			</div>
@@ -127,7 +129,7 @@ export function AttachedFileCard({
 						/>
 					) : isError ? (
 						<div className='flex h-full items-center justify-center px-4 text-center text-sm text-muted-foreground'>
-							Could not load the preview.
+							{t("previewFailed")}
 						</div>
 					) : (
 						<div className='flex h-full items-center justify-center'>

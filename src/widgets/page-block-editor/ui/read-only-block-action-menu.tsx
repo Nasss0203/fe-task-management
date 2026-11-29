@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Code2, GripVertical, Link, MessageSquare } from "lucide-react";
 
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
@@ -24,12 +25,13 @@ export function ReadOnlyBlockActionMenu({
 	block,
 	onComment,
 }: ReadOnlyBlockActionMenuProps) {
+	const t = useTranslations("blocks");
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
 				<Button
 					type='button'
-					aria-label='Block actions'
+					aria-label={t("actions")}
 					variant='ghost'
 					size='icon'
 					className='size-7 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100'
@@ -46,7 +48,7 @@ export function ReadOnlyBlockActionMenu({
 						}}
 					>
 						<Code2 className='size-[15px]' />
-						Copy code
+						{t("copyCode")}
 					</DropdownMenuItem>
 				)}
 
@@ -58,7 +60,7 @@ export function ReadOnlyBlockActionMenu({
 					}}
 				>
 					<Link className='size-[15px]' />
-					Copy link to block
+					{t("copyLink")}
 				</DropdownMenuItem>
 
 				<DropdownMenuItem
@@ -67,7 +69,7 @@ export function ReadOnlyBlockActionMenu({
 					}}
 				>
 					<MessageSquare className='size-[15px]' />
-					Comment
+					{t("comment")}
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>

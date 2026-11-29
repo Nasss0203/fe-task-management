@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { GripVertical, Plus } from "lucide-react";
 import { useState } from "react";
 
@@ -40,6 +41,7 @@ interface PageBlockEditorRowProps {
 }
 
 export function PageBlockEditorRow({ block, shareToken }: PageBlockEditorRowProps) {
+	const t = useTranslations("blocks");
 	const [open, setOpen] = useState(false);
 	const [actionOpen, setActionOpen] = useState(false);
 	const [commentOpen, setCommentOpen] = useState(false);
@@ -138,7 +140,7 @@ export function PageBlockEditorRow({ block, shareToken }: PageBlockEditorRowProp
 				<PopoverTrigger asChild>
 					<Button
 						type='button'
-						aria-label='Add block'
+						aria-label={t("addBlock")}
 						variant='ghost'
 						size='icon'
 						className={cn("size-7 text-muted-foreground", ROW_HANDLE_CLASS)}
@@ -174,8 +176,8 @@ export function PageBlockEditorRow({ block, shareToken }: PageBlockEditorRowProp
 						ref={handleRef}
 						{...handleProps}
 						type='button'
-						aria-label='Block actions'
-						title='Drag to move · click for options'
+						aria-label={t("actions")}
+						title={t("dragHint")}
 						variant='ghost'
 						size='icon'
 						className={cn(

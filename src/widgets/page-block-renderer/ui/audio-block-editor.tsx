@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { LinkIcon, Loader2Icon, MusicIcon, UploadIcon } from "lucide-react";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 
@@ -16,7 +17,7 @@ import {
 	useFileSizeLimitGuard,
 	usePlanLimitNotifier,
 } from "@/features/workspace-billing";
-import { UploadProgressBar, uploadButtonLabel } from "./upload-progress";
+import { UploadProgressBar, useUploadButtonLabel } from "./upload-progress";
 
 interface AudioBlockEditorProps {
 	block: PageBlockNode;
@@ -55,6 +56,8 @@ const secondaryButton =
 	"inline-flex h-7.5 items-center gap-1.5 rounded-md border border-input bg-background px-2.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50";
 
 export function AudioBlockEditor({ block, shareToken }: AudioBlockEditorProps) {
+	const t = useTranslations("blocks");
+	const buttonLabel = useUploadButtonLabel();
 	const [content, setContent] = useState<AudioContent>(() => getAudioContent(block));
 	const [urlInput, setUrlInput] = useState("");
 	const [showUrlInput, setShowUrlInput] = useState(false);
@@ -147,7 +150,7 @@ export function AudioBlockEditor({ block, shareToken }: AudioBlockEditorProps) {
 					disabled={Boolean(shareToken)}
 					accept={AUDIO_ACCEPT}
 					className='hidden'
-					aria-label='Upload audio file'
+					aria-label={t("uploadAudio")}
 					onChange={handleUpload}
 				/>
 
@@ -158,7 +161,7 @@ export function AudioBlockEditor({ block, shareToken }: AudioBlockEditorProps) {
 							type='url'
 							value={urlInput}
 							autoFocus
-							placeholder='Paste a link to an audio file...'
+							placeholder={t("pasteAudio")}
 							onChange={(event) => setUrlInput(event.target.value)}
 							onKeyDown={(event) => {
 								if (event.key === "Enter") handleSaveUrl();
@@ -175,14 +178,14 @@ export function AudioBlockEditor({ block, shareToken }: AudioBlockEditorProps) {
 							disabled={!isHttpAudioUrl(urlInput.trim())}
 							className='inline-flex h-7.5 items-center rounded-md bg-primary px-2.5 text-[12.5px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50'
 						>
-							Embed
+							{t("embed")}
 						</button>
 					</div>
 				) : (
 					<div className='flex flex-col gap-2.5'>
 						<div className='flex items-center gap-2 text-[13.5px] font-medium text-muted-foreground'>
 							<MusicIcon className='size-4 shrink-0' />
-							Add audio
+							{t("addAudio")}
 						</div>
 
 						<div className='flex shrink-0 items-center gap-2'>
@@ -197,7 +200,7 @@ export function AudioBlockEditor({ block, shareToken }: AudioBlockEditorProps) {
 								) : (
 									<UploadIcon className='size-3.5' />
 								)}
-								{uploadButtonLabel(uploadAttachment.isPending, uploadPercent)}
+								{buttonLabel(uploadAttachment.isPending, uploadPercent)}
 							</button>
 
 							<button
@@ -207,7 +210,7 @@ export function AudioBlockEditor({ block, shareToken }: AudioBlockEditorProps) {
 								className={secondaryButton}
 							>
 								<LinkIcon className='size-3.5' />
-								Embed link
+								{t("embedLink")}
 							</button>
 						</div>
 					</div>
@@ -221,12 +224,12 @@ export function AudioBlockEditor({ block, shareToken }: AudioBlockEditorProps) {
 
 				{shareToken && (
 					<p className='mt-2 text-xs text-muted-foreground'>
-						File uploads are not supported through share links.
+						{t("noShareUpload")}
 					</p>
 				)}
 
 				{uploadAttachment.isError && !isPlanLimitError(uploadAttachment.error) && (
-					<p className='mt-2 text-xs text-destructive'>Upload audio failed.</p>
+					<p className='mt-2 text-xs text-destructive'>{t("uploadAudioFailed")}</p>
 				)}
 			</div>
 		);
@@ -254,7 +257,7 @@ export function AudioBlockEditor({ block, shareToken }: AudioBlockEditorProps) {
 				</div>
 			) : (
 				<div className='rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive'>
-					Unable to load audio.
+					{t("loadAudioFailed")}
 				</div>
 			)}
 
@@ -264,7 +267,7 @@ export function AudioBlockEditor({ block, shareToken }: AudioBlockEditorProps) {
 
 			<input
 				value={content.caption}
-				placeholder='Add a caption...'
+				placeholder={t("addCaption")}
 				onChange={(event) =>
 					setContent((current) => ({ ...current, caption: event.target.value }))
 				}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
@@ -35,6 +36,7 @@ export function CalloutBlockEditor({
 	block,
 	shareToken,
 }: CalloutBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const [value, setValue] = useState(
 		() => tokensToDisplay(getString(getContent(block), "text")).text,
 	);
@@ -150,7 +152,7 @@ export function CalloutBlockEditor({
 				<PopoverTrigger asChild>
 					<button
 						type='button'
-						aria-label='Change callout style'
+						aria-label={t("calloutStyle")}
 						className='flex size-6 shrink-0 items-center justify-center rounded-md text-lg hover:bg-foreground/10'
 					>
 						{getCalloutIcon(block)}
@@ -171,7 +173,7 @@ export function CalloutBlockEditor({
 							>
 								{CALLOUT_TONES[key].icon}
 							</span>
-							{CALLOUT_TONES[key].label}
+							{t(`tones.${key}`)}
 						</button>
 					))}
 				</PopoverContent>
@@ -186,7 +188,7 @@ export function CalloutBlockEditor({
 					ref={textareaRef}
 					value={value}
 					rows={1}
-					placeholder='Callout'
+					placeholder={t("callout")}
 					onChange={(event) => {
 						setValue(event.target.value);
 						mentions.track(event.target);

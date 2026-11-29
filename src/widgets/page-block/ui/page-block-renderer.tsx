@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 import { getDatabaseViewConfig } from "@/entities/page-block/lib/get-database-view-config";
 import { useUpdatePageBlock } from "@/entities/page-block/model/page-block.mutations";
@@ -34,6 +35,7 @@ interface PageBlockRendererProps {
 }
 
 export function PageBlockRenderer({ block, shareToken }: PageBlockRendererProps) {
+	const t = useTranslations("blocks");
 	if (EMBED_BLOCK_TYPES.includes(block.type)) {
 		return <EmbedBlockEditor block={block} shareToken={shareToken} />;
 	}
@@ -84,7 +86,7 @@ export function PageBlockRenderer({ block, shareToken }: PageBlockRendererProps)
 			if (!config) {
 				return (
 					<div className='text-sm text-destructive'>
-						Invalid database view configuration
+						{t("invalidView")}
 					</div>
 				);
 			}
@@ -105,7 +107,7 @@ export function PageBlockRenderer({ block, shareToken }: PageBlockRendererProps)
 		default:
 			return (
 				<div className='text-sm text-muted-foreground'>
-					Unsupported block: {block.type}
+					{t("unsupported")} {block.type}
 				</div>
 			);
 	}

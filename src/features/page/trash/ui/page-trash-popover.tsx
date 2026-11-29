@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import {
 	ChevronDown,
 	Database,
@@ -57,6 +58,9 @@ export function PageTrashPopover({
 	workspaceId,
 	children,
 }: PageTrashPopoverProps) {
+	const t = useTranslations("trash");
+	const tCommon = useTranslations("common");
+	const locale = useLocale();
 	const [open, setOpen] = useState(false);
 
 	const [search, setSearch] = useState("");
@@ -115,10 +119,10 @@ export function PageTrashPopover({
 				title: page.title,
 				icon: page.icon,
 				location: parentPage
-					? parentPage.title || "Untitled"
+					? parentPage.title || tCommon("untitled")
 					: page.teamspace_id
-						? "Teamspace"
-						: "Private",
+						? t("teamspace")
+						: t("private"),
 				deletedAt: page.deletedAt,
 			};
 		});
@@ -131,7 +135,7 @@ export function PageTrashPopover({
 				title: database.name,
 				icon: null,
 				location:
-					workspacePageMap.get(database.pageId)?.title || "Untitled",
+					workspacePageMap.get(database.pageId)?.title || tCommon("untitled"),
 				deletedAt: database.deletedAt,
 			}),
 		);
@@ -143,7 +147,7 @@ export function PageTrashPopover({
 				pageId: teamspace.id,
 				title: teamspace.name,
 				icon: teamspace.icon,
-				location: "Teamspace",
+				location: t("teamspace"),
 				deletedAt: teamspace.updatedAt,
 			}),
 		);
@@ -152,17 +156,17 @@ export function PageTrashPopover({
 
 		return [...pageItems, ...databaseItems, ...teamspaceItems]
 			.filter((item) =>
-				(item.title || "Untitled").toLowerCase().includes(keyword),
+				(item.title || tCommon("untitled")).toLowerCase().includes(keyword),
 			)
 			.sort((a, b) => (b.deletedAt ?? "").localeCompare(a.deletedAt ?? ""));
-	}, [pages, databases, workspacePages, archivedTeamspaces, search]);
+	}, [pages, databases, workspacePages, archivedTeamspaces, search, t, tCommon]);
 
 	const formatDeletedAt = (value: string | null) => {
 		if (!value) {
 			return "";
 		}
 
-		return new Intl.DateTimeFormat("en", {
+		return new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en", {
 			month: "short",
 			day: "numeric",
 			year: "numeric",
@@ -172,10 +176,10 @@ export function PageTrashPopover({
 	const handleRestore = (item: TrashItem) => {
 		if (item.kind === "teamspace") {
 			restoreTeamspaceMutation.mutate(item.id, {
-				onSuccess: () => toast.success(`${item.title} restored`),
+				onSuccess: () => toast.success(t("restored", { title: item.title })),
 				onError: (error) =>
 					toast.error(
-						getApiErrorMessage(error, "Could not restore the teamspace."),
+						getApiErrorMessage(error, t("restoreFailed")),
 					),
 			});
 
@@ -275,7 +279,7 @@ export function PageTrashPopover({
 							<Input
 								autoFocus
 								value={search}
-								placeholder='Search pages and databases in Trash'
+								placeholder={t("search")}
 								className='h-8 pl-[30px] placeholder:text-faint'
 								onChange={(event) => {
 									setSearch(event.target.value);
@@ -291,7 +295,7 @@ export function PageTrashPopover({
 								size='xs'
 								className={TRASH_FILTER_CLASS}
 							>
-								Last edited by
+								{t("lastEditedBy")}
 								<ChevronDown className='size-3' />
 							</Button>
 
@@ -301,7 +305,7 @@ export function PageTrashPopover({
 								size='xs'
 								className={TRASH_FILTER_CLASS}
 							>
-								In
+								{t("in")}
 								<ChevronDown className='size-3' />
 							</Button>
 
@@ -311,7 +315,7 @@ export function PageTrashPopover({
 								size='xs'
 								className={TRASH_FILTER_CLASS}
 							>
-								Teamspaces
+								{t("teamspaces")}
 								<ChevronDown className='size-3' />
 							</Button>
 						</div>
@@ -321,13 +325,13 @@ export function PageTrashPopover({
 					<div className='min-h-0 flex-1 overflow-y-auto'>
 						{isLoading && (
 							<div className='px-3 py-8 text-center text-sm text-muted-foreground'>
-								Loading Trash...
+								{t("loading")}
 							</div>
 						)}
 
 						{!isLoading && filteredItems.length === 0 && (
 							<div className='px-3 py-10 text-center text-sm text-muted-foreground'>
-								Nothing in Trash
+								{t("empty")}
 							</div>
 						)}
 
@@ -361,7 +365,7 @@ export function PageTrashPopover({
 									<div className='min-w-0 flex-1'>
 										{/* Title */}
 										<div className='truncate text-[13.5px] font-medium leading-5'>
-											{item.title || "Untitled"}
+											{item.title || tCommon("untitled")}
 										</div>
 
 										{/* Parent / location */}
@@ -369,9 +373,9 @@ export function PageTrashPopover({
 											{item.location}
 
 											{item.deletedAt
-												? ` · Deleted ${formatDeletedAt(
-														item.deletedAt,
-													)}`
+												? t("deletedAt", {
+														date: formatDeletedAt(item.deletedAt),
+													})
 												: ""}
 										</div>
 									</div>
@@ -385,7 +389,7 @@ export function PageTrashPopover({
 											size='icon-sm'
 											className='text-muted-foreground'
 											disabled={isRestoring}
-											title='Restore'
+											title={t("restore")}
 											onClick={() => {
 												handleRestore(item);
 											}}
@@ -401,7 +405,7 @@ export function PageTrashPopover({
 												size='icon-sm'
 												className='text-muted-foreground hover:text-destructive'
 												disabled={isDeleting}
-												title='Delete permanently'
+												title={t("deletePermanently")}
 												onClick={() => {
 													const { kind } = item;
 
@@ -422,8 +426,8 @@ export function PageTrashPopover({
 					<div className='flex shrink-0 items-center gap-1.5 border-t px-2.5 pb-0.5 pt-2 text-xs leading-[17px] text-faint'>
 						<TriangleAlert className='size-3.5 shrink-0' />
 						{canDeletePermanently
-							? "Pages and databases in Trash can be restored or permanently deleted."
-							: "Pages and databases in Trash can be restored. Only workspace owners can delete them permanently."}
+							? t("footerOwner")
+							: t("footerMember")}
 					</div>
 				</PopoverContent>
 			</Popover>

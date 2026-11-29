@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { isAxiosError } from "axios";
 import { ExternalLink, Link2, Settings } from "lucide-react";
 import { useState } from "react";
@@ -40,6 +41,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 }
 
 export function PagePublishTab({ pageId }: { pageId: string }) {
+	const t = useTranslations("publish");
 	const pageQuery = usePage(pageId);
 	const publicationsQuery = usePagePublications(pageId);
 	const statusQuery = usePagePublication(pageQuery.data?.parent_page_id ? pageId : undefined);
@@ -87,7 +89,7 @@ export function PagePublishTab({ pageId }: { pageId: string }) {
 			<div
 				className='space-y-3 px-4 py-4'
 				role='status'
-				aria-label='Loading publication details'
+				aria-label={t("loading")}
 			>
 				<Skeleton className='h-4 w-24' />
 				<Skeleton className='h-10 w-full' />
@@ -100,7 +102,7 @@ export function PagePublishTab({ pageId }: { pageId: string }) {
 		return (
 			<div className='space-y-3 px-4 py-4'>
 				<p role='alert' className='text-xs text-destructive'>
-					Unable to load publication details.
+					{t("loadFailed")}
 				</p>
 				<Button
 					type='button'
@@ -112,7 +114,7 @@ export function PagePublishTab({ pageId }: { pageId: string }) {
 						void statusQuery.refetch();
 					}}
 				>
-					Retry
+					{t("retry")}
 				</Button>
 			</div>
 		);
@@ -157,7 +159,7 @@ export function PagePublishTab({ pageId }: { pageId: string }) {
 			await updateVisibility.mutateAsync(checked);
 		} catch (error) {
 			if (!notifyPlanLimit(error)) {
-				setFormError(getErrorMessage(error, "Unable to update page visibility."));
+				setFormError(getErrorMessage(error, t("visibilityFailed")));
 			}
 		}
 	};
@@ -174,7 +176,7 @@ export function PagePublishTab({ pageId }: { pageId: string }) {
 			}
 		} catch (error) {
 			if (!notifyPlanLimit(error)) {
-				setFormError(getErrorMessage(error, "Unable to publish this page."));
+				setFormError(getErrorMessage(error, t("publishFailed")));
 			}
 		}
 	};
@@ -186,14 +188,14 @@ export function PagePublishTab({ pageId }: { pageId: string }) {
 			await unpublishPage.mutateAsync(currentPublication.site_id);
 			setConfirmUnpublish(false);
 		} catch (error) {
-			setFormError(getErrorMessage(error, "Unable to unpublish this page."));
+			setFormError(getErrorMessage(error, t("unpublishFailed")));
 		}
 	};
 
 	return (
 		<div className='space-y-3 p-4 text-sm'>
 			<div className='flex items-center justify-between gap-3'>
-				<h3 className='text-[13px] font-medium text-foreground'>Publish</h3>
+				<h3 className='text-[13px] font-medium text-foreground'>{t("publish")}</h3>
 				<Button
 					type='button'
 					variant='ghost'
@@ -202,14 +204,14 @@ export function PagePublishTab({ pageId }: { pageId: string }) {
 					onClick={() => setSettingsOpen(true)}
 				>
 					<Settings className='size-[13px]' />
-					Settings
+					{t("settings")}
 				</Button>
 			</div>
 
 			{/* URL row */}
 			<div className='space-y-1.5'>
 				{!isPublished && isRootPage ? (
-					<span className='text-xs font-medium text-muted-foreground'>Site address</span>
+					<span className='text-xs font-medium text-muted-foreground'>{t("siteAddress")}</span>
 				) : null}
 				<div className='flex h-[34px] min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-muted/40 px-2.5 text-[12.5px]'>
 					<span
@@ -217,17 +219,17 @@ export function PagePublishTab({ pageId }: { pageId: string }) {
 						data-testid='public-url'
 						title={domainUrl}
 					>
-						{displayUrl || "Not configured"}
+						{displayUrl || t("notConfigured")}
 					</span>
 					{domainUrl ? (
 						<button
 							type='button'
 							className='shrink-0 rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground [&_svg]:size-[13px]'
-							aria-label='Copy link'
+							aria-label={t("copyLink")}
 							onClick={() => void handleCopy()}
 						>
 							{copied ? (
-								<span className='text-xs font-medium text-foreground'>Copied</span>
+								<span className='text-xs font-medium text-foreground'>{t("copied")}</span>
 							) : (
 								<Link2 className='size-4' />
 							)}
@@ -241,8 +243,8 @@ export function PagePublishTab({ pageId }: { pageId: string }) {
 				<p className='flex items-center gap-1.5 text-[12.5px] text-muted-foreground'>
 					<span className={isPublished ? 'size-[7px] rounded-full bg-success' : 'size-[7px] rounded-full bg-faint'} />
 					{isPublished
-						? "This page is published on the site."
-						: "This page is not currently public."}
+						? t("isPublic")
+						: t("isPrivate")}
 				</p>
 			) : null}
 
@@ -269,7 +271,7 @@ export function PagePublishTab({ pageId }: { pageId: string }) {
 						}
 						onClick={() => void (isRootPage ? handlePublishRoot() : handleToggleChild(true))}
 					>
-						{busy ? "Publishing..." : "Publish"}
+						{busy ? t("publishing") : t("publish")}
 					</Button>
 				</div>
 			) : (
@@ -287,7 +289,7 @@ export function PagePublishTab({ pageId }: { pageId: string }) {
 							}
 						}}
 					>
-						Unpublish
+						{t("unpublish")}
 					</Button>
 					<Button
 						type='button'
@@ -295,7 +297,7 @@ export function PagePublishTab({ pageId }: { pageId: string }) {
 						onClick={handleViewSite}
 					>
 						<ExternalLink className='size-[13px]' />
-						View site
+						{t("viewSite")}
 					</Button>
 				</div>
 			)}
@@ -304,13 +306,13 @@ export function PagePublishTab({ pageId }: { pageId: string }) {
 			<AlertDialog open={confirmUnpublish} onOpenChange={setConfirmUnpublish}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>Unpublish this page?</AlertDialogTitle>
+						<AlertDialogTitle>{t("unpublishTitle")}</AlertDialogTitle>
 						<AlertDialogDescription>
-							People with this public link will no longer be able to access the page.
+							{t("unpublishDescription")}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+						<AlertDialogCancel disabled={busy}>{t("cancel")}</AlertDialogCancel>
 						<AlertDialogAction
 							variant='destructive'
 							disabled={busy}
@@ -319,7 +321,7 @@ export function PagePublishTab({ pageId }: { pageId: string }) {
 								void handleUnpublish();
 							}}
 						>
-							Unpublish
+							{t("unpublish")}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>

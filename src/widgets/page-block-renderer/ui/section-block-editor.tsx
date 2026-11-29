@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ChevronRight, Palette, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -42,6 +43,7 @@ export function SectionBlockEditor({
 	block,
 	shareToken,
 }: SectionBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const [title, setTitle] = useState(() => getSectionText(block, "title"));
 	const [description, setDescription] = useState(() =>
 		getSectionText(block, "description"),
@@ -133,7 +135,7 @@ export function SectionBlockEditor({
 
 	return (
 		<section
-			aria-label={title || "Untitled section"}
+			aria-label={title || t("untitledSection")}
 			className={cn(
 				"group/section w-full rounded-xl border border-border py-2.5 pr-2.5 pl-1",
 				CALLOUT_TONES[tone].className,
@@ -143,7 +145,7 @@ export function SectionBlockEditor({
 				<span aria-hidden='true' />
 				<button
 					type='button'
-					aria-label={block.is_open ? "Collapse section" : "Expand section"}
+					aria-label={block.is_open ? t("collapseSection") : t("expandSection")}
 					aria-expanded={block.is_open}
 					onClick={() =>
 						updateBlock.mutate({
@@ -165,7 +167,7 @@ export function SectionBlockEditor({
 				<input
 					ref={titleRef}
 					value={title}
-					placeholder='Untitled section'
+					placeholder={t("untitledSection")}
 					onChange={(event) => setTitle(event.target.value)}
 					onBlur={saveText}
 					onKeyDown={(event) => {
@@ -192,7 +194,7 @@ export function SectionBlockEditor({
 						<PopoverTrigger asChild>
 							<button
 								type='button'
-								aria-label='Change section color'
+								aria-label={t("sectionColor")}
 								className='flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-foreground/10 hover:text-foreground focus-visible:opacity-100 group-hover/section:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100'
 							>
 								<Palette className='size-4' />
@@ -215,7 +217,7 @@ export function SectionBlockEditor({
 											CALLOUT_TONES[key].className,
 										)}
 									/>
-									{CALLOUT_TONES[key].label}
+									{t(`tones.${key}`)}
 								</button>
 							))}
 						</PopoverContent>
@@ -228,7 +230,7 @@ export function SectionBlockEditor({
 					<input
 						ref={descriptionRef}
 						value={description}
-						placeholder='Add a description'
+						placeholder={t("addDescription")}
 						onChange={(event) => setDescription(event.target.value)}
 						onBlur={saveText}
 						onKeyDown={(event) => {
@@ -257,7 +259,7 @@ export function SectionBlockEditor({
 								className='mt-1 ml-15 flex items-center gap-1.5 rounded-md px-1 text-left text-[13px] leading-7 text-faint transition-colors hover:bg-foreground/5 hover:text-muted-foreground'
 							>
 								<Plus className='size-3.5' />
-								Add a block
+								{t("addBlockText")}
 							</button>
 						)}
 					</InSectionProvider>

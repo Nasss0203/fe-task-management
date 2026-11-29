@@ -196,7 +196,7 @@ describe("shared PageBlock editor", () => {
 		view.unmount();
 		persisted = [];
 		renderWithClient(<Surface shareToken={token} canEdit={false} />);
-		await screen.findByText("Trang này chưa có nội dung");
+		await screen.findByText("This page is empty");
 		expect(screen.queryByRole("button")).not.toBeInTheDocument();
 		expect(http.post).not.toHaveBeenCalled();
 		expect(http.patch).not.toHaveBeenCalled();

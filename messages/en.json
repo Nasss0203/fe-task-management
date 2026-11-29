@@ -767,7 +767,35 @@
 		}
 	},
 	"comments": {
-		"deletedUser": "Deleted user"
+		"deletedUser": "Deleted user",
+		"onBlock": "Comment on block",
+		"title": "Comments",
+		"cancel": "Cancel",
+		"editedSuffix": " · edited",
+		"reply": "Reply",
+		"reopenThread": "Reopen thread",
+		"resolveThread": "Resolve thread",
+		"reopen": "Reopen",
+		"resolve": "Resolve",
+		"actions": "Comment actions",
+		"edit": "Edit",
+		"delete": "Delete",
+		"editPlaceholder": "Edit comment",
+		"you": "You",
+		"hideResolved": "Hide resolved",
+		"showLess": "Show less",
+		"replyPlaceholder": "Reply…",
+		"addPlaceholder": "Add a comment…",
+		"pageComments": "Page comments",
+		"add": "Add comment",
+		"count": "{count} comments",
+		"showResolved": "Show {count} resolved",
+		"earlierComments": "Show {count} earlier {count, plural, one {comment} other {comments}}",
+		"earlierReplies": "Show {count} earlier {count, plural, one {reply} other {replies}}",
+		"resolvedCount": "{count} resolved",
+		"save": "Save",
+		"submit": "Comment",
+		"saveFailed": "Could not save the comment."
 	},
 	"metadata": {
 		"home": {
@@ -794,7 +822,44 @@
 		"invalidLink": "Share link is invalid or unavailable.",
 		"checkingAccess": "Checking access...",
 		"checkAccessFailed": "Unable to check page access. Please try again.",
-		"loadFailed": "Unable to load this page."
+		"loadFailed": "Unable to load this page.",
+		"generalAccess": "General access",
+		"loadingGeneral": "Loading general access...",
+		"loadGeneralFailed": "Unable to load general access.",
+		"onlyInvited": "Only people invited",
+		"everyone": "Everyone in workspace",
+		"anyone": "Anyone with the link",
+		"notInEffect": "Not in effect: this page is in a private teamspace.",
+		"updateGeneralFailed": "Unable to update general access.",
+		"you": "You",
+		"people": "People with access",
+		"youSuffix": "(You)",
+		"loadingPeople": "Loading people with access...",
+		"loadPeopleFailed": "Unable to load people with access.",
+		"noPeople": "No one has been shared directly yet.",
+		"updateFailed": "Unable to update access.",
+		"share": "Share",
+		"searchPeople": "Search people by name or email",
+		"newAccessLevel": "New share access level",
+		"levels": {
+			"VIEWER": "Can view",
+			"EDITOR": "Can edit",
+			"FULL_ACCESS": "Full access",
+			"COMMENTER": "Can comment"
+		},
+		"searching": "Searching...",
+		"searchFailed": "Unable to search people.",
+		"noAvailable": "No available people found.",
+		"chooseFirst": "Choose a person from the list first",
+		"sharing": "Sharing...",
+		"advanced": "Advanced",
+		"copied": "Copied",
+		"copying": "Copying...",
+		"copyLink": "Copy link",
+		"publish": "Publish",
+		"learn": "Learn about sharing",
+		"shareFailed": "Unable to share this page.",
+		"copyFailed": "Unable to copy the share link. Please try again."
 	},
 	"workspaceCreate": {
 		"created": "Workspace \"{name}\" created.",
@@ -1042,5 +1107,527 @@
 		"accepting": "Accepting...",
 		"accept": "Accept",
 		"loading": "Loading invitations"
+	},
+	"databasePage": {
+		"in": "In"
+	},
+	"pageTree": {
+		"collapse": "Collapse page",
+		"expand": "Expand page",
+		"icon": "Page icon",
+		"createChild": "Create child page"
+	},
+	"pageLocked": {
+		"title": "This page is locked",
+		"unlockFailed": "Unable to unlock the page.",
+		"unlock": "Unlock"
+	},
+	"trash": {
+		"cancel": "Cancel",
+		"deleting": "Deleting...",
+		"deletePermanently": "Delete permanently",
+		"teamspace": "Teamspace",
+		"private": "Private",
+		"restoreFailed": "Could not restore the teamspace.",
+		"search": "Search pages and databases in Trash",
+		"lastEditedBy": "Last edited by",
+		"in": "In",
+		"teamspaces": "Teamspaces",
+		"loading": "Loading Trash...",
+		"empty": "Nothing in Trash",
+		"restore": "Restore",
+		"footerOwner": "Pages and databases in Trash can be restored or permanently deleted.",
+		"footerMember": "Pages and databases in Trash can be restored. Only workspace owners can delete them permanently.",
+		"deleteTitle": "Delete {kind, select, database {database} teamspace {teamspace} other {page}} permanently?",
+		"deleteDescription": "\"{title}\" will be permanently deleted. This action cannot be undone.",
+		"restored": "{title} restored",
+		"deletedAt": " · Deleted {date}"
+	},
+	"pageTitle": {
+		"renameFailed": "Unable to rename this page.",
+		"untitled": "Untitled",
+		"label": "Page title"
+	},
+	"pageAccess": {
+		"title": "You need access",
+		"description": "This page is only available to people who have been granted access.",
+		"requestSent": "Request sent",
+		"waiting": "Waiting for approval",
+		"checking": "Checking access...",
+		"check": "Check access",
+		"requestFailed": "Unable to request access. Please try again.",
+		"requesting": "Requesting...",
+		"request": "Request access"
+	},
+	"editAccess": {
+		"requested": "Edit access requested",
+		"request": "Request edit access",
+		"pendingDescription": "You still have view access to this page. Your edit access request is waiting for approval from the page owner.",
+		"description": "You currently only have view access to this page. Send a request for edit access?",
+		"close": "Close",
+		"sending": "Sending...",
+		"remind": "Remind owner",
+		"cancel": "Cancel",
+		"requesting": "Requesting..."
+	},
+	"publish": {
+		"loading": "Loading publication details",
+		"loadFailed": "Unable to load publication details.",
+		"retry": "Retry",
+		"publish": "Publish",
+		"settings": "Settings",
+		"siteAddress": "Site address",
+		"notConfigured": "Not configured",
+		"copyLink": "Copy link",
+		"copied": "Copied",
+		"isPublic": "This page is published on the site.",
+		"isPrivate": "This page is not currently public.",
+		"publishing": "Publishing...",
+		"unpublish": "Unpublish",
+		"viewSite": "View site",
+		"unpublishTitle": "Unpublish this page?",
+		"unpublishDescription": "People with this public link will no longer be able to access the page.",
+		"cancel": "Cancel",
+		"visibilityFailed": "Unable to update page visibility.",
+		"publishFailed": "Unable to publish this page.",
+		"unpublishFailed": "Unable to unpublish this page."
+	},
+	"publishSettings": {
+		"seoSaved": "SEO settings saved.",
+		"title": "Publication settings",
+		"description": "Configure content and permission settings for this published site.",
+		"content": "Content",
+		"includeSubpages": "Include subpages",
+		"includeSubpagesDescription": "Publish descendant pages together with this site.",
+		"savingIncludeSubpages": "Saving Include subpages",
+		"permissions": "Permissions",
+		"allowUpdates": "Allow updates",
+		"allowUpdatesDescription": "Allow signed-in users with permission to update content from this published site.",
+		"savingAllowUpdates": "Saving Allow updates",
+		"seo": "SEO",
+		"siteTitle": "Site title",
+		"siteTitleHint": "Shown in browser tabs and search results",
+		"siteDescription": "Description",
+		"siteDescriptionHint": "Shown under the title in search results and link previews",
+		"saving": "Saving...",
+		"save": "Save",
+		"indexing": "Search engine indexing",
+		"indexingDescription": "Allow search engines like Google to show this site in results.",
+		"savingIndexing": "Saving Search engine indexing",
+		"done": "Done",
+		"subpagesFailed": "Unable to update subpage publication settings.",
+		"permissionsFailed": "Unable to update publication permissions.",
+		"seoFailed": "Unable to save SEO settings.",
+		"indexingFailed": "Unable to update search engine indexing."
+	},
+	"publishTheme": {
+		"uploading": "Uploading...",
+		"replace": "Replace",
+		"upload": "Upload",
+		"remove": "Remove",
+		"imageRules": "Use a PNG, JPEG, WebP or GIF image up to 2 MB.",
+		"theme": "Theme",
+		"logo": "Logo",
+		"favicon": "Favicon",
+		"accent": "Accent color",
+		"pickAccent": "Pick accent color",
+		"apply": "Apply",
+		"reset": "Reset",
+		"hexRule": "Use a hex color like #2563eb.",
+		"preview": "{label} preview",
+		"uploadLabel": "Upload {label}",
+		"removeLabel": "Remove {label}",
+		"themeFailed": "Unable to update the site theme.",
+		"uploadFailed": "Unable to upload the image.",
+		"accentFailed": "Unable to update the accent color.",
+		"removeLogoFailed": "Unable to remove the logo.",
+		"removeFaviconFailed": "Unable to remove the favicon."
+	},
+	"search": {
+		"private": "Private",
+		"results": "Results",
+		"recentlyEdited": "Recently edited",
+		"title": "Search pages",
+		"description": "Search page titles and content in this workspace.",
+		"placeholder": "Search pages and content…",
+		"createdBy": "Created by",
+		"teamspace": "Teamspace",
+		"edited": "Edited",
+		"clear": "Clear",
+		"unavailable": "Search is unavailable right now.",
+		"noFilterMatch": "No pages match these filters.",
+		"empty": "No pages yet.",
+		"untitled": "Untitled",
+		"navigateHint": "to navigate ·",
+		"openHint": "to open",
+		"editedOptions": {
+			"1d": "Today",
+			"7d": "Last 7 days",
+			"30d": "Last 30 days"
+		},
+		"anyone": "Anyone",
+		"allTeamspaces": "All teamspaces",
+		"anyTime": "Any time",
+		"noMatch": "No pages match “{query}”."
+	},
+	"shareInvitation": {
+		"declinedTitle": "Invitation declined",
+		"acceptedTitle": "Invitation accepted",
+		"title": "You have been invited to this page",
+		"declined": "You declined this invitation.",
+		"checking": "Checking page access...",
+		"notReady": "Page access is not available yet. Please check again.",
+		"check": "Check access",
+		"access": "Access:",
+		"acceptFailed": "Unable to accept invitation. Please try again.",
+		"rejectFailed": "Unable to reject invitation. Please try again.",
+		"accepting": "Accepting...",
+		"accept": "Accept",
+		"rejecting": "Rejecting...",
+		"reject": "Reject",
+		"levels": {
+			"VIEWER": "Viewer",
+			"COMMENTER": "Commenter",
+			"EDITOR": "Editor",
+			"FULL_ACCESS": "Full access"
+		}
+	},
+	"blocks": {
+		"invalidView": "Invalid database view configuration",
+		"unsupported": "Unsupported block:",
+		"untitledSection": "Untitled section",
+		"toggle": "Toggle",
+		"databaseUnavailable": "This database is not available.",
+		"moveFailed": "Couldn't move the block. Please try again.",
+		"addAtEnd": "Add a block at the end",
+		"addBlock": "Add block",
+		"pressSlash": "Press ’/’ for commands",
+		"actions": "Block actions",
+		"dragHint": "Drag to move · click for options",
+		"emptyPage": "This page is empty",
+		"readOnlyHint": "You are viewing this page in read-only mode.",
+		"copyCode": "Copy code",
+		"copyLink": "Copy link to block",
+		"comment": "Comment",
+		"uploadAudio": "Upload audio file",
+		"pasteAudio": "Paste a link to an audio file...",
+		"embed": "Embed",
+		"addAudio": "Add audio",
+		"embedLink": "Embed link",
+		"noShareUpload": "File uploads are not supported through share links.",
+		"uploadAudioFailed": "Upload audio failed.",
+		"loadAudioFailed": "Unable to load audio.",
+		"addCaption": "Add a caption...",
+		"refreshFailed": "Unable to refresh link preview.",
+		"pasteLink": "Paste a link...",
+		"loading": "Loading...",
+		"bookmark": "Bookmark",
+		"refreshing": "Refreshing...",
+		"refresh": "Refresh",
+		"calloutStyle": "Change callout style",
+		"callout": "Callout",
+		"resizeColumns": "Resize columns",
+		"addBlockText": "Add a block",
+		"width": "Width",
+		"align": "Align",
+		"left": "Left",
+		"center": "Center",
+		"size": "Size",
+		"height": "Height",
+		"embedHeight": "Embed height",
+		"pasteEmbed": "Paste a Figma, Maps, Gist, tweet, Vimeo, Loom or Spotify link...",
+		"embedUnsupported": "Only Figma, Google Maps, GitHub Gist, X/Twitter, Vimeo, Loom and Spotify links can be embedded.",
+		"display": "Display",
+		"changeLink": "Change link",
+		"embedCaption": "Embed caption",
+		"addFile": "Add a file",
+		"uploadFileFailed": "Upload file failed.",
+		"hidePreview": "Hide preview",
+		"showPreview": "Show preview",
+		"downloadFile": "Download file",
+		"previewFailedDownload": "Could not load the preview. Use the download button instead.",
+		"pasteImage": "Paste an image URL...",
+		"addImage": "Add an image",
+		"uploading": "Uploading...",
+		"upload": "Upload",
+		"uploadImageFailed": "Upload image failed.",
+		"image": "Image",
+		"list": "List",
+		"numberedItem": "Numbered list item",
+		"bulletedItem": "Bulleted list item",
+		"preview": "Preview",
+		"code": "Code",
+		"noDiagram": "No diagram yet. Open the Code tab to write one.",
+		"quote": "Quote",
+		"collapseSection": "Collapse section",
+		"expandSection": "Expand section",
+		"sectionColor": "Change section color",
+		"addDescription": "Add a description",
+		"headerRow": "Header row",
+		"headerColumn": "Header column",
+		"deleteRow": "Delete row",
+		"deleteColumn": "Delete column",
+		"addColumn": "Add column",
+		"addRow": "Add row",
+		"untitled": "Untitled",
+		"typeSlash": "Type '/' for commands",
+		"todo": "To-do",
+		"collapseToggle": "Collapse toggle",
+		"expandToggle": "Expand toggle",
+		"emptyToggle": "Empty toggle. Click or press Enter to add a block.",
+		"uploadProgress": "Upload progress",
+		"pasteVideo": "Paste a YouTube or video URL...",
+		"addVideo": "Add a video",
+		"uploadVideoFailed": "Upload video failed.",
+		"loadVideoFailed": "Unable to load video.",
+		"youtubeVideo": "YouTube video",
+		"unsupportedVideo": "Unsupported video URL.",
+		"noAccess": "No access",
+		"noFile": "No file",
+		"open": "Open",
+		"download": "Download",
+		"previewFailed": "Could not load the preview.",
+		"emptyText": "Empty text",
+		"heading2": "Heading 2",
+		"heading3": "Heading 3",
+		"heading1": "Heading 1",
+		"emptyTable": "Empty table",
+		"noImage": "No image",
+		"attachedAudio": "Attached audio",
+		"noAudio": "No audio",
+		"attachedVideo": "Attached video",
+		"noVideo": "No video",
+		"noBookmark": "No bookmark",
+		"openIn": "Open in",
+		"embedLinkUnsupported": "This embed link is not supported.",
+		"mermaid": "Mermaid diagram",
+		"emptyToc": "Add headings to this page to build a table of contents.",
+		"toc": "Table of contents",
+		"saveFailedShared": "Unable to save this block change. Please check your access and try again.",
+		"saveFailed": "Unable to save this block change. Please try again.",
+		"uploadingPercent": "Uploading {percent}%",
+		"processing": "Processing...",
+		"block": "Block",
+		"tones": {
+			"default": "Note",
+			"info": "Info",
+			"success": "Success",
+			"warning": "Warning",
+			"danger": "Danger"
+		},
+		"aspect": {
+			"auto": "Auto",
+			"custom": "Custom"
+		},
+		"headingLevel": "Heading {level}",
+		"plainText": "Plain text"
+	},
+	"blockMenu": {
+		"turnInto": "Turn into",
+		"searchBlocks": "Search blocks...",
+		"noResults": "No results.",
+		"current": "Current",
+		"searchActions": "Search actions...",
+		"noActions": "No actions found.",
+		"code": "Code",
+		"copyCode": "Copy code",
+		"copyLink": "Copy link to block",
+		"duplicate": "Duplicate",
+		"comment": "Comment",
+		"delete": "Delete",
+		"blockPrefix": "Block ·"
+	},
+	"commandMenu": {
+		"filter": "Type to filter...",
+		"noResults": "No results found.",
+		"basic": "Basic blocks",
+		"advanced": "Advanced",
+		"layout": "Layout",
+		"database": "Database",
+		"media": "Media",
+		"close": "Close menu",
+		"items": {
+			"text": {
+				"label": "Text",
+				"description": "Start writing with plain text."
+			},
+			"heading-1": {
+				"label": "Heading 1",
+				"description": "Big heading."
+			},
+			"heading-2": {
+				"label": "Heading 2",
+				"description": "Medium heading."
+			},
+			"heading-3": {
+				"label": "Heading 3",
+				"description": "Small heading."
+			},
+			"todo": {
+				"label": "To-do",
+				"description": "Track tasks with a checkbox."
+			},
+			"bulleted-list": {
+				"label": "Bulleted list",
+				"description": "Create a simple bulleted list."
+			},
+			"numbered-list": {
+				"label": "Numbered list",
+				"description": "Create a list with numbering."
+			},
+			"toggle": {
+				"label": "Toggle",
+				"description": "Hide content inside a toggle."
+			},
+			"quote": {
+				"label": "Quote",
+				"description": "Capture a quote."
+			},
+			"callout": {
+				"label": "Callout",
+				"description": "Make writing stand out."
+			},
+			"table-of-contents": {
+				"label": "Table of contents",
+				"description": "Show an outline of the headings on this page."
+			},
+			"divider": {
+				"label": "Divider",
+				"description": "Visually divide content."
+			},
+			"simple-table": {
+				"label": "Simple table",
+				"description": "Create a simple table."
+			},
+			"code": {
+				"label": "Code",
+				"description": "Write code with syntax highlighting."
+			},
+			"mermaid": {
+				"label": "Mermaid diagram",
+				"description": "Draw flowcharts and diagrams from text."
+			},
+			"section": {
+				"label": "Section",
+				"description": "A colored group with a title."
+			},
+			"columns-2": {
+				"label": "2 columns",
+				"description": "Two blocks side by side."
+			},
+			"columns-3": {
+				"label": "3 columns",
+				"description": "Three blocks side by side."
+			},
+			"database-table": {
+				"label": "Table view",
+				"description": "Rows and columns of a database."
+			},
+			"database-board": {
+				"label": "Board view",
+				"description": "Cards grouped into columns."
+			},
+			"database-list": {
+				"label": "List view",
+				"description": "A simple list of database items."
+			},
+			"database-calendar": {
+				"label": "Calendar view",
+				"description": "Database items on a calendar by date."
+			},
+			"image": {
+				"label": "Image",
+				"description": "Upload or embed an image."
+			},
+			"file": {
+				"label": "FIle",
+				"description": "Upload a file."
+			},
+			"video": {
+				"label": "Video",
+				"description": "Embed a video."
+			},
+			"audio": {
+				"label": "Audio",
+				"description": "Upload or link an audio file."
+			},
+			"bookmark": {
+				"label": "Bookmark",
+				"description": "Save a web link as a bookmark."
+			},
+			"embed": {
+				"label": "Embed",
+				"description": "Figma, Maps, Gist, tweet, Vimeo, Loom or Spotify."
+			}
+		}
+	},
+	"pageSurface": {
+		"untitled": "Untitled",
+		"loading": "Loading page"
+	},
+	"pageUnavailable": {
+		"backHome": "Back to home",
+		"no-access": {
+			"title": "You don't have access to this page",
+			"description": "This page may have been deleted, or it belongs to a workspace you're not part of. Ask the page owner to share it with you."
+		},
+		"not-found": {
+			"title": "Page not found",
+			"description": "This page may have been deleted or moved. Check the link and try again."
+		}
+	},
+	"createPage": {
+		"missingWorkspace": "Missing workspace",
+		"createFailed": "Unable to create page. Please try again.",
+		"moveFailed": "Unable to move page. Please try again.",
+		"templateFailed": "Unable to apply this template. Please try again.",
+		"untitled": "Untitled",
+		"private": "Private",
+		"title": "Create page",
+		"insidePage": "Inside page",
+		"teamspaces": "Teamspaces",
+		"fullPage": "Open as full page",
+		"newPage": "New page",
+		"creating": "Creating page...",
+		"startWriting": "Click here to start writing",
+		"startWith": "Start with",
+		"addTo": "Add to",
+		"addToLabel": "Add to {target}"
+	},
+	"mention": {
+		"untitled": "Untitled",
+		"label": "Mention a person, page or database",
+		"people": "People",
+		"pages": "Pages",
+		"databases": "Databases"
+	},
+	"ui": {
+		"more": "More",
+		"lightMode": "Switch to light mode",
+		"darkMode": "Switch to dark mode",
+		"close": "Close",
+		"invalidDiagram": "Invalid diagram",
+		"mermaid": "Mermaid diagram",
+		"hidePassword": "Hide password",
+		"showPassword": "Show password"
+	},
+	"accessMenu": {
+		"access": "Access",
+		"current": "Current access",
+		"unknown": "Unknown access",
+		"userAccess": "User access",
+		"remove": "Remove",
+		"levels": {
+			"full": "Full access",
+			"edit": "Can edit",
+			"comment": "Can comment",
+			"view": "Can view"
+		},
+		"descriptions": {
+			"full": "Edit and manage sharing",
+			"edit": "Edit page content",
+			"comment": "View and comment",
+			"view": "View only"
+		}
 	}
 }

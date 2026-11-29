@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	type QueryClient,
 	useMutation,
@@ -61,12 +62,12 @@ function markPageEdited(
 	}
 }
 
-function notifyBlockWriteError(shareToken?: string) {
-	toast.error(
-		shareToken
-			? "Unable to save this block change. Please check your access and try again."
-			: "Unable to save this block change. Please try again.",
-	);
+function useNotifyBlockWriteError() {
+	const t = useTranslations("blocks");
+
+	return (shareToken?: string) => {
+		toast.error(shareToken ? t("saveFailedShared") : t("saveFailed"));
+	};
 }
 
 // Tên view đầu tiên theo kiểu, giống khi bấm "+" thêm view
@@ -131,6 +132,7 @@ async function createDatabaseWithBlock(
 }
 
 export function useCreateDatabaseBlock() {
+	const notifyBlockWriteError = useNotifyBlockWriteError();
 	const queryClient = useQueryClient();
 
 	return useMutation({
@@ -164,6 +166,7 @@ interface CreatePageBlockInput {
 }
 
 export function useCreatePageBlock(shareToken?: string) {
+	const notifyBlockWriteError = useNotifyBlockWriteError();
 	const queryClient = useQueryClient();
 	const rowId = usePageBlockRowId();
 
@@ -216,6 +219,7 @@ interface UpdatePageBlockInput {
 }
 
 export function useUpdatePageBlock(shareToken?: string) {
+	const notifyBlockWriteError = useNotifyBlockWriteError();
 	const queryClient = useQueryClient();
 	const rowId = usePageBlockRowId();
 
@@ -262,6 +266,7 @@ interface TransformToDatabaseBlockInput {
 }
 
 export function useTransformToDatabaseBlock() {
+	const notifyBlockWriteError = useNotifyBlockWriteError();
 	const queryClient = useQueryClient();
 
 	return useMutation({
@@ -334,6 +339,7 @@ interface CreatePageBlockColumnsInput {
  * has no block yet, then puts them side by side in one request.
  */
 export function useCreatePageBlockColumns(shareToken?: string) {
+	const notifyBlockWriteError = useNotifyBlockWriteError();
 	const queryClient = useQueryClient();
 	const rowId = usePageBlockRowId();
 
@@ -391,6 +397,7 @@ interface WrapInSectionInput {
 }
 
 export function useWrapInSection(shareToken?: string) {
+	const notifyBlockWriteError = useNotifyBlockWriteError();
 	const queryClient = useQueryClient();
 	const rowId = usePageBlockRowId();
 
@@ -436,6 +443,7 @@ interface DuplicatePageBlockInput {
 }
 
 export function useDuplicatePageBlock(shareToken?: string) {
+	const notifyBlockWriteError = useNotifyBlockWriteError();
 	const queryClient = useQueryClient();
 	const rowId = usePageBlockRowId();
 
@@ -460,6 +468,7 @@ interface DeletePageBlockInput {
 }
 
 export function useDeletePageBlock(shareToken?: string) {
+	const notifyBlockWriteError = useNotifyBlockWriteError();
 	const queryClient = useQueryClient();
 	const rowId = usePageBlockRowId();
 

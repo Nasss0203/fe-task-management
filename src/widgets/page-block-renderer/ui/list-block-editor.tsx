@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
@@ -28,6 +29,7 @@ interface ListBlockEditorProps {
 }
 
 export function ListBlockEditor({ block, shareToken }: ListBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const [value, setValue] = useState(
 		() => tokensToDisplay(getString(getContent(block), "text")).text,
 	);
@@ -161,9 +163,9 @@ export function ListBlockEditor({ block, shareToken }: ListBlockEditorProps) {
 					ref={textareaRef}
 					value={value}
 					rows={1}
-					placeholder='List'
+					placeholder={t("list")}
 					aria-label={
-						isNumbered ? "Numbered list item" : "Bulleted list item"
+						isNumbered ? t("numberedItem") : t("bulletedItem")
 					}
 					onChange={(event) => {
 						setValue(event.target.value);

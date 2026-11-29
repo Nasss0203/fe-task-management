@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { NativeCheckbox } from "@/shared/ui/native-checkbox";
 
 import { useEffect, useRef, useState } from "react";
@@ -51,6 +52,7 @@ function getTodoContent(block: PageBlockNode) {
 }
 
 export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const initial = getTodoContent(block);
 
 	const [text, setText] = useState(
@@ -227,7 +229,7 @@ export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
 					ref={textareaRef}
 					value={text}
 					rows={1}
-					placeholder='To-do'
+					placeholder={t("todo")}
 					onChange={handleChange}
 					onKeyDown={handleKeyDown}
 					{...mentions.comboboxProps}

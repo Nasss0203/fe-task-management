@@ -31,6 +31,7 @@ import { HeaderWorkspace } from "./header-workspace";
 
 export function HeaderWorkspaceContainer() {
 	const t = useTranslations("sidebar.header");
+	const tCommon = useTranslations("common");
 	const pathname = usePathname();
 	const router = useRouter();
 
@@ -119,6 +120,7 @@ export function HeaderWorkspaceContainer() {
 	const customBreadcrumbs = isPageRoute && page
 		? buildPageBreadcrumbs(page, workspacePages, {
 				workspaceName: workspace?.name,
+				untitled: tCommon("untitled"),
 				teamspaceName: teamspaces.find(
 					(teamspace) => teamspace.id === page.teamspace_id,
 				)?.name,

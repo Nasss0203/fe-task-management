@@ -767,7 +767,35 @@
 		}
 	},
 	"comments": {
-		"deletedUser": "Người dùng đã xoá"
+		"deletedUser": "Người dùng đã xoá",
+		"onBlock": "Bình luận block",
+		"title": "Bình luận",
+		"cancel": "Huỷ",
+		"editedSuffix": " · đã sửa",
+		"reply": "Trả lời",
+		"reopenThread": "Mở lại chủ đề",
+		"resolveThread": "Đánh dấu đã giải quyết",
+		"reopen": "Mở lại",
+		"resolve": "Giải quyết",
+		"actions": "Thao tác bình luận",
+		"edit": "Sửa",
+		"delete": "Xoá",
+		"editPlaceholder": "Sửa bình luận",
+		"you": "Bạn",
+		"hideResolved": "Ẩn mục đã giải quyết",
+		"showLess": "Thu gọn",
+		"replyPlaceholder": "Trả lời…",
+		"addPlaceholder": "Thêm bình luận…",
+		"pageComments": "Bình luận của page",
+		"add": "Thêm bình luận",
+		"count": "{count} bình luận",
+		"showResolved": "Hiện {count} mục đã giải quyết",
+		"earlierComments": "Hiện {count} bình luận trước đó",
+		"earlierReplies": "Hiện {count} câu trả lời trước đó",
+		"resolvedCount": "{count} đã giải quyết",
+		"save": "Lưu",
+		"submit": "Bình luận",
+		"saveFailed": "Không lưu được bình luận."
 	},
 	"metadata": {
 		"home": {
@@ -794,7 +822,44 @@
 		"invalidLink": "Link chia sẻ không hợp lệ hoặc không còn dùng được.",
 		"checkingAccess": "Đang kiểm tra quyền truy cập...",
 		"checkAccessFailed": "Không kiểm tra được quyền truy cập page. Vui lòng thử lại.",
-		"loadFailed": "Không tải được page này."
+		"loadFailed": "Không tải được page này.",
+		"generalAccess": "Quyền truy cập chung",
+		"loadingGeneral": "Đang tải quyền truy cập chung...",
+		"loadGeneralFailed": "Không tải được quyền truy cập chung.",
+		"onlyInvited": "Chỉ người được mời",
+		"everyone": "Mọi người trong workspace",
+		"anyone": "Bất kỳ ai có link",
+		"notInEffect": "Không có hiệu lực: page này nằm trong teamspace riêng tư.",
+		"updateGeneralFailed": "Không cập nhật được quyền truy cập chung.",
+		"you": "Bạn",
+		"people": "Người có quyền truy cập",
+		"youSuffix": "(Bạn)",
+		"loadingPeople": "Đang tải người có quyền...",
+		"loadPeopleFailed": "Không tải được người có quyền.",
+		"noPeople": "Chưa chia sẻ trực tiếp cho ai.",
+		"updateFailed": "Không cập nhật được quyền.",
+		"share": "Chia sẻ",
+		"searchPeople": "Tìm người theo tên hoặc email",
+		"newAccessLevel": "Mức quyền khi chia sẻ",
+		"levels": {
+			"VIEWER": "Được xem",
+			"EDITOR": "Được sửa",
+			"FULL_ACCESS": "Toàn quyền",
+			"COMMENTER": "Được bình luận"
+		},
+		"searching": "Đang tìm...",
+		"searchFailed": "Không tìm được người.",
+		"noAvailable": "Không tìm thấy người phù hợp.",
+		"chooseFirst": "Hãy chọn người trong danh sách trước",
+		"sharing": "Đang chia sẻ...",
+		"advanced": "Nâng cao",
+		"copied": "Đã sao chép",
+		"copying": "Đang sao chép...",
+		"copyLink": "Sao chép link",
+		"publish": "Xuất bản",
+		"learn": "Tìm hiểu về chia sẻ",
+		"shareFailed": "Không chia sẻ được page này.",
+		"copyFailed": "Không sao chép được link chia sẻ. Vui lòng thử lại."
 	},
 	"workspaceCreate": {
 		"created": "Đã tạo workspace \"{name}\".",
@@ -1042,5 +1107,527 @@
 		"accepting": "Đang chấp nhận...",
 		"accept": "Chấp nhận",
 		"loading": "Đang tải lời mời"
+	},
+	"databasePage": {
+		"in": "Trong"
+	},
+	"pageTree": {
+		"collapse": "Thu gọn page",
+		"expand": "Mở rộng page",
+		"icon": "Icon page",
+		"createChild": "Tạo page con"
+	},
+	"pageLocked": {
+		"title": "Page này đang bị khoá",
+		"unlockFailed": "Không mở khoá được page.",
+		"unlock": "Mở khoá"
+	},
+	"trash": {
+		"cancel": "Huỷ",
+		"deleting": "Đang xoá...",
+		"deletePermanently": "Xoá vĩnh viễn",
+		"teamspace": "Teamspace",
+		"private": "Riêng tư",
+		"restoreFailed": "Không khôi phục được.",
+		"search": "Tìm page và database trong Thùng rác",
+		"lastEditedBy": "Sửa lần cuối bởi",
+		"in": "Trong",
+		"teamspaces": "Teamspace",
+		"loading": "Đang tải Thùng rác...",
+		"empty": "Thùng rác trống",
+		"restore": "Khôi phục",
+		"footerOwner": "Page và database trong Thùng rác có thể khôi phục hoặc xoá vĩnh viễn.",
+		"footerMember": "Page và database trong Thùng rác có thể khôi phục. Chỉ chủ workspace mới xoá vĩnh viễn được.",
+		"deleteTitle": "Xoá vĩnh viễn {kind, select, database {database} teamspace {teamspace} other {page}}?",
+		"deleteDescription": "\"{title}\" sẽ bị xoá vĩnh viễn. Không thể hoàn tác.",
+		"restored": "Đã khôi phục {title}",
+		"deletedAt": " · Xoá ngày {date}"
+	},
+	"pageTitle": {
+		"renameFailed": "Không đổi tên được page này.",
+		"untitled": "Không có tiêu đề",
+		"label": "Tiêu đề page"
+	},
+	"pageAccess": {
+		"title": "Bạn cần quyền truy cập",
+		"description": "Page này chỉ dành cho người được cấp quyền.",
+		"requestSent": "Đã gửi yêu cầu",
+		"waiting": "Đang chờ duyệt",
+		"checking": "Đang kiểm tra quyền...",
+		"check": "Kiểm tra quyền",
+		"requestFailed": "Không gửi được yêu cầu. Vui lòng thử lại.",
+		"requesting": "Đang gửi...",
+		"request": "Xin quyền truy cập"
+	},
+	"editAccess": {
+		"requested": "Đã xin quyền chỉnh sửa",
+		"request": "Xin quyền chỉnh sửa",
+		"pendingDescription": "Bạn vẫn chỉ có quyền xem page này. Yêu cầu chỉnh sửa đang chờ chủ page duyệt.",
+		"description": "Hiện bạn chỉ có quyền xem page này. Gửi yêu cầu xin quyền chỉnh sửa?",
+		"close": "Đóng",
+		"sending": "Đang gửi...",
+		"remind": "Nhắc chủ page",
+		"cancel": "Huỷ",
+		"requesting": "Đang gửi..."
+	},
+	"publish": {
+		"loading": "Đang tải thông tin xuất bản",
+		"loadFailed": "Không tải được thông tin xuất bản.",
+		"retry": "Thử lại",
+		"publish": "Xuất bản",
+		"settings": "Cài đặt",
+		"siteAddress": "Địa chỉ site",
+		"notConfigured": "Chưa cấu hình",
+		"copyLink": "Sao chép link",
+		"copied": "Đã sao chép",
+		"isPublic": "Page này đã được xuất bản trên site.",
+		"isPrivate": "Page này hiện chưa công khai.",
+		"publishing": "Đang xuất bản...",
+		"unpublish": "Gỡ xuất bản",
+		"viewSite": "Xem site",
+		"unpublishTitle": "Gỡ xuất bản page này?",
+		"unpublishDescription": "Người có link công khai sẽ không còn truy cập được page.",
+		"cancel": "Huỷ",
+		"visibilityFailed": "Không cập nhật được chế độ hiển thị của page.",
+		"publishFailed": "Không xuất bản được page này.",
+		"unpublishFailed": "Không gỡ xuất bản được page này."
+	},
+	"publishSettings": {
+		"seoSaved": "Đã lưu cài đặt SEO.",
+		"title": "Cài đặt xuất bản",
+		"description": "Cấu hình nội dung và quyền cho site đã xuất bản.",
+		"content": "Nội dung",
+		"includeSubpages": "Gồm cả page con",
+		"includeSubpagesDescription": "Xuất bản các page con cùng với site này.",
+		"savingIncludeSubpages": "Đang lưu Gồm cả page con",
+		"permissions": "Quyền",
+		"allowUpdates": "Cho phép cập nhật",
+		"allowUpdatesDescription": "Cho phép người đã đăng nhập và có quyền cập nhật nội dung từ site này.",
+		"savingAllowUpdates": "Đang lưu Cho phép cập nhật",
+		"seo": "SEO",
+		"siteTitle": "Tiêu đề site",
+		"siteTitleHint": "Hiện trên tab trình duyệt và kết quả tìm kiếm",
+		"siteDescription": "Mô tả",
+		"siteDescriptionHint": "Hiện dưới tiêu đề trong kết quả tìm kiếm và bản xem trước link",
+		"saving": "Đang lưu...",
+		"save": "Lưu",
+		"indexing": "Cho công cụ tìm kiếm index",
+		"indexingDescription": "Cho phép Google và công cụ tìm kiếm khác hiện site trong kết quả.",
+		"savingIndexing": "Đang lưu Cho công cụ tìm kiếm index",
+		"done": "Xong",
+		"subpagesFailed": "Không cập nhật được cài đặt xuất bản page con.",
+		"permissionsFailed": "Không cập nhật được quyền xuất bản.",
+		"seoFailed": "Không lưu được cài đặt SEO.",
+		"indexingFailed": "Không cập nhật được cài đặt index."
+	},
+	"publishTheme": {
+		"uploading": "Đang tải lên...",
+		"replace": "Thay",
+		"upload": "Tải lên",
+		"remove": "Gỡ",
+		"imageRules": "Dùng ảnh PNG, JPEG, WebP hoặc GIF tối đa 2 MB.",
+		"theme": "Giao diện",
+		"logo": "Logo",
+		"favicon": "Favicon",
+		"accent": "Màu nhấn",
+		"pickAccent": "Chọn màu nhấn",
+		"apply": "Áp dụng",
+		"reset": "Đặt lại",
+		"hexRule": "Dùng mã màu hex như #2563eb.",
+		"preview": "Xem trước {label}",
+		"uploadLabel": "Tải lên {label}",
+		"removeLabel": "Gỡ {label}",
+		"themeFailed": "Không cập nhật được giao diện site.",
+		"uploadFailed": "Không tải ảnh lên được.",
+		"accentFailed": "Không cập nhật được màu nhấn.",
+		"removeLogoFailed": "Không gỡ được logo.",
+		"removeFaviconFailed": "Không gỡ được favicon."
+	},
+	"search": {
+		"private": "Riêng tư",
+		"results": "Kết quả",
+		"recentlyEdited": "Sửa gần đây",
+		"title": "Tìm page",
+		"description": "Tìm theo tiêu đề và nội dung page trong workspace này.",
+		"placeholder": "Tìm page và nội dung…",
+		"createdBy": "Người tạo",
+		"teamspace": "Teamspace",
+		"edited": "Thời gian sửa",
+		"clear": "Xoá lọc",
+		"unavailable": "Hiện không tìm kiếm được.",
+		"noFilterMatch": "Không có page nào khớp bộ lọc.",
+		"empty": "Chưa có page nào.",
+		"untitled": "Không có tiêu đề",
+		"navigateHint": "để di chuyển ·",
+		"openHint": "để mở",
+		"editedOptions": {
+			"1d": "Hôm nay",
+			"7d": "7 ngày qua",
+			"30d": "30 ngày qua"
+		},
+		"anyone": "Bất kỳ ai",
+		"allTeamspaces": "Mọi teamspace",
+		"anyTime": "Mọi lúc",
+		"noMatch": "Không có page nào khớp “{query}”."
+	},
+	"shareInvitation": {
+		"declinedTitle": "Đã từ chối lời mời",
+		"acceptedTitle": "Đã chấp nhận lời mời",
+		"title": "Bạn được mời vào page này",
+		"declined": "Bạn đã từ chối lời mời này.",
+		"checking": "Đang kiểm tra quyền vào page...",
+		"notReady": "Chưa có quyền vào page. Vui lòng kiểm tra lại.",
+		"check": "Kiểm tra quyền",
+		"access": "Quyền:",
+		"acceptFailed": "Không chấp nhận được lời mời. Vui lòng thử lại.",
+		"rejectFailed": "Không từ chối được lời mời. Vui lòng thử lại.",
+		"accepting": "Đang chấp nhận...",
+		"accept": "Chấp nhận",
+		"rejecting": "Đang từ chối...",
+		"reject": "Từ chối",
+		"levels": {
+			"VIEWER": "Người xem",
+			"COMMENTER": "Người bình luận",
+			"EDITOR": "Người sửa",
+			"FULL_ACCESS": "Toàn quyền"
+		}
+	},
+	"blocks": {
+		"invalidView": "Cấu hình view database không hợp lệ",
+		"unsupported": "Block không được hỗ trợ:",
+		"untitledSection": "Section chưa đặt tên",
+		"toggle": "Toggle",
+		"databaseUnavailable": "Database này không khả dụng.",
+		"moveFailed": "Không di chuyển được block. Vui lòng thử lại.",
+		"addAtEnd": "Thêm block ở cuối",
+		"addBlock": "Thêm block",
+		"pressSlash": "Gõ ‘/’ để mở lệnh",
+		"actions": "Thao tác block",
+		"dragHint": "Kéo để di chuyển · bấm để mở tuỳ chọn",
+		"emptyPage": "Trang này chưa có nội dung",
+		"readOnlyHint": "Bạn đang xem trang ở chế độ chỉ đọc.",
+		"copyCode": "Sao chép code",
+		"copyLink": "Sao chép link tới block",
+		"comment": "Bình luận",
+		"uploadAudio": "Tải file âm thanh lên",
+		"pasteAudio": "Dán link file âm thanh...",
+		"embed": "Nhúng",
+		"addAudio": "Thêm âm thanh",
+		"embedLink": "Nhúng link",
+		"noShareUpload": "Link chia sẻ không hỗ trợ tải file lên.",
+		"uploadAudioFailed": "Tải âm thanh lên thất bại.",
+		"loadAudioFailed": "Không tải được âm thanh.",
+		"addCaption": "Thêm chú thích...",
+		"refreshFailed": "Không làm mới được bản xem trước link.",
+		"pasteLink": "Dán link...",
+		"loading": "Đang tải...",
+		"bookmark": "Bookmark",
+		"refreshing": "Đang làm mới...",
+		"refresh": "Làm mới",
+		"calloutStyle": "Đổi kiểu callout",
+		"callout": "Callout",
+		"resizeColumns": "Đổi độ rộng cột",
+		"addBlockText": "Thêm block",
+		"width": "Chiều rộng",
+		"align": "Căn lề",
+		"left": "Trái",
+		"center": "Giữa",
+		"size": "Kích thước",
+		"height": "Chiều cao",
+		"embedHeight": "Chiều cao khung nhúng",
+		"pasteEmbed": "Dán link Figma, Maps, Gist, tweet, Vimeo, Loom hoặc Spotify...",
+		"embedUnsupported": "Chỉ nhúng được link Figma, Google Maps, GitHub Gist, X/Twitter, Vimeo, Loom và Spotify.",
+		"display": "Hiển thị",
+		"changeLink": "Đổi link",
+		"embedCaption": "Chú thích khung nhúng",
+		"addFile": "Thêm file",
+		"uploadFileFailed": "Tải file lên thất bại.",
+		"hidePreview": "Ẩn xem trước",
+		"showPreview": "Hiện xem trước",
+		"downloadFile": "Tải file về",
+		"previewFailedDownload": "Không tải được bản xem trước. Hãy dùng nút tải về.",
+		"pasteImage": "Dán URL ảnh...",
+		"addImage": "Thêm ảnh",
+		"uploading": "Đang tải lên...",
+		"upload": "Tải lên",
+		"uploadImageFailed": "Tải ảnh lên thất bại.",
+		"image": "Ảnh",
+		"list": "Danh sách",
+		"numberedItem": "Mục danh sách số",
+		"bulletedItem": "Mục danh sách chấm",
+		"preview": "Xem trước",
+		"code": "Code",
+		"noDiagram": "Chưa có sơ đồ. Mở tab Code để viết.",
+		"quote": "Trích dẫn",
+		"collapseSection": "Thu gọn section",
+		"expandSection": "Mở rộng section",
+		"sectionColor": "Đổi màu section",
+		"addDescription": "Thêm mô tả",
+		"headerRow": "Hàng tiêu đề",
+		"headerColumn": "Cột tiêu đề",
+		"deleteRow": "Xoá hàng",
+		"deleteColumn": "Xoá cột",
+		"addColumn": "Thêm cột",
+		"addRow": "Thêm hàng",
+		"untitled": "Không có tiêu đề",
+		"typeSlash": "Gõ '/' để mở lệnh",
+		"todo": "Việc cần làm",
+		"collapseToggle": "Thu gọn toggle",
+		"expandToggle": "Mở rộng toggle",
+		"emptyToggle": "Toggle trống. Bấm hoặc nhấn Enter để thêm block.",
+		"uploadProgress": "Tiến độ tải lên",
+		"pasteVideo": "Dán URL YouTube hoặc video...",
+		"addVideo": "Thêm video",
+		"uploadVideoFailed": "Tải video lên thất bại.",
+		"loadVideoFailed": "Không tải được video.",
+		"youtubeVideo": "Video YouTube",
+		"unsupportedVideo": "URL video không được hỗ trợ.",
+		"noAccess": "Không có quyền",
+		"noFile": "Không có file",
+		"open": "Mở",
+		"download": "Tải về",
+		"previewFailed": "Không tải được bản xem trước.",
+		"emptyText": "Đoạn trống",
+		"heading2": "Tiêu đề 2",
+		"heading3": "Tiêu đề 3",
+		"heading1": "Tiêu đề 1",
+		"emptyTable": "Bảng trống",
+		"noImage": "Không có ảnh",
+		"attachedAudio": "Âm thanh đính kèm",
+		"noAudio": "Không có âm thanh",
+		"attachedVideo": "Video đính kèm",
+		"noVideo": "Không có video",
+		"noBookmark": "Không có bookmark",
+		"openIn": "Mở trong",
+		"embedLinkUnsupported": "Link nhúng này không được hỗ trợ.",
+		"mermaid": "Sơ đồ Mermaid",
+		"emptyToc": "Thêm tiêu đề vào page để tạo mục lục.",
+		"toc": "Mục lục",
+		"saveFailedShared": "Không lưu được thay đổi block. Vui lòng kiểm tra quyền và thử lại.",
+		"saveFailed": "Không lưu được thay đổi block. Vui lòng thử lại.",
+		"uploadingPercent": "Đang tải lên {percent}%",
+		"processing": "Đang xử lý...",
+		"block": "Block",
+		"tones": {
+			"default": "Ghi chú",
+			"info": "Thông tin",
+			"success": "Thành công",
+			"warning": "Cảnh báo",
+			"danger": "Nguy hiểm"
+		},
+		"aspect": {
+			"auto": "Tự động",
+			"custom": "Tuỳ chỉnh"
+		},
+		"headingLevel": "Tiêu đề {level}",
+		"plainText": "Văn bản thường"
+	},
+	"blockMenu": {
+		"turnInto": "Đổi thành",
+		"searchBlocks": "Tìm block...",
+		"noResults": "Không có kết quả.",
+		"current": "Hiện tại",
+		"searchActions": "Tìm thao tác...",
+		"noActions": "Không tìm thấy thao tác.",
+		"code": "Code",
+		"copyCode": "Sao chép code",
+		"copyLink": "Sao chép link tới block",
+		"duplicate": "Nhân bản",
+		"comment": "Bình luận",
+		"delete": "Xoá",
+		"blockPrefix": "Block ·"
+	},
+	"commandMenu": {
+		"filter": "Gõ để lọc...",
+		"noResults": "Không tìm thấy kết quả.",
+		"basic": "Block cơ bản",
+		"advanced": "Nâng cao",
+		"layout": "Bố cục",
+		"database": "Database",
+		"media": "Media",
+		"close": "Đóng menu",
+		"items": {
+			"text": {
+				"label": "Văn bản",
+				"description": "Viết văn bản thường."
+			},
+			"heading-1": {
+				"label": "Tiêu đề 1",
+				"description": "Tiêu đề lớn."
+			},
+			"heading-2": {
+				"label": "Tiêu đề 2",
+				"description": "Tiêu đề vừa."
+			},
+			"heading-3": {
+				"label": "Tiêu đề 3",
+				"description": "Tiêu đề nhỏ."
+			},
+			"todo": {
+				"label": "Việc cần làm",
+				"description": "Theo dõi việc bằng checkbox."
+			},
+			"bulleted-list": {
+				"label": "Danh sách chấm",
+				"description": "Tạo danh sách dấu chấm."
+			},
+			"numbered-list": {
+				"label": "Danh sách số",
+				"description": "Tạo danh sách đánh số."
+			},
+			"toggle": {
+				"label": "Toggle",
+				"description": "Giấu nội dung trong toggle."
+			},
+			"quote": {
+				"label": "Trích dẫn",
+				"description": "Ghi một câu trích dẫn."
+			},
+			"callout": {
+				"label": "Callout",
+				"description": "Làm đoạn viết nổi bật."
+			},
+			"table-of-contents": {
+				"label": "Mục lục",
+				"description": "Hiện dàn ý các tiêu đề của page."
+			},
+			"divider": {
+				"label": "Đường kẻ",
+				"description": "Ngăn cách nội dung."
+			},
+			"simple-table": {
+				"label": "Bảng đơn giản",
+				"description": "Tạo bảng đơn giản."
+			},
+			"code": {
+				"label": "Code",
+				"description": "Viết code có tô màu cú pháp."
+			},
+			"mermaid": {
+				"label": "Sơ đồ Mermaid",
+				"description": "Vẽ lưu đồ, sơ đồ bằng chữ."
+			},
+			"section": {
+				"label": "Section",
+				"description": "Nhóm có màu và tiêu đề."
+			},
+			"columns-2": {
+				"label": "2 cột",
+				"description": "Hai block cạnh nhau."
+			},
+			"columns-3": {
+				"label": "3 cột",
+				"description": "Ba block cạnh nhau."
+			},
+			"database-table": {
+				"label": "View bảng",
+				"description": "Hàng và cột của database."
+			},
+			"database-board": {
+				"label": "View board",
+				"description": "Thẻ chia theo cột."
+			},
+			"database-list": {
+				"label": "View danh sách",
+				"description": "Danh sách đơn giản các mục database."
+			},
+			"database-calendar": {
+				"label": "View lịch",
+				"description": "Mục database trên lịch theo ngày."
+			},
+			"image": {
+				"label": "Ảnh",
+				"description": "Tải lên hoặc nhúng ảnh."
+			},
+			"file": {
+				"label": "File",
+				"description": "Tải file lên."
+			},
+			"video": {
+				"label": "Video",
+				"description": "Nhúng video."
+			},
+			"audio": {
+				"label": "Âm thanh",
+				"description": "Tải lên hoặc dán link file âm thanh."
+			},
+			"bookmark": {
+				"label": "Bookmark",
+				"description": "Lưu link web thành bookmark."
+			},
+			"embed": {
+				"label": "Nhúng",
+				"description": "Figma, Maps, Gist, tweet, Vimeo, Loom hoặc Spotify."
+			}
+		}
+	},
+	"pageSurface": {
+		"untitled": "Không có tiêu đề",
+		"loading": "Đang tải page"
+	},
+	"pageUnavailable": {
+		"backHome": "Về trang chủ",
+		"no-access": {
+			"title": "Bạn không có quyền vào page này",
+			"description": "Page có thể đã bị xoá, hoặc thuộc workspace bạn không tham gia. Hãy nhờ chủ page chia sẻ cho bạn."
+		},
+		"not-found": {
+			"title": "Không tìm thấy page",
+			"description": "Page có thể đã bị xoá hoặc di chuyển. Kiểm tra link rồi thử lại."
+		}
+	},
+	"createPage": {
+		"missingWorkspace": "Thiếu workspace",
+		"createFailed": "Không tạo được page. Vui lòng thử lại.",
+		"moveFailed": "Không di chuyển được page. Vui lòng thử lại.",
+		"templateFailed": "Không áp dụng được mẫu này. Vui lòng thử lại.",
+		"untitled": "Không có tiêu đề",
+		"private": "Riêng tư",
+		"title": "Tạo page",
+		"insidePage": "Bên trong page",
+		"teamspaces": "Teamspace",
+		"fullPage": "Mở toàn trang",
+		"newPage": "Page mới",
+		"creating": "Đang tạo page...",
+		"startWriting": "Bấm vào đây để bắt đầu viết",
+		"startWith": "Bắt đầu với",
+		"addTo": "Thêm vào",
+		"addToLabel": "Thêm vào {target}"
+	},
+	"mention": {
+		"untitled": "Không có tiêu đề",
+		"label": "Nhắc người, page hoặc database",
+		"people": "Người",
+		"pages": "Page",
+		"databases": "Database"
+	},
+	"ui": {
+		"more": "Thêm",
+		"lightMode": "Chuyển sang giao diện sáng",
+		"darkMode": "Chuyển sang giao diện tối",
+		"close": "Đóng",
+		"invalidDiagram": "Sơ đồ không hợp lệ",
+		"mermaid": "Sơ đồ Mermaid",
+		"hidePassword": "Ẩn mật khẩu",
+		"showPassword": "Hiện mật khẩu"
+	},
+	"accessMenu": {
+		"access": "Quyền",
+		"current": "Quyền hiện tại",
+		"unknown": "Quyền không rõ",
+		"userAccess": "Quyền người dùng",
+		"remove": "Gỡ",
+		"levels": {
+			"full": "Toàn quyền",
+			"edit": "Được sửa",
+			"comment": "Được bình luận",
+			"view": "Được xem"
+		},
+		"descriptions": {
+			"full": "Sửa và quản lý chia sẻ",
+			"edit": "Sửa nội dung page",
+			"comment": "Xem và bình luận",
+			"view": "Chỉ xem"
+		}
 	}
 }

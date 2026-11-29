@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { FileText, LockKeyhole } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
@@ -131,6 +132,7 @@ export function PageBlockList({
 	isLocked = false,
 	shareToken,
 }: PageBlockListProps) {
+	const t = useTranslations("blocks");
 	useScrollToBlockHash(blocks.length > 0);
 
 	const lookUpMentions = !canEdit && !shareToken;
@@ -184,11 +186,11 @@ export function PageBlockList({
 
 								<div className='space-y-1'>
 									<p className='text-sm font-medium text-foreground/80'>
-										Trang này chưa có nội dung
+										{t("emptyPage")}
 									</p>
 
 									<p className='text-xs text-muted-foreground'>
-										Bạn đang xem trang ở chế độ chỉ đọc.
+										{t("readOnlyHint")}
 									</p>
 								</div>
 							</div>

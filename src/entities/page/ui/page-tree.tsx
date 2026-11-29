@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronRight, Database, FileText, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { useState } from "react";
 
@@ -104,6 +105,8 @@ function PageTreeItem<T extends PageTreeBase>({
 	renderActions,
 	depth = 0,
 }: PageTreeItemProps<T>) {
+	const t = useTranslations("pageTree");
+	const tCommon = useTranslations("common");
 	const hasChildren = page.children.length > 0;
 
 	const containsActive = Boolean(
@@ -168,9 +171,9 @@ function PageTreeItem<T extends PageTreeBase>({
 					aria-label={
 						hasChildren
 							? expanded
-								? "Collapse page"
-								: "Expand page"
-							: "Page icon"
+								? t("collapse")
+								: t("expand")
+							: t("icon")
 					}
 					className={[
 						"group/icon relative flex shrink-0 items-center justify-center rounded-sm",
@@ -238,7 +241,7 @@ function PageTreeItem<T extends PageTreeBase>({
 					}}
 				>
 					<span className='min-w-0 truncate'>
-						{page.title || "Untitled"}
+						{page.title || tCommon("untitled")}
 					</span>
 				</button>
 
@@ -256,7 +259,7 @@ function PageTreeItem<T extends PageTreeBase>({
 					{onCreateChild && !isDatabase && (
 						<button
 							type='button'
-							aria-label='Create child page'
+							aria-label={t("createChild")}
 							className={[
 								"flex shrink-0 items-center justify-center rounded-sm",
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { isAxiosError } from "axios";
 import { useEffect } from "react";
 
@@ -26,6 +27,7 @@ export function PageAccessGate({
 	isCheckingAccess,
 	onCheckAccess,
 }: PageAccessGateProps) {
+	const t = useTranslations("pageAccess");
 	const createRequest = useCreatePageAccessRequest(pageId, token);
 
 	const alreadyPendingError =
@@ -56,20 +58,19 @@ export function PageAccessGate({
 	return (
 		<div className='flex min-h-screen items-center justify-center p-6'>
 			<div className='w-full max-w-md space-y-4 rounded-xl border p-6 text-center'>
-				<h1 className='text-xl font-semibold'>You need access</h1>
+				<h1 className='text-xl font-semibold'>{t("title")}</h1>
 
 				<p className='text-sm text-muted-foreground'>
-					This page is only available to people who have been granted
-					access.
+					{t("description")}
 				</p>
 
 				{requestSent && (
 					<>
 						<div role='status' className='text-sm'>
-							<p className='font-medium'>Request sent</p>
+							<p className='font-medium'>{t("requestSent")}</p>
 
 							<p className='text-muted-foreground'>
-								Waiting for approval
+								{t("waiting")}
 							</p>
 						</div>
 
@@ -81,15 +82,15 @@ export function PageAccessGate({
 							onClick={onCheckAccess}
 						>
 							{isCheckingAccess
-								? "Checking access..."
-								: "Check access"}
+								? t("checking")
+								: t("check")}
 						</Button>
 					</>
 				)}
 
 				{createRequest.isError && !alreadyPendingError && (
 					<p role='alert' className='text-sm text-destructive'>
-						Unable to request access. Please try again.
+						{t("requestFailed")}
 					</p>
 				)}
 
@@ -101,8 +102,8 @@ export function PageAccessGate({
 							onClick={handleRequest}
 						>
 							{createRequest.isPending
-								? "Requesting..."
-								: "Request access"}
+								? t("requesting")
+								: t("request")}
 						</Button>
 
 						<Button
@@ -114,8 +115,8 @@ export function PageAccessGate({
 							onClick={onCheckAccess}
 						>
 							{isCheckingAccess
-								? "Checking access..."
-								: "Check access"}
+								? t("checking")
+								: t("check")}
 						</Button>
 					</div>
 				)}

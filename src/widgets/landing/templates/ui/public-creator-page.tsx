@@ -1,13 +1,14 @@
 "use client";
 
 import axios from "axios";
-import { ArrowLeft, Calendar, ExternalLink, Heart, Star, UserRound } from "lucide-react";
+import { ArrowLeft, Calendar, Heart, Star, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import {
 	CREATOR_LINK_KEYS,
 	CreatorAvatar,
+	CreatorLinkIcon,
 	type CreatorLinkKey,
 	type PublicCreatorProfile,
 	usePublicCreator,
@@ -148,7 +149,7 @@ function CreatorHeader({ creator }: { creator: PublicCreatorProfile }) {
 										rel='noopener noreferrer nofollow ugc'
 										className='inline-flex items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 									>
-										<ExternalLink className='size-3.5' aria-hidden />
+										<CreatorLinkIcon linkKey={key} />
 										{LINK_LABELS[key]}
 									</a>
 								</li>

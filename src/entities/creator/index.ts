@@ -1,5 +1,6 @@
 export { creatorApi } from "./api/creator.api";
 export { CreatorAvatar } from "./ui/creator-avatar";
+export { CreatorLinkIcon } from "./ui/creator-link-icon";
 export {
 	useSetCreatorImage,
 	useUpsertMyCreatorProfile,

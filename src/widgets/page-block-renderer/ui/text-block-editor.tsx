@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
@@ -49,6 +50,7 @@ function getText(block: PageBlockNode): string {
 }
 
 export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const transformToDatabaseBlock = useTransformToDatabaseBlock();
 	const deleteBlock = useDeletePageBlock(shareToken);
 	const createBlock = useCreatePageBlock(shareToken);
@@ -215,7 +217,7 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 			await transformToDatabaseBlock.mutateAsync({
 				blockId: block.id,
 				pageId: block.page_id,
-				name: "Untitled",
+				name: t("untitled"),
 				viewType,
 			});
 
@@ -378,7 +380,7 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 						ref={textareaRef}
 						value={value}
 						rows={1}
-						placeholder="Type '/' for commands"
+						placeholder={t("typeSlash")}
 						onChange={handleChange}
 						onKeyDown={handleKeyDown}
 				{...mentions.comboboxProps}

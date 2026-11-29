@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
@@ -65,6 +66,7 @@ const headingStyles: Record<1 | 2 | 3, string> = {
 };
 
 export function HeadingBlockEditor({ block, shareToken }: HeadingBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const [value, setValue] = useState(
 		() => tokensToDisplay(getText(block)).text,
 	);
@@ -220,7 +222,7 @@ export function HeadingBlockEditor({ block, shareToken }: HeadingBlockEditorProp
 			id={`block-${block.id}`}
 			value={value}
 			type='text'
-			placeholder={`Heading ${level}`}
+			placeholder={t("headingLevel", { level })}
 			onChange={(event) => {
 				setValue(event.target.value);
 				mentions.track(event.target);

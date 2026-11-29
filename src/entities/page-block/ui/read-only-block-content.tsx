@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { TocHeading } from "@/entities/page-block/lib/assign-toc-headings";
 import {
 	type InlineNode,
@@ -150,6 +151,7 @@ export function EmptyValue({ children }: { children: string }) {
 }
 
 export function ReadOnlyTextBlock({ block }: BlockContentProps) {
+	const t = useTranslations("blocks");
 	const text = getString(getContent(block), "text");
 
 	return (
@@ -157,7 +159,7 @@ export function ReadOnlyTextBlock({ block }: BlockContentProps) {
 			{text ? (
 				<ReadOnlyRichText text={text} />
 			) : (
-				<EmptyValue>Empty text</EmptyValue>
+				<EmptyValue>{t("emptyText")}</EmptyValue>
 			)}
 		</p>
 	);
@@ -167,6 +169,7 @@ export function ReadOnlyHeadingBlock({
 	block,
 	anchorId,
 }: BlockContentProps & { anchorId?: string }) {
+	const t = useTranslations("blocks");
 	const text = getString(getContent(block), "text");
 	const styleConfig = block.style_config ?? {};
 	const level = styleConfig.level;
@@ -177,7 +180,7 @@ export function ReadOnlyHeadingBlock({
 				{text ? (
 					<ReadOnlyRichText text={text} />
 				) : (
-					<EmptyValue>Heading 2</EmptyValue>
+					<EmptyValue>{t("heading2")}</EmptyValue>
 				)}
 			</h2>
 		);
@@ -189,7 +192,7 @@ export function ReadOnlyHeadingBlock({
 				{text ? (
 					<ReadOnlyRichText text={text} />
 				) : (
-					<EmptyValue>Heading 3</EmptyValue>
+					<EmptyValue>{t("heading3")}</EmptyValue>
 				)}
 			</h3>
 		);
@@ -200,7 +203,7 @@ export function ReadOnlyHeadingBlock({
 			{text ? (
 				<ReadOnlyRichText text={text} />
 			) : (
-				<EmptyValue>Heading 1</EmptyValue>
+				<EmptyValue>{t("heading1")}</EmptyValue>
 			)}
 		</h1>
 	);
@@ -211,6 +214,7 @@ export function ReadOnlyTodoBlock({
 	mode = "readonly",
 	onCheckedChange,
 }: TodoBlockContentProps) {
+	const t = useTranslations("blocks");
 	const content = getContent(block);
 	const text = getString(content, "text");
 	const checked = getBoolean(content, "checked");
@@ -227,7 +231,7 @@ export function ReadOnlyTodoBlock({
 						? (event) => onCheckedChange?.(event.target.checked)
 						: undefined
 				}
-				aria-label={text || "To-do"}
+				aria-label={text || t("todo")}
 				className={`mt-1 shrink-0 ${
 					interactive ? "cursor-pointer" : ""
 				}`}
@@ -241,7 +245,7 @@ export function ReadOnlyTodoBlock({
 				{text ? (
 					<ReadOnlyRichText text={text} />
 				) : (
-					<EmptyValue>To-do</EmptyValue>
+					<EmptyValue>{t("todo")}</EmptyValue>
 				)}
 			</p>
 		</div>
@@ -249,6 +253,7 @@ export function ReadOnlyTodoBlock({
 }
 
 export function ReadOnlyQuoteBlock({ block }: BlockContentProps) {
+	const t = useTranslations("blocks");
 	const text = getString(getContent(block), "text");
 
 	return (
@@ -256,7 +261,7 @@ export function ReadOnlyQuoteBlock({ block }: BlockContentProps) {
 			{text ? (
 				<ReadOnlyRichText text={text} />
 			) : (
-				<EmptyValue>Quote</EmptyValue>
+				<EmptyValue>{t("quote")}</EmptyValue>
 			)}
 		</blockquote>
 	);
@@ -280,6 +285,7 @@ export function ReadOnlyCodeBlock({ block }: BlockContentProps) {
 }
 
 export function ReadOnlySimpleTableBlock({ block }: BlockContentProps) {
+	const t = useTranslations("blocks");
 	const content = getContent(block);
 	const rows = Array.isArray(content.rows)
 		? (content.rows as SimpleTableRow[])
@@ -293,7 +299,7 @@ export function ReadOnlySimpleTableBlock({ block }: BlockContentProps) {
 				className='min-h-10 rounded-md border border-border p-3 text-sm text-muted-foreground'
 				data-empty-placeholder=''
 			>
-				Empty table
+				{t("emptyTable")}
 			</div>
 		);
 	}
@@ -337,6 +343,7 @@ export function ReadOnlySimpleTableBlock({ block }: BlockContentProps) {
 }
 
 export function ReadOnlyImageBlock({ block }: BlockContentProps) {
+	const t = useTranslations("blocks");
 	const content = getContent(block);
 	const url = getString(content, "url");
 	const caption = getString(content, "caption");
@@ -348,7 +355,7 @@ export function ReadOnlyImageBlock({ block }: BlockContentProps) {
 				data-empty-placeholder=''
 			>
 				<ImageIcon className='size-4' />
-				No image
+				{t("noImage")}
 			</div>
 		);
 	}
@@ -389,6 +396,7 @@ export function ReadOnlyFileBlock({ block }: BlockContentProps) {
 }
 
 export function ReadOnlyAudioBlock({ block }: BlockContentProps) {
+	const t = useTranslations("blocks");
 	const content = getContent(block);
 	const url = getString(content, "url");
 	const fileName = getString(content, "fileName");
@@ -409,12 +417,12 @@ export function ReadOnlyAudioBlock({ block }: BlockContentProps) {
 			{attachmentId ? (
 				<AttachedAudio
 					attachmentId={attachmentId}
-					fallback={placeholder(fileName || "Attached audio")}
+					fallback={placeholder(fileName || t("attachedAudio"))}
 				/>
 			) : url && isHttpAudioUrl(url) ? (
 				<audio src={url} controls preload='metadata' className='w-full' />
 			) : (
-				placeholder("No audio", true)
+				placeholder(t("noAudio"), true)
 			)}
 			{caption && (
 				<figcaption className='mt-1 text-center text-xs text-muted-foreground'>
@@ -426,6 +434,7 @@ export function ReadOnlyAudioBlock({ block }: BlockContentProps) {
 }
 
 export function ReadOnlyVideoBlock({ block }: BlockContentProps) {
+	const t = useTranslations("blocks");
 	const content = getContent(block);
 	const url = getString(content, "url");
 	const fileName = getString(content, "fileName");
@@ -439,7 +448,7 @@ export function ReadOnlyVideoBlock({ block }: BlockContentProps) {
 				<div className='aspect-video w-full overflow-hidden rounded-md'>
 					<iframe
 						src={youtubeEmbedUrl}
-						title={caption || "YouTube video"}
+						title={caption || t("youtubeVideo")}
 						className='size-full border-0'
 						allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
 						allowFullScreen
@@ -457,7 +466,7 @@ export function ReadOnlyVideoBlock({ block }: BlockContentProps) {
 					fallback={
 						<div className='flex min-h-14 items-center gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground'>
 							<VideoIcon className='size-4' />
-							{fileName || "Attached video"}
+							{fileName || t("attachedVideo")}
 						</div>
 					}
 				/>
@@ -467,7 +476,7 @@ export function ReadOnlyVideoBlock({ block }: BlockContentProps) {
 					data-empty-placeholder=''
 				>
 					<VideoIcon className='size-4' />
-					No video
+					{t("noVideo")}
 				</div>
 			)}
 			{caption && (
@@ -480,6 +489,7 @@ export function ReadOnlyVideoBlock({ block }: BlockContentProps) {
 }
 
 export function ReadOnlyBookmarkBlock({ block }: BlockContentProps) {
+	const t = useTranslations("blocks");
 	const content = getContent(block);
 	const url = getString(content, "url");
 	const title = getString(content, "title");
@@ -494,7 +504,7 @@ export function ReadOnlyBookmarkBlock({ block }: BlockContentProps) {
 				data-empty-placeholder=''
 			>
 				<BookmarkIcon className='size-4' />
-				No bookmark
+				{t("noBookmark")}
 			</div>
 		);
 	}
@@ -663,6 +673,7 @@ export function ReadOnlyListBlock({
 	block,
 	number,
 }: BlockContentProps & { number?: number }) {
+	const t = useTranslations("blocks");
 	const text = getString(getContent(block), "text");
 
 	return (
@@ -670,13 +681,14 @@ export function ReadOnlyListBlock({
 			<ListMarker number={number} />
 
 			<p className='min-w-0 flex-1 whitespace-pre-wrap text-[15px] leading-6 text-secondary-foreground dark:text-foreground'>
-				{text ? <ReadOnlyRichText text={text} /> : <EmptyValue>List</EmptyValue>}
+				{text ? <ReadOnlyRichText text={text} /> : <EmptyValue>{t("list")}</EmptyValue>}
 			</p>
 		</div>
 	);
 }
 
 export function ReadOnlyCalloutBlock({ block }: BlockContentProps) {
+	const t = useTranslations("blocks");
 	const text = getString(getContent(block), "text");
 	const tone = CALLOUT_TONES[getCalloutTone(block.style_config)];
 
@@ -687,7 +699,7 @@ export function ReadOnlyCalloutBlock({ block }: BlockContentProps) {
 			</span>
 
 			<p className='min-w-0 flex-1 whitespace-pre-wrap text-[15px] leading-6 text-secondary-foreground dark:text-foreground'>
-				{text ? <ReadOnlyRichText text={text} /> : <EmptyValue>Callout</EmptyValue>}
+				{text ? <ReadOnlyRichText text={text} /> : <EmptyValue>{t("callout")}</EmptyValue>}
 			</p>
 		</div>
 	);
@@ -706,6 +718,7 @@ export function EmbedFrame({
 	layout?: EmbedLayout;
 	children?: ReactNode;
 }) {
+	const t = useTranslations("blocks");
 	return (
 		<div
 			data-testid='embed-frame'
@@ -745,7 +758,7 @@ export function EmbedFrame({
 					className='mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:underline'
 				>
 					<ExternalLinkIcon className='size-3' />
-					Open in {EMBED_PROVIDER_LABELS[embed.provider]}
+					{t("openIn")} {EMBED_PROVIDER_LABELS[embed.provider]}
 				</a>
 			)}
 		</div>
@@ -753,19 +766,20 @@ export function EmbedFrame({
 }
 
 export function ReadOnlyEmbedBlock({ block }: BlockContentProps) {
+	const t = useTranslations("blocks");
 	const content = getContent(block);
 	const url = getString(content, "url");
 	const caption = getString(content, "caption");
 	const embed = url ? resolveEmbed(url) : null;
 
 	if (!url) {
-		return <EmptyValue>Embed</EmptyValue>;
+		return <EmptyValue>{t("embed")}</EmptyValue>;
 	}
 
 	if (!embed) {
 		return (
 			<div className='rounded-md border border-dashed border-input p-3 text-sm text-muted-foreground'>
-				This embed link is not supported.
+				{t("embedLinkUnsupported")}
 			</div>
 		);
 	}
@@ -785,26 +799,28 @@ export function ReadOnlyEmbedBlock({ block }: BlockContentProps) {
 }
 
 export function ReadOnlyMermaidBlock({ block }: BlockContentProps) {
+	const t = useTranslations("blocks");
 	const text = getString(getContent(block), "text");
 
-	return text.trim() ? <MermaidDiagram code={text} /> : <EmptyValue>Mermaid diagram</EmptyValue>;
+	return text.trim() ? <MermaidDiagram code={text} /> : <EmptyValue>{t("mermaid")}</EmptyValue>;
 }
 
 const TOC_INDENT = { 1: "pl-0", 2: "pl-4", 3: "pl-8" } as const;
 
 export function TableOfContentsBlock({ headings }: { headings: TocHeading[] }) {
+	const t = useTranslations("blocks");
 	const visible = headings.filter((heading) => heading.text.trim());
 
 	if (visible.length === 0) {
 		return (
 			<p className='min-h-7 text-sm leading-7 text-muted-foreground'>
-				Add headings to this page to build a table of contents.
+				{t("emptyToc")}
 			</p>
 		);
 	}
 
 	return (
-		<nav aria-label='Table of contents' className='w-full'>
+		<nav aria-label={t("toc")} className='w-full'>
 			<ul className='space-y-1'>
 				{visible.map((heading) => (
 					<li

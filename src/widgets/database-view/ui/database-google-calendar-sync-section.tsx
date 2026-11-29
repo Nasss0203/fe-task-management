@@ -9,6 +9,7 @@ import {
 	Unlink,
 	UserRoundCheck,
 } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -24,6 +25,7 @@ import type {
 	DatabaseProperty,
 	GoogleCalendarSyncError,
 } from "@/entities/database/model/database.types";
+import googleCalendarIcon from "@/shared/assets/google-calendar.svg";
 import { getApiErrorMessage } from "@/shared/lib/api-error-message";
 import {
 	AlertDialog,
@@ -147,7 +149,12 @@ export function DatabaseGoogleCalendarSyncSection({
 	return (
 		<div className='space-y-1'>
 			<div className='flex items-center justify-between px-2 pb-0.5 pt-0.5'>
-				<MenuSectionLabel>Sync to Google Calendar</MenuSectionLabel>
+				<MenuSectionLabel>
+					<span className='flex items-center gap-1.5'>
+						<Image src={googleCalendarIcon} alt='' width={14} height={14} />
+						Sync to Google Calendar
+					</span>
+				</MenuSectionLabel>
 				<span className='rounded border border-border/70 bg-muted/50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground'>
 					2-way
 				</span>

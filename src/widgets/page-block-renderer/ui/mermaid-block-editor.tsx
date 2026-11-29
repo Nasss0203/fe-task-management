@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
@@ -22,6 +23,7 @@ export function MermaidBlockEditor({
 	block,
 	shareToken,
 }: MermaidBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const code = getString(getContent(block), "text");
 	// Block mới chưa có code thì mở thẳng tab Code
 	const [tab, setTab] = useState<MermaidTab>(() =>
@@ -40,13 +42,13 @@ export function MermaidBlockEditor({
 						value='preview'
 						className='h-6 flex-none rounded-[5px] px-2 text-xs font-normal text-muted-foreground data-[state=active]:bg-sidebar-accent data-[state=active]:font-medium data-[state=active]:shadow-none'
 					>
-						Preview
+						{t("preview")}
 					</TabsTrigger>
 					<TabsTrigger
 						value='code'
 						className='h-6 flex-none rounded-[5px] px-2 text-xs font-normal text-muted-foreground data-[state=active]:bg-sidebar-accent data-[state=active]:font-medium data-[state=active]:shadow-none'
 					>
-						Code
+						{t("code")}
 					</TabsTrigger>
 				</TabsList>
 			</div>
@@ -56,7 +58,7 @@ export function MermaidBlockEditor({
 					<MermaidDiagram code={code} />
 				) : (
 					<p className='text-sm text-muted-foreground'>
-						No diagram yet. Open the Code tab to write one.
+						{t("noDiagram")}
 					</p>
 				)}
 			</TabsContent>

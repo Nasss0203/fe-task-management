@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Database, FileText } from "lucide-react";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 
@@ -89,6 +90,7 @@ export function useBlockMentions({
 	value,
 	setValue,
 }: UseBlockMentionsOptions) {
+	const t = useTranslations("mention");
 	const textareaRef = useRef<TextField | null>(null);
 	const [query, setQuery] = useState<MentionQuery | null>(null);
 	const [activeIndex, setActiveIndex] = useState(0);
@@ -220,12 +222,12 @@ export function useBlockMentions({
 				: suggestion.kind === "page"
 					? {
 							id: suggestion.id,
-							name: suggestion.page.title || "Untitled",
+							name: suggestion.page.title || t("untitled"),
 							kind: "page",
 						}
 					: {
 							id: suggestion.id,
-							name: suggestion.database.name || "Untitled",
+							name: suggestion.database.name || t("untitled"),
 							kind: "database",
 						};
 		const inserted = `@${mention.name} `;
@@ -333,7 +335,7 @@ export function useBlockMentions({
 						<Database className='size-4' />
 					</span>
 					<span className='min-w-0 flex-1 truncate'>
-						{suggestion.database.name || "Untitled"}
+						{suggestion.database.name || t("untitled")}
 					</span>
 				</>
 			) : (
@@ -342,7 +344,7 @@ export function useBlockMentions({
 						{suggestion.page.icon ?? <FileText className='size-4' />}
 					</span>
 					<span className='min-w-0 flex-1 truncate'>
-						{suggestion.page.title || "Untitled"}
+						{suggestion.page.title || t("untitled")}
 					</span>
 				</>
 			)}
@@ -375,7 +377,7 @@ export function useBlockMentions({
 				<ul
 					id={listboxId}
 					role='listbox'
-					aria-label='Mention a person, page or database'
+					aria-label={t("label")}
 					className='absolute left-0 top-full z-50 mt-1 max-h-72 w-72 overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md'
 				>
 					{suggestions.map((suggestion, index) => [
@@ -385,7 +387,7 @@ export function useBlockMentions({
 								role='presentation'
 								className='px-2 pb-1 pt-1.5 text-xs font-medium text-muted-foreground'
 							>
-								People
+								{t("people")}
 							</li>
 						) : null,
 						index === firstPageIndex ? (
@@ -394,7 +396,7 @@ export function useBlockMentions({
 								role='presentation'
 								className='px-2 pb-1 pt-1.5 text-xs font-medium text-muted-foreground'
 							>
-								Pages
+								{t("pages")}
 							</li>
 						) : null,
 						index === firstDatabaseIndex ? (
@@ -403,7 +405,7 @@ export function useBlockMentions({
 								role='presentation'
 								className='px-2 pb-1 pt-1.5 text-xs font-medium text-muted-foreground'
 							>
-								Databases
+								{t("databases")}
 							</li>
 						) : null,
 						renderOption(suggestion, index),

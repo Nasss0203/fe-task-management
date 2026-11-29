@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { SquareArrowOutUpRight } from "lucide-react";
 
 import {
@@ -35,6 +36,7 @@ interface ShareButtonProps {
 }
 
 export default function ShareButton({ pageId }: ShareButtonProps) {
+	const t = useTranslations("share");
 	const { data: pageAccess } = usePageAccess(pageId);
 
 	const effectiveAccessLevel = pageAccess?.effectiveAccessLevel ?? null;
@@ -96,7 +98,7 @@ export default function ShareButton({ pageId }: ShareButtonProps) {
 					className='flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-secondary-foreground hover:bg-accent hover:text-accent-foreground'
 				>
 					<SquareArrowOutUpRight className='size-3.5' />
-					Share
+					{t("share")}
 				</button>
 			</PopoverTrigger>
 

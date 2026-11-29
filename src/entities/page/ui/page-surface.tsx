@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -29,6 +30,7 @@ export function PageHeader({
 	titleEditor?: ReactNode;
 	className?: string;
 }) {
+	const t = useTranslations("pageSurface");
 	return (
 		<div
 			className={cn(
@@ -38,7 +40,7 @@ export function PageHeader({
 		>
 			<div className='mb-3 text-5xl'>{icon || "📄"}</div>
 			<h1 className='min-w-0 flex-1 text-4xl font-bold'>
-				{titleEditor ?? (title || "Untitled")}
+				{titleEditor ?? (title || t("untitled"))}
 			</h1>
 		</div>
 	);
@@ -64,8 +66,9 @@ export function PageContent({
 }
 
 export function PageSkeleton() {
+	const t = useTranslations("pageSurface");
 	return (
-		<div role='status' aria-label='Loading page' className='w-full min-w-0'>
+		<div role='status' aria-label={t("loading")} className='w-full min-w-0'>
 			<div className='mx-auto flex max-w-[1440px] items-center gap-3 px-12 pt-10 md:px-16 lg:px-24'>
 				<Skeleton className='size-12 rounded-lg' />
 				<Skeleton className='h-9 w-2/5 max-w-sm' />

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { FileQuestion, LockKeyhole } from "lucide-react";
 import Link from "next/link";
 
@@ -14,20 +15,17 @@ interface PageUnavailableProps {
 const COPY = {
 	"no-access": {
 		icon: LockKeyhole,
-		title: "You don't have access to this page",
-		description:
-			"This page may have been deleted, or it belongs to a workspace you're not part of. Ask the page owner to share it with you.",
 	},
 	"not-found": {
 		icon: FileQuestion,
-		title: "Page not found",
-		description:
-			"This page may have been deleted or moved. Check the link and try again.",
 	},
 } as const;
 
 export function PageUnavailable({ reason }: PageUnavailableProps) {
-	const { icon: Icon, title, description } = COPY[reason];
+	const t = useTranslations("pageUnavailable");
+	const { icon: Icon } = COPY[reason];
+	const title = t(`${reason}.title`);
+	const description = t(`${reason}.description`);
 
 	return (
 		<div className='flex min-h-[60vh] w-full items-center justify-center px-6 py-16'>
@@ -43,7 +41,7 @@ export function PageUnavailable({ reason }: PageUnavailableProps) {
 				</p>
 
 				<Button asChild variant='outline' className='mt-6'>
-					<Link href='/dashboard'>Back to home</Link>
+					<Link href='/dashboard'>{t("backHome")}</Link>
 				</Button>
 			</div>
 		</div>

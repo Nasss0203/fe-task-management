@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { usePageShareCandidates } from "@/entities/page-share/model/page-share.queries";
@@ -46,6 +47,7 @@ export function ShareInviteForm({
 	canAdd,
 	canGrantFullAccess,
 }: ShareInviteFormProps) {
+	const t = useTranslations("share");
 	const [searchQuery, setSearchQuery] = useState("");
 	const [debouncedQuery, setDebouncedQuery] = useState("");
 	const [selectedUser, setSelectedUser] = useState<PageShareCandidate | null>(
@@ -102,7 +104,7 @@ export function ShareInviteForm({
 			setSelectedLevel("VIEWER");
 		} catch (error) {
 			setShareError(
-				getFriendlyApiErrorMessage(error, "Unable to share this page."),
+				getFriendlyApiErrorMessage(error, t("shareFailed")),
 			);
 		}
 	};
@@ -124,8 +126,8 @@ export function ShareInviteForm({
 			<div className='flex gap-2'>
 				<div className='relative flex h-[34px] min-w-0 flex-1 items-center rounded-md border border-input bg-background pr-1 focus-within:border-ring'>
 					<Input
-						aria-label='Search people by name or email'
-						placeholder='Search people by name or email'
+						aria-label={t("searchPeople")}
+						placeholder={t("searchPeople")}
 						value={searchQuery}
 						onChange={(event) => {
 							setSearchQuery(event.target.value);
@@ -157,20 +159,20 @@ export function ShareInviteForm({
 					>
 						<SelectTrigger
 							size='sm'
-							aria-label='New share access level'
+							aria-label={t("newAccessLevel")}
 							className='max-w-28 shrink-0 gap-1 border-0 bg-transparent px-2 py-0 text-[12.5px] text-muted-foreground shadow-none hover:bg-accent data-[size=sm]:h-7 focus-visible:border-0 focus-visible:ring-1 focus-visible:ring-ring/40 dark:bg-transparent'
 						>
 							<SelectValue />
 						</SelectTrigger>
 
 						<SelectContent className={selectStyle}>
-							<SelectItem value='VIEWER'>Can view</SelectItem>
+							<SelectItem value='VIEWER'>{t("levels.VIEWER")}</SelectItem>
 
-							<SelectItem value='EDITOR'>Can edit</SelectItem>
+							<SelectItem value='EDITOR'>{t("levels.EDITOR")}</SelectItem>
 
 							{canGrantFullAccess && (
 								<SelectItem value='FULL_ACCESS'>
-									Full access
+									{t("levels.FULL_ACCESS")}
 								</SelectItem>
 							)}
 						</SelectContent>
@@ -180,15 +182,15 @@ export function ShareInviteForm({
 						<div className='absolute inset-x-0 top-full z-50 mt-1 max-h-56 overflow-auto rounded-[10px] border border-border bg-popover p-[5px] shadow-elevated'>
 							{!candidateQueryReady || isCandidatesFetching ? (
 								<p className='px-2 py-2 text-xs text-muted-foreground'>
-									Searching...
+									{t("searching")}
 								</p>
 							) : isCandidatesError ? (
 								<p className='px-2 py-2 text-xs text-red-400'>
-									Unable to search people.
+									{t("searchFailed")}
 								</p>
 							) : visibleCandidates.length === 0 ? (
 								<p className='px-2 py-2 text-xs text-muted-foreground'>
-									No available people found.
+									{t("noAvailable")}
 								</p>
 							) : (
 								visibleCandidates.map((candidate) => (
@@ -218,10 +220,10 @@ export function ShareInviteForm({
 					type='submit'
 					disabled={!selectedUser || sharePage.isPending}
 					// Chỉ bật khi đã chọn người trong gợi ý; lúc tắt phải trông khác hẳn để không tưởng là lỗi
-					title={selectedUser ? undefined : "Choose a person from the list first"}
+					title={selectedUser ? undefined : t("chooseFirst")}
 					className='h-[34px] rounded-md bg-primary px-3 text-[13px] font-medium text-primary-foreground shadow-none hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100'
 				>
-					{sharePage.isPending ? "Sharing..." : "Share"}
+					{sharePage.isPending ? t("sharing") : t("share")}
 				</Button>
 			</div>
 

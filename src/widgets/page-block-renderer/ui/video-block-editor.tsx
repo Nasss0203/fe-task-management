@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { LinkIcon, Loader2Icon, UploadIcon, VideoIcon } from "lucide-react";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 
@@ -15,7 +16,7 @@ import {
 	useFileSizeLimitGuard,
 	usePlanLimitNotifier,
 } from "@/features/workspace-billing";
-import { UploadProgressBar, uploadButtonLabel } from "./upload-progress";
+import { UploadProgressBar, useUploadButtonLabel } from "./upload-progress";
 
 interface VideoBlockEditorProps {
 	block: PageBlockNode;
@@ -132,6 +133,8 @@ function isDirectVideoUrl(url: string): boolean {
 }
 
 export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
+	const t = useTranslations("blocks");
+	const buttonLabel = useUploadButtonLabel();
 	const [content, setContent] = useState<VideoContent>(() =>
 		getVideoContent(block),
 	);
@@ -271,7 +274,7 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 							type='url'
 							value={urlInput}
 							autoFocus
-							placeholder='Paste a YouTube or video URL...'
+							placeholder={t("pasteVideo")}
 							onChange={(event) =>
 								setUrlInput(event.target.value)
 							}
@@ -294,7 +297,7 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 							disabled={!urlInput.trim()}
 							className='inline-flex h-7.5 items-center rounded-md bg-primary px-2.5 text-[12.5px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50'
 						>
-							Embed
+							{t("embed")}
 						</button>
 					</div>
 				) : (
@@ -306,7 +309,7 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 
 							<div className='min-w-0'>
 								<div className='text-[13.5px] font-medium text-muted-foreground'>
-									Add a video
+									{t("addVideo")}
 								</div>
 							</div>
 						</div>
@@ -330,7 +333,7 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 									<UploadIcon className='size-3.5' />
 								)}
 
-								{uploadButtonLabel(uploadAttachment.isPending, uploadPercent)}
+								{buttonLabel(uploadAttachment.isPending, uploadPercent)}
 							</button>
 
 							<button
@@ -340,7 +343,7 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 								className='inline-flex h-7.5 items-center gap-1.5 rounded-md border border-input bg-background px-2.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50'
 							>
 								<LinkIcon className='size-3.5' />
-								Embed link
+								{t("embedLink")}
 							</button>
 						</div>
 					</div>
@@ -354,13 +357,13 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 
 				{shareToken && (
 					<p className='mt-2 text-xs text-muted-foreground'>
-						File uploads are not supported through share links.
+						{t("noShareUpload")}
 					</p>
 				)}
 
 				{uploadAttachment.isError && !isPlanLimitError(uploadAttachment.error) && (
 					<p className='mt-2 text-xs text-destructive'>
-						Upload video failed.
+						{t("uploadVideoFailed")}
 					</p>
 				)}
 			</div>
@@ -388,14 +391,14 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 					/>
 				) : (
 					<div className='rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive'>
-						Unable to load video.
+						{t("loadVideoFailed")}
 					</div>
 				)
 			) : youtubeEmbedUrl ? (
 				<div className='aspect-video w-full overflow-hidden rounded-md'>
 					<iframe
 						src={youtubeEmbedUrl}
-						title={content.caption || "YouTube video"}
+						title={content.caption || t("youtubeVideo")}
 						className='size-full border-0'
 						allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
 						allowFullScreen
@@ -409,13 +412,13 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 				/>
 			) : (
 				<div className='rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive'>
-					Unsupported video URL.
+					{t("unsupportedVideo")}
 				</div>
 			)}
 
 			<input
 				value={content.caption}
-				placeholder='Add a caption...'
+				placeholder={t("addCaption")}
 				onChange={(event) => {
 					setContent((current) => ({
 						...current,

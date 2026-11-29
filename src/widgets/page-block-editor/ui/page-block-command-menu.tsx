@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	BookmarkIcon,
 	CalendarDays,
@@ -413,6 +414,19 @@ const MEDIA_BLOCKS: CommandItemData[] = [
 	},
 ];
 
+export function useCommandText() {
+	const t = useTranslations("commandMenu");
+
+	return (command: CommandItemData) => ({
+		label: t.has(`items.${command.id}.label`)
+			? t(`items.${command.id}.label` as "items.text.label")
+			: command.label,
+		description: t.has(`items.${command.id}.description`)
+			? t(`items.${command.id}.description` as "items.text.description")
+			: command.description,
+	});
+}
+
 function BlockCommandItem({
 	command,
 	onSelect,
@@ -422,10 +436,11 @@ function BlockCommandItem({
 	onSelect: (command: PageBlockCommand) => void;
 }) {
 	const Icon = command.icon;
+	const { label, description } = useCommandText()(command);
 
 	return (
 		<CommandItem
-			value={`${command.label} ${command.description ?? ""}`}
+			value={`${label} ${description ?? ""} ${command.label}`}
 			onSelect={() =>
 				onSelect({
 					type: command.type,
@@ -465,12 +480,12 @@ function BlockCommandItem({
 
 			<div className='min-w-0 flex-1'>
 				<div className='text-[13.5px] font-medium leading-5'>
-					{command.label}
+					{label}
 				</div>
 
-				{command.description && (
+				{description && (
 					<div className='truncate text-xs leading-4 text-muted-foreground'>
-						{command.description}
+						{description}
 					</div>
 				)}
 			</div>
@@ -489,6 +504,7 @@ export function PageBlockCommandMenu({
 	onClose,
 	allowDatabase = true,
 }: PageBlockCommandMenuProps) {
+	const t = useTranslations("commandMenu");
 	// No database inside a task's content (the API refuses it too).
 	const inTask = usePageBlockRowId() !== null;
 	const layoutBlocks = layoutBlocksFor(useIsInColumn(), useIsInSection());
@@ -511,18 +527,18 @@ export function PageBlockCommandMenu({
 			}}
 		>
 			<CommandInput
-				placeholder='Type to filter...'
+				placeholder={t("filter")}
 				autoFocus
 				className='h-9 text-sm'
 			/>
 
 			<CommandList className='max-h-[340px] min-h-0'>
 				<CommandEmpty className='py-6 text-sm text-muted-foreground'>
-					No results found.
+					{t("noResults")}
 				</CommandEmpty>
 
 				<CommandGroup
-					heading='Basic blocks'
+					heading={t("basic")}
 					className='
                         [&_[cmdk-group-heading]]:px-2
                         [&_[cmdk-group-heading]]:py-1.5
@@ -543,7 +559,7 @@ export function PageBlockCommandMenu({
 				<CommandSeparator />
 
 				<CommandGroup
-					heading='Advanced'
+					heading={t("advanced")}
 					className='
                         [&_[cmdk-group-heading]]:px-2
                         [&_[cmdk-group-heading]]:py-1.5
@@ -566,7 +582,7 @@ export function PageBlockCommandMenu({
 				{layoutBlocks.length > 0 && (
 					<>
 						<CommandGroup
-							heading='Layout'
+							heading={t("layout")}
 							className='[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground'
 						>
 							{layoutBlocks.map((command) => (
@@ -584,7 +600,7 @@ export function PageBlockCommandMenu({
 				{allowDatabase && !inTask && (
 					<>
 						<CommandGroup
-							heading='Database'
+							heading={t("database")}
 							className='
                         [&_[cmdk-group-heading]]:px-2
                         [&_[cmdk-group-heading]]:py-1.5
@@ -606,7 +622,7 @@ export function PageBlockCommandMenu({
 				)}
 
 				<CommandGroup
-					heading='Media'
+					heading={t("media")}
 					className='[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground'
 				>
 					{MEDIA_BLOCKS.map((command) => (
@@ -625,7 +641,7 @@ export function PageBlockCommandMenu({
 					onClick={onClose}
 					className='text-sm font-medium text-foreground'
 				>
-					Close menu
+					{t("close")}
 				</button>
 
 				<span className='text-[11px] text-muted-foreground'>esc</span>

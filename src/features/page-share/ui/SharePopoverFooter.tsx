@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Check, Link2, Settings } from "lucide-react";
 import { useState } from "react";
 
@@ -11,6 +12,7 @@ interface SharePopoverFooterProps {
 }
 
 export function SharePopoverFooter({ pageId }: SharePopoverFooterProps) {
+	const t = useTranslations("share");
 	const [copied, setCopied] = useState(false);
 	const [isCopying, setIsCopying] = useState(false);
 	const [copyError, setCopyError] = useState<string | null>(null);
@@ -35,7 +37,7 @@ export function SharePopoverFooter({ pageId }: SharePopoverFooterProps) {
 			}, 1500);
 		} catch {
 			setCopied(false);
-			setCopyError("Unable to copy the share link. Please try again.");
+			setCopyError(t("copyFailed"));
 		} finally {
 			setIsCopying(false);
 		}
@@ -45,7 +47,7 @@ export function SharePopoverFooter({ pageId }: SharePopoverFooterProps) {
 		<div className='flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2.5'>
 			<span className='flex items-center gap-[5px] text-[12.5px] text-muted-foreground'>
 				<Settings className='size-[13px]' />
-				Advanced
+				{t("advanced")}
 			</span>
 
 			<Button
@@ -58,12 +60,12 @@ export function SharePopoverFooter({ pageId }: SharePopoverFooterProps) {
 				{copied ? (
 					<>
 						<Check className='size-[13px]' />
-						Copied
+						{t("copied")}
 					</>
 				) : (
 					<>
 						<Link2 className='size-[13px]' />
-						{isCopying ? "Copying..." : "Copy link"}
+						{isCopying ? t("copying") : t("copyLink")}
 					</>
 				)}
 			</Button>

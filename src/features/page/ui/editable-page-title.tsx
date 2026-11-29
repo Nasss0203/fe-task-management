@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -16,6 +17,7 @@ export function EditablePageTitle({
 	workspaceId,
 	title,
 }: EditablePageTitleProps) {
+	const t = useTranslations("pageTitle");
 	const [value, setValue] = useState(title);
 	const cancelledRef = useRef(false);
 	const updatePage = useUpdatePage();
@@ -39,7 +41,7 @@ export function EditablePageTitle({
 			{
 				onError: () => {
 					setValue(title);
-					toast.error("Unable to rename this page.");
+					toast.error(t("renameFailed"));
 				},
 			},
 		);
@@ -49,8 +51,8 @@ export function EditablePageTitle({
 		<textarea
 			value={value}
 			rows={1}
-			placeholder='Untitled'
-			aria-label='Page title'
+			placeholder={t("untitled")}
+			aria-label={t("label")}
 			onChange={(event) => setValue(event.target.value)}
 			onBlur={save}
 			onKeyDown={(event) => {

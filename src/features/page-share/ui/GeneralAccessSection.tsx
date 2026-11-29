@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Link2, LockKeyhole, Users } from "lucide-react";
 
 import {
@@ -65,13 +66,6 @@ const linkApiLevel: Record<"view" | "edit", PageShareLinkAccessLevel> = {
 	edit: "EDITOR",
 };
 
-const accessLabel: Record<PageShareAccessLevel, string> = {
-	VIEWER: "Can view",
-	COMMENTER: "Can comment",
-	EDITOR: "Can edit",
-	FULL_ACCESS: "Full access",
-};
-
 export function GeneralAccessSection({
 	setting,
 	teamspacePage = false,
@@ -83,6 +77,7 @@ export function GeneralAccessSection({
 	isUpdateError,
 	onUpdate,
 }: GeneralAccessSectionProps) {
+	const t = useTranslations("share");
 	const workspaceEnabled = setting?.workspaceAccessLevel != null;
 
 	const linkEnabled = setting?.linkAccessLevel != null;
@@ -144,16 +139,16 @@ export function GeneralAccessSection({
 	return (
 		<section className='space-y-2'>
 			<h2 className='text-xs font-medium text-muted-foreground'>
-				General access
+				{t("generalAccess")}
 			</h2>
 
 			{isPending ? (
 				<p className='text-xs text-muted-foreground'>
-					Loading general access...
+					{t("loadingGeneral")}
 				</p>
 			) : isError ? (
 				<p className='text-xs text-red-400'>
-					Unable to load general access.
+					{t("loadGeneralFailed")}
 				</p>
 			) : (
 				<>
@@ -170,7 +165,7 @@ export function GeneralAccessSection({
 							>
 								<SelectTrigger
 									size='sm'
-									aria-label='General access'
+									aria-label={t("generalAccess")}
 									className='max-w-full min-w-0 border-input bg-background px-2.5 text-[13px] text-foreground shadow-none data-[size=sm]:h-[30px]'
 								>
 									<SelectValue />
@@ -178,18 +173,18 @@ export function GeneralAccessSection({
 
 								<SelectContent className={selectStyle}>
 									<SelectItem value='RESTRICTED'>
-										Only people invited
+										{t("onlyInvited")}
 									</SelectItem>
 
 									{(!privateTeamspace ||
 										generalAccess === "WORKSPACE") && (
 										<SelectItem value='WORKSPACE'>
-											Everyone in workspace
+											{t("everyone")}
 										</SelectItem>
 									)}
 
 									<SelectItem value='LINK'>
-										Anyone with the link
+										{t("anyone")}
 									</SelectItem>
 								</SelectContent>
 							</Select>
@@ -200,7 +195,7 @@ export function GeneralAccessSection({
 							setting?.workspaceAccessLevel && (
 								<div className='ml-auto shrink-0 text-xs text-muted-foreground'>
 									{teamspacePage ? (
-										<span>{accessLabel.VIEWER}</span>
+										<span>{t("levels.VIEWER")}</span>
 									) : canManage ? (
 										<AccessLevelMenu
 											currentLevel={
@@ -225,9 +220,7 @@ export function GeneralAccessSection({
 									) : (
 										<span>
 											{
-												accessLabel[
-													setting.workspaceAccessLevel
-												]
+												t(`levels.${setting.workspaceAccessLevel}`)
 											}
 										</span>
 									)}
@@ -239,7 +232,7 @@ export function GeneralAccessSection({
 							setting?.linkAccessLevel && (
 								<div className='ml-auto shrink-0 text-xs text-muted-foreground'>
 									{teamspacePage ? (
-										<span>{accessLabel.VIEWER}</span>
+										<span>{t("levels.VIEWER")}</span>
 									) : canManage ? (
 										<AccessLevelMenu
 											currentLevel={
@@ -266,9 +259,7 @@ export function GeneralAccessSection({
 									) : (
 										<span>
 											{
-												accessLabel[
-													setting.linkAccessLevel
-												]
+												t(`levels.${setting.linkAccessLevel}`)
 											}
 										</span>
 									)}
@@ -278,13 +269,13 @@ export function GeneralAccessSection({
 
 					{privateTeamspace && generalAccess === "WORKSPACE" && (
 						<p className='text-xs text-muted-foreground'>
-							Not in effect: this page is in a private teamspace.
+							{t("notInEffect")}
 						</p>
 					)}
 
 					{isUpdateError && (
 						<p role='alert' className='text-xs text-red-400'>
-							Unable to update general access.
+							{t("updateGeneralFailed")}
 						</p>
 					)}
 				</>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
@@ -42,6 +43,7 @@ function getText(block: PageBlockNode): string {
 }
 
 export function QuoteBlockEditor({ block, shareToken }: QuoteBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const [value, setValue] = useState(
 		() => tokensToDisplay(getText(block)).text,
 	);
@@ -178,7 +180,7 @@ export function QuoteBlockEditor({ block, shareToken }: QuoteBlockEditorProps) {
 					ref={textareaRef}
 					value={value}
 					rows={1}
-					placeholder='Quote'
+					placeholder={t("quote")}
 					onChange={handleChange}
 					onKeyDown={handleKeyDown}
 					{...mentions.comboboxProps}

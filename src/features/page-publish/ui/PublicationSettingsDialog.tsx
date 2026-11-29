@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -64,6 +65,7 @@ export function PublicationSettingsDialog({
 	draftIncludeDescendants,
 	onDraftIncludeDescendantsChange,
 }: PublicationSettingsDialogProps) {
+	const t = useTranslations("publishSettings");
 	const updateIncludeDescendants = useUpdatePublicationSettings(pageId);
 	const updateAllowUpdates = useUpdatePublicationSettings(pageId);
 	const updateSeoText = useUpdatePublicationSettings(pageId);
@@ -96,7 +98,7 @@ export function PublicationSettingsDialog({
 				payload: { include_descendants: checked },
 			});
 		} catch (error) {
-			showError(error, "Unable to update subpage publication settings.");
+			showError(error, t("subpagesFailed"));
 		}
 	};
 
@@ -109,7 +111,7 @@ export function PublicationSettingsDialog({
 				payload: { allow_updates: checked },
 			});
 		} catch (error) {
-			showError(error, "Unable to update publication permissions.");
+			showError(error, t("permissionsFailed"));
 		}
 	};
 
@@ -124,9 +126,9 @@ export function PublicationSettingsDialog({
 					seo_description: seoDescription.trim() || null,
 				},
 			});
-			toast.success("SEO settings saved.");
+			toast.success(t("seoSaved"));
 		} catch (error) {
-			showError(error, "Unable to save SEO settings.");
+			showError(error, t("seoFailed"));
 		}
 	};
 
@@ -139,7 +141,7 @@ export function PublicationSettingsDialog({
 				payload: { search_indexing: checked },
 			});
 		} catch (error) {
-			showError(error, "Unable to update search engine indexing.");
+			showError(error, t("indexingFailed"));
 		}
 	};
 
@@ -147,28 +149,28 @@ export function PublicationSettingsDialog({
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className='gap-0 border-border bg-popover p-0 text-foreground sm:max-w-md'>
 				<DialogHeader className='border-b border-border px-5 py-4'>
-					<DialogTitle className='text-base'>Publication settings</DialogTitle>
+					<DialogTitle className='text-base'>{t("title")}</DialogTitle>
 					<DialogDescription className='sr-only'>
-						Configure content and permission settings for this published site.
+						{t("description")}
 					</DialogDescription>
 				</DialogHeader>
 
 				<div className='max-h-[70vh] space-y-6 overflow-y-auto px-5 py-5'>
 					<section className='space-y-3' aria-labelledby='publication-content-heading'>
 						<h3 id='publication-content-heading' className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
-							Content
+							{t("content")}
 						</h3>
 						<div className='flex items-start justify-between gap-6'>
 							<div className='space-y-1'>
-								<p className='text-sm font-medium'>Include subpages</p>
+								<p className='text-sm font-medium'>{t("includeSubpages")}</p>
 								<p className='text-xs leading-5 text-muted-foreground'>
-									Publish descendant pages together with this site.
+									{t("includeSubpagesDescription")}
 								</p>
 							</div>
 							<div className='flex min-h-5 items-center gap-2'>
-								{updateIncludeDescendants.isPending ? <LoaderCircle className='size-4 animate-spin text-muted-foreground' aria-label='Saving Include subpages' /> : null}
+								{updateIncludeDescendants.isPending ? <LoaderCircle className='size-4 animate-spin text-muted-foreground' aria-label={t("savingIncludeSubpages")} /> : null}
 								<SettingsSwitch
-									label='Include subpages'
+									label={t("includeSubpages")}
 									checked={includeDescendants}
 									disabled={updateIncludeDescendants.isPending}
 									onCheckedChange={(checked) => void handleIncludeDescendantsChange(checked)}
@@ -179,19 +181,19 @@ export function PublicationSettingsDialog({
 
 					<section className='space-y-3' aria-labelledby='publication-permissions-heading'>
 						<h3 id='publication-permissions-heading' className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
-							Permissions
+							{t("permissions")}
 						</h3>
 						<div className='flex items-start justify-between gap-6'>
 							<div className='space-y-1'>
-								<p className='text-sm font-medium'>Allow updates</p>
+								<p className='text-sm font-medium'>{t("allowUpdates")}</p>
 								<p className='text-xs leading-5 text-muted-foreground'>
-									Allow signed-in users with permission to update content from this published site.
+									{t("allowUpdatesDescription")}
 								</p>
 							</div>
 							<div className='flex min-h-5 items-center gap-2'>
-								{updateAllowUpdates.isPending ? <LoaderCircle className='size-4 animate-spin text-muted-foreground' aria-label='Saving Allow updates' /> : null}
+								{updateAllowUpdates.isPending ? <LoaderCircle className='size-4 animate-spin text-muted-foreground' aria-label={t("savingAllowUpdates")} /> : null}
 								<SettingsSwitch
-									label='Allow updates'
+									label={t("allowUpdates")}
 									checked={allowUpdates}
 									disabled={!publication || updateAllowUpdates.isPending}
 									onCheckedChange={(checked) => void handleAllowUpdatesChange(checked)}
@@ -202,12 +204,12 @@ export function PublicationSettingsDialog({
 
 					<section className='space-y-3' aria-labelledby='publication-seo-heading'>
 						<h3 id='publication-seo-heading' className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
-							SEO
+							{t("seo")}
 						</h3>
 						<div className='space-y-1.5'>
 							<div className='flex items-center justify-between'>
 								<label htmlFor='publication-seo-title' className='text-sm font-medium'>
-									Site title
+									{t("siteTitle")}
 								</label>
 								<span className='text-xs text-muted-foreground'>
 									{seoTitle.length}/{SEO_TITLE_MAX_LENGTH}
@@ -218,14 +220,14 @@ export function PublicationSettingsDialog({
 								value={seoTitle}
 								maxLength={SEO_TITLE_MAX_LENGTH}
 								disabled={!publication}
-								placeholder='Shown in browser tabs and search results'
+								placeholder={t("siteTitleHint")}
 								onChange={(event) => setSeoTitle(event.target.value)}
 							/>
 						</div>
 						<div className='space-y-1.5'>
 							<div className='flex items-center justify-between'>
 								<label htmlFor='publication-seo-description' className='text-sm font-medium'>
-									Description
+									{t("siteDescription")}
 								</label>
 								<span className='text-xs text-muted-foreground'>
 									{seoDescription.length}/{SEO_DESCRIPTION_MAX_LENGTH}
@@ -238,7 +240,7 @@ export function PublicationSettingsDialog({
 								maxLength={SEO_DESCRIPTION_MAX_LENGTH}
 								disabled={!publication}
 								rows={3}
-								placeholder='Shown under the title in search results and link previews'
+								placeholder={t("siteDescriptionHint")}
 								onChange={(event) => setSeoDescription(event.target.value)}
 							/>
 						</div>
@@ -249,20 +251,20 @@ export function PublicationSettingsDialog({
 								disabled={!publication || !seoTextChanged || updateSeoText.isPending}
 								onClick={() => void handleSeoTextSave()}
 							>
-								{updateSeoText.isPending ? "Saving..." : "Save"}
+								{updateSeoText.isPending ? t("saving") : t("save")}
 							</Button>
 						</div>
 						<div className='flex items-start justify-between gap-6'>
 							<div className='space-y-1'>
-								<p className='text-sm font-medium'>Search engine indexing</p>
+								<p className='text-sm font-medium'>{t("indexing")}</p>
 								<p className='text-xs leading-5 text-muted-foreground'>
-									Allow search engines like Google to show this site in results.
+									{t("indexingDescription")}
 								</p>
 							</div>
 							<div className='flex min-h-5 items-center gap-2'>
-								{updateSearchIndexing.isPending ? <LoaderCircle className='size-4 animate-spin text-muted-foreground' aria-label='Saving Search engine indexing' /> : null}
+								{updateSearchIndexing.isPending ? <LoaderCircle className='size-4 animate-spin text-muted-foreground' aria-label={t("savingIndexing")} /> : null}
 								<SettingsSwitch
-									label='Search engine indexing'
+									label={t("indexing")}
 									checked={searchIndexing}
 									disabled={!publication || updateSearchIndexing.isPending}
 									onCheckedChange={(checked) => void handleSearchIndexingChange(checked)}
@@ -280,7 +282,7 @@ export function PublicationSettingsDialog({
 
 				<DialogFooter className='border-t border-border px-5 py-4'>
 					<Button type='button' variant='outline' onClick={() => onOpenChange(false)}>
-						Done
+						{t("done")}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

@@ -64,7 +64,7 @@ export function CommentItem({
 
 					<span className='shrink-0 text-xs text-faint'>
 						{formatRelativeTime(comment.created_at)}
-						{comment.edited_at && " · edited"}
+						{comment.edited_at && t("editedSuffix")}
 					</span>
 
 					{onReply && !editing && (
@@ -73,7 +73,7 @@ export function CommentItem({
 							onClick={onReply}
 							className='rounded px-1 text-xs font-medium text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover/comment:opacity-100 [@media(hover:none)]:opacity-100'
 						>
-							Reply
+							{t("reply")}
 						</button>
 					)}
 
@@ -81,8 +81,8 @@ export function CommentItem({
 						<button
 							type='button'
 							onClick={onToggleResolved}
-							aria-label={comment.resolved_at ? "Reopen thread" : "Resolve thread"}
-							title={comment.resolved_at ? "Reopen" : "Resolve"}
+							aria-label={comment.resolved_at ? t("reopenThread") : t("resolveThread")}
+							title={comment.resolved_at ? t("reopen") : t("resolve")}
 							className='flex size-5 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover/comment:opacity-100 [@media(hover:none)]:opacity-100'
 						>
 							{comment.resolved_at ? (
@@ -100,7 +100,7 @@ export function CommentItem({
 									type='button'
 									variant='ghost'
 									size='icon'
-									aria-label='Comment actions'
+									aria-label={t("actions")}
 									className='size-5 opacity-0 transition-opacity group-hover/comment:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100'
 								>
 									<MoreHorizontal className='size-3.5' />
@@ -110,7 +110,7 @@ export function CommentItem({
 							<DropdownMenuContent align='start' className='w-36'>
 								<DropdownMenuItem onSelect={() => setEditing(true)}>
 									<Pencil className='size-3.5' />
-									Edit
+									{t("edit")}
 								</DropdownMenuItem>
 
 								<DropdownMenuItem
@@ -118,7 +118,7 @@ export function CommentItem({
 									onSelect={onDelete}
 								>
 									<Trash2 className='size-3.5' />
-									Delete
+									{t("delete")}
 								</DropdownMenuItem>
 							</DropdownMenuContent>
 						</DropdownMenu>
@@ -131,8 +131,8 @@ export function CommentItem({
 						autoFocus
 						initialValue={comment.body}
 						mentionPageId={mentionPageId}
-						placeholder='Edit comment'
-						submitLabel='Save'
+						placeholder={t("editPlaceholder")}
+						submitLabel={t("save")}
 						onCancel={() => setEditing(false)}
 						onSubmit={async (body) => {
 							await onEdit(body);

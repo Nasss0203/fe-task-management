@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ChevronRight } from "lucide-react";
 
 import { useEffect, useRef, useState } from "react";
@@ -40,6 +41,7 @@ function getText(block: PageBlockNode): string {
 }
 
 export function ToggleBlockEditor({ block, shareToken }: ToggleBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const [value, setValue] = useState(() => getText(block));
 
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -170,7 +172,7 @@ export function ToggleBlockEditor({ block, shareToken }: ToggleBlockEditorProps)
 			<div className='flex min-h-6 items-start gap-0.5'>
 				<button
 					type='button'
-					aria-label={block.is_open ? "Collapse toggle" : "Expand toggle"}
+					aria-label={block.is_open ? t("collapseToggle") : t("expandToggle")}
 					aria-expanded={block.is_open}
 					onClick={handleToggle}
 					className='
@@ -198,7 +200,7 @@ export function ToggleBlockEditor({ block, shareToken }: ToggleBlockEditorProps)
 				<input
 					ref={inputRef}
 					value={value}
-					placeholder='Toggle'
+					placeholder={t("toggle")}
 					onChange={(event) => {
 						setValue(event.target.value);
 					}}
@@ -256,7 +258,7 @@ export function ToggleBlockEditor({ block, shareToken }: ToggleBlockEditorProps)
                         hover:text-muted-foreground
                     '
 				>
-					Empty toggle. Click or press Enter to add a block.
+					{t("emptyToggle")}
 				</button>
 			)}
 		</div>
