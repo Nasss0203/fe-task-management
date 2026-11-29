@@ -1,3 +1,4 @@
+import { DEFAULT_PLAN_DESCRIPTIONS } from "@/entities/billing/lib/plan-display";
 import type { BillingFeature, BillingPlan, BillingPrice } from "@/entities/billing/model/billing.types";
 
 export interface FeatureItem {
@@ -401,7 +402,7 @@ export const MARKETING_PRICING_PLANS: BillingPlan[] = [
 		id: "plan-free",
 		code: "FREE",
 		name: "Free",
-		description: "For individuals and small teams getting started.",
+		description: DEFAULT_PLAN_DESCRIPTIONS.FREE,
 		features: fallbackFeatures("free", 5, 5, 2048, 200, false),
 		prices: [],
 	},
@@ -409,7 +410,7 @@ export const MARKETING_PRICING_PLANS: BillingPlan[] = [
 		id: "plan-plus",
 		code: "PLUS",
 		name: "Plus",
-		description: "For growing teams that need higher usage limits.",
+		description: DEFAULT_PLAN_DESCRIPTIONS.PLUS,
 		features: fallbackFeatures("plus", 25, 10, 51200, 1024, true),
 		prices: fallbackPrices("plus", 99000, 990000),
 	},
@@ -417,7 +418,7 @@ export const MARKETING_PRICING_PLANS: BillingPlan[] = [
 		id: "plan-business",
 		code: "BUSINESS",
 		name: "Business",
-		description: "For larger teams that need expanded capacity.",
+		description: DEFAULT_PLAN_DESCRIPTIONS.BUSINESS,
 		features: fallbackFeatures("business", 100, 50, 204800, 2048, true),
 		prices: fallbackPrices("business", 249000, 2490000),
 	},

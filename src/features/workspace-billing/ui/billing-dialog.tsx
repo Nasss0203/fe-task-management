@@ -5,6 +5,7 @@ import {
 	Check,
 	ChevronRight,
 	Loader2,
+	Minus,
 	QrCode,
 	RotateCw,
 } from "lucide-react";
@@ -17,6 +18,10 @@ import {
 	createBillingCheckout,
 	navigateToBillingCheckout,
 } from "@/entities/billing/api/billing.api";
+import {
+	getPlanDescription,
+	sortPlanFeatures,
+} from "@/entities/billing/lib/plan-display";
 import {
 	useBillingPlans,
 	useCheckoutQuotes,
@@ -218,6 +223,7 @@ function BillingPlans({
 	onBusyChange: (busy: boolean) => void;
 }) {
 	const t = useTranslations("billing.dialog");
+	const tDescription = useTranslations("billing.planDescriptions");
 	const locale = useLocale();
 	const [interval, setInterval] = useState<BillingInterval>("MONTHLY");
 	const [openedAt] = useState(Date.now);
@@ -351,7 +357,7 @@ function BillingPlans({
 									)}
 								</div>
 								<p className='mt-1 text-sm text-muted-foreground'>
-									{plan.description}
+									{getPlanDescription(plan, tDescription)}
 								</p>
 
 								<p className='mt-4 flex items-baseline gap-1'>
@@ -402,17 +408,27 @@ function BillingPlans({
 								)}
 
 								<ul className='my-5 flex flex-col gap-2 text-sm'>
-									{plan.features
+									{sortPlanFeatures(plan.features)
 										.filter((feature) => !HIDDEN_FEATURE_CODES.has(feature.code))
-										.map((feature) => (
-										<li key={feature.id} className='flex gap-2'>
-											<Check
-												aria-hidden
-												className='mt-0.5 size-4 shrink-0 text-emerald-500'
-											/>
-											{formatFeature(feature, t)}
-										</li>
-									))}
+										.map((feature) => {
+											const included = feature.value !== false;
+											const Icon = included ? Check : Minus;
+											return (
+												<li
+													key={feature.id}
+													className={cn("flex gap-2", !included && "text-muted-foreground")}
+												>
+													<Icon
+														aria-hidden
+														className={cn(
+															"mt-0.5 size-4 shrink-0",
+															included ? "text-emerald-500" : "text-muted-foreground",
+														)}
+													/>
+													{formatFeature(feature, t)}
+												</li>
+											);
+										})}
 								</ul>
 
 								<div className='mt-auto flex flex-col gap-2'>

@@ -2149,6 +2149,11 @@
 		}
 	},
 	"billing": {
+		"planDescriptions": {
+			"FREE": "For individuals and small teams getting started.",
+			"PLUS": "For growing teams that need higher usage limits.",
+			"BUSINESS": "For larger teams that need expanded capacity."
+		},
 		"dialog": {
 			"description": "Choose a plan and payment method for the workspace <name>{workspace}</name>.",
 			"intervals": {

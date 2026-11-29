@@ -2149,6 +2149,11 @@
 		}
 	},
 	"billing": {
+		"planDescriptions": {
+			"FREE": "Dành cho cá nhân và nhóm nhỏ mới bắt đầu.",
+			"PLUS": "Dành cho nhóm đang phát triển, cần giới hạn sử dụng cao hơn.",
+			"BUSINESS": "Dành cho nhóm lớn cần thêm dung lượng và giới hạn cao hơn."
+		},
 		"dialog": {
 			"description": "Chọn gói và phương thức thanh toán cho workspace <name>{workspace}</name>.",
 			"intervals": {
@@ -2164,8 +2169,8 @@
 				"MAX_TEAMSPACES": "Tối đa {value} teamspace",
 				"MAX_STORAGE_MB": "{value} lưu trữ",
 				"MAX_FILE_SIZE_MB": "Tối đa {value} mỗi file",
-				"publicPage": "Cho phép xuất bản trang công khai",
-				"noPublicPage": "Không hỗ trợ trang công khai"
+				"publicPage": "Xuất bản page lên web",
+				"noPublicPage": "Không xuất bản được page lên web"
 			},
 			"yes": "Có",
 			"no": "Không",

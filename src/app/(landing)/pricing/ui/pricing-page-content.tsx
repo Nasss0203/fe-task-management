@@ -8,6 +8,7 @@ import {
 	HelpCircle,
 	Minus,
 } from "lucide-react";
+import { getPlanDescription, PLAN_FEATURE_CODES } from "@/entities/billing/lib/plan-display";
 import { useBillingPlans } from "@/entities/billing/model/billing.queries";
 import type {
 	BillingInterval,
@@ -23,14 +24,6 @@ import {
 	MARKETING_PRICING_PLANS,
 	PRICING_FAQ_IDS,
 } from "@/widgets/landing/data/marketing-data";
-
-const PLAN_FEATURE_CODES = [
-	"MAX_MEMBERS",
-	"MAX_TEAMSPACES",
-	"MAX_STORAGE_MB",
-	"MAX_FILE_SIZE_MB",
-	"PUBLIC_PAGE",
-] as const;
 
 function getFeatureValue(plan: BillingPlan, code: string) {
 	return plan.features.find((feature) => feature.code === code)?.value;
@@ -49,6 +42,7 @@ function getMonthlyAmount(plan: BillingPlan): number {
 export function PricingPageContent() {
 	const locale = useLocale();
 	const t = useTranslations("landing.pricing");
+	const tDescription = useTranslations("billing.planDescriptions");
 	const { user } = useUser();
 	const [billingInterval, setBillingInterval] = useState<BillingInterval>("MONTHLY");
 	const { data: billingPlansResponse } = useBillingPlans();
@@ -155,7 +149,7 @@ export function PricingPageContent() {
 										</div>
 
 										<p className='text-xs text-muted-foreground leading-relaxed min-h-[36px]'>
-											{plan.description}
+											{getPlanDescription(plan, tDescription)}
 										</p>
 
 										<div className='pt-2 flex items-baseline gap-1'>
