@@ -12,6 +12,7 @@ import {
 	UserPlus,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import * as React from "react";
 
 import { useLogout } from "@/features/auth";
@@ -72,6 +73,7 @@ export function TeamSwitcher({
 	canRemoveMember = false,
 	onWorkspaceSelect,
 }: TeamSwitcherProps) {
+	const t = useTranslations("sidebar.switcher");
 	const router = useRouter();
 	const logout = useLogout();
 	const setSettingsOpen = useSettingsDialog((state) => state.setOpen);
@@ -132,7 +134,7 @@ export function TeamSwitcher({
 
 							if (pending === "billing") setBillingOpen(true);
 							else if (pending === "create") setCreateDialogOpen(true);
-							else if (isMember) setSettingsOpen(true);
+							else setSettingsOpen(true);
 						}}
 					>
 						{/* Current workspace */}
@@ -151,10 +153,10 @@ export function TeamSwitcher({
 
 									<div className='text-xs text-muted-foreground'>
 										{activeSubscription
-											? `${activeSubscription.plan.name} Plan`
+											? t("plan", { name: activeSubscription.plan.name })
 											: isGuest
-												? "Guest"
-												: "Workspace"}
+												? t("guest")
+												: t("workspace")}
 									</div>
 								</div>
 							</div>
@@ -163,7 +165,7 @@ export function TeamSwitcher({
 						<DropdownMenuSeparator className='my-0' />
 
 						{/* Workspace actions */}
-						{(canUpgrade || isMember) && (
+						{(canUpgrade || isMember || isGuest) && (
 							<>
 								<div className='p-1'>
 									{canUpgrade && (
@@ -174,21 +176,24 @@ export function TeamSwitcher({
 											}}
 										>
 											<ArrowUpCircle className='size-4' />
-											Upgrade
+											{t("upgrade")}
+										</DropdownMenuItem>
+									)}
+
+									{(isMember || isGuest) && (
+										<DropdownMenuItem
+											className='gap-2 p-2'
+											onSelect={() => {
+												pendingDialog.current = "settings";
+											}}
+										>
+											<SettingsIcon className='size-4' />
+											{t("settings")}
 										</DropdownMenuItem>
 									)}
 
 									{isMember && (
 										<>
-											<DropdownMenuItem
-												className='gap-2 p-2'
-												onSelect={() => {
-													pendingDialog.current = "settings";
-												}}
-											>
-												<SettingsIcon className='size-4' />
-												Settings
-											</DropdownMenuItem>
 
 											{canInviteMembers && (
 												<DropdownMenuItem
@@ -198,13 +203,13 @@ export function TeamSwitcher({
 													}
 												>
 													<Mail className='size-4' />
-													Invite members
+													{t("inviteMembers")}
 												</DropdownMenuItem>
 											)}
 
 											<DropdownMenuItem className='gap-2 p-2'>
 												<UserPlus className='size-4' />
-												Add account
+												{t("addAccount")}
 											</DropdownMenuItem>
 										</>
 									)}
@@ -247,7 +252,7 @@ export function TeamSwitcher({
 												variant='secondary'
 												className='text-muted-foreground'
 											>
-												Guest
+												{t("guest")}
 											</Badge>
 										)}
 
@@ -266,7 +271,7 @@ export function TeamSwitcher({
 									}}
 								>
 									<Plus className='size-4' />
-									New workspace
+									{t("newWorkspace")}
 								</DropdownMenuItem>
 							)}
 						</div>
@@ -280,9 +285,9 @@ export function TeamSwitcher({
 							>
 								<Store className='size-4' />
 								<div className='flex min-w-0 flex-col'>
-									<span>Creator Studio</span>
+									<span>{t("creatorStudio")}</span>
 									<span className='text-xs text-muted-foreground'>
-										Manage your templates
+										{t("manageTemplates")}
 									</span>
 								</div>
 							</DropdownMenuItem>
@@ -297,7 +302,7 @@ export function TeamSwitcher({
 								onSelect={() => logout.mutate()}
 							>
 								<LogOut className='size-4' />
-								Log out
+								{t("logOut")}
 							</DropdownMenuItem>
 						</div>
 					</DropdownMenuContent>
@@ -310,13 +315,14 @@ export function TeamSwitcher({
 				workspaceName={activeWorkspace.name}
 				subscription={activeSubscription}
 			/>
-			{isMember && (
+			{(isMember || isGuest) && (
 				<SettingsDialog
 					workspaceId={activeWorkspace.id}
 					currentUserId={user.id ?? ""}
 					canInviteMembers={canInviteMembers}
 					canUpdateMemberRole={canUpdateMemberRole}
 					canRemoveMember={canRemoveMember}
+					personalOnly={!isMember}
 				/>
 			)}
 			{isMember && (

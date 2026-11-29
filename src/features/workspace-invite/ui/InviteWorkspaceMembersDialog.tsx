@@ -1,6 +1,7 @@
 "use client";
 
 import { Crown, UserPlus, UserRound, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import * as React from "react";
 
 import { useSearchWorkspaceInviteUsers } from "@/entities/workspace-invite/model/workspace-invite.queries";
@@ -44,6 +45,8 @@ export function InviteWorkspaceMembersDialog({
 	onOpenChange,
 	workspaceId,
 }: InviteWorkspaceMembersDialogProps) {
+	const t = useTranslations("workspaceInvite");
+	const tCommon = useTranslations("common");
 	const [search, setSearch] = React.useState("");
 
 	const [debouncedSearch, setDebouncedSearch] = React.useState("");
@@ -185,12 +188,11 @@ export function InviteWorkspaceMembersDialog({
 					</div>
 
 					<DialogTitle className='text-base font-semibold tracking-[-0.01em]'>
-						Add members
+						{t("title")}
 					</DialogTitle>
 
 					<DialogDescription className='mt-1.5 max-w-[360px] text-sm leading-5'>
-						Search by name or email to invite people to this
-						workspace.
+						{t("description")}
 					</DialogDescription>
 				</DialogHeader>
 
@@ -223,7 +225,7 @@ export function InviteWorkspaceMembersDialog({
 											handleRemoveRecipient(recipient)
 										}
 										className='shrink-0 rounded p-0.5 text-muted-foreground hover:bg-foreground/10 hover:text-foreground'
-										aria-label={`Remove ${recipient.email}`}
+										aria-label={t("removeRecipient", { email: recipient.email })}
 									>
 										<X className='size-3.5' />
 									</button>
@@ -239,11 +241,11 @@ export function InviteWorkspaceMembersDialog({
 							onChange={(event) => setSearch(event.target.value)}
 							placeholder={
 								selectedRecipients.length > 0
-									? "Add another person..."
-									: "Search names or emails"
+									? t("addAnother")
+									: t("search")
 							}
 							autoComplete='off'
-							aria-label='Search names or emails'
+							aria-label={t("search")}
 							className='h-9 rounded-lg border-input bg-background/60 px-3 text-sm shadow-xs placeholder:text-muted-foreground/70 focus-visible:ring-ring/20 dark:bg-white/[0.04]'
 						/>
 
@@ -251,15 +253,15 @@ export function InviteWorkspaceMembersDialog({
 							<div className='absolute left-0 right-0 top-full z-50 mt-1.5 max-h-60 overflow-y-auto rounded-xl border bg-popover p-1.5 shadow-elevated'>
 								{isFetching ? (
 									<p className='px-3 py-2.5 text-sm text-muted-foreground'>
-										Searching...
+										{t("searching")}
 									</p>
 								) : isError ? (
 									<p className='px-3 py-2.5 text-sm text-destructive'>
-										Unable to search users.
+										{t("searchFailed")}
 									</p>
 								) : suggestions.length === 0 ? (
 									<p className='px-3 py-2.5 text-sm text-muted-foreground'>
-										No users found.
+										{t("noUsers")}
 									</p>
 								) : (
 									suggestions.map((suggestion) => {
@@ -315,7 +317,7 @@ export function InviteWorkspaceMembersDialog({
 
 					{/* Role */}
 					<div className='space-y-1.5'>
-						<p className='text-[13px] font-medium'>Select role</p>
+						<p className='text-[13px] font-medium'>{t("selectRole")}</p>
 
 						<Select
 							value={role}
@@ -354,7 +356,7 @@ export function InviteWorkspaceMembersDialog({
 								role='alert'
 								className='text-sm text-destructive'
 							>
-								Unable to send invitation. Please try again.
+								{t("sendFailed")}
 							</p>
 						)}
 						<Button
@@ -366,7 +368,7 @@ export function InviteWorkspaceMembersDialog({
 							}
 							onClick={handleSendInvite}
 						>
-							Send invite
+							{t("send")}
 						</Button>
 
 						<Button
@@ -375,7 +377,7 @@ export function InviteWorkspaceMembersDialog({
 							className='h-8 w-full'
 							onClick={() => handleOpenChange(false)}
 						>
-							Cancel
+							{tCommon("cancel")}
 						</Button>
 					</div>
 				</div>
@@ -385,6 +387,7 @@ export function InviteWorkspaceMembersDialog({
 }
 
 function RolePreview({ role }: { role: WorkspaceInviteRole }) {
+	const t = useTranslations("workspaceInvite");
 	const isOwner = role === "OWNER";
 	const Icon = isOwner ? Crown : UserRound;
 
@@ -394,13 +397,13 @@ function RolePreview({ role }: { role: WorkspaceInviteRole }) {
 
 			<span className='min-w-0'>
 				<span className='block text-sm font-medium leading-5'>
-					{isOwner ? "Workspace owner" : "Member"}
+					{isOwner ? t("owner") : t("member")}
 				</span>
 
 				<span className='block text-xs leading-5 text-muted-foreground'>
 					{isOwner
-						? "Can manage workspace settings and invite new members."
-						: "Can collaborate inside the workspace."}
+						? t("ownerDescription")
+						: t("memberDescription")}
 				</span>
 			</span>
 		</span>
@@ -414,10 +417,12 @@ function SuggestionStatus({
 	suggestion: InviteSuggestion;
 	selected: boolean;
 }) {
+	const t = useTranslations("workspaceInvite");
+
 	if (selected) {
 		return (
 			<span className='shrink-0 text-xs text-muted-foreground'>
-				Selected
+				{t("selected")}
 			</span>
 		);
 	}
@@ -426,21 +431,21 @@ function SuggestionStatus({
 		case "GUEST":
 			return (
 				<span className='shrink-0 text-xs text-muted-foreground'>
-					Guest
+					{t("guest")}
 				</span>
 			);
 
 		case "MEMBER":
 			return (
 				<span className='shrink-0 text-xs text-muted-foreground'>
-					Already member
+					{t("alreadyMember")}
 				</span>
 			);
 
 		case "PENDING_INVITE":
 			return (
 				<span className='shrink-0 text-xs text-muted-foreground'>
-					Invite pending
+					{t("invitePending")}
 				</span>
 			);
 

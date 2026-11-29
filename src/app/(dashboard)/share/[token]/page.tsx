@@ -1,6 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { useMyPageAccessRequest } from "@/entities/page-access-request/model/page-access-request.queries";
@@ -24,6 +25,8 @@ import { PageDiscussion } from "@/widgets/page-comments/ui/page-discussion";
 import { PublicEditAccessDialog } from "@/widgets/public-page/ui/PublicEditAccessDialog";
 
 export default function SharedPageDetail() {
+	const t = useTranslations("share");
+	const tCommon = useTranslations("common");
 	const params = useParams<{ token: string }>();
 	const token = params.token;
 	const resolveQuery = useResolvePageShareLink(token);
@@ -81,28 +84,28 @@ export default function SharedPageDetail() {
 	if (resolveQuery.isError || !resolvedShare || !pageId) {
 		return (
 			<div role='alert' className='p-6'>
-				Share link is invalid or unavailable.
+				{t("invalidLink")}
 			</div>
 		);
 	}
 
 	if (requiresNormalAccess) {
 		if (accessQuery.isLoading) {
-			return <div className='p-6'>Checking access...</div>;
+			return <div className='p-6'>{t("checkingAccess")}</div>;
 		}
 
 		if (accessQuery.isError) {
 			return (
 				<div className='space-y-3 p-6'>
 					<p role='alert'>
-						Unable to check page access. Please try again.
+						{t("checkAccessFailed")}
 					</p>
 					<Button
 						type='button'
 						disabled={accessQuery.isFetching}
 						onClick={() => void accessQuery.refetch()}
 					>
-						Try again
+						{tCommon("tryAgain")}
 					</Button>
 				</div>
 			);
@@ -147,7 +150,7 @@ export default function SharedPageDetail() {
 	if (pageQuery.isError || blocksQuery.isError || !page) {
 		return (
 			<div role='alert' className='p-6'>
-				Unable to load this page.
+				{t("loadFailed")}
 			</div>
 		);
 	}

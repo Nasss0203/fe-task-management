@@ -1,3 +1,5 @@
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
 import { AppProviders } from "@/providers/providers";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { Toaster } from "@/shared/ui/sonner";
@@ -18,14 +20,15 @@ export const metadata: Metadata = {
 		"Docs, databases, tasks & AI in one unified workspace.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
 	children,
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
+	const locale = await getLocale();
 	return (
 		<html
-			lang='en'
+			lang={locale}
 			suppressHydrationWarning
 			className={inter.variable}
 		>
@@ -36,9 +39,11 @@ export default function RootLayout({
 					enableSystem
 					disableTransitionOnChange
 				>
-					<AppProviders>{children}</AppProviders>
-					<Toaster position='top-right' />
-					<SpeedInsights />
+					<NextIntlClientProvider>
+						<AppProviders>{children}</AppProviders>
+						<Toaster position='top-right' />
+						<SpeedInsights />
+					</NextIntlClientProvider>
 				</ThemeProvider>
 			</body>
 		</html>

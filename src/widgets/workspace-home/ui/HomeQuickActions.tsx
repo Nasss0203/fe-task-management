@@ -2,6 +2,7 @@
 
 import { Plus, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { CreatePageDialog } from "@/widgets/create-page";
@@ -12,6 +13,7 @@ interface HomeQuickActionsProps {
 }
 
 export function HomeQuickActions({ workspaceId }: HomeQuickActionsProps) {
+	const t = useTranslations("home");
 	const router = useRouter();
 	const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
@@ -26,7 +28,7 @@ export function HomeQuickActions({ workspaceId }: HomeQuickActionsProps) {
 					disabled={!workspaceId}
 				>
 					<Plus />
-					<span>New page</span>
+					<span>{t("newPage")}</span>
 				</Button>
 
 				<Button
@@ -36,7 +38,7 @@ export function HomeQuickActions({ workspaceId }: HomeQuickActionsProps) {
 					onClick={() => router.push("/dashboard/ai")}
 				>
 					<Sparkles />
-					<span>Ask AI</span>
+					<span>{t("askAi")}</span>
 				</Button>
 			</div>
 

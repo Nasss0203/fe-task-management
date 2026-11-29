@@ -1,33 +1,44 @@
-export function formatRelativeTime(dateString?: string | null): string {
-	if (!dateString) return "";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback } from "react";
 
-	const date = new Date(dateString);
-	if (isNaN(date.getTime())) return "";
+export function useFormatRelativeTime() {
+	const t = useTranslations("common.relativeTime");
+	const locale = useLocale();
 
-	const now = new Date();
-	const diffMs = now.getTime() - date.getTime();
-	const diffSec = Math.floor(diffMs / 1000);
-	const diffMin = Math.floor(diffSec / 60);
-	const diffHours = Math.floor(diffMin / 60);
-	const diffDays = Math.floor(diffHours / 24);
+	return useCallback(
+		(dateString?: string | null): string => {
+			if (!dateString) return "";
 
-	if (diffSec < 60) {
-		return "just now";
-	}
-	if (diffMin < 60) {
-		return `${diffMin}m ago`;
-	}
-	if (diffHours < 24) {
-		return `${diffHours}h ago`;
-	}
-	if (diffDays === 1) {
-		return "yesterday";
-	}
-	if (diffDays < 7) {
-		return `${diffDays}d ago`;
-	}
-	return date.toLocaleDateString("en-US", {
-		month: "short",
-		day: "numeric",
-	});
+			const date = new Date(dateString);
+			if (isNaN(date.getTime())) return "";
+
+			const now = new Date();
+			const diffMs = now.getTime() - date.getTime();
+			const diffSec = Math.floor(diffMs / 1000);
+			const diffMin = Math.floor(diffSec / 60);
+			const diffHours = Math.floor(diffMin / 60);
+			const diffDays = Math.floor(diffHours / 24);
+
+			if (diffSec < 60) {
+				return t("justNow");
+			}
+			if (diffMin < 60) {
+				return t("minutesAgo", { count: diffMin });
+			}
+			if (diffHours < 24) {
+				return t("hoursAgo", { count: diffHours });
+			}
+			if (diffDays === 1) {
+				return t("yesterday");
+			}
+			if (diffDays < 7) {
+				return t("daysAgo", { count: diffDays });
+			}
+			return date.toLocaleDateString(locale === "vi" ? "vi-VN" : "en-US", {
+				month: "short",
+				day: "numeric",
+			});
+		},
+		[t, locale],
+	);
 }

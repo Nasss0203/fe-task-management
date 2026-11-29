@@ -1,16 +1,20 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 import { usePageFavorites } from "@/entities/page/model/page.queries";
 import { Skeleton } from "@/shared/ui/skeleton";
-import { formatRelativeTime } from "@/shared/lib/format-relative-time";
+import { useFormatRelativeTime } from "@/shared/lib/format-relative-time";
 
 interface FavoritePagesSectionProps {
 	workspaceId?: string;
 }
 
 export function FavoritePagesSection({ workspaceId }: FavoritePagesSectionProps) {
+	const t = useTranslations("home");
+	const tCommon = useTranslations("common");
+	const formatRelativeTime = useFormatRelativeTime();
 	const router = useRouter();
 	const { data: favorites = [], isLoading, isError } = usePageFavorites(workspaceId);
 
@@ -20,7 +24,7 @@ export function FavoritePagesSection({ workspaceId }: FavoritePagesSectionProps)
 				id='favorites-heading'
 				className='text-[11.5px] font-semibold uppercase tracking-[0.05em] text-muted-foreground'
 			>
-				Favorites
+				{t("favorites")}
 			</h2>
 
 			{isLoading ? (
@@ -34,12 +38,12 @@ export function FavoritePagesSection({ workspaceId }: FavoritePagesSectionProps)
 				</div>
 			) : isError ? (
 				<p className='text-xs text-muted-foreground'>
-					Unable to load favorite pages.
+					{t("favoritesError")}
 				</p>
 			) : favorites.length === 0 ? (
 				<div className='rounded-xl border border-dashed border-border p-5 text-center'>
 					<p className='text-xs text-muted-foreground'>
-						No favorites yet. Star a page to find it quickly here.
+						{t("favoritesEmpty")}
 					</p>
 				</div>
 			) : (
@@ -56,12 +60,12 @@ export function FavoritePagesSection({ workspaceId }: FavoritePagesSectionProps)
 									{page.icon || "📄"}
 								</span>
 								<span className='truncate text-[13.5px] font-medium text-foreground'>
-									{page.title || "Untitled"}
+									{page.title || tCommon("untitled")}
 								</span>
 							</div>
 
 							<span className='ml-4 shrink-0 text-xs text-muted-foreground'>
-								Edited {formatRelativeTime(page.updatedAt)}
+								{tCommon("edited", { time: formatRelativeTime(page.updatedAt) })}
 							</span>
 						</button>
 					))}

@@ -1,4 +1,5 @@
 import { Download, Loader2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import {
@@ -23,32 +24,19 @@ import {
 	formatSettingsDate,
 } from "./settings-layout";
 
-const STATUS_STYLES: Record<
-	WorkspaceExportStatus,
-	{ label: string; className: string }
-> = {
-	QUEUED: { label: "Queued", className: "bg-muted text-muted-foreground" },
-	RUNNING: {
-		label: "Preparing",
-		className: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
-	},
-	SUCCEEDED: {
-		label: "Ready",
-		className:
-			"bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
-	},
-	FAILED: {
-		label: "Failed",
-		className: "bg-destructive/10 text-destructive",
-	},
-	EXPIRED: { label: "Expired", className: "bg-muted text-muted-foreground" },
+const STATUS_STYLES: Record<WorkspaceExportStatus, string> = {
+	QUEUED: "bg-muted text-muted-foreground",
+	RUNNING: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
+	SUCCEEDED:
+		"bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
+	FAILED: "bg-destructive/10 text-destructive",
+	EXPIRED: "bg-muted text-muted-foreground",
 };
 
-const plural = (count: number, word: string) =>
-	`${count} ${word}${count === 1 ? "" : "s"}`;
+type ExportTranslator = ReturnType<typeof useTranslations<"settings.export">>;
 
-function formatExportTime(value: string) {
-	return new Date(value).toLocaleString("en-GB", {
+function formatExportTime(value: string, locale: string) {
+	return new Date(value).toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", {
 		day: "numeric",
 		month: "short",
 		year: "numeric",
@@ -57,24 +45,33 @@ function formatExportTime(value: string) {
 	});
 }
 
-function describeExport(record: WorkspaceExport, now: number) {
+function describeExport(
+	record: WorkspaceExport,
+	now: number,
+	t: ExportTranslator,
+	locale: string,
+) {
 	if (record.status === "FAILED")
-		return record.errorMessage ?? "Export failed.";
+		return record.errorMessage ?? t("failed");
 	if (isWorkspaceExportActive(record))
-		return "Collecting pages, databases and files…";
+		return t("collecting");
 	if (record.status === "EXPIRED")
-		return "The file was deleted after 7 days.";
+		return t("expired");
 
 	const parts = [
-		plural(record.pageCount, "page"),
-		plural(record.databaseCount, "database"),
-		plural(record.attachmentCount, "file"),
+		t("pages", { count: record.pageCount }),
+		t("databases", { count: record.databaseCount }),
+		t("files", { count: record.attachmentCount }),
 	];
 	if (record.fileSize !== null) parts.push(formatBytes(record.fileSize));
 	if (record.skippedCount > 0)
-		parts.push(`${plural(record.skippedCount, "file")} skipped`);
+		parts.push(t("skipped", { count: record.skippedCount }));
 	if (record.expiresAt && new Date(record.expiresAt).getTime() > now) {
-		parts.push(`available until ${formatSettingsDate(record.expiresAt)}`);
+		parts.push(
+			t("availableUntil", {
+				date: formatSettingsDate(record.expiresAt, locale),
+			}),
+		);
 	}
 	return parts.join(" · ");
 }
@@ -89,6 +86,9 @@ interface WorkspaceExportGroupProps {
 }
 
 const WorkspaceExportGroup = ({ workspaceId }: WorkspaceExportGroupProps) => {
+	const t = useTranslations("settings.export");
+	const tSettings = useTranslations("settings.common");
+	const locale = useLocale();
 	const exportsQuery = useWorkspaceExports(workspaceId);
 	const requestExport = useRequestWorkspaceExport(workspaceId);
 	const downloadUrl = useWorkspaceExportDownloadUrl(workspaceId);
@@ -100,12 +100,10 @@ const WorkspaceExportGroup = ({ workspaceId }: WorkspaceExportGroupProps) => {
 	const startExport = () => {
 		requestExport.mutate(undefined, {
 			onSuccess: () =>
-				toast.success(
-					"Export started. We'll notify you when it's ready.",
-				),
+				toast.success(t("started")),
 			onError: (error) =>
 				toast.error(
-					getApiErrorMessage(error, "Could not start the export."),
+					getApiErrorMessage(error, t("startFailed")),
 				),
 		});
 	};
@@ -115,7 +113,7 @@ const WorkspaceExportGroup = ({ workspaceId }: WorkspaceExportGroupProps) => {
 			onSuccess: ({ url }) => window.location.assign(url),
 			onError: (error) => {
 				toast.error(
-					getApiErrorMessage(error, "Could not download the export."),
+					getApiErrorMessage(error, t("downloadFailed")),
 				);
 				void exportsQuery.refetch();
 			},
@@ -123,10 +121,10 @@ const WorkspaceExportGroup = ({ workspaceId }: WorkspaceExportGroupProps) => {
 	};
 
 	return (
-		<SettingsGroup title='Export'>
+		<SettingsGroup title={t("title")}>
 			<SettingsRow
-				label='Export workspace'
-				description='A zip with the pages you can view as Markdown, every database as CSV, and attached files. The file is kept for 7 days.'
+				label={t("label")}
+				description={t("description")}
 			>
 				<Button
 					variant='outline'
@@ -142,7 +140,7 @@ const WorkspaceExportGroup = ({ workspaceId }: WorkspaceExportGroupProps) => {
 					) : (
 						<Download className='size-3.5' />
 					)}
-					{hasActiveExport ? "Exporting..." : "Export"}
+					{hasActiveExport ? t("exporting") : t("export")}
 				</Button>
 			</SettingsRow>
 
@@ -155,21 +153,20 @@ const WorkspaceExportGroup = ({ workspaceId }: WorkspaceExportGroupProps) => {
 					role='alert'
 					className='flex items-center justify-between gap-3 py-3.5 text-[13px] text-muted-foreground'
 				>
-					Could not load your exports.
+					{t("loadFailed")}
 					<Button
 						variant='outline'
 						size='sm'
 						onClick={() => void exportsQuery.refetch()}
 					>
-						Retry
+						{tSettings("retry")}
 					</Button>
 				</div>
 			) : (
 				exports.length > 0 && (
 					<div>
-						<ul aria-label='Recent exports' className='divide-y'>
+						<ul aria-label={t("recent")} className='divide-y'>
 							{exports.map((record) => {
-								const status = STATUS_STYLES[record.status];
 								const canDownload = isDownloadable(record, now);
 								const downloading =
 									downloadUrl.isPending &&
@@ -184,19 +181,20 @@ const WorkspaceExportGroup = ({ workspaceId }: WorkspaceExportGroupProps) => {
 												<span>
 													{formatExportTime(
 														record.createdAt,
+														locale,
 													)}
 												</span>
 												<span
 													className={cn(
 														"whitespace-nowrap rounded-full px-2 py-0.5 text-[11.5px] font-medium",
-														status.className,
+														STATUS_STYLES[record.status],
 													)}
 												>
-													{status.label}
+													{t(`statuses.${record.status}`)}
 												</span>
 											</div>
 											<p className='mt-0.5 text-[12.5px] leading-[19px] text-muted-foreground'>
-												{describeExport(record, now)}
+												{describeExport(record, now, t, locale)}
 											</p>
 										</div>
 										{canDownload && (
@@ -207,14 +205,14 @@ const WorkspaceExportGroup = ({ workspaceId }: WorkspaceExportGroupProps) => {
 												onClick={() =>
 													download(record.id)
 												}
-												aria-label={`Download export from ${formatExportTime(record.createdAt)}`}
+												aria-label={t("downloadFrom", { time: formatExportTime(record.createdAt, locale) })}
 											>
 												{downloading ? (
 													<Loader2 className='size-3.5 animate-spin' />
 												) : (
 													<Download className='size-3.5' />
 												)}
-												Download
+												{t("download")}
 											</Button>
 										)}
 									</li>

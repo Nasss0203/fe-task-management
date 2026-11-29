@@ -1,5 +1,7 @@
 import { formatDistanceToNow } from "date-fns";
 import { History, LogIn, Unlink } from "lucide-react";
+import { vi } from "date-fns/locale/vi";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -12,6 +14,8 @@ import { SettingsGroup, SettingsHeader, SettingsRow } from "./settings-layout";
 import { SlackDeliveryLogDialog } from "./SlackDeliveryLogDialog";
 
 const ConnectionsSection = () => {
+	const t = useTranslations("settings.connections");
+	const locale = useLocale();
 	const { data: status, isLoading } = useSlackStatus();
 	const connectSlack = useConnectSlack();
 	const disconnectSlack = useDisconnectSlack();
@@ -25,21 +29,21 @@ const ConnectionsSection = () => {
 		connectSlack.mutate(`${window.location.pathname}${window.location.search}`, {
 			onSuccess: (url) => window.location.assign(url),
 			onError: (error) =>
-				toast.error(getApiErrorMessage(error, "Couldn't open Slack sign-in")),
+				toast.error(getApiErrorMessage(error, t("openSignInFailed"))),
 		});
 
 	const disconnect = () =>
 		disconnectSlack.mutate(undefined, {
-			onSuccess: () => toast.success("Slack disconnected"),
+			onSuccess: () => toast.success(t("disconnected")),
 			onError: (error) =>
-				toast.error(getApiErrorMessage(error, "Couldn't disconnect Slack")),
+				toast.error(getApiErrorMessage(error, t("disconnectFailed"))),
 		});
 
 	const description = !status?.connected
-		? "Get your Taskmanly notifications as direct messages in Slack."
+		? t("notConnected")
 		: revoked
-			? "Slack access was revoked. Reconnect to keep receiving messages."
-			: `Sending notifications to ${status.slackTeamName ?? "Slack"}.`;
+			? t("revoked")
+			: t("sendingTo", { team: status.slackTeamName ?? "Slack" });
 
 	const lastFailedAt = status?.lastDeliveryFailedAt ? new Date(status.lastDeliveryFailedAt) : null;
 	const lastDeliveredAt = status?.lastDeliveredAt ? new Date(status.lastDeliveredAt) : null;
@@ -51,44 +55,49 @@ const ConnectionsSection = () => {
 			? null
 			: lastDeliveryFailed
 				? status.lastDeliveryError === "RATE_LIMITED"
-					? "Couldn't deliver the last message: Slack is limiting requests."
-					: "Couldn't deliver the last message."
+					? t("lastFailedRateLimited")
+					: t("lastFailed")
 				: lastDeliveredAt
-					? `Last message sent ${formatDistanceToNow(lastDeliveredAt, { addSuffix: true })}.`
+					? t("lastSent", {
+							time: formatDistanceToNow(lastDeliveredAt, {
+								addSuffix: true,
+								locale: locale === "vi" ? vi : undefined,
+							}),
+						})
 					: null;
 
 	const notes = [
 		description,
 		deliveryNote,
-		needsMoreScopes ? "Reconnect to enable search and link previews." : null,
+		needsMoreScopes ? t("needsScopes") : null,
 	].filter(Boolean);
 
 	return (
 		<div>
 			<SettingsHeader
-				title='Connections'
-				description='Connect other apps to your Taskmanly account.'
+				title={t("title")}
+				description={t("description")}
 			/>
 
-			<SettingsGroup title='Notifications'>
+			<SettingsGroup title={t("notifications")}>
 				<SettingsRow label='Slack' description={notes.join(" ")}>
 					<div className='flex gap-2'>
 						{(!status?.connected || revoked || needsMoreScopes) && (
 							<Button variant='outline' disabled={busy} onClick={connect}>
 								<LogIn className='size-3.5' />
-								{status?.connected ? "Reconnect" : "Connect"}
+								{status?.connected ? t("reconnect") : t("connect")}
 							</Button>
 						)}
 						{status?.connected && (
 							<Button variant='outline' onClick={() => setLogOpen(true)}>
 								<History className='size-3.5' />
-								View delivery log
+								{t("viewLog")}
 							</Button>
 						)}
 						{status?.connected && (
 							<Button variant='outline' disabled={busy} onClick={disconnect}>
 								<Unlink className='size-3.5' />
-								Disconnect
+								{t("disconnect")}
 							</Button>
 						)}
 					</div>

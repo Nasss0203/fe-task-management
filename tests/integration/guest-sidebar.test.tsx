@@ -162,7 +162,6 @@ function expectNoMemberNavigation() {
 		).not.toBeInTheDocument();
 	}
 	for (const label of [
-		"Settings",
 		"Invite members",
 		"Add account",
 		"Upgrade",
@@ -172,7 +171,6 @@ function expectNoMemberNavigation() {
 			screen.queryByRole("menuitem", { name: label }),
 		).not.toBeInTheDocument();
 	}
-	expect(screen.queryByTestId("settings-dialog")).not.toBeInTheDocument();
 	expect(
 		screen.queryByRole("button", { name: "Create child page" }),
 	).not.toBeInTheDocument();
@@ -253,6 +251,9 @@ describe("workspace membership sidebar", () => {
 		expect(
 			screen.getByRole("menuitem", { name: /Workspace B/ }),
 		).toBeInTheDocument();
+		expect(
+			screen.getByRole("menuitem", { name: "Settings" }),
+		).toBeInTheDocument();
 		expectNoMemberNavigation();
 		expectNoMemberRequests();
 	});
@@ -324,6 +325,7 @@ describe("workspace membership sidebar", () => {
 		const user = userEvent.setup();
 		renderSidebar();
 		expectNoMemberNavigation();
+		expect(screen.queryByTestId("settings-dialog")).not.toBeInTheDocument();
 		expect(screen.getByRole("status")).toBeInTheDocument();
 		await user.click(
 			await screen.findByRole("button", { name: /Workspace A/ }),

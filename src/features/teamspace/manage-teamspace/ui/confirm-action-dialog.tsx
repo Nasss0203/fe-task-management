@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -33,6 +34,7 @@ export function ConfirmActionDialog({
 	onOpenChange,
 	onConfirm,
 }: ConfirmActionDialogProps) {
+	const tCommon = useTranslations("common");
 	return (
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
 			<AlertDialogContent>
@@ -42,7 +44,7 @@ export function ConfirmActionDialog({
 				</AlertDialogHeader>
 
 				<AlertDialogFooter>
-					<AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+					<AlertDialogCancel disabled={isPending}>{tCommon("cancel")}</AlertDialogCancel>
 
 					<AlertDialogAction
 						variant='destructive'

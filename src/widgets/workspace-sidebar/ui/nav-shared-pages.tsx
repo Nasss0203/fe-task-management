@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 import { useSharedWithMePages } from "@/entities/page-share/model/page-share.queries";
@@ -15,6 +16,7 @@ interface NavSharedPagesProps {
 }
 
 export function NavSharedPages({ activePageId }: NavSharedPagesProps) {
+	const t = useTranslations("sidebar");
 	const router = useRouter();
 
 	const { data: sharedPages = [], isLoading } = useSharedWithMePages();
@@ -46,7 +48,7 @@ export function NavSharedPages({ activePageId }: NavSharedPagesProps) {
 
 	return (
 		<SidebarPageSection
-			title='Shared with me'
+			title={t("sharedWithMe")}
 			className='group-data-[collapsible=icon]:hidden'
 		>
 			<PageTree

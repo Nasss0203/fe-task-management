@@ -9,8 +9,8 @@ export function matchesPersonSearch(person: WorkspacePerson, search: string) {
 	);
 }
 
-export function getRoleLabel(role: "OWNER" | "MEMBER" | null) {
-	return role === "OWNER" ? "Workspace owner" : "Member";
+export function getRoleKey(role: "OWNER" | "MEMBER" | null) {
+	return role === "OWNER" ? "roles.owner" : "roles.member";
 }
 
 export function getInitials(value: string) {

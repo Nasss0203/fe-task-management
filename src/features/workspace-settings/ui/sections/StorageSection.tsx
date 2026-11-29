@@ -1,5 +1,6 @@
 import { FileText, Image as ImageIcon, Paperclip, RotateCw, Search } from "lucide-react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -43,11 +44,7 @@ import { SettingsHeader, formatBytes, formatSettingsDate } from "./settings-layo
 
 const ALL = "all";
 
-const TYPE_LABELS: Record<StorageFileType, string> = {
-	image: "Images",
-	document: "Documents",
-	other: "Other",
-};
+const FILE_TYPES: StorageFileType[] = ["image", "document", "other"];
 
 const TYPE_ICONS = {
 	image: ImageIcon,
@@ -55,17 +52,13 @@ const TYPE_ICONS = {
 	other: Paperclip,
 } satisfies Record<StorageFileType, unknown>;
 
-const STATUS_STYLES: Record<StorageFileStatus, { label: string; className: string }> = {
-	IN_USE: { label: "In use", className: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400" },
-	IN_TRASH: { label: "In trash", className: "bg-amber-500/10 text-amber-600 dark:text-amber-400" },
-	ORPHANED: { label: "Unused", className: "bg-muted text-muted-foreground" },
+const STATUS_STYLES: Record<StorageFileStatus, string> = {
+	IN_USE: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
+	IN_TRASH: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+	ORPHANED: "bg-muted text-muted-foreground",
 };
 
-const SORT_LABELS: Record<StorageFileSort, string> = {
-	size_desc: "Largest first",
-	created_desc: "Newest first",
-	created_asc: "Oldest first",
-};
+const SORT_KEYS: StorageFileSort[] = ["size_desc", "created_desc", "created_asc"];
 
 const selectTriggerClass =
 	"min-w-0 border-input bg-background px-2.5 text-[13px] shadow-none data-[size=sm]:h-[30px]";
@@ -75,6 +68,10 @@ interface StorageSectionProps {
 }
 
 const StorageSection = ({ workspaceId }: StorageSectionProps) => {
+	const t = useTranslations("settings.storage");
+	const tCommon = useTranslations("common");
+	const tSettings = useTranslations("settings.common");
+	const locale = useLocale();
 	const setSettingsOpen = useSettingsDialog((state) => state.setOpen);
 	const [type, setType] = useState<StorageFileType | typeof ALL>(ALL);
 	const [status, setStatus] = useState<StorageFileStatus | typeof ALL>(ALL);
@@ -139,11 +136,11 @@ const StorageSection = ({ workspaceId }: StorageSectionProps) => {
 			selectedFiles.map((file) => file.id),
 			{
 				onSuccess: ({ deletedCount }) => {
-					toast.success(`Deleted ${deletedCount} file${deletedCount === 1 ? "" : "s"}`);
+					toast.success(t("deleted", { count: deletedCount }));
 					setSelectedIds(new Set());
 					setConfirmOpen(false);
 				},
-				onError: () => toast.error("Couldn't delete the files"),
+				onError: () => toast.error(t("deleteFailed")),
 			},
 		);
 	};
@@ -151,13 +148,13 @@ const StorageSection = ({ workspaceId }: StorageSectionProps) => {
 	return (
 		<div>
 			<SettingsHeader
-				title='Storage'
+				title={t("title")}
 				description={
 					!usage
-						? "Files uploaded to this workspace."
+						? t("descriptionDefault")
 						: canManageAll
-							? "Files uploaded to this workspace by every member."
-							: "Files you uploaded to this workspace."
+							? t("descriptionAll")
+							: t("descriptionMine")
 				}
 			/>
 
@@ -165,27 +162,27 @@ const StorageSection = ({ workspaceId }: StorageSectionProps) => {
 				<Skeleton className='mb-6 h-28 w-full rounded-xl' />
 			) : usage ? (
 				<section className='mb-6 rounded-xl border p-5'>
-					<p className='text-[12.5px] leading-[19px] text-muted-foreground'>Workspace usage</p>
+					<p className='text-[12.5px] leading-[19px] text-muted-foreground'>{t("usage")}</p>
 					<p className='mt-1 text-lg font-semibold leading-[27px]'>
 						{formatBytes(usage.workspace.bytes)}
 						{storageLimitBytes !== null && (
 							<span className='text-[13px] font-normal text-muted-foreground'>
-								{" "}of {formatBytes(storageLimitBytes)}
+								{t("ofLimit", { limit: formatBytes(storageLimitBytes) })}
 							</span>
 						)}
 						<span className='ml-2 text-[13px] font-normal text-muted-foreground'>
-							{usage.workspace.count} files
+							{t("fileCount", { count: usage.workspace.count })}
 						</span>
 					</p>
 					<div
 						role={storageLimitBytes !== null ? "progressbar" : undefined}
-						aria-label={storageLimitBytes !== null ? "Storage used of plan limit" : undefined}
+						aria-label={storageLimitBytes !== null ? t("usedOfLimit") : undefined}
 						aria-valuemin={storageLimitBytes !== null ? 0 : undefined}
 						aria-valuemax={storageLimitBytes ?? undefined}
 						aria-valuenow={storageLimitBytes !== null ? usage.workspace.bytes : undefined}
 						className='mt-3 flex h-2 overflow-hidden rounded-full bg-muted'
 					>
-						{(Object.keys(TYPE_LABELS) as StorageFileType[]).map((key) => (
+						{FILE_TYPES.map((key) => (
 							<div
 								key={key}
 								className={cn(
@@ -200,15 +197,15 @@ const StorageSection = ({ workspaceId }: StorageSectionProps) => {
 						))}
 					</div>
 					<div className='mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-muted-foreground'>
-						{(Object.keys(TYPE_LABELS) as StorageFileType[]).map((key) => (
+						{FILE_TYPES.map((key) => (
 							<span key={key}>
-								{TYPE_LABELS[key]}: {formatBytes(usage.byType[key].bytes)}
+								{t(`types.${key}`)}: {formatBytes(usage.byType[key].bytes)}
 							</span>
 						))}
 					</div>
 					{!canManageAll && (
 						<p className='mt-3 text-[13px]'>
-							You uploaded {formatBytes(usage.mine.bytes)} ({usage.mine.count} files).
+							{t("mine", { size: formatBytes(usage.mine.bytes), count: usage.mine.count })}
 						</p>
 					)}
 				</section>
@@ -223,8 +220,8 @@ const StorageSection = ({ workspaceId }: StorageSectionProps) => {
 							setSearch(event.target.value);
 							goToPage(1);
 						}}
-						placeholder='Search file name'
-						aria-label='Search file name'
+						placeholder={t("search")}
+						aria-label={t("search")}
 						maxLength={100}
 						className='h-[30px] pl-8 text-[13px]'
 					/>
@@ -233,13 +230,13 @@ const StorageSection = ({ workspaceId }: StorageSectionProps) => {
 					setType(value as StorageFileType | typeof ALL);
 					goToPage(1);
 				}}>
-					<SelectTrigger size='sm' aria-label='File type' className={selectTriggerClass}>
+					<SelectTrigger size='sm' aria-label={t("fileType")} className={selectTriggerClass}>
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent>
-						<SelectItem value={ALL}>All types</SelectItem>
-						{(Object.keys(TYPE_LABELS) as StorageFileType[]).map((key) => (
-							<SelectItem key={key} value={key}>{TYPE_LABELS[key]}</SelectItem>
+						<SelectItem value={ALL}>{t("allTypes")}</SelectItem>
+						{FILE_TYPES.map((key) => (
+							<SelectItem key={key} value={key}>{t(`types.${key}`)}</SelectItem>
 						))}
 					</SelectContent>
 				</Select>
@@ -247,13 +244,13 @@ const StorageSection = ({ workspaceId }: StorageSectionProps) => {
 					setStatus(value as StorageFileStatus | typeof ALL);
 					goToPage(1);
 				}}>
-					<SelectTrigger size='sm' aria-label='File status' className={selectTriggerClass}>
+					<SelectTrigger size='sm' aria-label={t("fileStatus")} className={selectTriggerClass}>
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent>
-						<SelectItem value={ALL}>All statuses</SelectItem>
+						<SelectItem value={ALL}>{t("allStatuses")}</SelectItem>
 						{(Object.keys(STATUS_STYLES) as StorageFileStatus[]).map((key) => (
-							<SelectItem key={key} value={key}>{STATUS_STYLES[key].label}</SelectItem>
+							<SelectItem key={key} value={key}>{t(`statuses.${key}`)}</SelectItem>
 						))}
 					</SelectContent>
 				</Select>
@@ -261,12 +258,12 @@ const StorageSection = ({ workspaceId }: StorageSectionProps) => {
 					setSort(value as StorageFileSort);
 					goToPage(1);
 				}}>
-					<SelectTrigger size='sm' aria-label='Sort files' className={selectTriggerClass}>
+					<SelectTrigger size='sm' aria-label={t("sortFiles")} className={selectTriggerClass}>
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent>
-						{(Object.keys(SORT_LABELS) as StorageFileSort[]).map((key) => (
-							<SelectItem key={key} value={key}>{SORT_LABELS[key]}</SelectItem>
+						{SORT_KEYS.map((key) => (
+							<SelectItem key={key} value={key}>{t(`sorts.${key}`)}</SelectItem>
 						))}
 					</SelectContent>
 				</Select>
@@ -275,10 +272,10 @@ const StorageSection = ({ workspaceId }: StorageSectionProps) => {
 			{selectedFiles.length > 0 && (
 				<div className='mb-3 flex items-center justify-between gap-3 rounded-lg bg-muted/60 px-3 py-2 text-[13px]'>
 					<span>
-						{selectedFiles.length} selected · {formatBytes(selectedBytes)}
+						{t("selected", { count: selectedFiles.length, size: formatBytes(selectedBytes) })}
 					</span>
 					<Button size='sm' variant='destructive' onClick={() => setConfirmOpen(true)}>
-						Delete {selectedFiles.length} file{selectedFiles.length === 1 ? "" : "s"}
+						{t("deleteCount", { count: selectedFiles.length })}
 					</Button>
 				</div>
 			)}
@@ -287,28 +284,28 @@ const StorageSection = ({ workspaceId }: StorageSectionProps) => {
 				<Skeleton className='h-48 w-full rounded-xl' />
 			) : filesQuery.isError ? (
 				<div role='alert' className='flex flex-col items-center gap-3 rounded-xl border py-12 text-center'>
-					<p className='text-sm text-muted-foreground'>Could not load the files.</p>
+					<p className='text-sm text-muted-foreground'>{t("loadFailed")}</p>
 					<Button variant='outline' size='sm' onClick={() => void filesQuery.refetch()}>
 						<RotateCw className='size-3.5' />
-						Retry
+						{tSettings("retry")}
 					</Button>
 				</div>
 			) : files.length === 0 ? (
-				<p className='rounded-xl border py-12 text-center text-sm text-muted-foreground'>No files found.</p>
+				<p className='rounded-xl border py-12 text-center text-sm text-muted-foreground'>{t("empty")}</p>
 			) : (
 				<div className='overflow-x-auto rounded-xl border'>
 					<table className='w-full text-left text-[13px]'>
 						<thead className='border-b text-[12px] text-muted-foreground'>
 							<tr>
 								<th className='w-9 px-3 py-2'>
-									<NativeCheckbox aria-label='Select all files' checked={allSelected} onChange={toggleAll} />
+									<NativeCheckbox aria-label={t("selectAll")} checked={allSelected} onChange={toggleAll} />
 								</th>
-								<th className='px-2 py-2 font-medium'>Name</th>
-								<th className='px-2 py-2 font-medium'>Size</th>
-								<th className='px-2 py-2 font-medium'>Location</th>
-								{canManageAll && <th className='px-2 py-2 font-medium'>Uploaded by</th>}
-								<th className='px-2 py-2 font-medium'>Date</th>
-								<th className='px-2 py-2 font-medium'>Status</th>
+								<th className='px-2 py-2 font-medium'>{t("columns.name")}</th>
+								<th className='px-2 py-2 font-medium'>{t("columns.size")}</th>
+								<th className='px-2 py-2 font-medium'>{t("columns.location")}</th>
+								{canManageAll && <th className='px-2 py-2 font-medium'>{t("columns.uploadedBy")}</th>}
+								<th className='px-2 py-2 font-medium'>{t("columns.date")}</th>
+								<th className='px-2 py-2 font-medium'>{t("columns.status")}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -319,7 +316,7 @@ const StorageSection = ({ workspaceId }: StorageSectionProps) => {
 									<tr key={file.id} className='border-b last:border-b-0'>
 										<td className='px-3 py-2'>
 											<NativeCheckbox
-												aria-label={`Select ${file.fileName}`}
+												aria-label={t("selectFile", { name: file.fileName })}
 												checked={selectedIds.has(file.id)}
 												onChange={() => toggle(file.id)}
 											/>
@@ -338,21 +335,21 @@ const StorageSection = ({ workspaceId }: StorageSectionProps) => {
 													onClick={() => setSettingsOpen(false)}
 													className='hover:underline'
 												>
-													{file.location.pageTitle || "Untitled"}
+													{file.location.pageTitle || tCommon("untitled")}
 												</Link>
 											) : (
 												<span className='text-muted-foreground'>
-													{file.location?.pageTitle || (file.location ? "Untitled" : "—")}
+													{file.location?.pageTitle || (file.location ? tCommon("untitled") : "—")}
 												</span>
 											)}
 										</td>
 										{canManageAll && (
 											<td className='max-w-[140px] truncate px-2 py-2'>{file.uploadedBy?.username ?? "—"}</td>
 										)}
-										<td className='whitespace-nowrap px-2 py-2'>{formatSettingsDate(file.createdAt)}</td>
+										<td className='whitespace-nowrap px-2 py-2'>{formatSettingsDate(file.createdAt, locale)}</td>
 										<td className='px-2 py-2'>
-											<span className={cn("whitespace-nowrap rounded-full px-2 py-0.5 text-[11.5px] font-medium", fileStatus.className)}>
-												{fileStatus.label}
+											<span className={cn("whitespace-nowrap rounded-full px-2 py-0.5 text-[11.5px] font-medium", fileStatus)}>
+												{t(`statuses.${file.status}`)}
 											</span>
 										</td>
 									</tr>
@@ -366,13 +363,13 @@ const StorageSection = ({ workspaceId }: StorageSectionProps) => {
 			{meta && meta.totalPages > 1 && (
 				<div className='mt-3 flex items-center justify-end gap-2 text-[13px]'>
 					<span className='text-muted-foreground'>
-						Page {meta.page} of {meta.totalPages}
+						{t("pageOf", { page: meta.page, total: meta.totalPages })}
 					</span>
 					<Button size='sm' variant='outline' disabled={page <= 1} onClick={() => goToPage(page - 1)}>
-						Previous
+						{t("previous")}
 					</Button>
 					<Button size='sm' variant='outline' disabled={page >= meta.totalPages} onClick={() => goToPage(page + 1)}>
-						Next
+						{t("next")}
 					</Button>
 				</div>
 			)}
@@ -381,19 +378,18 @@ const StorageSection = ({ workspaceId }: StorageSectionProps) => {
 				<AlertDialogContent>
 					<AlertDialogHeader>
 						<AlertDialogTitle>
-							Delete {selectedFiles.length} file{selectedFiles.length === 1 ? "" : "s"}?
+							{t("confirmTitle", { count: selectedFiles.length })}
 						</AlertDialogTitle>
 						<AlertDialogDescription>
-							This frees {formatBytes(selectedBytes)} and cannot be undone.
-							{selectedInUse > 0 &&
-								` ${selectedInUse} of them ${selectedInUse === 1 ? "is" : "are"} still used in a page and will stop showing there.`}
+							{t("confirmDescription", { size: formatBytes(selectedBytes) })}
+							{selectedInUse > 0 && t("confirmInUse", { count: selectedInUse })}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel disabled={bulkDelete.isPending}>Cancel</AlertDialogCancel>
+						<AlertDialogCancel disabled={bulkDelete.isPending}>{tCommon("cancel")}</AlertDialogCancel>
 						<AlertDialogAction disabled={bulkDelete.isPending} asChild>
 							<Button variant='destructive' onClick={confirmDelete}>
-								{bulkDelete.isPending ? "Deleting..." : "Delete"}
+								{bulkDelete.isPending ? t("deleting") : t("delete")}
 							</Button>
 						</AlertDialogAction>
 					</AlertDialogFooter>

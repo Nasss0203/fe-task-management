@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import type { WorkspacePerson } from "@/entities/workspace-member/model/workspace-member.types";
@@ -28,7 +29,8 @@ export function PersonIdentity({
 	detail,
 	avatar,
 }: PersonIdentityProps) {
-	const name = getPersonName(person);
+	const t = useTranslations("teamspace");
+	const name = getPersonName(person, t("unknownMember"));
 
 	return (
 		<div className='flex min-w-0 flex-1 items-center gap-2.5'>

@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { formSchema } from "@/features/auth";
+import { createSignInSchema } from "@/features/auth";
+import { createTranslator } from "next-intl";
+import messages from "../../../messages/vi.json";
+const formSchema = createSignInSchema(createTranslator({locale: "vi", messages, namespace: "auth"}));
 
 describe("SignIn formSchema", () => {
 	it("hợp lệ với email và password đúng chuẩn", () => {

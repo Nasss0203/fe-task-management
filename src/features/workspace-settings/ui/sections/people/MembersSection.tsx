@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Search, UserPlus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -60,6 +61,7 @@ const MembersSection = ({
 		nextRole: WorkspaceMemberRole;
 	} | null;
 
+	const t = useTranslations("settings.people");
 	const queryClient = useQueryClient();
 	const router = useRouter();
 	const { user, setUser } = useUser();
@@ -138,8 +140,8 @@ const MembersSection = ({
 				...current,
 				[inviteId]:
 					action === "resend"
-						? "Unable to resend invitation."
-						: "Unable to revoke invitation.",
+						? t("resendFailed")
+						: t("revokeFailed"),
 			}));
 		} finally {
 			setPendingActions((current) => omitRecordKey(current, inviteId));
@@ -169,7 +171,7 @@ const MembersSection = ({
 		} catch {
 			setRoleErrors((current) => ({
 				...current,
-				[person.user_id]: "Unable to change this member's role.",
+				[person.user_id]: t("roleChangeFailed"),
 			}));
 			return false;
 		} finally {
@@ -217,7 +219,7 @@ const MembersSection = ({
 		try {
 			await leaveWorkspaceMutation.mutateAsync({ workspaceId });
 		} catch {
-			setLeaveError("Unable to leave this workspace. Please try again.");
+			setLeaveError(t("leaveFailed"));
 			return;
 		}
 
@@ -256,7 +258,7 @@ const MembersSection = ({
 			setRemoveError(
 				getApiErrorMessage(
 					error,
-					"Unable to remove this person from the workspace.",
+					t("removeFailed"),
 				),
 			);
 		}
@@ -266,31 +268,31 @@ const MembersSection = ({
 		<div className='mx-auto w-full max-w-[860px] px-5 py-8 sm:px-8 lg:px-[70px]'>
 			<div className='flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between'>
 				<div className='min-w-0'>
-					<h2 className='text-xl font-semibold leading-[30px]'>People</h2>
-					<p className='mt-1 text-[13.5px] leading-5 text-muted-foreground'>Manage people in your workspace and their roles.</p>
+					<h2 className='text-xl font-semibold leading-[30px]'>{t("title")}</h2>
+					<p className='mt-1 text-[13.5px] leading-5 text-muted-foreground'>{t("description")}</p>
 				</div>
 				{canInviteMembers ? (
 					<Button type='button' className='self-start' onClick={() => setInviteDialogOpen(true)}>
 						<UserPlus className='size-3.5' />
-						Add members
+						{t("addMembers")}
 					</Button>
 				) : null}
 			</div>
 			<div className='relative mt-5 max-w-[420px]'>
 				<span className='pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2'><Search className='size-3.5 text-muted-foreground' /></span>
-				<Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder='Search people' aria-label='Search workspace people' className='h-9 pl-8 md:text-[13.5px]' />
+				<Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("search")} aria-label={t("searchLabel")} className='h-9 pl-8 md:text-[13.5px]' />
 			</div>
 			<Tabs defaultValue='members' className='mt-5 gap-0'>
 				<TabsList variant='line' className='h-10 w-full justify-start rounded-none border-b p-0'>
-					<TabsTrigger value='members' className='flex-none rounded-none px-3 text-[13.5px] font-medium text-muted-foreground data-[state=active]:text-foreground group-data-[orientation=horizontal]/tabs:after:bottom-0'>Members ({members.length})</TabsTrigger>
-					<TabsTrigger value='guests' className='flex-none rounded-none px-3 text-[13.5px] font-medium text-muted-foreground data-[state=active]:text-foreground group-data-[orientation=horizontal]/tabs:after:bottom-0'>Guests ({guests.length})</TabsTrigger>
-					<TabsTrigger value='pending' className='flex-none rounded-none px-3 text-[13.5px] font-medium text-muted-foreground data-[state=active]:text-foreground group-data-[orientation=horizontal]/tabs:after:bottom-0'>Pending ({pendingInvites.length})</TabsTrigger>
+					<TabsTrigger value='members' className='flex-none rounded-none px-3 text-[13.5px] font-medium text-muted-foreground data-[state=active]:text-foreground group-data-[orientation=horizontal]/tabs:after:bottom-0'>{t("tabs.members", { count: members.length })}</TabsTrigger>
+					<TabsTrigger value='guests' className='flex-none rounded-none px-3 text-[13.5px] font-medium text-muted-foreground data-[state=active]:text-foreground group-data-[orientation=horizontal]/tabs:after:bottom-0'>{t("tabs.guests", { count: guests.length })}</TabsTrigger>
+					<TabsTrigger value='pending' className='flex-none rounded-none px-3 text-[13.5px] font-medium text-muted-foreground data-[state=active]:text-foreground group-data-[orientation=horizontal]/tabs:after:bottom-0'>{t("tabs.pending", { count: pendingInvites.length })}</TabsTrigger>
 				</TabsList>
 				<TabsContent value='members' className='pt-5'>
-					<PeopleList people={visibleMembers} currentUserId={currentUserId} isLoading={isPeopleLoading} isError={isPeopleError} emptyMessage='No members found.' canUpdateRole={canUpdateMemberRole} canRemoveMember={canRemoveMember} pendingRoleUpdates={pendingRoleUpdates} roleErrors={roleErrors} onRoleChange={handleRoleChange} onRequestLeave={(person) => { setLeaveError(undefined); setPersonLeaving(person); }} onRequestRemove={(person) => { setRemoveError(undefined); setPersonToRemove(person); }} />
+					<PeopleList people={visibleMembers} currentUserId={currentUserId} isLoading={isPeopleLoading} isError={isPeopleError} emptyMessage={t("noMembers")} canUpdateRole={canUpdateMemberRole} canRemoveMember={canRemoveMember} pendingRoleUpdates={pendingRoleUpdates} roleErrors={roleErrors} onRoleChange={handleRoleChange} onRequestLeave={(person) => { setLeaveError(undefined); setPersonLeaving(person); }} onRequestRemove={(person) => { setRemoveError(undefined); setPersonToRemove(person); }} />
 				</TabsContent>
 				<TabsContent value='guests' className='pt-5'>
-					<PeopleList people={visibleGuests} currentUserId={currentUserId} isLoading={isPeopleLoading} isError={isPeopleError} emptyMessage='No guests yet.' canRemoveMember={canRemoveMember} onRequestRemove={(person) => { setRemoveError(undefined); setPersonToRemove(person); }} />
+					<PeopleList people={visibleGuests} currentUserId={currentUserId} isLoading={isPeopleLoading} isError={isPeopleError} emptyMessage={t("noGuests")} canRemoveMember={canRemoveMember} onRequestRemove={(person) => { setRemoveError(undefined); setPersonToRemove(person); }} />
 				</TabsContent>
 				<TabsContent value='pending' className='pt-5'>
 					<PendingInvitesList invites={visiblePendingInvites} isLoading={isPendingLoading} isError={isPendingError} pendingActions={pendingActions} actionErrors={actionErrors} onResend={(inviteId) => void runPendingInviteAction(inviteId, "resend")} onRequestRevoke={setInviteToRevoke} />

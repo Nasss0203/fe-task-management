@@ -11,6 +11,7 @@ import {
 	X,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import {
 	useEffect,
 	useMemo,
@@ -48,9 +49,9 @@ import { NotificationFeedItem } from "./notifications/notification-feed-item";
 
 type InboxTab = "all" | "unread";
 
-const TABS: { value: InboxTab; label: string }[] = [
-	{ value: "all", label: "All" },
-	{ value: "unread", label: "Unread" },
+const TABS: { value: InboxTab; label: InboxTab }[] = [
+	{ value: "all", label: "all" },
+	{ value: "unread", label: "unread" },
 ];
 
 type InboxCategory = Extract<
@@ -58,12 +59,12 @@ type InboxCategory = Extract<
 	"page" | "workspace" | "teamspace" | "comment" | "system"
 >;
 
-const CATEGORY_OPTIONS: { value: InboxCategory; label: string }[] = [
-	{ value: "page", label: "Pages" },
-	{ value: "workspace", label: "Workspaces" },
-	{ value: "teamspace", label: "Teamspaces" },
-	{ value: "comment", label: "Comments" },
-	{ value: "system", label: "System" },
+const CATEGORY_OPTIONS: { value: InboxCategory; label: InboxCategory }[] = [
+	{ value: "page", label: "page" },
+	{ value: "workspace", label: "workspace" },
+	{ value: "teamspace", label: "teamspace" },
+	{ value: "comment", label: "comment" },
+	{ value: "system", label: "system" },
 ];
 
 const formatUnreadCount = (count: number) => (count > 99 ? "99+" : String(count));
@@ -80,6 +81,8 @@ export function InboxSidebar({
 	onClose,
 	onNavigate,
 }: InboxSidebarProps) {
+	const t = useTranslations("inbox");
+
 	const [tab, setTab] = useState<InboxTab>("all");
 
 	const [category, setCategory] = useState<InboxCategory | null>(null);
@@ -128,9 +131,13 @@ export function InboxSidebar({
 		[notifications],
 	);
 
-	const categoryLabel = CATEGORY_OPTIONS.find(
+	const categoryOption = CATEGORY_OPTIONS.find(
 		(option) => option.value === category,
-	)?.label;
+	);
+
+	const categoryLabel = categoryOption
+		? t(`categories.${categoryOption.label}`)
+		: undefined;
 
 	const handleRead = (notification: Notification) => {
 		if (notification.readAt) {
@@ -151,7 +158,7 @@ export function InboxSidebar({
 			{/* Header */}
 			<div className='flex h-11 shrink-0 items-center gap-1.5 pl-4 pr-3'>
 				<h2 className='min-w-0 flex-1 truncate text-[13.5px] font-semibold text-foreground'>
-					Inbox
+					{t("title")}
 				</h2>
 
 				<div className='flex items-center gap-1'>
@@ -164,20 +171,20 @@ export function InboxSidebar({
 									"text-muted-foreground data-[state=open]:bg-accent",
 									category && "bg-accent text-foreground",
 								)}
-								aria-label='Filter notifications'
-								title='Filter notifications'
+								aria-label={t("filter")}
+								title={t("filter")}
 							>
 								<ListFilter className='size-3.5' />
 							</Button>
 						</DropdownMenuTrigger>
 
 						<DropdownMenuContent align='end' className='w-50'>
-							<DropdownMenuLabel>Show notifications from</DropdownMenuLabel>
+							<DropdownMenuLabel>{t("showFrom")}</DropdownMenuLabel>
 
 							<DropdownMenuSeparator />
 
 							<DropdownMenuItem onSelect={() => setCategory(null)}>
-								<span>Everything</span>
+								<span>{t("everything")}</span>
 								{category === null && <Check className='ml-auto size-[15px]' />}
 							</DropdownMenuItem>
 
@@ -186,7 +193,7 @@ export function InboxSidebar({
 									key={option.value}
 									onSelect={() => setCategory(option.value)}
 								>
-									<span>{option.label}</span>
+									<span>{t(`categories.${option.label}`)}</span>
 
 									{category === option.value && (
 										<Check className='ml-auto size-[15px]' />
@@ -202,8 +209,8 @@ export function InboxSidebar({
 						className='text-muted-foreground'
 						disabled={unreadCount === 0 || markAllReadMutation.isPending}
 						onClick={() => markAllReadMutation.mutate()}
-						aria-label='Mark all as read'
-						title='Mark all as read'
+						aria-label={t("markAllRead")}
+						title={t("markAllRead")}
 					>
 						<CheckCheck className='size-3.5' />
 					</Button>
@@ -214,8 +221,8 @@ export function InboxSidebar({
 							size='icon-sm'
 							className='text-muted-foreground'
 							onClick={onClose}
-							aria-label='Close inbox'
-							title='Close inbox'
+							aria-label={t("close")}
+							title={t("close")}
 						>
 							<X className='size-3.5' />
 						</Button>
@@ -224,7 +231,7 @@ export function InboxSidebar({
 			</div>
 
 			<div className='flex shrink-0 items-center gap-4 border-b px-4'>
-				<div role='tablist' aria-label='Notifications' className='flex gap-4'>
+				<div role='tablist' aria-label={t("notifications")} className='flex gap-4'>
 					{TABS.map((option) => {
 						const selected = tab === option.value;
 						return (
@@ -241,7 +248,7 @@ export function InboxSidebar({
 										: "border-transparent text-muted-foreground hover:text-foreground",
 								)}
 							>
-								{option.label}
+								{t(`tabs.${option.label}`)}
 								{option.value === "unread" && unreadCount > 0 && (
 									<span className='rounded-full bg-brand-indigo/15 px-1.5 text-[11px] font-medium leading-4 text-brand-indigo'>
 										{formatUnreadCount(unreadCount)}
@@ -258,7 +265,7 @@ export function InboxSidebar({
 						<button
 							type='button'
 							onClick={() => setCategory(null)}
-							aria-label={`Clear ${categoryLabel} filter`}
+							aria-label={t("clearFilter", { label: categoryLabel })}
 							className='rounded-full p-0.5 text-muted-foreground hover:text-foreground'
 						>
 							<X className='size-3' />
@@ -278,14 +285,14 @@ export function InboxSidebar({
 				) : isError ? (
 					<InboxState
 						icon={AlertCircle}
-						title='Unable to load notifications'
+						title={t("loadError")}
 						action={
 							<Button
 								variant='outline'
 								className='h-[30px] bg-background text-[12.5px]'
 								onClick={() => refetch()}
 							>
-								Try again
+								{t("tryAgain")}
 							</Button>
 						}
 					/>
@@ -293,22 +300,22 @@ export function InboxSidebar({
 					tab === "unread" ? (
 						<InboxState
 							icon={CheckCheck}
-							title="You're all caught up"
-							description='No unread notifications.'
+							title={t("caughtUp")}
+							description={t("noUnread")}
 						/>
 					) : (
 						<InboxState
 							icon={Inbox}
-							title='No notifications yet'
-							description='New activity will show up here.'
+							title={t("empty")}
+							description={t("emptyDescription")}
 						/>
 					)
 				) : (
 					<>
 						{groupedNotifications.map((group) => (
-							<section key={group.label} aria-label={group.label}>
+							<section key={group.label} aria-label={t(`groups.${group.label}`)}>
 								<h3 className='sticky top-0 z-10 bg-background/95 px-4 pb-1 pt-3 text-xs font-medium text-muted-foreground backdrop-blur-sm'>
-									{group.label}
+									{t(`groups.${group.label}`)}
 								</h3>
 
 								<div className='px-1.5 pb-1'>
@@ -347,6 +354,8 @@ interface LoadMoreTriggerProps {
 }
 
 function LoadMoreTrigger({ isFetching, onLoadMore }: LoadMoreTriggerProps) {
+	const t = useTranslations("inbox");
+
 	const sentinelRef = useRef<HTMLDivElement>(null);
 	const canObserve = typeof IntersectionObserver !== "undefined";
 
@@ -370,7 +379,7 @@ function LoadMoreTrigger({ isFetching, onLoadMore }: LoadMoreTriggerProps) {
 			{isFetching ? (
 				<span className='flex items-center gap-1.5 text-[12.5px] text-muted-foreground'>
 					<Loader2 className='size-3.5 animate-spin' />
-					Loading...
+					{t("loading")}
 				</span>
 			) : (
 				!canObserve && (
@@ -380,7 +389,7 @@ function LoadMoreTrigger({ isFetching, onLoadMore }: LoadMoreTriggerProps) {
 						className='px-2.5 text-[12.5px] font-normal text-muted-foreground'
 						onClick={onLoadMore}
 					>
-						Load more
+						{t("loadMore")}
 					</Button>
 				)
 			)}
@@ -389,9 +398,11 @@ function LoadMoreTrigger({ isFetching, onLoadMore }: LoadMoreTriggerProps) {
 }
 
 function NotificationListSkeleton() {
+	const t = useTranslations("inbox");
+
 	return (
 		<div aria-busy='true' className='px-1.5 pt-2'>
-			<span className='sr-only'>Loading notifications</span>
+			<span className='sr-only'>{t("loadingNotifications")}</span>
 
 			{Array.from({ length: 5 }, (_, index) => (
 				<div key={index} className='flex items-start gap-2.5 px-2.5 py-3'>

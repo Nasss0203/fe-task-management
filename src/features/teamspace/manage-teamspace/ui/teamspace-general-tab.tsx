@@ -1,6 +1,7 @@
 "use client";
 
 import { Archive, Lock } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -37,6 +38,7 @@ export function TeamspaceGeneralTab({
 	canManage,
 	onArchived,
 }: TeamspaceGeneralTabProps) {
+	const t = useTranslations("teamspace.general");
 	const updateMutation = useUpdateTeamspace(teamspace.id);
 	const archiveMutation = useArchiveTeamspace();
 	const [confirmArchiveOpen, setConfirmArchiveOpen] = useState(false);
@@ -44,13 +46,13 @@ export function TeamspaceGeneralTab({
 	const handleArchive = () => {
 		archiveMutation.mutate(teamspace.id, {
 			onSuccess: () => {
-				toast.success(`${teamspace.name} archived`);
+				toast.success(t("archived", { name: teamspace.name }));
 				setConfirmArchiveOpen(false);
 				onArchived();
 			},
 			onError: (error) =>
 				toast.error(
-					getApiErrorMessage(error, "Could not archive the teamspace."),
+					getApiErrorMessage(error, t("archiveFailed")),
 				),
 		});
 	};
@@ -95,13 +97,10 @@ export function TeamspaceGeneralTab({
 				description: trimmedDescription || null,
 			},
 			{
-				onSuccess: () => toast.success("Teamspace updated"),
+				onSuccess: () => toast.success(t("updated")),
 				onError: (error) =>
 					toast.error(
-						getApiErrorMessage(
-							error,
-							"Could not update the teamspace.",
-						),
+						getApiErrorMessage(error, t("updateFailed")),
 					),
 			},
 		);
@@ -121,7 +120,7 @@ export function TeamspaceGeneralTab({
 						<PopoverTrigger asChild disabled={!canManage}>
 							<button
 								type='button'
-								aria-label='Change icon'
+								aria-label={t("changeIcon")}
 								className={cn(
 									"flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-input text-xl transition-colors",
 									"enabled:hover:bg-muted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
@@ -137,7 +136,7 @@ export function TeamspaceGeneralTab({
 						<PopoverContent align='start' className='w-72 p-3'>
 							<div className='mb-2 flex items-center justify-between'>
 								<span className='text-xs font-medium text-muted-foreground'>
-									Pick an icon
+									{t("pickIcon")}
 								</span>
 								{trimmedIcon && (
 									<Button
@@ -146,7 +145,7 @@ export function TeamspaceGeneralTab({
 										size='xs'
 										onClick={() => handlePickIcon("")}
 									>
-										Remove
+										{t("removeIcon")}
 									</Button>
 								)}
 							</div>
@@ -172,7 +171,7 @@ export function TeamspaceGeneralTab({
 								value={icon}
 								onChange={(event) => setIcon(event.target.value)}
 								maxLength={8}
-								placeholder='Or type any emoji'
+								placeholder={t("typeEmoji")}
 								className='mt-3 h-8'
 							/>
 						</PopoverContent>
@@ -183,7 +182,7 @@ export function TeamspaceGeneralTab({
 							htmlFor='teamspace-name'
 							className='text-[13px] font-medium leading-5'
 						>
-							Teamspace name
+							{t("name")}
 						</Label>
 						<Input
 							id='teamspace-name'
@@ -196,7 +195,7 @@ export function TeamspaceGeneralTab({
 						/>
 						{nameInvalid && (
 							<p className='text-xs text-destructive'>
-								Name cannot be empty.
+								{t("nameEmpty")}
 							</p>
 						)}
 					</div>
@@ -208,7 +207,7 @@ export function TeamspaceGeneralTab({
 							htmlFor='teamspace-description'
 							className='text-[13px] font-medium leading-5'
 						>
-							Description
+							{t("description")}
 						</Label>
 						<span className='text-[11px] tabular-nums text-muted-foreground'>
 							{description.length}/{DESCRIPTION_MAX_LENGTH}
@@ -221,7 +220,7 @@ export function TeamspaceGeneralTab({
 						maxLength={DESCRIPTION_MAX_LENGTH}
 						rows={2}
 						disabled={!canManage}
-						placeholder='What is this teamspace for? Who should join?'
+						placeholder={t("descriptionPlaceholder")}
 						className={cn(
 							"w-full resize-none rounded-md border border-input bg-transparent px-2.5 py-2.5 text-[13.5px] leading-5 outline-none transition-[color,box-shadow] placeholder:text-faint dark:bg-input/30",
 							"focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
@@ -239,7 +238,7 @@ export function TeamspaceGeneralTab({
 						aria-hidden={!isDirty}
 					>
 						<span className='text-[13px] text-muted-foreground'>
-							You have unsaved changes
+							{t("unsaved")}
 						</span>
 						<div className='flex gap-2'>
 							<Button
@@ -249,17 +248,17 @@ export function TeamspaceGeneralTab({
 								onClick={handleDiscard}
 								disabled={updateMutation.isPending}
 							>
-								Discard
+								{t("discard")}
 							</Button>
 							<Button type='submit' disabled={!canSave}>
-								{updateMutation.isPending ? "Saving..." : "Save changes"}
+								{updateMutation.isPending ? t("saving") : t("save")}
 							</Button>
 						</div>
 					</div>
 				) : (
 					<div className='flex items-center gap-2 rounded-lg border border-dashed bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground'>
 						<Lock className='size-3.5 shrink-0' />
-						Only teamspace owners can edit these details.
+						{t("ownersOnly")}
 					</div>
 				)}
 			</form>
@@ -267,10 +266,9 @@ export function TeamspaceGeneralTab({
 			{canManage && (
 				<section className='flex items-center justify-between gap-3 rounded-lg border p-3.5'>
 					<div className='min-w-0'>
-						<p className='text-[13.5px] font-medium leading-5'>Archive teamspace</p>
+						<p className='text-[13.5px] font-medium leading-5'>{t("archiveTitle")}</p>
 						<p className='mt-0.5 text-xs leading-[18px] text-muted-foreground'>
-							Hides it and its pages from everyone. Owners can restore it
-							from Browse teamspaces.
+							{t("archiveDescription")}
 						</p>
 					</div>
 					<Button
@@ -280,17 +278,17 @@ export function TeamspaceGeneralTab({
 						onClick={() => setConfirmArchiveOpen(true)}
 					>
 						<Archive className='size-3.5' />
-						Archive
+						{t("archive")}
 					</Button>
 				</section>
 			)}
 
 			<ConfirmActionDialog
 				open={confirmArchiveOpen}
-				title='Archive teamspace?'
-				description={`${teamspace.name} and its pages will be hidden from the sidebar and search. Nothing is deleted, and an owner can restore it later.`}
-				confirmLabel='Archive'
-				pendingLabel='Archiving...'
+				title={t("archiveConfirmTitle")}
+				description={t("archiveConfirmDescription", { name: teamspace.name })}
+				confirmLabel={t("archive")}
+				pendingLabel={t("archiving")}
 				isPending={archiveMutation.isPending}
 				onOpenChange={setConfirmArchiveOpen}
 				onConfirm={handleArchive}

@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { FileDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -36,6 +37,7 @@ export function ExportPageMarkdownMenuItem({
 	page,
 	onExported,
 }: ExportPageMarkdownMenuItemProps) {
+	const t = useTranslations("pageActions");
 	const queryClient = useQueryClient();
 	const [isExporting, setIsExporting] = useState(false);
 
@@ -111,7 +113,7 @@ export function ExportPageMarkdownMenuItem({
 			);
 			onExported?.();
 		} catch {
-			toast.error("Couldn't export this page");
+			toast.error(t("exportFailed"));
 		} finally {
 			setIsExporting(false);
 		}
@@ -126,7 +128,7 @@ export function ExportPageMarkdownMenuItem({
 			}}
 		>
 			<FileDown className='size-[15px]' />
-			{isExporting ? "Exporting..." : "Export Markdown"}
+			{isExporting ? t("exporting") : t("exportMarkdown")}
 		</DropdownMenuItem>
 	);
 }

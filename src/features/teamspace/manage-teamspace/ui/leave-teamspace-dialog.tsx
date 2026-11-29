@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -43,6 +44,8 @@ export function LeaveTeamspaceDialog({
 	teamspace,
 	onClose,
 }: LeaveTeamspaceDialogProps) {
+	const t = useTranslations("teamspace.leave");
+	const tCommon = useTranslations("common");
 	const { membersQuery, peopleQuery, peopleById, currentUserId } =
 		useTeamspaceManagement(teamspace, true);
 
@@ -75,33 +78,33 @@ export function LeaveTeamspaceDialog({
 	const isLoading = membersQuery.isLoading || peopleQuery.isLoading;
 
 	const description = mustChooseOwner
-		? `You are the last owner of ${teamspace.name}. Choose who becomes the owner before you leave.`
+		? t("mustChooseOwner", { name: teamspace.name })
 		: isLastMember
-			? `You are the last member of ${teamspace.name}. Leaving archives it; you can restore it from Trash.`
-			: `You will lose access to the pages in ${teamspace.name} unless someone invites you again.`;
+			? t("lastMember", { name: teamspace.name })
+			: t("loseAccess", { name: teamspace.name });
 
 	const confirmLabel = mustChooseOwner
-		? "Transfer and leave"
+		? t("transferAndLeave")
 		: isLastMember
-			? "Leave and archive"
-			: "Leave teamspace";
+			? t("leaveAndArchive")
+			: t("leave");
 
 	const handleLeave = () => {
 		leaveMutation.mutate(
 			{ teamspaceId: teamspace.id, newOwnerMemberId: newOwnerId },
 			{
 				onSuccess: () => {
-					toast.success(`You left ${teamspace.name}`);
+					toast.success(t("left", { name: teamspace.name }));
 					onClose();
 				},
 				onError: (error) => {
 					if (getApiErrorCode(error) === OWNER_TRANSFER_REQUIRED) {
-						toast.error("Choose a new owner before leaving this teamspace.");
+						toast.error(t("chooseOwnerFirst"));
 						return;
 					}
 
 					toast.error(
-						getApiErrorMessage(error, "Could not leave the teamspace."),
+						getApiErrorMessage(error, t("failed")),
 					);
 					onClose();
 				},
@@ -113,14 +116,14 @@ export function LeaveTeamspaceDialog({
 		<AlertDialog open onOpenChange={(open) => !open && onClose()}>
 			<AlertDialogContent>
 				<AlertDialogHeader>
-					<AlertDialogTitle>Leave teamspace?</AlertDialogTitle>
+					<AlertDialogTitle>{t("title")}</AlertDialogTitle>
 					<AlertDialogDescription>{description}</AlertDialogDescription>
 				</AlertDialogHeader>
 
 				{mustChooseOwner && (
 					<div
 						role='radiogroup'
-						aria-label='New owner'
+						aria-label={t("newOwner")}
 						className='flex max-h-60 flex-col gap-0.5 overflow-y-auto rounded-md border p-1'
 					>
 						{others.map((member) => {
@@ -150,7 +153,7 @@ export function LeaveTeamspaceDialog({
 
 				<AlertDialogFooter>
 					<AlertDialogCancel disabled={leaveMutation.isPending}>
-						Cancel
+						{tCommon("cancel")}
 					</AlertDialogCancel>
 
 					<AlertDialogAction
@@ -161,7 +164,7 @@ export function LeaveTeamspaceDialog({
 							handleLeave();
 						}}
 					>
-						{leaveMutation.isPending ? "Leaving..." : confirmLabel}
+						{leaveMutation.isPending ? t("leaving") : confirmLabel}
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>

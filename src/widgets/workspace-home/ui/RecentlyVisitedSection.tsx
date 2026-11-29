@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 import { useRecentPageVisits } from "@/entities/page/model/page.queries";
 import { Skeleton } from "@/shared/ui/skeleton";
-import { formatRelativeTime } from "@/shared/lib/format-relative-time";
+import { useFormatRelativeTime } from "@/shared/lib/format-relative-time";
 
 interface RecentlyVisitedSectionProps {
 	workspaceId?: string;
@@ -13,6 +14,9 @@ interface RecentlyVisitedSectionProps {
 export function RecentlyVisitedSection({
 	workspaceId,
 }: RecentlyVisitedSectionProps) {
+	const t = useTranslations("home");
+	const tCommon = useTranslations("common");
+	const formatRelativeTime = useFormatRelativeTime();
 	const router = useRouter();
 	const {
 		data: visits = [],
@@ -26,7 +30,7 @@ export function RecentlyVisitedSection({
 				id='recently-visited-heading'
 				className='text-[11.5px] font-semibold uppercase tracking-[0.05em] text-muted-foreground'
 			>
-				Recently visited
+				{t("recentlyVisited")}
 			</h2>
 
 			{isLoading ? (
@@ -40,12 +44,12 @@ export function RecentlyVisitedSection({
 				</div>
 			) : isError ? (
 				<p className='text-xs text-muted-foreground'>
-					Unable to load recently visited pages.
+					{t("recentlyVisitedError")}
 				</p>
 			) : visits.length === 0 ? (
 				<div className='rounded-xl border border-dashed border-border p-5 text-center'>
 					<p className='text-xs text-muted-foreground'>
-						Pages you open will show up here.
+						{t("recentlyVisitedEmpty")}
 					</p>
 				</div>
 			) : (
@@ -60,12 +64,12 @@ export function RecentlyVisitedSection({
 							<div className='flex min-w-0 items-center gap-2.5'>
 								<span className='text-sm shrink-0'>{page.icon || "📄"}</span>
 								<span className='truncate text-[13.5px] font-medium text-foreground'>
-									{page.title || "Untitled"}
+									{page.title || tCommon("untitled")}
 								</span>
 							</div>
 
 							<span className='ml-4 shrink-0 text-xs text-muted-foreground'>
-								Visited {formatRelativeTime(page.visitedAt)}
+								{t("visited", { time: formatRelativeTime(page.visitedAt) })}
 							</span>
 						</button>
 					))}

@@ -11,6 +11,7 @@ import {
 	Trash2,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
@@ -78,26 +79,26 @@ const data = {
 
 	navMain: [
 		{
-			title: "Search",
+			title: "search",
 			url: "#",
 			icon: Search,
 			action: "search",
 			badge: "Ctrl K",
 		},
 		{
-			title: "Ask AI",
+			title: "askAi",
 			url: "/dashboard/ai",
 			icon: Sparkles,
 			action: "ai",
 		},
 		{
-			title: "Home",
+			title: "home",
 			url: "/dashboard",
 			icon: Home,
 			action: "home",
 		},
 		{
-			title: "Inbox",
+			title: "inbox",
 			url: "#",
 			icon: Inbox,
 			action: "inbox",
@@ -106,18 +107,18 @@ const data = {
 
 	navSecondary: [
 		{
-			title: "Templates",
+			title: "templates",
 			url: "/dashboard/templates",
 			icon: Blocks,
 		},
 		{
-			title: "Trash",
+			title: "trash",
 			url: "#",
 			icon: Trash2,
 			action: "trash" as const,
 		},
 		{
-			title: "Help",
+			title: "help",
 			url: "#",
 			icon: MessageCircleQuestion,
 		},
@@ -132,6 +133,7 @@ const SidebarView = {
 type SidebarView = (typeof SidebarView)[keyof typeof SidebarView];
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+	const t = useTranslations("sidebar");
 	const pathname = usePathname();
 	const router = useRouter();
 
@@ -280,7 +282,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 			},
 			onError: (error) =>
 				toast.error(
-					getApiErrorMessage(error, "Could not open this workspace."),
+					getApiErrorMessage(error, t("openWorkspaceFailed")),
 				),
 		});
 	};
@@ -330,15 +332,22 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 	const unreadCount = unreadNotificationCount?.count ?? 0;
 
 	const navMainItems: NavMainItem[] = data.navMain.map((item) => {
+		const translated = { ...item, title: t(`nav.${item.title}`) };
+
 		if (item.action !== "inbox") {
-			return item;
+			return translated;
 		}
 
 		return {
-			...item,
+			...translated,
 			badge: unreadCount > 0 ? String(unreadCount) : undefined,
 		};
 	});
+
+	const navSecondaryItems = data.navSecondary.map((item) => ({
+		...item,
+		title: t(`nav.${item.title}`),
+	}));
 
 	/**
 	 * Guest chỉ được thấy Inbox trong
@@ -414,7 +423,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 							{isAccessLoading ? (
 								<div
 									role='status'
-									aria-label='Loading workspace'
+									aria-label={t("loadingWorkspace")}
 									className='space-y-5 px-4 py-3'
 								>
 									{[4, 3, 5].map((rows, group) => (
@@ -450,8 +459,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 									className='px-4 py-2 text-sm text-muted-foreground'
 								>
 									{!isError && !currentWorkspaceId
-										? "No workspace available."
-										: "Unable to load workspace access."}
+										? t("noWorkspace")
+										: t("accessLoadFailed")}
 								</p>
 							) : null}
 
@@ -498,7 +507,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 							{isMember && (
 								<NavSecondary
 									workspaceId={currentWorkspaceId as string}
-									items={data.navSecondary}
+									items={navSecondaryItems}
 									className='mt-auto'
 								/>
 							)}

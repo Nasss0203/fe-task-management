@@ -2,6 +2,7 @@
 
 import { Check, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { formatNotificationTime } from "@/entities/notification/lib/notification-date";
@@ -56,6 +57,8 @@ export function NotificationItemShell({
 	onRead,
 	children,
 }: NotificationItemShellProps) {
+	const t = useTranslations("notifications");
+	const locale = useLocale();
 	const isUnread = notification.readAt === null;
 
 	const href = getNotificationHref(notification.actionUrl);
@@ -126,21 +129,21 @@ export function NotificationItemShell({
 						dateTime={notification.createdAt}
 						className='mt-1 block text-xs leading-[17px] tabular-nums text-faint'
 					>
-						{formatNotificationTime(notification.createdAt)}
+						{formatNotificationTime(notification.createdAt, locale)}
 					</time>
 				</div>
 
 				{isUnread && (
 					<div className='relative flex size-[22px] shrink-0 items-start justify-center'>
 						<span className='mt-1.5 size-[7px] rounded-full bg-brand-indigo transition-opacity group-focus-within/notification:opacity-0 group-hover/notification:opacity-0'>
-							<span className='sr-only'>Unread</span>
+							<span className='sr-only'>{t("unread")}</span>
 						</span>
 						<button
 							type='button'
 							disabled={isMarkingRead}
 							onClick={markRead}
-							aria-label='Mark as read'
-							title='Mark as read'
+							aria-label={t("markRead")}
+							title={t("markRead")}
 							className='absolute inset-0 flex items-center justify-center rounded-md text-muted-foreground opacity-0 outline-none transition-opacity hover:bg-background hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-sidebar-ring group-hover/notification:opacity-100'
 						>
 							<Check className='size-3.5' />

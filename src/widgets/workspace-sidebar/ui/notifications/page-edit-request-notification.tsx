@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle2, KeyRound, XCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import type { Notification } from "@/entities/notification/model/notification.types";
@@ -26,6 +27,7 @@ export function PageEditRequestNotification({
 	isMarkingRead = false,
 	onRead,
 }: PageEditRequestNotificationProps) {
+	const t = useTranslations("notifications");
 	const reviewMutation = useReviewPageEditRequest();
 
 	const editRequestId =
@@ -52,7 +54,7 @@ export function PageEditRequestNotification({
 				},
 				onError: (error) =>
 					toast.error(
-						getApiErrorMessage(error, "Could not review the request."),
+						getApiErrorMessage(error, t("reviewFailed")),
 					),
 			},
 		);
@@ -68,7 +70,7 @@ export function PageEditRequestNotification({
 			icon={KeyRound}
 			tone='page'
 			description={
-				notification.message ?? "Requested edit access to a page."
+				notification.message ?? t("requestedEditAccess")
 			}
 			isMarkingRead={isMarkingRead}
 			onRead={onRead}
@@ -82,7 +84,7 @@ export function PageEditRequestNotification({
 						disabled={reviewMutation.isPending}
 						onClick={() => handleReview("approve")}
 					>
-						{reviewing === "approve" ? "Approving..." : "Allow editing"}
+						{reviewing === "approve" ? t("approving") : t("allowEditing")}
 					</Button>
 
 					<Button
@@ -93,20 +95,20 @@ export function PageEditRequestNotification({
 						disabled={reviewMutation.isPending}
 						onClick={() => handleReview("reject")}
 					>
-						{reviewing === "reject" ? "Rejecting..." : "Reject"}
+						{reviewing === "reject" ? t("rejecting") : t("reject")}
 					</Button>
 				</div>
 			)}
 
 			{status === "APPROVED" && (
 				<NotificationStatusPill tone='success' icon={CheckCircle2}>
-					Approved · Editor
+					{t("approved")} · {t("accessLevels.EDITOR")}
 				</NotificationStatusPill>
 			)}
 
 			{status === "REJECTED" && (
 				<NotificationStatusPill tone='danger' icon={XCircle}>
-					Rejected
+					{t("rejected")}
 				</NotificationStatusPill>
 			)}
 		</NotificationItemShell>

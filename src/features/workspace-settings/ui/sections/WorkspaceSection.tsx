@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, Copy } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -55,6 +56,9 @@ interface WorkspaceSectionProps {
 }
 
 const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
+	const t = useTranslations("settings.workspace");
+	const tCommon = useTranslations("common");
+	const locale = useLocale();
 	const router = useRouter();
 	const queryClient = useQueryClient();
 	const { user, setUser } = useUser();
@@ -103,11 +107,11 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 		updateMutation.mutate(
 			{ name: trimmedName },
 			{
-				onSuccess: () => toast.success("Workspace renamed"),
+				onSuccess: () => toast.success(t("renamed")),
 				onError: (error) => {
 					setName(workspace.name);
 					toast.error(
-						getApiErrorMessage(error, "Could not rename the workspace."),
+						getApiErrorMessage(error, t("renameFailed")),
 					);
 				},
 			},
@@ -121,7 +125,7 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 			{ icon },
 			{
 				onError: (error) =>
-					toast.error(getApiErrorMessage(error, "Could not update the icon.")),
+					toast.error(getApiErrorMessage(error, t("iconFailed"))),
 			},
 		);
 	};
@@ -132,7 +136,7 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 			setCopied(true);
 			setTimeout(() => setCopied(false), 1500);
 		} catch {
-			toast.error("Could not copy to clipboard");
+			toast.error(t("copyFailed"));
 		}
 	};
 
@@ -141,7 +145,7 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 			await trashMutation.mutateAsync(workspaceId);
 		} catch (error) {
 			toast.error(
-				getApiErrorMessage(error, "Could not move the workspace to trash."),
+				getApiErrorMessage(error, t("trashFailed")),
 			);
 			return;
 		}
@@ -163,24 +167,24 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 
 		setConfirmOpen(false);
 		setSettingsOpen(false);
-		toast.success("Workspace moved to trash");
+		toast.success(t("trashed"));
 		router.replace("/dashboard");
 	};
 
 	return (
 		<div>
 			<SettingsHeader
-				title='Workspace'
-				description='Manage the name and details of this workspace.'
+				title={t("title")}
+				description={t("description")}
 			/>
 
-			<SettingsGroup title='General'>
+			<SettingsGroup title={t("general")}>
 				<SettingsRow
-					label='Name'
+					label={t("name")}
 					description={
 						canUpdate
-							? "Press Enter or click outside to save."
-							: "Only workspace owners can rename the workspace."
+							? t("nameHint")
+							: t("nameOwnerOnly")
 					}
 				>
 					<Input
@@ -193,20 +197,20 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 						}}
 						maxLength={255}
 						disabled={!canUpdate || updateMutation.isPending}
-						aria-label='Workspace name'
+						aria-label={t("nameLabel")}
 						aria-invalid={!trimmedName}
 						className='h-[34px] w-full sm:w-[260px]'
 					/>
 				</SettingsRow>
 				<SettingsRow
-					label='Icon'
-					description='Shown next to the workspace name in the sidebar.'
+					label={t("icon")}
+					description={t("iconDescription")}
 				>
 					<Popover open={iconPickerOpen} onOpenChange={setIconPickerOpen}>
 						<PopoverTrigger asChild disabled={!canUpdate || updateMutation.isPending}>
 							<button
 								type='button'
-								aria-label='Change workspace icon'
+								aria-label={t("changeIcon")}
 								className='flex size-9 items-center justify-center rounded-lg bg-primary text-[15px] font-bold text-primary-foreground transition-colors enabled:hover:bg-primary/85 disabled:cursor-default'
 							>
 								{workspace.icon || DEFAULT_WORKSPACE_ICON}
@@ -215,7 +219,7 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 						<PopoverContent align='end' className='w-72 p-3'>
 							<div className='mb-2 flex items-center justify-between'>
 								<span className='text-xs font-medium text-muted-foreground'>
-									Pick an icon
+									{t("pickIcon")}
 								</span>
 								{workspace.icon && (
 									<Button
@@ -224,7 +228,7 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 										size='xs'
 										onClick={() => saveIcon(null)}
 									>
-										Reset
+										{t("reset")}
 									</Button>
 								)}
 							</div>
@@ -249,8 +253,8 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 				</SettingsRow>
 			</SettingsGroup>
 
-			<SettingsGroup title='Details'>
-				<SettingsRow label='Workspace ID' description='Useful when contacting support.'>
+			<SettingsGroup title={t("details")}>
+				<SettingsRow label={t("id")} description={t("idDescription")}>
 					<div className='flex items-center gap-1.5'>
 						<code className='max-w-56 truncate font-sans text-[13px] text-muted-foreground'>
 							{workspace.id}
@@ -260,20 +264,20 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 							size='icon-sm'
 							className='size-[26px] rounded-[5px] text-muted-foreground'
 							onClick={copyId}
-							aria-label='Copy workspace ID'
+							aria-label={t("copyId")}
 						>
 							{copied ? <Check className='size-3.5' /> : <Copy className='size-3.5' />}
 						</Button>
 					</div>
 				</SettingsRow>
-				<SettingsRow label='Created'>
+				<SettingsRow label={t("created")}>
 					<span className='text-[13.5px] text-muted-foreground'>
-						{formatSettingsDate(workspace.createdAt)}
+						{formatSettingsDate(workspace.createdAt, locale)}
 					</span>
 				</SettingsRow>
-				<SettingsRow label='Last updated'>
+				<SettingsRow label={t("lastUpdated")}>
 					<span className='text-[13.5px] text-muted-foreground'>
-						{formatSettingsDate(workspace.updatedAt)}
+						{formatSettingsDate(workspace.updatedAt, locale)}
 					</span>
 				</SettingsRow>
 			</SettingsGroup>
@@ -285,8 +289,8 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 			{canDelete && (
 				<DangerZone>
 					<SettingsRow
-						label='Move workspace to trash'
-						description='Everyone loses access. The workspace is kept in trash and can be restored later.'
+						label={t("trashLabel")}
+						description={t("trashDescription")}
 					>
 						<Button
 							variant='destructive'
@@ -295,7 +299,7 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 								setConfirmOpen(true);
 							}}
 						>
-							Move to trash
+							{t("moveToTrash")}
 						</Button>
 					</SettingsRow>
 				</DangerZone>
@@ -307,21 +311,20 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 			>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>Move “{workspace.name}” to trash?</AlertDialogTitle>
+						<AlertDialogTitle>{t("confirmTitle", { name: workspace.name })}</AlertDialogTitle>
 						<AlertDialogDescription>
-							All members lose access until it is restored. Type the workspace
-							name to confirm.
+							{t("confirmDescription")}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<Input
 						value={confirmText}
 						onChange={(event) => setConfirmText(event.target.value)}
 						placeholder={workspace.name}
-						aria-label='Type the workspace name to confirm'
+						aria-label={t("confirmLabel")}
 					/>
 					<AlertDialogFooter>
 						<AlertDialogCancel disabled={trashMutation.isPending}>
-							Cancel
+							{tCommon("cancel")}
 						</AlertDialogCancel>
 						<AlertDialogAction
 							variant='destructive'
@@ -333,7 +336,7 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 								void moveToTrash();
 							}}
 						>
-							{trashMutation.isPending ? "Moving..." : "Move to trash"}
+							{trashMutation.isPending ? t("moving") : t("moveToTrash")}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>

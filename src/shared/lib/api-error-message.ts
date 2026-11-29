@@ -7,6 +7,21 @@ type ApiErrorResponse = {
 
 type ErrorCodeMessages = Record<string, string | undefined>;
 
+type ErrorTranslator = {
+	(key: string): string;
+	has: (key: string) => boolean;
+};
+
+export const getTranslatedApiErrorMessage = (
+	error: unknown,
+	t: ErrorTranslator,
+	fallback: string,
+) => {
+	const code = getApiErrorCode(error);
+	const messages = code && t.has(code) ? { [code]: t(code) } : {};
+	return getFriendlyApiErrorMessage(error, fallback, messages);
+};
+
 export const getApiErrorCode = (error: unknown) => {
 	if (!axios.isAxiosError<ApiErrorResponse>(error)) {
 		return undefined;

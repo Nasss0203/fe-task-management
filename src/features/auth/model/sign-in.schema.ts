@@ -1,13 +1,15 @@
 import { z } from "zod";
 
-export const formSchema = z.object({
+type SignInMessageKey = "invalidEmail" | "emailMin" | "emailMax" | "passwordMin" | "passwordMax";
+
+export const createSignInSchema = (t: (key: SignInMessageKey) => string) => z.object({
 	email: z
 		.string()
-		.email("Email không hợp lệ.")
-		.min(5, "Email phải có ít nhất 5 ký tự.")
-		.max(32, "Email không được vượt quá 32 ký tự."),
+		.email(t("invalidEmail"))
+		.min(5, t("emailMin"))
+		.max(32, t("emailMax")),
 	password: z
 		.string()
-		.min(6, "Mật khẩu phải có ít nhất 6 ký tự.")
-		.max(100, "Mật khẩu không được vượt quá 100 ký tự."),
+		.min(6, t("passwordMin"))
+		.max(100, t("passwordMax")),
 });

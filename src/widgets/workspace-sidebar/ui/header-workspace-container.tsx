@@ -2,6 +2,7 @@
 
 import { Plus } from "lucide-react";
 import { useParams, usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 import { useAiHistoryConversations } from "@/entities/ai-assistant/model/ai-assistant.queries";
 import { buildPageBreadcrumbs } from "@/entities/page/lib/build-page-breadcrumbs";
@@ -29,6 +30,7 @@ import {
 import { HeaderWorkspace } from "./header-workspace";
 
 export function HeaderWorkspaceContainer() {
+	const t = useTranslations("sidebar.header");
 	const pathname = usePathname();
 	const router = useRouter();
 
@@ -107,11 +109,11 @@ export function HeaderWorkspaceContainer() {
 	const pageTitle = isPageRoute
 		? page?.title
 		: isAiRoute
-			? "Ask AI"
+			? t("askAi")
 			: isTemplatesGalleryRoute
-				? "Templates"
+				? t("templates")
 				: isDashboardRoute
-					? "Home"
+					? t("home")
 					: undefined;
 
 	const customBreadcrumbs = isPageRoute && page
@@ -125,18 +127,18 @@ export function HeaderWorkspaceContainer() {
 		? [
 				...(workspace?.name ? [{ label: workspace.name }] : []),
 				{
-					label: "Templates",
+					label: t("templates"),
 					href: "/dashboard/templates",
 				},
 				{
-					label: templateDetail?.name || "Template",
+					label: templateDetail?.name || t("template"),
 				},
 			]
 		: isAiChatRoute
 			? [
 					...(workspace?.name ? [{ label: workspace.name }] : []),
-					{ label: "Ask AI", href: "/dashboard/ai" },
-					{ label: chatTitle || "New chat" },
+					{ label: t("askAi"), href: "/dashboard/ai" },
+					{ label: chatTitle || t("newChat") },
 				]
 			: undefined;
 
@@ -168,7 +170,7 @@ export function HeaderWorkspaceContainer() {
 			className='h-7 gap-1.5 px-2 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent/50 disabled:opacity-40'
 		>
 			<Plus className='size-3.5' />
-			<span>New chat</span>
+			<span>{t("newChat")}</span>
 		</Button>
 	) : undefined;
 

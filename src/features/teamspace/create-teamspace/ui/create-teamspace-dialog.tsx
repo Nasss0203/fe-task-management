@@ -1,6 +1,7 @@
 "use client";
 
 import { Lock, Users, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { TeamspaceVisibility } from "@/entities/teamspace/model/teamspace.types";
@@ -16,20 +17,14 @@ import {
 
 const VISIBILITY_OPTIONS: Array<{
 	value: TeamspaceVisibility;
-	label: string;
-	description: string;
 	icon: LucideIcon;
 }> = [
 	{
 		value: "OPEN",
-		label: "Open",
-		description: "Workspace members can discover this teamspace.",
 		icon: Users,
 	},
 	{
 		value: "PRIVATE",
-		label: "Private",
-		description: "Only Teamspace members can access this teamspace.",
 		icon: Lock,
 	},
 ];
@@ -55,6 +50,8 @@ export function CreateTeamspaceDialog({
 	onCreate,
 	isLoading = false,
 }: CreateTeamspaceDialogProps) {
+	const t = useTranslations("teamspace");
+	const tCommon = useTranslations("common");
 	const [name, setName] = useState("");
 
 	const [description, setDescription] = useState("");
@@ -101,7 +98,7 @@ export function CreateTeamspaceDialog({
 			>
 				<DialogHeader className='px-6 pb-2 pr-12 pt-5'>
 					<DialogTitle className='text-base leading-6'>
-						Create teamspace
+						{t("create.title")}
 					</DialogTitle>
 				</DialogHeader>
 
@@ -123,7 +120,7 @@ export function CreateTeamspaceDialog({
 									handleCreate();
 								}
 							}}
-							placeholder='New teamspace'
+							placeholder={t("create.namePlaceholder")}
 							className='block w-full border-0 bg-transparent p-0 text-lg font-semibold leading-[27px] outline-none placeholder:text-muted-foreground/40'
 						/>
 					</div>
@@ -131,13 +128,13 @@ export function CreateTeamspaceDialog({
 					<textarea
 						value={description}
 						onChange={(event) => setDescription(event.target.value)}
-						placeholder='Add a description...'
+						placeholder={t("create.descriptionPlaceholder")}
 						rows={2}
 						className='w-full resize-none border-0 bg-transparent p-0 text-[13.5px] leading-5 outline-none placeholder:text-faint'
 					/>
 
 					<div className='flex flex-col gap-2'>
-						<div className='text-[13px] font-medium leading-5'>Visibility</div>
+						<div className='text-[13px] font-medium leading-5'>{t("create.visibility")}</div>
 
 						{VISIBILITY_OPTIONS.map((option) => {
 							const Icon = option.icon;
@@ -169,11 +166,11 @@ export function CreateTeamspaceDialog({
 									<div className='min-w-0 flex-1'>
 										<div className='flex items-center gap-1.5 text-[13.5px] font-medium leading-5'>
 											<Icon className='size-3.5 shrink-0' />
-											{option.label}
+											{t(`access.${option.value}`)}
 										</div>
 
 										<div className='mt-0.5 text-[12.5px] leading-[19px] text-muted-foreground'>
-											{option.description}
+											{t(`create.${option.value}Description`)}
 										</div>
 									</div>
 								</button>
@@ -189,7 +186,7 @@ export function CreateTeamspaceDialog({
 						disabled={isLoading}
 						onClick={() => handleOpenChange(false)}
 					>
-						Cancel
+						{tCommon("cancel")}
 					</Button>
 
 					<Button
@@ -197,7 +194,7 @@ export function CreateTeamspaceDialog({
 						disabled={!name.trim() || isLoading}
 						onClick={handleCreate}
 					>
-						{isLoading ? "Creating..." : "Create teamspace"}
+						{isLoading ? t("create.creating") : t("create.title")}
 					</Button>
 				</div>
 			</DialogContent>

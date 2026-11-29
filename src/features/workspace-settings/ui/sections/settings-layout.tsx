@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { cn } from "@/shared/lib/utils";
@@ -64,9 +65,10 @@ export function SettingsRow({
 }
 
 export function DangerZone({ children }: { children: ReactNode }) {
+	const t = useTranslations("settings.common");
 	return (
 		<section className='rounded-xl border border-destructive/30 bg-destructive/5 px-5 pb-1.5'>
-			<h3 className='pt-3.5 text-[13.5px] font-medium leading-5 text-destructive'>Danger zone</h3>
+			<h3 className='pt-3.5 text-[13.5px] font-medium leading-5 text-destructive'>{t("dangerZone")}</h3>
 			<div className='divide-y divide-destructive/15'>{children}</div>
 		</section>
 	);
@@ -84,12 +86,15 @@ export function formatBytes(bytes: number): string {
 	return `${value.toFixed(1)} ${units[unit]}`;
 }
 
-export function formatSettingsDate(value: string | null | undefined) {
+export function formatSettingsDate(
+	value: string | null | undefined,
+	locale: string = "en",
+) {
 	if (!value) return "—";
 	const date = new Date(value);
 	return Number.isNaN(date.getTime())
 		? "—"
-		: date.toLocaleDateString("en-GB", {
+		: date.toLocaleDateString(locale === "vi" ? "vi-VN" : "en-GB", {
 				day: "numeric",
 				month: "short",
 				year: "numeric",

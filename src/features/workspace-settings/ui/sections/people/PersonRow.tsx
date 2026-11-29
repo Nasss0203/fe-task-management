@@ -3,6 +3,7 @@ import type {
 	WorkspacePerson,
 } from "@/entities/workspace-member/model/workspace-member.types";
 import { Check, ChevronDown, LogOut, UserMinus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 import {
  	DropdownMenu,
@@ -13,7 +14,7 @@ import {
 } from "@/shared/ui/dropdown-menu";
 import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
-import { getAvatarTone, getInitials, getRoleLabel } from "./people.utils";
+import { getAvatarTone, getInitials, getRoleKey } from "./people.utils";
 
 interface PersonRowProps {
 	person: WorkspacePerson;
@@ -38,6 +39,7 @@ export function PersonRow({
 	onRequestLeave,
 	onRequestRemove,
 }: PersonRowProps) {
+	const t = useTranslations("settings.people");
 	const displayName = person.full_name.trim() || person.email;
 	const isSelf = currentUserId === person.user_id;
 	const canRemoveTarget = !isSelf && canRemoveMember;
@@ -66,7 +68,7 @@ export function PersonRow({
 					</AvatarFallback>
 				</Avatar>
 				<div className='min-w-0'>
-					<p className='truncate text-[13.5px] font-medium leading-5'>{displayName}{isSelf && <span className='ml-1.5 text-[12.5px] font-normal text-faint'>(You)</span>}</p>
+					<p className='truncate text-[13.5px] font-medium leading-5'>{displayName}{isSelf && <span className='ml-1.5 text-[12.5px] font-normal text-faint'>{t("you")}</span>}</p>
 					<p className='truncate text-[12.5px] leading-[19px] text-muted-foreground'>{person.email}</p>
 					{roleError ? (
 						<p role='alert' className='mt-1 text-xs text-destructive'>
@@ -84,11 +86,11 @@ export function PersonRow({
 							size='sm'
 							className='h-7 gap-1 px-2 text-[13px] font-normal text-muted-foreground hover:text-foreground data-[state=open]:bg-accent'
 							disabled={isRoleUpdating}
-							aria-label={`Role for ${displayName}`}
+							aria-label={t("roleFor", { name: displayName })}
 						>
 							{person.membership_type === "GUEST"
-								? "Guest"
-								: getRoleLabel(person.role_name)}
+								? t("guest")
+								: t(getRoleKey(person.role_name))}
 							<ChevronDown className='size-3' />
 						</Button>
 					</DropdownMenuTrigger>
@@ -104,7 +106,7 @@ export function PersonRow({
 									}
 								}}
 							>
-								<span className='flex-1'>{getRoleLabel(role)}</span>
+								<span className='flex-1'>{t(getRoleKey(role))}</span>
 								{person.role_name === role ? <Check className='size-3.5' /> : null}
 							</DropdownMenuItem>
 							))
@@ -117,7 +119,7 @@ export function PersonRow({
 									onSelect={() => onRequestLeave(person)}
 								>
 									<LogOut className='size-4' />
-									Leave workspace
+									{t("leaveWorkspace")}
 								</DropdownMenuItem>
 							</>
 						) : null}
@@ -131,7 +133,7 @@ export function PersonRow({
 									onSelect={() => onRequestRemove(person)}
 								>
 									<UserMinus className='size-4' />
-									Remove from workspace
+									{t("removeFromWorkspace")}
 								</DropdownMenuItem>
 							</>
 						) : null}
@@ -140,8 +142,8 @@ export function PersonRow({
 			) : (
 				<span className='shrink-0 px-2 text-[13px] text-muted-foreground'>
 					{person.membership_type === "GUEST"
-						? "Guest"
-						: getRoleLabel(person.role_name)}
+						? t("guest")
+						: t(getRoleKey(person.role_name))}
 				</span>
 			)}
 		</div>

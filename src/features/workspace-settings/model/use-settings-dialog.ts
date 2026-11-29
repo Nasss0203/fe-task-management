@@ -3,11 +3,14 @@ import { create } from "zustand";
 
 export type SettingsSection =
 	| "profile"
+	| "preferences"
 	| "workspace"
 	| "members"
 	| "billing"
 	| "storage"
 	| "connections";
+
+export const PERSONAL_SETTINGS_SECTIONS: SettingsSection[] = ["profile", "preferences"];
 
 interface SettingsDialogState {
 	open: boolean;

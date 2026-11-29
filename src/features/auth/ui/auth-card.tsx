@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import GoogleLoginButton from "./google-login-button";
 import { Separator } from "@/shared/ui/separator";
 import { cn } from "@/shared/lib/utils";
@@ -35,6 +36,7 @@ export function AuthCard({
 	footer,
 	className,
 }: AuthCardProps) {
+	const t = useTranslations("auth");
 	const hasFooter = Boolean(
 		footer || googleLabel || (alternateText && alternateHref && alternateLabel)
 	);
@@ -79,7 +81,7 @@ export function AuthCard({
 							<div className='flex w-full items-center gap-2.5'>
 								<Separator className='flex-1' />
 								<span className='text-[11px] font-medium uppercase tracking-[0.6px] text-muted-foreground'>
-									Hoặc tiếp tục với
+									{t("orContinue")}
 								</span>
 								<Separator className='flex-1' />
 							</div>

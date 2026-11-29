@@ -8,6 +8,7 @@ import {
 	Search,
 	UsersRound,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -43,6 +44,8 @@ export function MovePageMenu({
 	teamspaces,
 	onMoved,
 }: MovePageMenuProps) {
+	const t = useTranslations("pageActions");
+	const tCommon = useTranslations("common");
 	const [open, setOpen] = useState(false);
 	const [search, setSearch] = useState("");
 
@@ -85,7 +88,7 @@ export function MovePageMenu({
 
 			onMoved?.();
 		} catch {
-			toast.error("Unable to move page. Please try again.");
+			toast.error(t("moveFailed"));
 		}
 	};
 
@@ -126,7 +129,7 @@ export function MovePageMenu({
 		>
 			<DropdownMenuSubTrigger>
 				<MoveRight className='size-[15px]' />
-				Move to
+				{t("moveTo")}
 			</DropdownMenuSubTrigger>
 
 			<DropdownMenuSubContent
@@ -154,8 +157,8 @@ export function MovePageMenu({
 							onPointerDown={(event) => {
 								event.stopPropagation();
 							}}
-							placeholder='Move page to...'
-							aria-label='Search page destinations'
+							placeholder={t("movePlaceholder")}
+							aria-label={t("searchDestinations")}
 							className='pl-8'
 							autoFocus
 						/>
@@ -164,7 +167,7 @@ export function MovePageMenu({
 
 				<div className='min-h-0 flex-1 overflow-y-auto px-2 pb-2'>
 					<DropdownMenuLabel className='px-2 pb-1 pt-3 text-xs font-medium text-muted-foreground'>
-						Suggested
+						{t("suggested")}
 					</DropdownMenuLabel>
 
 					<DropdownMenuItem
@@ -175,7 +178,7 @@ export function MovePageMenu({
 						}}
 					>
 						<LockKeyhole className='size-4' />
-						<span className='truncate'>Private pages</span>
+						<span className='truncate'>{t("privatePages")}</span>
 						{isPrivateRoot ? <Check className='ml-auto size-4' /> : null}
 					</DropdownMenuItem>
 
@@ -199,7 +202,7 @@ export function MovePageMenu({
 									<FileText className='size-4' />
 								)}
 								<span className='truncate'>
-									{target.title || "Untitled"}
+									{target.title || tCommon("untitled")}
 								</span>
 								{isCurrentParent ? (
 									<Check className='ml-auto size-4' />
@@ -210,12 +213,12 @@ export function MovePageMenu({
 
 					{filteredPages.length === 0 ? (
 						<p className='px-2 py-3 text-sm text-muted-foreground'>
-							No pages found
+							{t("noPages")}
 						</p>
 					) : null}
 
 					<DropdownMenuLabel className='mt-2 px-2 pb-1 pt-3 text-xs font-medium text-muted-foreground'>
-						Teamspaces
+						{t("teamspaces")}
 					</DropdownMenuLabel>
 
 					{teamspaces.map((teamspace) => {

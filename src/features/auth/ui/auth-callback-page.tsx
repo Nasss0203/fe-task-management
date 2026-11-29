@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { authSessionLifecycle } from "../model/auth-session";
 import { LayoutGrid } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -9,10 +10,11 @@ import { toast } from "sonner";
 import { AuthCard } from "./auth-card";
 
 function LoadingScreen({
-  message = "Đang đăng nhập...",
+  message,
 }: {
   message?: string;
 }) {
+  const t = useTranslations("auth");
   return (
     <AuthCard className="text-center">
       <div className="flex flex-col items-center justify-center gap-3 py-6">
@@ -21,16 +23,16 @@ function LoadingScreen({
         </div>
         <div>
           <div className="text-[15px] font-bold tracking-tight text-foreground">
-            Taskmanly
+            {t("brand")}
           </div>
           <div className="text-xs text-muted-foreground">
-            The connected workspace
+            {t("tagline")}
           </div>
         </div>
         <div className="flex flex-col items-center gap-2.5 pt-2">
           <div className="size-7 animate-spin rounded-full border-[3px] border-ring/20 border-t-ring" />
           <p className="text-[13px] font-medium text-muted-foreground">
-            {message}
+            {message ?? t("signingIn")}
           </p>
         </div>
       </div>
@@ -39,6 +41,7 @@ function LoadingScreen({
 }
 
 function AuthCallbackContent() {
+  const t = useTranslations("auth");
   const router = useRouter();
   const searchParams = useSearchParams();
   const hasStarted = useRef(false);
@@ -52,7 +55,7 @@ function AuthCallbackContent() {
     const handleAuth = async () => {
       if (searchParams.has("error")) {
         authSessionLifecycle.clear();
-        toast.error("Google sign-in failed");
+        toast.error(t("googleFailed"));
         router.replace("/sign-in");
         return;
       }
@@ -60,7 +63,7 @@ function AuthCallbackContent() {
       try {
         const isAuthenticated = await authSessionLifecycle.bootstrap();
         if (!isAuthenticated) {
-          toast.error("Google sign-in failed");
+          toast.error(t("googleFailed"));
           router.replace("/sign-in");
           return;
         }
@@ -68,20 +71,21 @@ function AuthCallbackContent() {
         router.replace("/");
       } catch {
         authSessionLifecycle.clear();
-        toast.error("Google sign-in failed");
+        toast.error(t("googleFailed"));
         router.replace("/sign-in");
       }
     };
 
     void handleAuth();
-  }, [searchParams, router]);
+  }, [searchParams, router, t]);
 
-  return <LoadingScreen message="Đang đăng nhập..." />;
+  return <LoadingScreen message={t("signingIn")} />;
 }
 
 export default function AuthCallbackPage() {
+  const t = useTranslations("auth");
   return (
-    <Suspense fallback={<LoadingScreen message="Đang xử lý..." />}>
+    <Suspense fallback={<LoadingScreen message={t("processing")} />}>
       <AuthCallbackContent />
     </Suspense>
   );

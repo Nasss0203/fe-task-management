@@ -1,6 +1,7 @@
 "use client";
 
 import { Lock, LockOpen } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { useSetPageLock } from "@/entities/page/model/page.mutations";
@@ -15,6 +16,7 @@ interface LockPageMenuItemProps {
 }
 
 export function LockPageMenuItem({ page, onDone }: LockPageMenuItemProps) {
+	const t = useTranslations("pageActions");
 	const setPageLock = useSetPageLock();
 
 	if (!page.canLock) {
@@ -36,7 +38,7 @@ export function LockPageMenuItem({ page, onDone }: LockPageMenuItemProps) {
 					{
 						onError: (error) => {
 							toast.error(
-								getApiErrorMessage(error, "Unable to change the page lock."),
+								getApiErrorMessage(error, t("lockFailed")),
 							);
 						},
 					},
@@ -49,7 +51,7 @@ export function LockPageMenuItem({ page, onDone }: LockPageMenuItemProps) {
 			) : (
 				<Lock className='size-[15px]' />
 			)}
-			{locked ? "Unlock page" : "Lock page"}
+			{locked ? t("unlock") : t("lock")}
 		</DropdownMenuItem>
 	);
 }

@@ -8,6 +8,7 @@ import {
 	Sheet,
 	Trash2,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 
 import { useMovePageToTrash } from "@/entities/page/model/page.mutations";
@@ -59,6 +60,7 @@ export function PageActionsMenu({
 	onImportCsv,
 	onOpenActivity,
 }: PageActionsMenuProps) {
+	const t = useTranslations("pageActions");
 	const [open, setOpen] = useState(false);
 	const defaultMoveToTrash = useMovePageToTrash();
 	const markdownImport = useImportPageMarkdown({
@@ -122,13 +124,13 @@ export function PageActionsMenu({
 					}}
 				>
 					<Link2 className="size-[15px]" />
-					Copy link
+					{t("copyLink")}
 				</DropdownMenuItem>
 
 				{/* New Tab */}
 				<DropdownMenuItem onSelect={handleOpenInNewTab}>
 					<ExternalLink className="size-[15px]" />
-					Open in new tab
+					{t("openInNewTab")}
 				</DropdownMenuItem>
 
 				{onOpenActivity && (
@@ -139,7 +141,7 @@ export function PageActionsMenu({
 						}}
 					>
 						<History className="size-[15px]" />
-						Activity
+						{t("activity")}
 					</DropdownMenuItem>
 				)}
 
@@ -193,7 +195,7 @@ export function PageActionsMenu({
 				<DropdownMenuSub>
 					<DropdownMenuSubTrigger>
 						<ArrowDownUp className="size-[15px]" />
-						Import / Export
+						{t("importExport")}
 					</DropdownMenuSubTrigger>
 
 					<DropdownMenuSubContent sideOffset={4} alignOffset={-4} className="w-52">
@@ -217,7 +219,7 @@ export function PageActionsMenu({
 								}}
 							>
 								<Sheet className='size-[15px]' />
-								Import CSV
+								{t("importCsv")}
 							</DropdownMenuItem>
 						)}
 					</DropdownMenuSubContent>
@@ -231,7 +233,7 @@ export function PageActionsMenu({
 					onSelect={handleTrashAction}
 				>
 					<Trash2 className="size-[15px]" />
-					Move to Trash
+					{t("moveToTrash")}
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>

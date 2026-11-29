@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -79,6 +80,8 @@ export function NavTeamspaces({
 	databases,
 	activePageId,
 }: NavTeamspacesProps) {
+	const t = useTranslations("sidebar.teamspaces");
+
 	const router = useRouter();
 
 	const movePageToTrashMutation = useMovePageToTrash();
@@ -181,7 +184,7 @@ export function NavTeamspaces({
 		<SidebarGroup>
 			{/* Teamspaces header */}
 			<div className='group/teamspaces flex items-center justify-between'>
-				<SidebarGroupLabel>Teamspaces</SidebarGroupLabel>
+				<SidebarGroupLabel>{t("title")}</SidebarGroupLabel>
 
 				<div className='flex items-center gap-0.5'>
 					<Button
@@ -203,7 +206,7 @@ export function NavTeamspaces({
 								type='button'
 								variant='ghost'
 								size='icon'
-								aria-label='Teamspace options'
+								aria-label={t("options")}
 								className='hidden h-6 w-6 group-hover/teamspaces:flex data-[state=open]:flex'
 							>
 								<Ellipsis size={13} />
@@ -213,13 +216,13 @@ export function NavTeamspaces({
 						<DropdownMenuContent align='start' className='w-52'>
 							<DropdownMenuItem onSelect={() => setBrowseDialogOpen(true)}>
 								<Compass className='size-4' />
-								Browse teamspaces
+								{t("browse")}
 							</DropdownMenuItem>
 
 							<DropdownMenuItem asChild>
 								<Link href='/teamspaces/invitations'>
 									<Mail className='size-4' />
-									Your invitations
+									{t("yourInvitations")}
 								</Link>
 							</DropdownMenuItem>
 						</DropdownMenuContent>
@@ -331,6 +334,8 @@ export function NavTeamspaces({
  * which may belong to another workspace.
  */
 function TeamspacesEmptyState({ onCreate }: { onCreate: () => void }) {
+	const t = useTranslations("sidebar.teamspaces");
+
 	const { data: invitations = [] } = useMyTeamspaceInvitations();
 
 	const pendingCount = invitations.filter(
@@ -339,7 +344,7 @@ function TeamspacesEmptyState({ onCreate }: { onCreate: () => void }) {
 
 	return (
 		<div className='flex flex-col gap-1.5 px-2 py-1.5 text-xs text-muted-foreground'>
-			<p>No teamspaces in this workspace yet.</p>
+			<p>{t("empty")}</p>
 
 			<button
 				type='button'
@@ -347,7 +352,7 @@ function TeamspacesEmptyState({ onCreate }: { onCreate: () => void }) {
 				className='flex w-fit items-center gap-1.5 rounded-sm font-medium text-sidebar-foreground/80 hover:text-sidebar-foreground'
 			>
 				<Plus className='size-3.5' />
-				Create a teamspace
+				{t("create")}
 			</button>
 
 			{pendingCount > 0 && (
@@ -356,7 +361,7 @@ function TeamspacesEmptyState({ onCreate }: { onCreate: () => void }) {
 					className='flex w-fit items-center gap-1.5 rounded-sm font-medium text-primary hover:underline'
 				>
 					<Mail className='size-3.5' />
-					{pendingCount} pending invitation{pendingCount === 1 ? "" : "s"}
+					{t("pendingInvitations", { count: pendingCount })}
 				</Link>
 			)}
 		</div>
@@ -406,6 +411,10 @@ function TeamspaceItem({
 	onOpenSettings,
 	onLeave,
 }: TeamspaceItemProps) {
+	const t = useTranslations("sidebar.teamspaces");
+
+	const tSidebar = useTranslations("sidebar");
+
 	const [expanded, setExpanded] = useState(true);
 	const csvImport = usePageCsvImport("child_page");
 
@@ -423,9 +432,9 @@ function TeamspaceItem({
 
 	const handleJoin = () => {
 		joinMutation.mutate(teamspace.id, {
-			onSuccess: () => toast.success(`You joined ${teamspace.name}`),
+			onSuccess: () => toast.success(t("joined", { name: teamspace.name })),
 			onError: (error) =>
-				toast.error(getApiErrorMessage(error, "Could not join the teamspace.")),
+				toast.error(getApiErrorMessage(error, t("joinFailed"))),
 		});
 	};
 
@@ -504,7 +513,7 @@ function TeamspaceItem({
 							handleJoin();
 						}}
 					>
-						{joinMutation.isPending ? "Joining..." : "Join"}
+						{joinMutation.isPending ? t("joining") : t("join")}
 					</button>
 				)}
 
@@ -531,7 +540,7 @@ function TeamspaceItem({
 							<DropdownMenuTrigger asChild>
 								<button
 									type='button'
-									aria-label={`${teamspace.name} options`}
+									aria-label={t("itemOptions", { name: teamspace.name })}
 									className='flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-sidebar-accent-foreground/10 hover:text-sidebar-foreground'
 									onClick={(event) => event.stopPropagation()}
 								>
@@ -542,19 +551,19 @@ function TeamspaceItem({
 							<DropdownMenuContent align='start' className='w-52'>
 								<DropdownMenuItem onSelect={() => onOpenSettings("members")}>
 									<Users className='size-4' />
-									Members
+									{t("members")}
 								</DropdownMenuItem>
 
 								{isOwner && (
 									<>
 										<DropdownMenuItem onSelect={() => onOpenSettings("links")}>
 											<Link2 className='size-4' />
-											Invite links
+											{t("inviteLinks")}
 										</DropdownMenuItem>
 
 										<DropdownMenuItem onSelect={() => onOpenSettings("access")}>
 											<Shield className='size-4' />
-											Access
+											{t("access")}
 										</DropdownMenuItem>
 									</>
 								)}
@@ -563,7 +572,7 @@ function TeamspaceItem({
 
 								<DropdownMenuItem variant='destructive' onSelect={onLeave}>
 									<LogOut className='size-4' />
-									Leave teamspace
+									{t("leave")}
 								</DropdownMenuItem>
 							</DropdownMenuContent>
 						</DropdownMenu>
@@ -594,7 +603,7 @@ function TeamspaceItem({
 								>
 									<button
 										type='button'
-										aria-label='More page actions'
+										aria-label={tSidebar("morePageActions")}
 										className={[
 											"flex size-6 shrink-0 items-center justify-center rounded-sm",
 											"text-muted-foreground",

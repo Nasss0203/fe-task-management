@@ -1,14 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
-import {
-	getActivityActorName,
-	getActivityPresentation,
-} from "@/entities/activity/lib/activity-presentation";
+import { useActivityLabels } from "@/entities/activity/lib/use-activity-labels";
 import { useWorkspaceActivities } from "@/entities/activity/model/activity.queries";
 import type { ActivityItem } from "@/entities/activity/model/activity.types";
-import { formatRelativeTime } from "@/shared/lib/format-relative-time";
+import { useFormatRelativeTime } from "@/shared/lib/format-relative-time";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -18,6 +16,8 @@ interface RecentActivitySectionProps {
 }
 
 export function RecentActivitySection({ workspaceId }: RecentActivitySectionProps) {
+	const t = useTranslations("home");
+	const tCommon = useTranslations("common");
 	const {
 		data,
 		isPending,
@@ -36,7 +36,7 @@ export function RecentActivitySection({ workspaceId }: RecentActivitySectionProp
 				id='recent-activity-heading'
 				className='text-[11.5px] font-semibold uppercase tracking-[0.05em] text-muted-foreground'
 			>
-				Recent activity
+				{t("recentActivity")}
 			</h2>
 
 			{isPending ? (
@@ -47,14 +47,14 @@ export function RecentActivitySection({ workspaceId }: RecentActivitySectionProp
 				</div>
 			) : isError ? (
 				<div className='flex items-center gap-2 text-xs text-muted-foreground'>
-					<p>Unable to load recent activity.</p>
+					<p>{t("recentActivityError")}</p>
 					<Button variant='outline' size='sm' onClick={() => refetch()}>
-						Try again
+						{tCommon("tryAgain")}
 					</Button>
 				</div>
 			) : items.length === 0 ? (
 				<div className='rounded-xl border border-dashed border-border p-5 text-center'>
-					<p className='text-xs text-muted-foreground'>No recent activity.</p>
+					<p className='text-xs text-muted-foreground'>{t("recentActivityEmpty")}</p>
 				</div>
 			) : (
 				<div className='rounded-xl border border-border bg-card'>
@@ -73,7 +73,7 @@ export function RecentActivitySection({ workspaceId }: RecentActivitySectionProp
 								disabled={isFetchingNextPage}
 								onClick={() => fetchNextPage()}
 							>
-								{isFetchingNextPage ? "Loading…" : "Show more"}
+								{isFetchingNextPage ? tCommon("loadingEllipsis") : t("showMore")}
 							</Button>
 						</div>
 					)}
@@ -84,8 +84,12 @@ export function RecentActivitySection({ workspaceId }: RecentActivitySectionProp
 }
 
 function RecentActivityRow({ activity }: { activity: ActivityItem }) {
-	const name = getActivityActorName(activity.actor);
-	const { icon: Icon, text, subject } = getActivityPresentation(activity);
+	const t = useTranslations("home");
+	const tCommon = useTranslations("common");
+	const labels = useActivityLabels();
+	const formatRelativeTime = useFormatRelativeTime();
+	const name = labels.actorName(activity.actor);
+	const { icon: Icon, text, subject } = labels.presentation(activity);
 	const page = activity.page;
 
 	return (
@@ -103,13 +107,13 @@ function RecentActivityRow({ activity }: { activity: ActivityItem }) {
 					{subject && <span className='font-medium'> {subject}</span>}
 					{page && (
 						<>
-							<span className='text-muted-foreground'> in </span>
+							<span className='text-muted-foreground'> {t("in")} </span>
 							<Link
 								href={`/page/${page.id}`}
 								className='font-medium underline-offset-2 hover:underline'
 							>
 								{page.icon ? `${page.icon} ` : ""}
-								{page.title || "Untitled"}
+								{page.title || tCommon("untitled")}
 							</Link>
 						</>
 					)}

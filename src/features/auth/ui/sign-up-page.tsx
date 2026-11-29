@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	AuthCard,
 	authInputClassName,
@@ -15,30 +16,31 @@ import {
 import { Input } from "@/shared/ui/input";
 import { PasswordInput } from "@/shared/ui/password-input";
 import { useRegister } from "../model/use-auth";
-import { getFriendlyApiErrorMessage } from "@/shared/lib/api-error-message";
+import { getTranslatedApiErrorMessage } from "@/shared/lib/api-error-message";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
 
-const formSchema = z.object({
-	email: z
-		.string()
-		.email("Email không hợp lệ.")
-		.min(5, "Email phải có ít nhất 5 ký tự.")
-		.max(32, "Email không được vượt quá 32 ký tự."),
-	username: z
-		.string()
-		.min(5, "Tên đăng nhập phải có ít nhất 5 ký tự.")
-		.max(32, "Tên đăng nhập không được vượt quá 32 ký tự."),
-	password: z
-		.string()
-		.min(6, "Mật khẩu phải có ít nhất 6 ký tự.")
-		.max(100, "Mật khẩu không được vượt quá 100 ký tự."),
-});
-
 export default function SignUp() {
+	const t = useTranslations("auth");
+	const errors = useTranslations("errors");
+	const formSchema = z.object({
+		email: z
+			.string()
+			.email(t("invalidEmail"))
+			.min(5, t("emailMin"))
+			.max(32, t("emailMax")),
+		username: z
+			.string()
+			.min(5, t("usernameMin"))
+			.max(32, t("usernameMax")),
+		password: z
+			.string()
+			.min(6, t("passwordMin"))
+			.max(100, t("passwordMax")),
+	});
 	const router = useRouter();
 	const { mutate, isPending } = useRegister();
 	const form = useForm<z.infer<typeof formSchema>>({
@@ -53,17 +55,18 @@ export default function SignUp() {
 	function onSubmit(data: z.infer<typeof formSchema>) {
 		mutate(data, {
 			onSuccess: () => {
-				toast.success("Đăng ký thành công!", {
+				toast.success(t("signUpSuccess"), {
 					description:
-						"Vui lòng kiểm tra email của bạn để xác minh tài khoản.",
+						t("verifyInstructions"),
 				});
 				router.push("/verify-email");
 			},
 			onError: (err: unknown) => {
-				toast.error("Đăng ký thất bại", {
-					description: getFriendlyApiErrorMessage(
+				toast.error(t("signUpFailed"), {
+					description: getTranslatedApiErrorMessage(
 						err,
-						"Không thể đăng ký tài khoản. Vui lòng kiểm tra lại thông tin.",
+						errors,
+						t("signUpFallback"),
 					),
 				});
 			},
@@ -72,12 +75,12 @@ export default function SignUp() {
 
 	return (
 		<AuthCard
-			title='Tạo tài khoản mới'
-			description='Nhập thông tin bên dưới để bắt đầu workspace của bạn.'
-			alternateText='Đã có tài khoản?'
+			title={t("createAccount")}
+			description={t("signUpDescription")}
+			alternateText={t("hasAccount")}
 			alternateHref='/sign-in'
-			alternateLabel='Đăng nhập'
-			googleLabel='Tiếp tục với Google'
+			alternateLabel={t("signIn")}
+			googleLabel={t("google")}
 		>
 			<form
 				id='sign-up-form'
@@ -91,7 +94,7 @@ export default function SignUp() {
 						render={({ field, fieldState }) => (
 							<Field data-invalid={fieldState.invalid} className='gap-1.5'>
 								<FieldLabel htmlFor='sign-up-email' className='text-[13px] font-medium text-foreground'>
-									Email
+									{t("email")}
 								</FieldLabel>
 								<Input
 									{...field}
@@ -99,7 +102,7 @@ export default function SignUp() {
 									type='email'
 									aria-invalid={fieldState.invalid}
 									className={authInputClassName}
-									placeholder='VD: user@example.com'
+									placeholder={t("emailExample")}
 									autoComplete='email'
 								/>
 								{fieldState.invalid && (
@@ -115,14 +118,14 @@ export default function SignUp() {
 						render={({ field, fieldState }) => (
 							<Field data-invalid={fieldState.invalid} className='gap-1.5'>
 								<FieldLabel htmlFor='sign-up-username' className='text-[13px] font-medium text-foreground'>
-									Tên đăng nhập
+									{t("username")}
 								</FieldLabel>
 								<Input
 									{...field}
 									id='sign-up-username'
 									aria-invalid={fieldState.invalid}
 									className={authInputClassName}
-									placeholder='VD: username123'
+									placeholder={t("usernameExample")}
 									autoComplete='username'
 								/>
 								{fieldState.invalid && (
@@ -138,14 +141,14 @@ export default function SignUp() {
 						render={({ field, fieldState }) => (
 							<Field data-invalid={fieldState.invalid} className='gap-1.5'>
 								<FieldLabel htmlFor='sign-up-password' className='text-[13px] font-medium text-foreground'>
-									Mật khẩu
+									{t("password")}
 								</FieldLabel>
 								<PasswordInput
 									{...field}
 									id='sign-up-password'
 									aria-invalid={fieldState.invalid}
 									className={authInputClassName}
-									placeholder='Nhập mật khẩu (tối thiểu 6 ký tự)'
+									placeholder={t("passwordHint")}
 									autoComplete='new-password'
 								/>
 								{fieldState.invalid && (
@@ -166,7 +169,7 @@ export default function SignUp() {
 						{isPending ? (
 							<div className='h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground/35 border-t-primary-foreground' />
 						) : (
-							<span>Đăng ký</span>
+							<span>{t("signUp")}</span>
 						)}
 					</Button>
 				</div>

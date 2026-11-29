@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { cn } from "@/shared/lib/utils";
@@ -25,6 +26,8 @@ interface InboxFlyoutProps {
 }
 
 export function InboxFlyout({ open, onClose, children }: InboxFlyoutProps) {
+	const t = useTranslations("inbox");
+
 	const panelRef = useRef<HTMLElement>(null);
 	const [mounted, setMounted] = useState(open);
 
@@ -71,7 +74,7 @@ export function InboxFlyout({ open, onClose, children }: InboxFlyoutProps) {
 		<aside
 			ref={panelRef}
 			tabIndex={-1}
-			aria-label='Inbox'
+			aria-label={t("title")}
 			data-inbox-flyout=''
 			data-state={open ? "open" : "closed"}
 			className={cn(

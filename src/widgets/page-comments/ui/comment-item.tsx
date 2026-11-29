@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, MoreHorizontal, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { splitMentions } from "@/entities/comment/lib/mention-text";
@@ -9,7 +10,7 @@ import {
 	DatabaseMentionChip,
 	PageMentionChip,
 } from "@/entities/page-block/ui/page-mention-chip";
-import { formatRelativeTime } from "@/shared/lib/format-relative-time";
+import { useFormatRelativeTime } from "@/shared/lib/format-relative-time";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import {
@@ -43,9 +44,11 @@ export function CommentItem({
 	onToggleResolved,
 	mentionPageId,
 }: CommentItemProps) {
+	const t = useTranslations("comments");
+	const formatRelativeTime = useFormatRelativeTime();
 	const [editing, setEditing] = useState(false);
 
-	const name = comment.author?.username ?? "Deleted user";
+	const name = comment.author?.username ?? t("deletedUser");
 
 	return (
 		<div className='group/comment flex gap-2.5'>

@@ -1,4 +1,5 @@
 import { MoreHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { usePage } from "@/entities/page/model/page.queries";
@@ -7,7 +8,7 @@ import { PageActionsMenu } from "@/features/page/page-actions/ui/page-actions-me
 import { PageActivityButton } from "@/features/page-activity/ui/page-activity-button";
 import { PageEditedPopover } from "@/features/page-activity/ui/page-edited-popover";
 import ShareButton from "@/features/page-share/ui/ShareButton";
-import { formatRelativeTime } from "@/shared/lib/format-relative-time";
+import { useFormatRelativeTime } from "@/shared/lib/format-relative-time";
 import { Button } from "@/shared/ui/button";
 import { usePageCsvImport } from "@/widgets/database-view/ui/database-view-import-dialog";
 
@@ -16,6 +17,8 @@ interface DashboardHeaderProps {
 }
 
 function DashboardHeader({ pageId }: DashboardHeaderProps) {
+	const t = useTranslations("sidebar");
+	const formatRelativeTime = useFormatRelativeTime();
 	const { data: page } = usePage(pageId);
 	const [activityOpen, setActivityOpen] = useState(false);
 	const csvImport = usePageCsvImport("current_page");
@@ -57,7 +60,7 @@ function DashboardHeader({ pageId }: DashboardHeaderProps) {
 							variant='ghost'
 							size='icon'
 							className='h-7 w-7'
-							aria-label='More page actions'
+							aria-label={t("morePageActions")}
 						>
 							<MoreHorizontal className='size-4' />
 						</Button>

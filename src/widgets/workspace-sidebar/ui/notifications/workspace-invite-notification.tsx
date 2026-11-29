@@ -2,6 +2,8 @@
 
 import { CheckCircle2, UserPlus, XCircle } from "lucide-react";
 
+import { useTranslations } from "next-intl";
+
 import type { Notification } from "@/entities/notification/model/notification.types";
 
 import {
@@ -45,6 +47,8 @@ export function WorkspaceInviteNotification({
 	isMarkingRead = false,
 	onRead,
 }: WorkspaceInviteNotificationProps) {
+	const t = useTranslations("notifications");
+
 	const acceptMutation = useAcceptWorkspaceInvite();
 
 	const declineMutation = useDeclineWorkspaceInvite();
@@ -119,7 +123,7 @@ export function WorkspaceInviteNotification({
 						disabled={isActionPending}
 						onClick={handleAccept}
 					>
-						{acceptMutation.isPending ? "Accepting..." : "Accept"}
+						{acceptMutation.isPending ? t("accepting") : t("accept")}
 					</Button>
 
 					<Button
@@ -130,7 +134,7 @@ export function WorkspaceInviteNotification({
 						disabled={isActionPending}
 						onClick={handleDecline}
 					>
-						{declineMutation.isPending ? "Declining..." : "Decline"}
+						{declineMutation.isPending ? t("declining") : t("decline")}
 					</Button>
 				</div>
 			)}
@@ -138,14 +142,14 @@ export function WorkspaceInviteNotification({
 			{/* ACCEPTED */}
 			{inviteStatus === "ACCEPTED" && (
 				<NotificationStatusPill tone='success' icon={CheckCircle2}>
-					Joined workspace
+					{t("joinedWorkspace")}
 				</NotificationStatusPill>
 			)}
 
 			{/* DECLINED */}
 			{inviteStatus === "DECLINED" && (
 				<NotificationStatusPill tone='neutral' icon={XCircle}>
-					Invitation declined
+					{t("invitationDeclined")}
 				</NotificationStatusPill>
 			)}
 		</NotificationItemShell>

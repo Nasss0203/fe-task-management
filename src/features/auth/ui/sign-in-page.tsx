@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	AuthCard,
 	authInputClassName,
@@ -17,7 +18,7 @@ import { PasswordInput } from "@/shared/ui/password-input";
 import { useLogin, useResendVerification } from "../model/use-auth";
 import {
 	getApiErrorCode,
-	getFriendlyApiErrorMessage,
+	getTranslatedApiErrorMessage,
 } from "@/shared/lib/api-error-message";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
@@ -25,11 +26,14 @@ import { useRouter } from "next/navigation";
 import { getSafeRedirectPath } from "@/shared/lib/safe-redirect";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { formSchema } from "../model/sign-in.schema";
+import { createSignInSchema } from "../model/sign-in.schema";
 import z from "zod";
 
 export default function SignIn() {
+	const t = useTranslations("auth");
+	const errors = useTranslations("errors");
 	const router = useRouter();
+	const formSchema = createSignInSchema(t);
 	const form = useForm<z.infer<typeof formSchema>>({
 		resolver: zodResolver(formSchema),
 		defaultValues: {
@@ -52,23 +56,23 @@ export default function SignIn() {
 				const errorCode = getApiErrorCode(err);
 
 				if (errorCode === "EMAIL_NOT_VERIFIED") {
-					toast.error("Tài khoản chưa được xác minh", {
+					toast.error(t("notVerified"), {
 						description:
-							"Vui lòng kiểm tra email của bạn để xác minh tài khoản.",
+							t("verifyInstructions"),
 						action: {
-							label: "Gửi lại email",
+							label: t("resendEmail"),
 							onClick: () => {
 								resendVerify(
 									{ email: data.email },
 									{
 										onSuccess: () =>
-											toast.success("Đã gửi lại email xác nhận", {
+											toast.success(t("emailResent"), {
 												description:
-													"Vui lòng kiểm tra hộp thư của bạn.",
+													t("checkInbox"),
 											}),
-										onError: () =>
+										onError: (error: unknown) =>
 											toast.error(
-												"Có lỗi xảy ra khi gửi lại email"
+												getTranslatedApiErrorMessage(error, errors, t("resendFailed"))
 											),
 									}
 								);
@@ -78,10 +82,11 @@ export default function SignIn() {
 					return;
 				}
 
-				toast.error("Đăng nhập thất bại", {
-					description: getFriendlyApiErrorMessage(
+				toast.error(t("signInFailed"), {
+					description: getTranslatedApiErrorMessage(
 						err,
-						"Sai email hoặc mật khẩu.",
+						errors,
+						t("invalidCredentials"),
 					),
 				});
 			},
@@ -90,12 +95,12 @@ export default function SignIn() {
 
 	return (
 		<AuthCard
-			title='Đăng nhập'
-			description='Chào mừng trở lại! Vui lòng nhập thông tin để tiếp tục với workspace của bạn.'
-			alternateText='Bạn chưa có tài khoản?'
+			title={t("signIn")}
+			description={t("welcome")}
+			alternateText={t("noAccount")}
 			alternateHref='/sign-up'
-			alternateLabel='Đăng ký'
-			googleLabel='Tiếp tục với Google'
+			alternateLabel={t("signUp")}
+			googleLabel={t("google")}
 		>
 			<form
 				id='sign-in-form'
@@ -109,14 +114,14 @@ export default function SignIn() {
 						render={({ field, fieldState }) => (
 							<Field data-invalid={fieldState.invalid} className='gap-1.5'>
 								<FieldLabel htmlFor='sign-in-email' className='text-[13px] font-medium text-foreground'>
-									Email hoặc tên đăng nhập
+									{t("emailOrUsername")}
 								</FieldLabel>
 								<Input
 									{...field}
 									id='sign-in-email'
 									aria-invalid={fieldState.invalid}
 									className={authInputClassName}
-									placeholder='VD: member6 hoặc member6@gmail.com'
+									placeholder={t("loginExample")}
 									autoComplete='username'
 								/>
 								{fieldState.invalid && (
@@ -133,13 +138,13 @@ export default function SignIn() {
 							<Field data-invalid={fieldState.invalid} className='gap-1.5'>
 								<div className='flex items-center justify-between'>
 									<FieldLabel htmlFor='sign-in-password' className='text-[13px] font-medium text-foreground'>
-										Mật khẩu
+										{t("password")}
 									</FieldLabel>
 									<Link
 										href='/forgot-password'
 										className='text-[12.5px] text-muted-foreground transition-colors hover:text-foreground hover:underline'
 									>
-										Quên mật khẩu?
+										{t("forgotLink")}
 									</Link>
 								</div>
 								<PasswordInput
@@ -147,7 +152,7 @@ export default function SignIn() {
 									id='sign-in-password'
 									aria-invalid={fieldState.invalid}
 									className={authInputClassName}
-									placeholder='Nhập mật khẩu'
+									placeholder={t("enterPassword")}
 									autoComplete='current-password'
 								/>
 								{fieldState.invalid && (
@@ -168,7 +173,7 @@ export default function SignIn() {
 						{isPending ? (
 							<div className='h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground/35 border-t-primary-foreground' />
 						) : (
-							<span>Đăng nhập</span>
+							<span>{t("signIn")}</span>
 						)}
 					</Button>
 				</div>

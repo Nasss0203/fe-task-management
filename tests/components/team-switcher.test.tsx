@@ -204,7 +204,7 @@ describe("TeamSwitcher guest workspaces", () => {
 		expect(screen.getByText("Workspace")).toBeInTheDocument();
 	});
 
-	it("shows Guest under the current workspace for a guest", async () => {
+	it("shows Guest under the current workspace and keeps personal Settings for a guest", async () => {
 		renderTeamSwitcher(undefined, {
 			workspaces: [{ ...workspace, membershipType: "GUEST" }],
 			membershipType: "GUEST",
@@ -215,7 +215,7 @@ describe("TeamSwitcher guest workspaces", () => {
 		const items = await screen.findAllByText("Guest");
 		expect(items).toHaveLength(2);
 		expect(
-			screen.queryByRole("menuitem", { name: /Settings/i }),
-		).not.toBeInTheDocument();
+			screen.getByRole("menuitem", { name: /Settings/i }),
+		).toBeInTheDocument();
 	});
 });

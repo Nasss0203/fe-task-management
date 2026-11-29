@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import * as React from "react";
 
 import { cn } from "@/shared/lib/utils";
@@ -25,6 +26,7 @@ export function SidebarResizeHandle({
 	setIsResizing: customSetIsResizing,
 	...props
 }: SidebarResizeHandleProps) {
+	const t = useTranslations("sidebar");
 	const {
 		handleRef,
 		isMobile,
@@ -59,7 +61,7 @@ export function SidebarResizeHandle({
 			aria-valuenow={Math.round(width)}
 			aria-valuemin={MIN_SIDEBAR_WIDTH}
 			aria-valuemax={MAX_SIDEBAR_WIDTH}
-			aria-label='Resize workspace sidebar'
+			aria-label={t("resize")}
 			tabIndex={0}
 			data-slot='sidebar-resize-handle'
 			data-testid='sidebar-resize-handle'
@@ -70,7 +72,7 @@ export function SidebarResizeHandle({
 			onLostPointerCapture={handleLostPointerCapture}
 			onKeyDown={handleKeyDown}
 			onDoubleClick={handleDoubleClick}
-			title='Drag to resize sidebar, double-click to reset'
+			title={t("resizeHint")}
 			className={cn(
 				"absolute top-0 right-0 z-30 h-full w-2 -mr-1 cursor-col-resize select-none",
 				"outline-none transition-colors",

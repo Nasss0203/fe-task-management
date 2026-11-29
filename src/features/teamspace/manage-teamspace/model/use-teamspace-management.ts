@@ -47,8 +47,11 @@ export function useTeamspaceManagement(teamspace: Teamspace, enabled: boolean) {
 
 export type TeamspaceManagement = ReturnType<typeof useTeamspaceManagement>;
 
-export function getPersonName(person: WorkspacePerson | undefined) {
-	if (!person) return "Unknown member";
+export function getPersonName(
+	person: WorkspacePerson | undefined,
+	fallback = "Unknown member",
+) {
+	if (!person) return fallback;
 
 	return person.full_name.trim() || person.email;
 }
