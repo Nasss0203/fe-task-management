@@ -132,10 +132,10 @@ export function CtaSection() {
 														<Icon className='h-4 w-4 text-[#5e6ad2]' />
 													</div>
 													<div className='min-w-0'>
-														<div className='text-xs font-semibold text-foreground truncate'>
+														<div className='text-xs font-semibold text-foreground'>
 															{t(`modules.${item.id}.title`)}
 														</div>
-														<div className='text-[11px] text-muted-foreground truncate'>
+														<div className='text-[11px] text-muted-foreground'>
 															{t(`modules.${item.id}.subtitle`)}
 														</div>
 													</div>

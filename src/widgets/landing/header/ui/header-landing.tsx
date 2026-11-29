@@ -19,7 +19,7 @@ import { useUser } from "@/features/auth";
 import { LocaleSwitcher } from "@/features/locale-switch";
 import { Button } from "@/shared/ui/button";
 import ThemeToggle from "@/shared/ui/dark-mode";
-import { Sheet, SheetContent, SheetTrigger } from "@/shared/ui/sheet";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/shared/ui/sheet";
 import HeaderMegaMenu from "./header-mega-menu";
 
 const productMegaMenuItems = [
@@ -135,7 +135,7 @@ export const HeaderLanding = () => {
 			</nav>
 
 			{/* Desktop Actions - Utility Group: Theme Toggle immediately before Go to Workspace */}
-			<div className='hidden items-center gap-2.5 md:flex'>
+			<div className='hidden items-center gap-2.5 md:flex md:max-lg:ml-auto'>
 				{isBootstrapped && !user && (
 					<Link href='/sign-in'>
 						<Button
@@ -159,7 +159,7 @@ export const HeaderLanding = () => {
 			</div>
 
 			{/* Mobile Hamburger & Actions (Theme Toggle relocated inside menu) */}
-			<div className='flex items-center md:hidden'>
+			<div className='flex items-center md:ml-2.5 lg:hidden'>
 				<Sheet open={isOpen} onOpenChange={setIsOpen}>
 					<SheetTrigger asChild>
 						<Button variant='ghost' size='icon' className='h-9 w-9 rounded-full' aria-label={t("openMenu")}>
@@ -167,7 +167,8 @@ export const HeaderLanding = () => {
 						</Button>
 					</SheetTrigger>
 
-					<SheetContent side='right' className='flex flex-col gap-6 pt-12 px-6 w-[300px] sm:w-[350px] border-l border-border bg-card shadow-soft overflow-y-auto'>
+					<SheetContent side='right' aria-describedby={undefined} className='flex flex-col gap-6 pt-12 px-6 w-[300px] sm:w-[350px] border-l border-border bg-card shadow-soft overflow-y-auto'>
+						<SheetTitle className='sr-only'>{t("menuTitle")}</SheetTitle>
 						<div className='flex items-center gap-2.5 pb-4 border-b border-border/60'>
 							<div className='flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold'>
 								<LayoutGrid className='h-4 w-4' />
