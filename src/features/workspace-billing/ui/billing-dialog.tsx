@@ -19,6 +19,7 @@ import {
 } from "@/entities/billing/api/billing.api";
 import {
 	getPlanDescription,
+	getYearlySavings,
 	sortPlanFeatures,
 } from "@/entities/billing/lib/plan-display";
 import {
@@ -54,15 +55,11 @@ import {
 
 const HIDDEN_FEATURE_CODES = new Set(["AI_REQUESTS_MONTHLY"]);
 
-function pricesFor(plan: BillingPlan, interval: BillingInterval): BillingPrice[] {
-	return plan.prices.filter((price) => price.billingInterval === interval);
-}
-
-function lowestOf(prices: BillingPrice[]): BillingPrice | null {
-	return prices.reduce<BillingPrice | null>(
-		(lowest, price) => (!lowest || price.amount < lowest.amount ? price : lowest),
-		null,
-	);
+function priceFor(
+	plan: BillingPlan,
+	interval: BillingInterval,
+): BillingPrice | undefined {
+	return plan.prices.find((price) => price.billingInterval === interval);
 }
 
 type BillingTranslator = ReturnType<typeof useTranslations<"billing.dialog">>;
@@ -206,6 +203,7 @@ function BillingPlans({
 	onBusyChange: (busy: boolean) => void;
 }) {
 	const t = useTranslations("billing.dialog");
+	const tBilling = useTranslations("billing");
 	const tDescription = useTranslations("billing.planDescriptions");
 	const locale = useLocale();
 	const [interval, setInterval] = useState<BillingInterval>("MONTHLY");
@@ -228,8 +226,8 @@ function BillingPlans({
 	const quotePriceIds = canChangePlan
 		? (data?.items ?? []).flatMap((plan) => {
 				if (plan.code === "FREE" || plan.code === currentPlanCode) return [];
-				const lowest = lowestOf(pricesFor(plan, interval));
-				return lowest ? [lowest.id] : [];
+				const price = priceFor(plan, interval);
+				return price ? [price.id] : [];
 			})
 		: [];
 	const quoteByPriceId = new Map(
@@ -309,15 +307,13 @@ function BillingPlans({
 			) : (
 				<div className='grid gap-4 lg:grid-cols-3'>
 					{data?.items.map((plan) => {
-						const prices = pricesFor(plan, interval);
+						const price = priceFor(plan, interval);
 						const isFree = plan.code === "FREE";
 						const isCurrent = plan.code === currentPlanCode;
-						const lowestPrice = lowestOf(prices);
-						const quote = lowestPrice
-							? quoteByPriceId.get(lowestPrice.id)
-							: undefined;
+						const quote = price ? quoteByPriceId.get(price.id) : undefined;
 						const hasCredit = Boolean(quote && quote.creditAmount > 0);
-						const pricesDiffer = new Set(prices.map((price) => price.amount)).size > 1;
+						const savings = getYearlySavings(plan, price);
+						const isLoading = price !== undefined && loadingPriceId === price.id;
 
 						return (
 							<section
@@ -349,28 +345,23 @@ function BillingPlans({
 									>
 										{isFree
 											? t("free")
-											: lowestPrice
-												? pricesDiffer
-													? t("from", {
-															price: formatMoney(
-																lowestPrice.amount,
-																lowestPrice.currency,
-																locale,
-															),
-														})
-													: formatMoney(
-															lowestPrice.amount,
-															lowestPrice.currency,
-															locale,
-														)
+											: price
+												? formatMoney(price.amount, price.currency, locale)
 												: "—"}
 									</span>
-									{!isFree && lowestPrice && (
+									{!isFree && price && (
 										<span className='text-sm text-muted-foreground'>
 											{interval === "MONTHLY" ? t("perMonth") : t("perYear")}
 										</span>
 									)}
 								</p>
+								{!isFree && price && savings > 0 && (
+									<p className='mt-1 text-sm font-medium text-emerald-600 dark:text-emerald-400'>
+										{tBilling("yearlySavings", {
+											amount: formatMoney(savings, price.currency, locale),
+										})}
+									</p>
+								)}
 								{quote && hasCredit && (
 									<p className='mt-1 text-sm'>
 										{t.rich("credit", {
@@ -416,7 +407,7 @@ function BillingPlans({
 										<p className='rounded-lg bg-muted px-3 py-2.5 text-center text-sm text-muted-foreground'>
 											{t("freeNote")}
 										</p>
-									) : prices.length === 0 ? (
+									) : !price ? (
 										<p className='text-sm text-muted-foreground'>
 											{t("noPrice")}
 										</p>
@@ -440,40 +431,32 @@ function BillingPlans({
 											<p className='text-xs font-medium text-muted-foreground'>
 												{t("payWith")}
 											</p>
-											{prices.map((price) => {
-												const isLoading = loadingPriceId === price.id;
-												return (
-													<button
-														key={price.id}
-														type='button'
-														disabled={loadingPriceId !== null || Boolean(quote?.blocked)}
-														onClick={() => void handleCheckout(price)}
-														className='group flex h-14 w-full items-center gap-3 rounded-lg border px-3 text-left transition-colors hover:border-foreground/30 hover:bg-secondary/60 disabled:cursor-not-allowed disabled:opacity-50'
-													>
-														<span className='flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground'>
-															{isLoading ? (
-																<Loader2 className='size-4 animate-spin' />
-															) : (
-																<SiStripe aria-hidden className='size-4 text-[#635BFF]' />
-															)}
-														</span>
-														<span className='min-w-0 flex-1'>
-															<span className='block truncate text-sm font-medium'>
-																{isLoading ? t("redirecting") : t(`methods.${price.provider}`)}
-															</span>
-															<span className='block truncate text-xs text-muted-foreground'>
-																Stripe
-																{pricesDiffer &&
-																	` · ${formatMoney(price.amount, price.currency, locale)}`}
-															</span>
-														</span>
-														<ChevronRight
-															aria-hidden
-															className='size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5'
-														/>
-													</button>
-												);
-											})}
+											<button
+												type='button'
+												disabled={loadingPriceId !== null || Boolean(quote?.blocked)}
+												onClick={() => void handleCheckout(price)}
+												className='group flex h-14 w-full items-center gap-3 rounded-lg border px-3 text-left transition-colors hover:border-foreground/30 hover:bg-secondary/60 disabled:cursor-not-allowed disabled:opacity-50'
+											>
+												<span className='flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground'>
+													{isLoading ? (
+														<Loader2 className='size-4 animate-spin' />
+													) : (
+														<SiStripe aria-hidden className='size-4 text-[#635BFF]' />
+													)}
+												</span>
+												<span className='min-w-0 flex-1'>
+													<span className='block truncate text-sm font-medium'>
+														{isLoading ? t("redirecting") : t("methods.STRIPE")}
+													</span>
+													<span className='block truncate text-xs text-muted-foreground'>
+														Stripe
+													</span>
+												</span>
+												<ChevronRight
+													aria-hidden
+													className='size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5'
+												/>
+											</button>
 										</>
 									)}
 								</div>

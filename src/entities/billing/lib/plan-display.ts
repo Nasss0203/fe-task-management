@@ -1,4 +1,4 @@
-import type { BillingFeature, BillingPlan } from "../model/billing.types";
+import type { BillingFeature, BillingPlan, BillingPrice } from "../model/billing.types";
 
 export const PLAN_FEATURE_CODES = [
 	"MAX_MEMBERS",
@@ -26,6 +26,14 @@ export function getPlanDescription(
 		(code) => code === plan.code && DEFAULT_PLAN_DESCRIPTIONS[code] === plan.description,
 	);
 	return defaultCode ? translate(defaultCode) : plan.description;
+}
+
+export function getYearlySavings(plan: BillingPlan, price: BillingPrice | undefined): number {
+	if (price?.billingInterval !== "YEARLY") return 0;
+	const monthly = plan.prices.find(
+		(item) => item.billingInterval === "MONTHLY" && item.currency === price.currency,
+	);
+	return monthly ? Math.max(0, monthly.amount * 12 - price.amount) : 0;
 }
 
 function featureRank(code: string): number {

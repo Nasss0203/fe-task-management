@@ -2147,6 +2147,7 @@
 		}
 	},
 	"billing": {
+		"yearlySavings": "Tiết kiệm {amount} mỗi năm",
 		"planDescriptions": {
 			"FREE": "Dành cho cá nhân và nhóm nhỏ mới bắt đầu.",
 			"PLUS": "Dành cho nhóm đang phát triển, cần giới hạn sử dụng cao hơn.",
@@ -2174,7 +2175,6 @@
 			"downgradeBlocked": "Đổi sang gói thấp hơn được sau ngày {date}, khi kỳ hiện tại kết thúc.",
 			"creditBlocked": "Số ngày còn lại của gói hiện tại quá nhiều để đổi gói. Đổi được từ ngày {date}.",
 			"checkoutFailed": "Không thể tạo thanh toán. Vui lòng thử lại.",
-			"from": "Từ {price}",
 			"credit": "Trừ {credit} từ số ngày còn lại · Còn <amount>{total}</amount>",
 			"renewal": "Thanh toán gói hiện tại sẽ cộng thêm một kỳ. Kỳ mới kết thúc ngày {date}.",
 			"title": "Nâng cấp gói dịch vụ",

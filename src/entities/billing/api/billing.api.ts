@@ -4,6 +4,7 @@ import type {
 	BillingApiResponse,
 	BillingCheckout,
 	BillingPlansResponse,
+	BillingPrice,
 	CheckoutQuote,
 	CreateBillingCheckoutInput,
 	CreateWorkspaceLimitRequestInput,
@@ -34,7 +35,10 @@ export async function getBillingPlans(): Promise<BillingPlansResponse> {
 		...response.data.data,
 		items: response.data.data.items.map((plan) => ({
 			...plan,
-			prices: plan.prices.filter((price) => price.provider === "STRIPE"),
+			prices: plan.prices.filter(
+				(price: BillingPrice & { provider?: string }) =>
+					(price.provider ?? "STRIPE") === "STRIPE",
+			),
 		})),
 	};
 }

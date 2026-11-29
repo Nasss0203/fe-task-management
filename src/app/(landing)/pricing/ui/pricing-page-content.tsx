@@ -8,7 +8,11 @@ import {
 	HelpCircle,
 	Minus,
 } from "lucide-react";
-import { getPlanDescription, PLAN_FEATURE_CODES } from "@/entities/billing/lib/plan-display";
+import {
+	getPlanDescription,
+	getYearlySavings,
+	PLAN_FEATURE_CODES,
+} from "@/entities/billing/lib/plan-display";
 import { useBillingPlans } from "@/entities/billing/model/billing.queries";
 import type {
 	BillingInterval,
@@ -42,6 +46,7 @@ function getMonthlyAmount(plan: BillingPlan): number {
 export function PricingPageContent() {
 	const locale = useLocale();
 	const t = useTranslations("landing.pricing");
+	const tBilling = useTranslations("billing");
 	const tDescription = useTranslations("billing.planDescriptions");
 	const { user } = useUser();
 	const [billingInterval, setBillingInterval] = useState<BillingInterval>("MONTHLY");
@@ -117,6 +122,7 @@ export function PricingPageContent() {
 						const price = plan.prices.find(
 							(item) => item.billingInterval === billingInterval,
 						);
+						const savings = getYearlySavings(plan, price);
 
 						const ctaHref = user ? "/dashboard?upgrade=1" : "/sign-up";
 						const ctaLabel = user
@@ -164,6 +170,13 @@ export function PricingPageContent() {
 												{t(`period.${price?.billingInterval ?? "forever"}`)}
 											</span>
 										</div>
+										{price && savings > 0 && (
+											<p className='text-xs font-medium text-emerald-600 dark:text-emerald-400'>
+												{tBilling("yearlySavings", {
+													amount: formatMoney(savings, price.currency, locale),
+												})}
+											</p>
+										)}
 									</div>
 
 									{/* CTA button */}

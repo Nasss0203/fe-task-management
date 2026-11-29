@@ -24,7 +24,6 @@ export interface BillingPrice {
 	billingInterval: BillingInterval;
 	currency: string;
 	amount: number;
-	provider: BillingProvider;
 }
 
 export interface BillingPlan {

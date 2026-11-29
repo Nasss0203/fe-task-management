@@ -65,8 +65,8 @@ const plans: BillingPlansResponse = {
 				},
 			],
 			prices: [
-				{ id: "plus-m-stripe", billingInterval: "MONTHLY", currency: "VND", amount: 99000, provider: "STRIPE" },
-				{ id: "plus-y-stripe", billingInterval: "YEARLY", currency: "VND", amount: 990000, provider: "STRIPE" },
+				{ id: "plus-m-stripe", billingInterval: "MONTHLY", currency: "VND", amount: 99000 },
+				{ id: "plus-y-stripe", billingInterval: "YEARLY", currency: "VND", amount: 990000 },
 			],
 		},
 	],
@@ -108,7 +108,7 @@ const businessPlan = {
 	description: "Large teams",
 	features: [],
 	prices: [
-		{ id: "business-m-stripe", billingInterval: "MONTHLY" as const, currency: "VND", amount: 249000, provider: "STRIPE" as const },
+		{ id: "business-m-stripe", billingInterval: "MONTHLY" as const, currency: "VND", amount: 249000 },
 	],
 };
 
@@ -216,6 +216,10 @@ describe("BillingDialog", () => {
 
 		expect(within(dialog).getByRole("button", { name: /Stripe/ })).toBeInTheDocument();
 		expect(within(dialog).getByText(/990\.000/)).toBeInTheDocument();
+		expect(within(dialog).getByText(/Tiết kiệm 198\.000.*mỗi năm/)).toBeInTheDocument();
+
+		await user.click(within(dialog).getByRole("button", { name: "Theo tháng" }));
+		expect(within(dialog).queryByText(/Tiết kiệm/)).not.toBeInTheDocument();
 	});
 
 	it("tells the owner that paying the current plan adds one more period", async () => {

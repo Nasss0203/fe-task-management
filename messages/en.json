@@ -2147,6 +2147,7 @@
 		}
 	},
 	"billing": {
+		"yearlySavings": "Save {amount} per year",
 		"planDescriptions": {
 			"FREE": "For individuals and small teams getting started.",
 			"PLUS": "For growing teams that need higher usage limits.",
@@ -2174,7 +2175,6 @@
 			"downgradeBlocked": "You can switch to a lower plan after {date}, when the current period ends.",
 			"creditBlocked": "Too many days are left on the current plan to change it. You can change it from {date}.",
 			"checkoutFailed": "Couldn't create the payment. Please try again.",
-			"from": "From {price}",
 			"credit": "{credit} off for your remaining days · You pay <amount>{total}</amount>",
 			"renewal": "Paying for your current plan adds one more period. The new period ends on {date}.",
 			"title": "Upgrade your plan",

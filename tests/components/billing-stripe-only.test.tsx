@@ -1,12 +1,18 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import en from "../../messages/en.json";
 import vi_ from "../../messages/vi.json";
 import { PricingPageContent } from "@/app/(landing)/pricing/ui/pricing-page-content";
 import { navigateToBillingCheckout } from "@/entities/billing/api/billing.api";
-import type { BillingCheckout } from "@/entities/billing/model/billing.types";
+import { getYearlySavings } from "@/entities/billing/lib/plan-display";
+import type {
+	BillingCheckout,
+	BillingInterval,
+	BillingPrice,
+} from "@/entities/billing/model/billing.types";
 import { BillingDialog, useBillingDialog } from "@/features/workspace-billing";
 
 import { renderWithIntl } from "../utils/render-with-intl";
@@ -17,12 +23,12 @@ vi.mock("@/features/auth", () => ({
 	useUser: () => ({ user: undefined, isBootstrapped: true }),
 }));
 
-const price = (provider: string, amount: number) => ({
+const price = (provider: string | undefined, amount: number, billingInterval = "MONTHLY") => ({
 	id: `${provider}-${amount}`,
-	billingInterval: "MONTHLY",
+	billingInterval,
 	currency: "VND",
 	amount,
-	provider,
+	...(provider && { provider }),
 });
 
 function mockPlans(prices: ReturnType<typeof price>[]) {
@@ -91,6 +97,51 @@ describe("prices from a server that still returns SEPAY", () => {
 		await screen.findByRole("heading", { name: "Plus from API" });
 		expect(screen.queryByText(/50\.000/)).not.toBeInTheDocument();
 		expect(screen.queryByRole("button", { name: /Visa/ })).not.toBeInTheDocument();
+	});
+});
+
+describe("prices that are not tied to a payment provider", () => {
+	it.each(["dialog", "pricing"] as const)("shows one price per period in the %s", async (view) => {
+		const user = userEvent.setup();
+		mockPlans([price(undefined, 99000), price(undefined, 990000, "YEARLY")]);
+		renderBilling(view);
+
+		await screen.findByRole("heading", { name: "Plus from API" });
+		expect(screen.getAllByText(/99\.000/)).toHaveLength(1);
+		expect(screen.queryByText(/Tiết kiệm/)).not.toBeInTheDocument();
+
+		await user.click(screen.getByRole("button", { name: /năm$/i }));
+		expect(screen.getAllByText(/990\.000/)).toHaveLength(1);
+		expect(screen.getByText(/Tiết kiệm 198\.000.*mỗi năm/)).toBeInTheDocument();
+		expect(screen.queryAllByRole("button", { name: /Visa/ })).toHaveLength(
+			view === "dialog" ? 1 : 0,
+		);
+	});
+});
+
+describe("getYearlySavings", () => {
+	const item = (billingInterval: BillingInterval, amount: number, currency = "VND") => ({
+		id: `${billingInterval}-${currency}`,
+		billingInterval,
+		currency,
+		amount,
+	});
+	const savings = (...prices: BillingPrice[]) =>
+		getYearlySavings(
+			{ id: "plus", code: "PLUS", name: "Plus", description: "", features: [], prices },
+			prices.at(-1),
+		);
+
+	it.each([
+		["with a 16.67% discount", [item("MONTHLY", 99000), item("YEARLY", 990000)], 198000],
+		["without a discount", [item("MONTHLY", 99000), item("YEARLY", 1188000)], 0],
+		["when paying yearly costs more", [item("MONTHLY", 99000), item("YEARLY", 1200000)], 0],
+		["without a monthly price", [item("YEARLY", 990000)], 0],
+		["with a monthly price in another currency", [item("MONTHLY", 99000, "USD"), item("YEARLY", 990000)], 0],
+		["for the monthly price", [item("YEARLY", 990000), item("MONTHLY", 99000)], 0],
+		["without any price", [], 0],
+	])("returns the amount saved %s", (_name, prices, expected) => {
+		expect(savings(...prices)).toBe(expected);
 	});
 });
 
