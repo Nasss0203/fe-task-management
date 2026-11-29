@@ -16,6 +16,7 @@ let searchParams = new URLSearchParams();
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/callback",
+  useSelectedLayoutSegments: () => ["(auth)", "callback"],
   useRouter: () => ({ replace: mocks.replace }),
   useSearchParams: () => searchParams,
 }));

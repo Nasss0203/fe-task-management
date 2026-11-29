@@ -958,7 +958,7 @@
 			}
 		},
 		"access": {
-			"OPEN": "Mở",
+			"OPEN": "Công khai",
 			"OPENDescription": "Mọi người trong workspace đều tìm thấy và tham gia được teamspace này.",
 			"PRIVATE": "Riêng tư",
 			"PRIVATEDescription": "Chỉ người được mời hoặc có link mời mới tham gia được.",

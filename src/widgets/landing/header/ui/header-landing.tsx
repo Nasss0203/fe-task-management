@@ -57,7 +57,7 @@ const productMegaMenuItems = [
 
 export const HeaderLanding = () => {
 	const t = useTranslations("landing.header");
-	const { user } = useUser();
+	const { user, isBootstrapped } = useUser();
 	const pathname = usePathname();
 	const [isOpen, setIsOpen] = useState(false);
 
@@ -136,7 +136,7 @@ export const HeaderLanding = () => {
 
 			{/* Desktop Actions - Utility Group: Theme Toggle immediately before Go to Workspace */}
 			<div className='hidden items-center gap-2.5 md:flex'>
-				{!user && (
+				{isBootstrapped && !user && (
 					<Link href='/sign-in'>
 						<Button
 							variant='ghost'
@@ -260,7 +260,7 @@ export const HeaderLanding = () => {
 								</Button>
 							</Link>
 
-							{!user && (
+							{isBootstrapped && !user && (
 								<Link href='/sign-in' onClick={() => setIsOpen(false)}>
 									<Button
 										variant='outline'

@@ -64,7 +64,11 @@ function FaqCard({
 	);
 }
 
-export default function TemplatesFaqSection() {
+export default function TemplatesFaqSection({
+	headingLevel: Heading = "h2",
+}: {
+	headingLevel?: "h1" | "h2";
+}) {
 	const t = useTranslations("landing.faq");
 	const [openId, setOpenId] = useState<string>("item-1");
 
@@ -84,9 +88,9 @@ export default function TemplatesFaqSection() {
 						<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
 						<span>{t("eyebrow")}</span>
 					</div>
-					<h2 className='text-3xl sm:text-4xl font-bold tracking-tight text-foreground'>
+					<Heading className='text-3xl sm:text-4xl font-bold tracking-tight text-foreground'>
 						{t("title")}
-					</h2>
+					</Heading>
 					<p className='text-sm text-muted-foreground'>
 						{t("description")}
 					</p>

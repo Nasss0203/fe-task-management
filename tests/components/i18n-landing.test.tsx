@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import en from "../../messages/en.json";
 import viMessages from "../../messages/vi.json";
+import ContactPage from "@/app/(landing)/contact/page";
 import { AiPageContent } from "@/app/(landing)/ai/ui/ai-page-content";
 import FeaturesPage from "@/app/(landing)/features/page";
 import { PricingPageContent } from "@/app/(landing)/pricing/ui/pricing-page-content";
@@ -21,16 +22,21 @@ import { TemplatesFaqSection } from "@/widgets/landing/templates";
 import { CtaSection } from "@/widgets/landing/ui/cta-section";
 import { FeaturesGrid } from "@/widgets/landing/ui/features-grid";
 import { HomeAiShowcase } from "@/widgets/landing/ui/home-ai-showcase";
+import { HomePublishShowcase } from "@/widgets/landing/ui/home-publish-showcase";
 import { HomeTemplatesShowcase } from "@/widgets/landing/ui/home-templates-showcase";
 import { renderWithIntl } from "../utils/render-with-intl";
 
 const getBillingPlans = vi.hoisted(() => vi.fn());
+const session = vi.hoisted((): { user: object | undefined; isBootstrapped: boolean } => ({
+	user: undefined,
+	isBootstrapped: true,
+}));
 
 vi.mock("@/entities/billing/api/billing.api", async (importOriginal) => ({
 	...(await importOriginal<object>()),
 	getBillingPlans,
 }));
-vi.mock("@/features/auth", () => ({ useUser: () => ({ user: null }) }));
+vi.mock("@/features/auth", () => ({ useUser: () => session }));
 vi.mock("next/navigation", () => ({
 	usePathname: () => "/",
 	useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
@@ -42,6 +48,7 @@ const locales: Locale[] = ["en", "vi"];
 
 afterEach(() => {
 	vi.clearAllMocks();
+	Object.assign(session, { user: undefined, isBootstrapped: true });
 });
 
 function renderPricing(locale: Locale) {
@@ -76,6 +83,23 @@ describe("landing header", () => {
 		const menu = await screen.findByRole("dialog");
 		expect(within(menu).getByRole("combobox", { name: "Ngôn ngữ" })).toBeInTheDocument();
 		expect(within(menu).getByText("Giao diện")).toBeInTheDocument();
+	});
+
+	it.each([
+		{ state: "unknown session", currentUser: undefined, isBootstrapped: false, count: 0 },
+		{ state: "signed-in user", currentUser: { id: "user-1" }, isBootstrapped: true, count: 0 },
+		{ state: "guest", currentUser: undefined, isBootstrapped: true, count: 1 },
+	])("shows $count sign-in links for $state", async ({ currentUser, isBootstrapped, count }) => {
+		Object.assign(session, { user: currentUser, isBootstrapped });
+		const user = userEvent.setup();
+		const signIn = { name: en.landing.header.logIn };
+		renderWithIntl(<HeaderLanding />);
+
+		expect(screen.queryAllByRole("link", signIn)).toHaveLength(count);
+
+		await user.click(screen.getByRole("button", { name: en.landing.header.openMenu }));
+		const menu = await screen.findByRole("dialog");
+		expect(within(menu).queryAllByRole("link", signIn)).toHaveLength(count);
 	});
 });
 
@@ -135,6 +159,23 @@ describe.each(locales)("landing content in %s", (locale) => {
 		for (const item of Object.values(t.pricing.faq.items)) {
 			expect(screen.getByText(item.answer)).toBeInTheDocument();
 		}
+	});
+
+	it("gives the contact and publish pages one main heading and keeps mock headings out of it", () => {
+		const contact = renderWithIntl(<ContactPage />, { locale });
+		expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(t.faq.title);
+		contact.unmount();
+
+		const templatesFaq = renderWithIntl(<TemplatesFaqSection />, { locale });
+		expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(t.faq.title);
+		templatesFaq.unmount();
+
+		const publish = renderWithIntl(<PublishPage />, { locale });
+		expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+		publish.unmount();
+
+		renderWithIntl(<HomePublishShowcase />, { locale });
+		expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
 	});
 
 	it("renders the features and publish pages without a missing message", () => {

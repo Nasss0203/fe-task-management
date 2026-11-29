@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useSelectedLayoutSegments } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import {
   authSessionLifecycle,
@@ -8,11 +8,22 @@ import {
 } from "../model/auth-session";
 
 const GOOGLE_CALLBACK_PATH = "/callback";
+const SERVER_RENDERED_ROUTES = [
+  "(landing)/(home)",
+  "(landing)/features",
+  "(landing)/pricing",
+  "(landing)/publish",
+  "(landing)/ai",
+  "(landing)/contact",
+];
 
 export function AuthBootstrap({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const session = useAuthSessionSnapshot();
   const isGoogleCallback = pathname === GOOGLE_CALLBACK_PATH;
+  const isServerRenderedRoute = SERVER_RENDERED_ROUTES.includes(
+    useSelectedLayoutSegments().join("/"),
+  );
 
   useEffect(() => {
     if (isGoogleCallback) {
@@ -24,7 +35,11 @@ export function AuthBootstrap({ children }: { children: ReactNode }) {
     });
   }, [isGoogleCallback]);
 
-  if (!isGoogleCallback && !session.isBootstrapped) {
+  if (
+    !isGoogleCallback &&
+    !isServerRenderedRoute &&
+    !session.isBootstrapped
+  ) {
     return null;
   }
 

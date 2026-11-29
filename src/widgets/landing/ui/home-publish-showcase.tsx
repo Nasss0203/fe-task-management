@@ -112,9 +112,9 @@ export function HomePublishShowcase() {
 
 							{/* Document Body */}
 							<div className='space-y-4 max-w-2xl'>
-								<h1 className='text-2xl sm:text-3xl font-bold tracking-tight text-foreground'>
+								<p className='text-2xl sm:text-3xl font-bold tracking-tight text-foreground'>
 									{t("mockHeading")}
-								</h1>
+								</p>
 								<p className='text-xs sm:text-sm text-muted-foreground leading-relaxed'>
 									{t("mockText")}
 								</p>
