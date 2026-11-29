@@ -6,7 +6,6 @@ import {
 	ChevronRight,
 	Loader2,
 	Minus,
-	QrCode,
 	RotateCw,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -55,24 +54,8 @@ import {
 
 const HIDDEN_FEATURE_CODES = new Set(["AI_REQUESTS_MONTHLY"]);
 
-const PAYMENT_METHODS = {
-	SEPAY: { provider: "SePay", Icon: QrCode, iconClassName: "" },
-	STRIPE: {
-		provider: "Stripe test",
-		Icon: SiStripe,
-		iconClassName: "text-[#635BFF]",
-	},
-} as const;
-
-const PROVIDER_ORDER = ["SEPAY", "STRIPE"];
-
 function pricesFor(plan: BillingPlan, interval: BillingInterval): BillingPrice[] {
-	return plan.prices
-		.filter((price) => price.billingInterval === interval)
-		.sort(
-			(a, b) =>
-				PROVIDER_ORDER.indexOf(a.provider) - PROVIDER_ORDER.indexOf(b.provider),
-		);
+	return plan.prices.filter((price) => price.billingInterval === interval);
 }
 
 function lowestOf(prices: BillingPrice[]): BillingPrice | null {
@@ -278,7 +261,7 @@ function BillingPlans({
 
 	return (
 		<div className='flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 py-5'>
-			<div className='flex flex-wrap items-center justify-between gap-3'>
+			<div className='flex'>
 				<div
 					role='group'
 					aria-label={t("period")}
@@ -302,9 +285,6 @@ function BillingPlans({
 						</button>
 					))}
 				</div>
-				<p className='text-xs text-muted-foreground'>
-					{t("testNote")}
-				</p>
 			</div>
 
 			{isPending ? (
@@ -461,7 +441,6 @@ function BillingPlans({
 												{t("payWith")}
 											</p>
 											{prices.map((price) => {
-												const method = PAYMENT_METHODS[price.provider];
 												const isLoading = loadingPriceId === price.id;
 												return (
 													<button
@@ -475,7 +454,7 @@ function BillingPlans({
 															{isLoading ? (
 																<Loader2 className='size-4 animate-spin' />
 															) : (
-																<method.Icon aria-hidden className={cn("size-4", method.iconClassName)} />
+																<SiStripe aria-hidden className='size-4 text-[#635BFF]' />
 															)}
 														</span>
 														<span className='min-w-0 flex-1'>
@@ -483,7 +462,7 @@ function BillingPlans({
 																{isLoading ? t("redirecting") : t(`methods.${price.provider}`)}
 															</span>
 															<span className='block truncate text-xs text-muted-foreground'>
-																{method.provider}
+																Stripe
 																{pricesDiffer &&
 																	` · ${formatMoney(price.amount, price.currency, locale)}`}
 															</span>

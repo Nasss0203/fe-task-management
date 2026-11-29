@@ -35,8 +35,8 @@ const plan = (
 	],
 	prices: prices
 		? [
-				{ id: `${code}-mo`, billingInterval: "MONTHLY", currency: "VND", amount: prices[0], provider: "SEPAY" },
-				{ id: `${code}-yr`, billingInterval: "YEARLY", currency: "VND", amount: prices[1], provider: "SEPAY" },
+				{ id: `${code}-mo`, billingInterval: "MONTHLY", currency: "VND", amount: prices[0], provider: "STRIPE" },
+				{ id: `${code}-yr`, billingInterval: "YEARLY", currency: "VND", amount: prices[1], provider: "STRIPE" },
 			]
 		: [],
 });

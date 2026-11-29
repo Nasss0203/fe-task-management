@@ -47,8 +47,7 @@ const contentSecurityPolicy = [
 	`frame-src 'self' ${FRAME_SOURCES.join(" ")}`,
 	"object-src 'none'",
 	"base-uri 'self'",
-	// SePay checkout gửi form POST sang cổng thanh toán (xem navigateToBillingCheckout)
-	"form-action 'self' https://pay-sandbox.sepay.vn",
+	"form-action 'self'",
 	"frame-ancestors 'self'",
 ].join("; ");
 

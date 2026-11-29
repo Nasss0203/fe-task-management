@@ -408,7 +408,6 @@
 			"expiresOnLabel": "Hết hạn ngày",
 			"paymentMethod": "Phương thức thanh toán",
 			"cardStripe": "Thẻ (Stripe)",
-			"bankSepay": "Chuyển khoản (SePay)",
 			"cancelPlan": "Huỷ gói",
 			"resumeTitle": "Tiếp tục gói của bạn?",
 			"cancelTitle": "Huỷ gói của bạn?",
@@ -430,7 +429,6 @@
 			"yearly": "Theo năm",
 			"monthly": "Theo tháng",
 			"card": "Thẻ",
-			"bankTransfer": "Chuyển khoản",
 			"prorated": "Trừ theo tỉ lệ −{amount} {currency}"
 		},
 		"people": {
@@ -2161,7 +2159,6 @@
 				"YEARLY": "Theo năm"
 			},
 			"methods": {
-				"SEPAY": "Chuyển khoản QR",
 				"STRIPE": "Thẻ Visa/Mastercard"
 			},
 			"features": {
@@ -2182,7 +2179,6 @@
 			"renewal": "Thanh toán gói hiện tại sẽ cộng thêm một kỳ. Kỳ mới kết thúc ngày {date}.",
 			"title": "Nâng cấp gói dịch vụ",
 			"period": "Kỳ thanh toán",
-			"testNote": "Môi trường thử nghiệm: thẻ Stripe chỉ dùng thẻ test, không nhập thẻ thật.",
 			"loadFailed": "Không tải được danh sách gói.",
 			"tryAgain": "Thử lại",
 			"current": "Gói hiện tại",
@@ -2296,13 +2292,11 @@
 				"failed": "Không lấy được kết quả. Hãy kiểm tra kết nối và thử kiểm tra lại."
 			},
 			"title": "Kết quả thanh toán",
-			"testMode": "Môi trường thử nghiệm",
 			"returned": "Bạn đã quay về từ bước thanh toán. Trạng thái đơn trong hệ thống vẫn đang chờ xác nhận.",
 			"orderCode": "Mã đơn",
 			"amount": "Số tiền",
 			"method": "Phương thức",
 			"card": "Thẻ · Stripe",
-			"transfer": "Chuyển khoản · SePay",
 			"autoChecking": "Hệ thống đang tự động kiểm tra lại...",
 			"notConfirmed": "Chưa nhận được xác nhận. Bạn có thể kiểm tra lại sau; chưa cần thanh toán thêm.",
 			"checkAgain": "Kiểm tra lại",
@@ -3786,7 +3780,7 @@
 					},
 					"payment": {
 						"question": "Có những cách thanh toán nào?",
-						"answer": "Chúng tôi hỗ trợ thẻ tín dụng quốc tế qua Stripe và chuyển khoản ngân hàng Việt Nam bằng mã QR qua SePay."
+						"answer": "Chúng tôi hỗ trợ thẻ tín dụng quốc tế qua Stripe."
 					}
 				}
 			},

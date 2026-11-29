@@ -36,7 +36,7 @@ const subscription = (
 	workspaceId: "ws-1",
 	plan: { id: "plan-plus", code: "PLUS", name: "Plus" },
 	planPriceId: "price-1",
-	provider: "SEPAY",
+	provider: "STRIPE",
 	status: "ACTIVE",
 	currentPeriodStart: "2099-01-01T00:00:00.000Z",
 	currentPeriodEnd: "2099-02-01T00:00:00.000Z",
@@ -100,6 +100,16 @@ describe("BillingSection", () => {
 			"warning",
 		);
 		expect(screen.queryByText(/AI requests/)).not.toBeInTheDocument();
+	});
+
+	it.each([
+		["STRIPE", "Card (Stripe)"],
+		[null, "—"],
+	] as const)("shows the payment method for provider %s", async (provider, label) => {
+		renderSection({ current: subscription({ provider }) });
+
+		const row = (await screen.findByText("Payment method")).parentElement!.parentElement!;
+		expect(within(row).getByText(label)).toBeInTheDocument();
 	});
 
 	it("cancels the plan after confirmation", async () => {

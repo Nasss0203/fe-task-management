@@ -23,7 +23,6 @@ import { Button } from "@/shared/ui/button";
 import {
 	Dialog,
 	DialogContent,
-	DialogDescription,
 	DialogHeader,
 	DialogTitle,
 } from "@/shared/ui/dialog";
@@ -55,7 +54,7 @@ interface PaymentOrder {
 	workspaceId: string;
 	planPriceId: string;
 	orderCode: string;
-	provider: "STRIPE" | "SEPAY";
+	provider: "STRIPE";
 	amount: number;
 	currency: string;
 	status: PaymentStatus;
@@ -152,7 +151,10 @@ export function PaymentResultDialog() {
 
 	return (
 		<Dialog open={info !== null} onOpenChange={(open) => !open && close()}>
-			<DialogContent className='max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-lg'>
+			<DialogContent
+				aria-describedby={undefined}
+				className='max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-lg'
+			>
 				{info && (
 					<PaymentResult
 						{...info}
@@ -288,9 +290,6 @@ function PaymentResult({
 		<div aria-busy={checking}>
 			<DialogHeader className='border-b px-6 py-4 text-left'>
 				<DialogTitle className='text-base'>{t("title")}</DialogTitle>
-				<DialogDescription className='text-xs'>
-					{t("testMode")}
-				</DialogDescription>
 			</DialogHeader>
 
 			<div className='px-6 py-7'>
@@ -346,7 +345,7 @@ function PaymentResult({
 										{t("card")}
 									</>
 								) : (
-									t("transfer")
+									"—"
 								)}
 							</dd>
 						</div>

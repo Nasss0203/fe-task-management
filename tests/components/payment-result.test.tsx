@@ -55,7 +55,7 @@ function paymentOrder(status: string) {
 				workspaceId,
 				planPriceId: "33333333-3333-4333-8333-333333333333",
 				orderCode: "ORDER-PAID-1",
-				provider: "SEPAY",
+				provider: "STRIPE",
 				amount: 99_000,
 				currency: "VND",
 				status,
@@ -117,6 +117,23 @@ describe("PaymentResultDialog", () => {
 				queryKey: billingKeys.workspaceSubscription(workspaceId),
 			});
 		});
+	});
+
+	it("shows Stripe without a test label or an accessibility warning", async () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		const error = vi.spyOn(console, "error").mockImplementation(() => {});
+		postPaymentStatus.mockResolvedValue(paymentOrder("PAID"));
+		renderDialog();
+
+		const dialog = await screen.findByRole("dialog", { name: "Kết quả thanh toán" });
+		expect(await within(dialog).findByText("Thẻ · Stripe")).toBeInTheDocument();
+		expect(dialog).not.toHaveTextContent(/sepay|thử nghiệm|\btest\b/i);
+		expect(dialog).not.toHaveAttribute("aria-describedby");
+		expect([...warn.mock.calls, ...error.mock.calls].flat().join(" ")).not.toContain(
+			"Missing `Description`",
+		);
+		warn.mockRestore();
+		error.mockRestore();
 	});
 
 	it("removes the provider params when closed", async () => {

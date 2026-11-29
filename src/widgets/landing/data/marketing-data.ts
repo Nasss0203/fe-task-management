@@ -393,8 +393,8 @@ const fallbackFeatures = (
 ];
 
 const fallbackPrices = (plan: string, monthly: number, yearly: number): BillingPrice[] => [
-	{ id: `${plan}-monthly`, billingInterval: "MONTHLY", currency: "VND", amount: monthly, provider: "SEPAY" },
-	{ id: `${plan}-yearly`, billingInterval: "YEARLY", currency: "VND", amount: yearly, provider: "SEPAY" },
+	{ id: `${plan}-monthly`, billingInterval: "MONTHLY", currency: "VND", amount: monthly, provider: "STRIPE" },
+	{ id: `${plan}-yearly`, billingInterval: "YEARLY", currency: "VND", amount: yearly, provider: "STRIPE" },
 ];
 
 export const MARKETING_PRICING_PLANS: BillingPlan[] = [

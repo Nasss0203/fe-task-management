@@ -65,7 +65,7 @@ function createSubscription(
 			name,
 		},
 		planPriceId: isFree ? null : "price-plus-monthly",
-		provider: isFree ? null : "SEPAY",
+		provider: isFree ? null : "STRIPE",
 		status: "ACTIVE",
 		currentPeriodStart: null,
 		currentPeriodEnd: null,

@@ -65,7 +65,7 @@ const plans: BillingPlansResponse = {
 				},
 			],
 			prices: [
-				{ id: "plus-m-sepay", billingInterval: "MONTHLY", currency: "VND", amount: 99000, provider: "SEPAY" },
+				{ id: "plus-m-stripe", billingInterval: "MONTHLY", currency: "VND", amount: 99000, provider: "STRIPE" },
 				{ id: "plus-y-stripe", billingInterval: "YEARLY", currency: "VND", amount: 990000, provider: "STRIPE" },
 			],
 		},
@@ -91,8 +91,8 @@ const plusSubscription = (
 	subscriptionId: "sub-1",
 	workspaceId: "ws-1",
 	plan: { id: "plan-plus", code: "PLUS", name: "Plus" },
-	planPriceId: "plus-m-sepay",
-	provider: "SEPAY",
+	planPriceId: "plus-m-stripe",
+	provider: "STRIPE",
 	status: "ACTIVE",
 	currentPeriodStart: "2099-11-19T07:04:22.000Z",
 	currentPeriodEnd: "2099-12-19T07:04:22.000Z",
@@ -108,7 +108,7 @@ const businessPlan = {
 	description: "Large teams",
 	features: [],
 	prices: [
-		{ id: "business-m-sepay", billingInterval: "MONTHLY" as const, currency: "VND", amount: 249000, provider: "SEPAY" as const },
+		{ id: "business-m-stripe", billingInterval: "MONTHLY" as const, currency: "VND", amount: 249000, provider: "STRIPE" as const },
 	],
 };
 
@@ -159,7 +159,7 @@ describe("BillingDialog", () => {
 		expect(within(plus).getByText("₫99,000")).toBeInTheDocument();
 		expect(within(plus).getByText("/ month")).toBeInTheDocument();
 		expect(
-			within(plus).getByRole("button", { name: /QR bank transfer/ }),
+			within(plus).getByRole("button", { name: /Visa\/Mastercard card/ }),
 		).toBeInTheDocument();
 	});
 
@@ -173,27 +173,14 @@ describe("BillingDialog", () => {
 		expect(within(plus).queryByText(/AI requests/)).not.toBeInTheDocument();
 	});
 
-	it("shows the price once and lists SePay before Stripe", async () => {
-		const plus = plans.items[1];
-		billingApi.getBillingPlans.mockResolvedValue({
-			items: [
-				{
-					...plus,
-					prices: [
-						{ id: "plus-m-stripe", billingInterval: "MONTHLY", currency: "VND", amount: 99000, provider: "STRIPE" },
-						{ id: "plus-m-sepay", billingInterval: "MONTHLY", currency: "VND", amount: 99000, provider: "SEPAY" },
-					],
-				},
-			],
-		});
+	it("shows the price once with a single Stripe button", async () => {
 		renderDialog();
 		act(() => useBillingDialog.getState().setOpen(true));
 
 		const region = await screen.findByRole("region", { name: "Plus" });
 		const methods = await within(region).findAllByRole("button");
 		expect(methods.map((button) => button.textContent)).toEqual([
-			"Chuyển khoản QRSePay",
-			"Thẻ Visa/MastercardStripe test",
+			"Thẻ Visa/MastercardStripe",
 		]);
 		expect(within(region).getAllByText(/99\.000/)).toHaveLength(1);
 		expect(within(region).getByText("/ tháng")).toBeInTheDocument();
@@ -205,12 +192,12 @@ describe("BillingDialog", () => {
 		act(() => useBillingDialog.getState().setOpen(true));
 		const dialog = await screen.findByRole("dialog");
 
-		await user.click(await within(dialog).findByRole("button", { name: /SePay/ }));
+		await user.click(await within(dialog).findByRole("button", { name: /Stripe/ }));
 
 		await waitFor(() =>
 			expect(billingApi.createBillingCheckout).toHaveBeenCalledWith({
 				workspaceId: "ws-1",
-				planPriceId: "plus-m-sepay",
+				planPriceId: "plus-m-stripe",
 			}),
 		);
 		expect(billingApi.navigateToBillingCheckout).toHaveBeenCalledWith({
@@ -224,11 +211,11 @@ describe("BillingDialog", () => {
 		act(() => useBillingDialog.getState().setOpen(true));
 		const dialog = await screen.findByRole("dialog");
 
-		await within(dialog).findByRole("button", { name: /SePay/ });
+		await within(dialog).findByRole("button", { name: /Stripe/ });
 		await user.click(within(dialog).getByRole("button", { name: "Theo năm" }));
 
-		expect(within(dialog).getByRole("button", { name: /Stripe test/ })).toBeInTheDocument();
-		expect(within(dialog).queryByRole("button", { name: /SePay/ })).not.toBeInTheDocument();
+		expect(within(dialog).getByRole("button", { name: /Stripe/ })).toBeInTheDocument();
+		expect(within(dialog).getByText(/990\.000/)).toBeInTheDocument();
 	});
 
 	it("tells the owner that paying the current plan adds one more period", async () => {
@@ -271,7 +258,7 @@ describe("BillingDialog", () => {
 		act(() => useBillingDialog.getState().setOpen(true));
 
 		const plus = await screen.findByRole("region", { name: "Plus" });
-		await within(plus).findByRole("button", { name: /SePay/ });
+		await within(plus).findByRole("button", { name: /Stripe/ });
 		expect(within(plus).queryByText(/cộng thêm một kỳ/)).not.toBeInTheDocument();
 	});
 
@@ -280,7 +267,7 @@ describe("BillingDialog", () => {
 			items: [...plans.items, businessPlan],
 		});
 		billingApi.getCheckoutQuote.mockResolvedValue({
-			planPriceId: "business-m-sepay",
+			planPriceId: "business-m-stripe",
 			listAmount: 249000,
 			creditAmount: 85800,
 			amount: 163200,
@@ -298,10 +285,10 @@ describe("BillingDialog", () => {
 		expect(billingApi.getCheckoutQuote).toHaveBeenCalledTimes(1);
 		expect(billingApi.getCheckoutQuote).toHaveBeenCalledWith(
 			"ws-1",
-			"business-m-sepay",
+			"business-m-stripe",
 			expect.anything(),
 		);
-		expect(within(business).getByRole("button", { name: /SePay/ })).toBeEnabled();
+		expect(within(business).getByRole("button", { name: /Stripe/ })).toBeEnabled();
 	});
 
 	it("locks a lower plan until the current period ends", async () => {
@@ -309,7 +296,7 @@ describe("BillingDialog", () => {
 			items: [...plans.items, businessPlan],
 		});
 		billingApi.getCheckoutQuote.mockResolvedValue({
-			planPriceId: "plus-m-sepay",
+			planPriceId: "plus-m-stripe",
 			listAmount: 99000,
 			creditAmount: 0,
 			amount: 99000,
@@ -322,7 +309,7 @@ describe("BillingDialog", () => {
 		renderDialog(
 			plusSubscription({
 				plan: { id: "plan-business", code: "BUSINESS", name: "Business" },
-				planPriceId: "business-m-sepay",
+				planPriceId: "business-m-stripe",
 			}),
 		);
 		act(() => useBillingDialog.getState().setOpen(true));
@@ -331,14 +318,14 @@ describe("BillingDialog", () => {
 		expect(
 			await within(plus).findByText(/gói thấp hơn được sau ngày 19\/12\/2099/),
 		).toBeInTheDocument();
-		expect(within(plus).getByRole("button", { name: /SePay/ })).toBeDisabled();
+		expect(within(plus).getByRole("button", { name: /Stripe/ })).toBeDisabled();
 	});
 
 	it("asks for no quote while the workspace is on Free", async () => {
 		renderDialog();
 		act(() => useBillingDialog.getState().setOpen(true));
 
-		await screen.findByRole("button", { name: /SePay/ });
+		await screen.findByRole("button", { name: /Stripe/ });
 		expect(billingApi.getCheckoutQuote).not.toHaveBeenCalled();
 	});
 

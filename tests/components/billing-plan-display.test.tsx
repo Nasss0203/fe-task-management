@@ -62,7 +62,7 @@ const unorderedFeatures = (publicPage: boolean) => [
 ];
 
 const price = (id: string, amount: number): BillingPlan["prices"] => [
-	{ id, billingInterval: "MONTHLY", currency: "VND", amount, provider: "SEPAY" },
+	{ id, billingInterval: "MONTHLY", currency: "VND", amount, provider: "STRIPE" },
 ];
 
 const defaultPlans = (): BillingPlan[] => [

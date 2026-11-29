@@ -386,8 +386,6 @@ const BillingSection = ({ workspaceId }: BillingSectionProps) => {
 								<SiStripe aria-hidden className='size-4 text-[#635BFF]' />
 								{t("cardStripe")}
 							</>
-						) : subscription.provider === "SEPAY" ? (
-							t("bankSepay")
 						) : (
 							"—"
 						)}
@@ -509,7 +507,7 @@ function PaymentHistory({ workspaceId }: { workspaceId: string }) {
 											</span>
 										</td>
 										<td className='pr-4 text-muted-foreground'>
-											{order.provider === "STRIPE" ? t("card") : t("bankTransfer")}
+											{order.provider === "STRIPE" ? t("card") : "—"}
 										</td>
 										<td className='pr-4 font-medium tabular-nums whitespace-nowrap'>
 											{order.amount.toLocaleString(toIntlLocale(locale))} {order.currency}

@@ -1,4 +1,4 @@
-export type BillingProvider = "SEPAY" | "STRIPE";
+export type BillingProvider = "STRIPE";
 
 export type BillingInterval = "MONTHLY" | "YEARLY";
 
@@ -126,8 +126,8 @@ export interface BillingCheckout {
 	status: string;
 	expiresAt: string;
 	checkoutUrl: string;
-	checkoutMethod: "GET" | "POST";
-	checkoutFields: Record<string, string | number>;
+	checkoutMethod: "GET";
+	checkoutFields: Record<string, never>;
 }
 
 export interface CheckoutQuote {

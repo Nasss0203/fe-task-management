@@ -408,7 +408,6 @@
 			"expiresOnLabel": "Expires on",
 			"paymentMethod": "Payment method",
 			"cardStripe": "Card (Stripe)",
-			"bankSepay": "Bank transfer (SePay)",
 			"cancelPlan": "Cancel plan",
 			"resumeTitle": "Resume your plan?",
 			"cancelTitle": "Cancel your plan?",
@@ -430,7 +429,6 @@
 			"yearly": "Yearly",
 			"monthly": "Monthly",
 			"card": "Card",
-			"bankTransfer": "Bank transfer",
 			"prorated": "Prorated −{amount} {currency}"
 		},
 		"people": {
@@ -2161,7 +2159,6 @@
 				"YEARLY": "Yearly"
 			},
 			"methods": {
-				"SEPAY": "QR bank transfer",
 				"STRIPE": "Visa/Mastercard card"
 			},
 			"features": {
@@ -2182,7 +2179,6 @@
 			"renewal": "Paying for your current plan adds one more period. The new period ends on {date}.",
 			"title": "Upgrade your plan",
 			"period": "Billing period",
-			"testNote": "Test environment: use Stripe test cards only. Don't enter a real card.",
 			"loadFailed": "Couldn't load the plans.",
 			"tryAgain": "Try again",
 			"current": "Current plan",
@@ -2296,13 +2292,11 @@
 				"failed": "We couldn't get the result. Check your connection and check again."
 			},
 			"title": "Payment result",
-			"testMode": "Test environment",
 			"returned": "You came back from checkout. Your order is still waiting for confirmation.",
 			"orderCode": "Order code",
 			"amount": "Amount",
 			"method": "Payment method",
 			"card": "Card · Stripe",
-			"transfer": "Bank transfer · SePay",
 			"autoChecking": "Checking again automatically...",
 			"notConfirmed": "No confirmation yet. You can check again later; you don't need to pay again.",
 			"checkAgain": "Check again",
@@ -3786,7 +3780,7 @@
 					},
 					"payment": {
 						"question": "What payment methods are supported?",
-						"answer": "We support international credit cards via Stripe, as well as domestic Vietnamese bank QR transfers via SePay."
+						"answer": "We support international credit cards via Stripe."
 					}
 				}
 			},
