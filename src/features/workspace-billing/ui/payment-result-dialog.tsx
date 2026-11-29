@@ -11,11 +11,13 @@ import {
 	XCircle,
 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { SiStripe } from "react-icons/si";
 
 import { billingKeys } from "@/entities/billing/model/billing.queries";
 import apiClient from "@/shared/api/api-client";
+import { formatMoney } from "@/shared/lib/currency";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import {
@@ -69,52 +71,34 @@ type ViewState =
 	| "canceled"
 	| "unknown";
 
+type PaymentError = "invalid" | "forbidden" | "notFound" | "failed";
+
 const appearances = {
 	loading: {
-		title: "Đang kiểm tra thanh toán",
-		description: "Vui lòng đợi trong khi hệ thống kiểm tra đơn hàng.",
 		icon: Loader2,
 		color: "bg-secondary text-muted-foreground",
 	},
 	pending: {
-		title: "Đang xác nhận thanh toán",
-		description:
-			"Đơn hàng đang chờ xác nhận. Kết quả sẽ được cập nhật khi hệ thống nhận được thông báo thanh toán.",
 		icon: Clock3,
 		color: "bg-amber-500/10 text-amber-500",
 	},
 	success: {
-		title: "Thanh toán thành công",
-		description:
-			"Hệ thống đã ghi nhận thanh toán của bạn. Bạn có thể quay lại workspace để tiếp tục làm việc.",
 		icon: CheckCircle2,
 		color: "bg-emerald-500/10 text-emerald-500",
 	},
 	failed: {
-		title: "Thanh toán thất bại",
-		description:
-			"Đơn hàng được ghi nhận thanh toán thất bại. Bạn có thể quay lại trang gói dịch vụ để thử lại.",
 		icon: XCircle,
 		color: "bg-red-500/10 text-red-500",
 	},
 	expired: {
-		title: "Đơn thanh toán đã hết hạn",
-		description:
-			"Đơn hàng này đã hết hạn. Vui lòng quay lại trang gói dịch vụ để tạo thanh toán mới.",
 		icon: Clock3,
 		color: "bg-amber-500/10 text-amber-500",
 	},
 	canceled: {
-		title: "Đơn thanh toán đã hủy",
-		description:
-			"Hệ thống đã ghi nhận đơn hàng bị hủy. Bạn có thể chọn lại gói khi muốn tiếp tục.",
 		icon: XCircle,
 		color: "bg-muted text-muted-foreground",
 	},
 	unknown: {
-		title: "Chưa thể xác nhận thanh toán",
-		description:
-			"Chưa lấy được trạng thái đơn hàng. Điều này không có nghĩa là thanh toán thất bại.",
 		icon: HelpCircle,
 		color: "bg-secondary text-muted-foreground",
 	},
@@ -191,10 +175,12 @@ function PaymentResult({
 	onClose,
 	onChoosePlan,
 }: ReturnInfo & { onClose: () => void; onChoosePlan: () => void }) {
+	const t = useTranslations("billing.paymentResult");
+	const locale = useLocale();
 	const queryClient = useQueryClient();
 	const [order, setOrder] = useState<PaymentOrder | null>(null);
 	const [view, setView] = useState<ViewState>("loading");
-	const [error, setError] = useState("");
+	const [error, setError] = useState<PaymentError | null>(null);
 	const [checking, setChecking] = useState(false);
 	const [attempt, setAttempt] = useState(0);
 
@@ -205,7 +191,7 @@ function PaymentResult({
 		let checks = 0;
 
 		setOrder(null);
-		setError("");
+		setError(null);
 
 		const uuidPattern =
 			/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -218,7 +204,7 @@ function PaymentResult({
 		) {
 			setView("unknown");
 			setChecking(false);
-			setError("Liên kết thiếu thông tin đơn hàng hoặc workspace hợp lệ.");
+			setError("invalid");
 			return;
 		}
 
@@ -245,7 +231,7 @@ function PaymentResult({
 					result.paymentOrderId !== paymentOrderId ||
 					result.workspaceId !== workspaceId
 				) {
-					throw new Error("Thông tin đơn hàng trả về không khớp.");
+					throw new Error("Payment order mismatch.");
 				}
 
 				setOrder(result);
@@ -269,15 +255,11 @@ function PaymentResult({
 				setChecking(false);
 
 				if (isAxiosError(cause) && cause.response?.status === 403) {
-					setError(
-						"Tài khoản hiện tại không có quyền xem đơn của workspace này.",
-					);
+					setError("forbidden");
 				} else if (isAxiosError(cause) && cause.response?.status === 404) {
-					setError("Không tìm thấy đơn hàng trong workspace này.");
+					setError("notFound");
 				} else {
-					setError(
-						"Không lấy được kết quả. Hãy kiểm tra kết nối và thử kiểm tra lại.",
-					);
+					setError("failed");
 				}
 			}
 		}
@@ -299,19 +281,15 @@ function PaymentResult({
 		(view === "pending" || view === "unknown");
 
 	const amount = order
-		? new Intl.NumberFormat("vi-VN", {
-				style: "currency",
-				currency: order.currency,
-				maximumFractionDigits: 0,
-			}).format(order.amount)
+		? formatMoney(order.amount, order.currency, locale)
 		: null;
 
 	return (
 		<div aria-busy={checking}>
 			<DialogHeader className='border-b px-6 py-4 text-left'>
-				<DialogTitle className='text-base'>Kết quả thanh toán</DialogTitle>
+				<DialogTitle className='text-base'>{t("title")}</DialogTitle>
 				<DialogDescription className='text-xs'>
-					Môi trường thử nghiệm
+					{t("testMode")}
 				</DialogDescription>
 			</DialogHeader>
 
@@ -328,48 +306,47 @@ function PaymentResult({
 							className={cn("size-6", view === "loading" && "animate-spin")}
 						/>
 					</div>
-					<h2 className='mt-4 text-lg font-semibold'>{appearance.title}</h2>
+					<h2 className='mt-4 text-lg font-semibold'>{t(`views.${view}.title`)}</h2>
 					<p className='mt-1.5 text-sm leading-6 text-muted-foreground'>
-						{appearance.description}
+						{t(`views.${view}.description`)}
 					</p>
 				</div>
 
 				{view === "pending" &&
 					["cancelled", "canceled", "error"].includes(returnStatus ?? "") && (
 						<p className='mt-4 rounded-lg bg-muted p-3 text-sm'>
-							Bạn đã quay về từ bước thanh toán. Trạng thái đơn trong hệ thống
-							vẫn đang chờ xác nhận.
+							{t("returned")}
 						</p>
 					)}
 
 				{error && (
 					<p role='alert' className='mt-4 rounded-lg bg-muted p-3 text-sm'>
-						{error}
+						{t(`errors.${error}`)}
 					</p>
 				)}
 
 				{order && (
 					<dl className='mt-6 space-y-3 rounded-xl border bg-muted/30 p-4 text-sm'>
 						<div className='flex items-start justify-between gap-4'>
-							<dt className='shrink-0 text-muted-foreground'>Mã đơn</dt>
+							<dt className='shrink-0 text-muted-foreground'>{t("orderCode")}</dt>
 							<dd className='break-all text-right font-medium'>
 								{order.orderCode}
 							</dd>
 						</div>
 						<div className='flex justify-between gap-4'>
-							<dt className='text-muted-foreground'>Số tiền</dt>
+							<dt className='text-muted-foreground'>{t("amount")}</dt>
 							<dd className='font-semibold'>{amount}</dd>
 						</div>
 						<div className='flex justify-between gap-4'>
-							<dt className='text-muted-foreground'>Phương thức</dt>
+							<dt className='text-muted-foreground'>{t("method")}</dt>
 							<dd className='flex items-center gap-1.5'>
 								{order.provider === "STRIPE" ? (
 									<>
 										<SiStripe aria-hidden className='size-4 text-[#635BFF]' />
-										Thẻ · Stripe
+										{t("card")}
 									</>
 								) : (
-									"Chuyển khoản · SePay"
+									t("transfer")
 								)}
 							</dd>
 						</div>
@@ -379,8 +356,8 @@ function PaymentResult({
 				{view === "pending" && (
 					<p className='mt-4 text-center text-xs text-muted-foreground'>
 						{checking
-							? "Hệ thống đang tự động kiểm tra lại..."
-							: "Chưa nhận được xác nhận. Bạn có thể kiểm tra lại sau; chưa cần thanh toán thêm."}
+							? t("autoChecking")
+							: t("notConfirmed")}
 					</p>
 				)}
 
@@ -392,15 +369,15 @@ function PaymentResult({
 							onClick={() => setAttempt((value) => value + 1)}
 						>
 							<RefreshCw className='size-4' />
-							Kiểm tra lại
+							{t("checkAgain")}
 						</Button>
 					)}
 					<Button type='button' onClick={onClose}>
-						Tiếp tục làm việc
+						{t("continue")}
 					</Button>
 					{view !== "success" && (
 						<Button type='button' variant='ghost' onClick={onChoosePlan}>
-							Xem lại gói dịch vụ
+							{t("viewPlans")}
 						</Button>
 					)}
 				</div>

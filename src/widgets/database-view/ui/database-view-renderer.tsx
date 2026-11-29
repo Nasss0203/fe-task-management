@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 
@@ -69,6 +70,7 @@ export function DatabaseViewRenderer({
 	allRows = rows,
 	readOnly = false,
 }: DatabaseViewRendererProps) {
+	const t = useTranslations("db.view");
 	const [openRow, setOpenRow] = useState<{
 		id: string;
 		isNew: boolean;
@@ -81,7 +83,7 @@ export function DatabaseViewRenderer({
 	if (!viewDetail) {
 		return (
 			<div className='p-4 text-sm text-muted-foreground'>
-				Loading view...
+				{t("loadingView")}
 			</div>
 		);
 	}

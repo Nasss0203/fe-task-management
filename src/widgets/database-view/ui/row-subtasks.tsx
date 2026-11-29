@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { FileText, Plus } from "lucide-react";
 import { useState } from "react";
 
@@ -37,6 +38,7 @@ export function RowSubtasks({
 	readOnly,
 	onOpenRow,
 }: RowSubtasksProps) {
+	const t = useTranslations("db.row");
 	const { addRow } = useQuickAddRow(database);
 	const [draft, setDraft] = useState("");
 	const titleProperty = getTitleProperty(database);
@@ -54,9 +56,9 @@ export function RowSubtasks({
 	};
 
 	return (
-		<section aria-label='Sub-tasks' className='mt-6 border-t border-border pt-4'>
+		<section aria-label={t("subtasks")} className='mt-6 border-t border-border pt-4'>
 			<h3 className='mb-2 flex items-center gap-2 text-[13.5px] font-semibold text-foreground'>
-				Sub-tasks
+				{t("subtasks")}
 				<SubtaskProgress
 					progress={getSubtaskProgress(database, allRows, row.id)}
 				/>
@@ -69,7 +71,7 @@ export function RowSubtasks({
 					const name =
 						(titleProperty &&
 							(values.get(titleProperty.id) as string)) ||
-						"Untitled";
+						t("untitled");
 					const isDone =
 						done !== null &&
 						values.get(done.property.id) === done.doneValue;
@@ -133,7 +135,7 @@ export function RowSubtasks({
 					<Plus className='size-4 shrink-0' />
 					<input
 						value={draft}
-						placeholder='Add sub-task'
+						placeholder={t("addSubtask")}
 						onChange={(event) => setDraft(event.target.value)}
 						onKeyDown={(event) => {
 							if (

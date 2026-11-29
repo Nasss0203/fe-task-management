@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import {
 	CalendarDays,
 	Clock,
@@ -40,17 +41,6 @@ import {
 
 import { MenuItem, MenuSectionLabel } from "./menu-item";
 
-const SYNC_ERROR_MESSAGES: Record<GoogleCalendarSyncError, string> = {
-	ACCESS_REVOKED: "Google access was revoked. Reconnect to keep syncing.",
-	ACCESS_LOST: "You no longer have access to this database.",
-	DATE_PROPERTY_MISSING:
-		"The synced Date property was removed or changed. Pick another one.",
-	CALENDAR_MISSING:
-		"The Google calendar was deleted. Pick a Date property to create it again.",
-	GOOGLE_ERROR: "Google did not respond. The next sync will retry.",
-	RATE_LIMITED: "Google is limiting requests. Syncing will resume shortly.",
-};
-
 interface DatabaseGoogleCalendarSyncSectionProps {
 	databaseId: string;
 	dateProperties: DatabaseProperty[];
@@ -64,6 +54,8 @@ export function DatabaseGoogleCalendarSyncSection({
 	hasPersonProperty,
 	enabled,
 }: DatabaseGoogleCalendarSyncSectionProps) {
+	const t = useTranslations("db.google");
+	const locale = useLocale();
 	const { data: status, isLoading } = useGoogleCalendarSync(databaseId, enabled);
 	const connectMutation = useConnectGoogleCalendar();
 	const disconnectMutation = useDisconnectGoogleCalendar();
@@ -88,7 +80,7 @@ export function DatabaseGoogleCalendarSyncSection({
 			{
 				onSuccess: (url) => window.location.assign(url),
 				onError: (error) =>
-					toast.error(getApiErrorMessage(error, "Couldn't open Google sign-in")),
+					toast.error(getApiErrorMessage(error, t("signInFailed"))),
 			},
 		);
 
@@ -96,9 +88,9 @@ export function DatabaseGoogleCalendarSyncSection({
 		upsertMutation.mutate(
 			{ datePropertyId },
 			{
-				onSuccess: () => toast.success("Syncing to Google Calendar"),
+				onSuccess: () => toast.success(t("started")),
 				onError: (error) =>
-					toast.error(getApiErrorMessage(error, "Couldn't sync to Google Calendar")),
+					toast.error(getApiErrorMessage(error, t("syncFailed"))),
 			},
 		);
 
@@ -113,37 +105,37 @@ export function DatabaseGoogleCalendarSyncSection({
 				onSuccess: () =>
 					toast.success(
 						sync.assignedToMeOnly
-							? "Syncing every dated row"
-							: "Syncing only rows assigned to you",
+							? t("everyRow")
+							: t("mineOnly"),
 					),
 				onError: (error) =>
-					toast.error(getApiErrorMessage(error, "Couldn't change the sync")),
+					toast.error(getApiErrorMessage(error, t("changeFailed"))),
 			},
 		);
 	};
 
 	const syncNow = () =>
 		runMutation.mutate(undefined, {
-			onSuccess: () => toast.success("Sync started"),
+			onSuccess: () => toast.success(t("syncStarted")),
 			onError: (error) =>
-				toast.error(getApiErrorMessage(error, "Couldn't start the sync")),
+				toast.error(getApiErrorMessage(error, t("startFailed"))),
 		});
 
 	const stopSync = () =>
 		deleteMutation.mutate(undefined, {
-			onSuccess: () => toast.success("Google Calendar sync turned off"),
+			onSuccess: () => toast.success(t("turnedOff")),
 			onError: (error) =>
-				toast.error(getApiErrorMessage(error, "Couldn't turn off the sync")),
+				toast.error(getApiErrorMessage(error, t("turnOffFailed"))),
 		});
 
 	const disconnect = () =>
 		disconnectMutation.mutate(undefined, {
 			onSuccess: () => {
 				setConfirmDisconnectOpen(false);
-				toast.success("Google Calendar disconnected");
+				toast.success(t("disconnected"));
 			},
 			onError: (error) =>
-				toast.error(getApiErrorMessage(error, "Couldn't disconnect Google")),
+				toast.error(getApiErrorMessage(error, t("disconnectFailed"))),
 		});
 
 	return (
@@ -152,11 +144,11 @@ export function DatabaseGoogleCalendarSyncSection({
 				<MenuSectionLabel>
 					<span className='flex items-center gap-1.5'>
 						<Image src={googleCalendarIcon} alt='' width={14} height={14} />
-						Sync to Google Calendar
+						{t("title")}
 					</span>
 				</MenuSectionLabel>
 				<span className='rounded border border-border/70 bg-muted/50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground'>
-					2-way
+					{t("twoWay")}
 				</span>
 			</div>
 
@@ -169,7 +161,7 @@ export function DatabaseGoogleCalendarSyncSection({
 						</p>
 					</div>
 					<span className='shrink-0 text-[10px] font-medium text-muted-foreground'>
-						Connected
+						{t("connected")}
 					</span>
 				</div>
 			)}
@@ -179,13 +171,13 @@ export function DatabaseGoogleCalendarSyncSection({
 					role='alert'
 					className='mx-1.5 my-1 rounded-lg border border-destructive/30 bg-destructive/10 px-2.5 py-2 text-xs leading-relaxed text-destructive'
 				>
-					{SYNC_ERROR_MESSAGES[syncError]}
+					{t(`errors.${syncError}`)}
 				</p>
 			)}
 
 			{needsConnect ? (
 				<MenuItem icon={LogIn} disabled={busy || isLoading} onClick={connect}>
-					{status?.connected ? "Reconnect Google Calendar" : "Connect Google Calendar"}
+					{status?.connected ? t("reconnect") : t("connect")}
 				</MenuItem>
 			) : (
 				<>
@@ -201,7 +193,7 @@ export function DatabaseGoogleCalendarSyncSection({
 										isSyncing ? (
 											<span className='inline-flex items-center gap-1.5 rounded-full border border-[#5e6ad2]/30 bg-[#5e6ad2]/15 px-2 py-0.5 text-[11px] font-medium text-[#5e6ad2] dark:text-indigo-300'>
 												<span className='size-1.5 rounded-full bg-[#5e6ad2] dark:bg-indigo-400' />
-												Syncing
+												{t("syncing")}
 											</span>
 										) : undefined
 									}
@@ -220,8 +212,12 @@ export function DatabaseGoogleCalendarSyncSection({
 								<Clock className='size-3 shrink-0 text-muted-foreground' />
 								<p className='truncate'>
 									{sync.lastSyncedAt
-										? `Last synced ${new Date(sync.lastSyncedAt).toLocaleString()}`
-										: "Waiting for the first sync"}
+										? t("lastSynced", {
+												time: new Date(sync.lastSyncedAt).toLocaleString(
+													locale === "vi" ? "vi-VN" : undefined,
+												),
+											})
+										: t("waiting")}
 								</p>
 							</div>
 
@@ -239,20 +235,20 @@ export function DatabaseGoogleCalendarSyncSection({
 														: "inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
 												}
 											>
-												{sync.assignedToMeOnly ? "On" : "Off"}
+												{sync.assignedToMeOnly ? t("on") : t("off")}
 											</span>
 										}
 										disabled={busy}
 										onClick={toggleAssignedToMeOnly}
 									>
-										Only rows assigned to me
+										{t("onlyMine")}
 									</MenuItem>
 								)}
 								<MenuItem icon={RefreshCw} disabled={busy} onClick={syncNow}>
-									Sync now
+									{t("syncNow")}
 								</MenuItem>
 								<MenuItem icon={Trash2} destructive disabled={busy} onClick={stopSync}>
-									Turn off sync
+									{t("turnOff")}
 								</MenuItem>
 							</div>
 						</div>
@@ -268,7 +264,7 @@ export function DatabaseGoogleCalendarSyncSection({
 						disabled={busy}
 						onClick={() => setConfirmDisconnectOpen(true)}
 					>
-						Disconnect Google
+						{t("disconnectGoogle")}
 					</MenuItem>
 				</div>
 			)}
@@ -281,17 +277,15 @@ export function DatabaseGoogleCalendarSyncSection({
 			>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>Disconnect Google Calendar?</AlertDialogTitle>
+						<AlertDialogTitle>{t("disconnectTitle")}</AlertDialogTitle>
 						<AlertDialogDescription>
-							Every Taskmanly calendar created in your Google Calendar will be
-							deleted, for all databases you sync. Your rows in Taskmanly stay
-							as they are.
+							{t("disconnectDescription")}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 
 					<AlertDialogFooter>
 						<AlertDialogCancel disabled={disconnectMutation.isPending}>
-							Cancel
+							{t("cancel")}
 						</AlertDialogCancel>
 						<AlertDialogAction
 							variant='destructive'
@@ -301,7 +295,7 @@ export function DatabaseGoogleCalendarSyncSection({
 								disconnect();
 							}}
 						>
-							{disconnectMutation.isPending ? "Disconnecting..." : "Disconnect"}
+							{disconnectMutation.isPending ? t("disconnecting") : t("disconnect")}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>

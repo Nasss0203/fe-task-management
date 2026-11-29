@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	DndContext,
 	DragOverlay,
@@ -116,6 +117,7 @@ export function BoardView({
 	onOpenRow,
 	readOnly = false,
 }: BoardViewProps) {
+	const t = useTranslations("db.board");
 	const candidates = getGroupCandidates(database);
 	const groupProperty =
 		candidates.find((property) => property.id === viewDetail.groupBy) ??
@@ -125,8 +127,8 @@ export function BoardView({
 		return readOnly ? (
 			<DatabaseViewEmptyGuide
 				icon={KanbanSquare}
-				title='Board needs a Status or Select property'
-				description='Ask someone who can edit this page to add one.'
+				title={t("needsProperty")}
+				description={t("askEditor")}
 			/>
 		) : (
 			<BoardSetupGuide database={database} />
@@ -147,20 +149,21 @@ export function BoardView({
 }
 
 function BoardSetupGuide({ database }: { database: Database }) {
+	const t = useTranslations("db.board");
 	const addPropertyMutation = useAddDatabaseProperty(database.id);
 	const names = database.properties.map((property) => property.name);
 
 	const add = (type: PropertyType, base: string) =>
 		addPropertyMutation.mutate(
 			{ name: getUniqueName(base, names), type },
-			{ onError: () => toast.error("Couldn't add property") },
+			{ onError: () => toast.error(t("addPropertyFailed")) },
 		);
 
 	return (
 		<DatabaseViewEmptyGuide
 			icon={KanbanSquare}
-			title='Board needs a Status or Select property'
-			description='Cards are grouped into columns by one of these properties. Add one to start using the board.'
+			title={t("needsProperty")}
+			description={t("setupDescription")}
 		>
 			<button
 				type='button'
@@ -169,7 +172,7 @@ function BoardSetupGuide({ database }: { database: Database }) {
 				className='inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50'
 			>
 				<PropertyIcon type={PropertyType.STATUS} />
-				Add Status property
+				{t("addStatus")}
 			</button>
 			<button
 				type='button'
@@ -178,7 +181,7 @@ function BoardSetupGuide({ database }: { database: Database }) {
 				className='inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-sm hover:bg-muted disabled:opacity-50'
 			>
 				<PropertyIcon type={PropertyType.SELECT} />
-				Add Select property
+				{t("addSelect")}
 			</button>
 		</DatabaseViewEmptyGuide>
 	);
@@ -196,6 +199,8 @@ function BoardColumns({
 	groupProperty,
 	readOnly = false,
 }: BoardColumnsProps) {
+	const t = useTranslations("db.board");
+	const tGroups = useTranslations("db.groups");
 	const titleProperty = getTitleProperty(database);
 	const cardProperties = getVisibleProperties(database, viewDetail).filter(
 		(property) =>
@@ -241,7 +246,7 @@ function BoardColumns({
 	};
 
 	const columns = [
-		{ id: NO_GROUP_ID, name: `No ${groupProperty.name}`, color: null },
+		{ id: NO_GROUP_ID, name: tGroups("none", { name: groupProperty.name }), color: null },
 		...options,
 	]
 		.map((column) => ({
@@ -320,7 +325,7 @@ function BoardColumns({
 					propertyId: groupProperty.id,
 					value: targetColumn === NO_GROUP_ID ? null : targetColumn,
 				},
-				{ onError: () => toast.error("Couldn't move card") },
+				{ onError: () => toast.error(t("moveFailed")) },
 			);
 		}
 
@@ -333,7 +338,7 @@ function BoardColumns({
 		if (manualOrder && !unchanged) {
 			moveRowMutation.mutate(
 				{ rowId: row.id, previousRowId, nextRowId },
-				{ onError: () => toast.error("Couldn't save card order") },
+				{ onError: () => toast.error(t("orderFailed")) },
 			);
 		}
 	};
@@ -343,7 +348,7 @@ function BoardColumns({
 			<div className='mb-3 flex items-center gap-2 text-xs text-muted-foreground'>
 				<PropertyIcon type={groupProperty.type} className='size-3.5' />
 				<span>
-					Grouped by{" "}
+					{t("groupedBy")}{" "}
 					<span className='font-medium text-foreground'>
 						{groupProperty.name}
 					</span>
@@ -428,7 +433,7 @@ function BoardColumns({
 						<div className='w-[272px] rotate-1 cursor-grabbing rounded-lg border border-border bg-card px-3 py-2.5 text-[13.5px] font-medium shadow-elevated'>
 							{(titleProperty &&
 								(getRowValueMap(activeRow).get(titleProperty.id) as string)) ||
-								"Untitled"}
+								t("untitled")}
 						</div>
 					)}
 				</DragOverlay>
@@ -496,6 +501,7 @@ function BoardColumn({
 	onAdd,
 	children,
 }: BoardColumnProps) {
+	const t = useTranslations("db.board");
 	const { setNodeRef } = useDroppable({ id });
 	const noGroup = id === NO_GROUP_ID;
 	const [menuOpen, setMenuOpen] = useState(false);
@@ -503,7 +509,7 @@ function BoardColumn({
 	return (
 		<section
 			ref={setNodeRef}
-			aria-label={`${name} column`}
+			aria-label={t("column", { name })}
 			style={getTintStyle(color)}
 			className={cn(
 				"group/column flex w-[272px] shrink-0 flex-col gap-2 rounded-xl bg-(--board-column) p-2 transition-colors",
@@ -518,7 +524,7 @@ function BoardColumn({
 						<PopoverTrigger asChild>
 							<button
 								type='button'
-								aria-label={`Edit ${name}`}
+								aria-label={t("editColumn", { name })}
 								className='min-w-0 rounded-[4px] outline-none focus-visible:ring-2 focus-visible:ring-ring/50'
 							>
 								<ColumnLabel name={name} noGroup={false} />
@@ -540,7 +546,7 @@ function BoardColumn({
 				{option && !readOnly && (
 					<button
 						type='button'
-						aria-label={`${name} options`}
+						aria-label={t("columnOptions", { name })}
 						onClick={() => setMenuOpen(true)}
 						className='flex size-6 items-center justify-center rounded-sm text-muted-foreground opacity-0 hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover/column:opacity-100 [@media(hover:none)]:opacity-100'
 					>
@@ -550,7 +556,7 @@ function BoardColumn({
 				{!readOnly && (
 					<button
 						type='button'
-						aria-label={`Add to ${name}`}
+						aria-label={t("addTo", { name })}
 						disabled={isPending}
 						onClick={onAdd}
 						className='ml-auto flex size-6 items-center justify-center rounded-sm text-muted-foreground opacity-0 hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover/column:opacity-100 disabled:opacity-50 [@media(hover:none)]:opacity-100'
@@ -570,7 +576,7 @@ function BoardColumn({
 					className='flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px] text-(--board-text) opacity-80 transition-colors hover:bg-(--board-card) hover:opacity-100 disabled:opacity-50'
 				>
 					<Plus className='size-3.5' />
-					New
+					{t("new")}
 				</button>
 			)}
 		</section>
@@ -598,6 +604,7 @@ function BoardCard({
 	onEditingChange,
 	readOnly,
 }: BoardCardProps) {
+	const t = useTranslations("db.board");
 	const {
 		attributes,
 		listeners,
@@ -634,8 +641,8 @@ function BoardCard({
 			style={{ transform: CSS.Translate.toString(transform), transition }}
 			{...attributes}
 			{...listeners}
-			aria-roledescription={readOnly ? undefined : "Draggable card"}
-			aria-label={title || "Untitled"}
+			aria-roledescription={readOnly ? undefined : t("draggable")}
+			aria-label={title || t("untitled")}
 			// A click without dragging (the sensors need 6px / a long-press) opens it.
 			onClick={onOpen}
 			onKeyDown={(event) => {
@@ -702,6 +709,7 @@ function NewGroupColumn({
 	databaseId: string;
 	property: DatabaseProperty;
 }) {
+	const t = useTranslations("db.board");
 	const [adding, setAdding] = useState(false);
 	const [name, setName] = useState("");
 	const addOptionMutation = useAddPropertyOption(databaseId, property.id);
@@ -717,7 +725,7 @@ function NewGroupColumn({
 				(option) => option.name.toLowerCase() === trimmed.toLowerCase(),
 			)
 		) {
-			toast.error(`"${trimmed}" already exists`);
+			toast.error(t("exists", { name: trimmed }));
 			return;
 		}
 		addOptionMutation.mutate(
@@ -727,7 +735,7 @@ function NewGroupColumn({
 					setName("");
 					setAdding(false);
 				},
-				onError: () => toast.error("Couldn't add group"),
+				onError: () => toast.error(t("addGroupFailed")),
 			},
 		);
 	};
@@ -740,7 +748,7 @@ function NewGroupColumn({
 				className='flex h-8 w-48 shrink-0 items-center gap-1.5 rounded-md px-2 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground'
 			>
 				<Plus className='size-4' />
-				New group
+				{t("newGroup")}
 			</button>
 		);
 	}
@@ -759,8 +767,8 @@ function NewGroupColumn({
 					}
 				}}
 				disabled={addOptionMutation.isPending}
-				placeholder={`New ${property.name} option`}
-				aria-label={`New ${property.name} option`}
+				placeholder={t("newOption", { name: property.name })}
+				aria-label={t("newOption", { name: property.name })}
 				autoFocus
 				className='h-8 w-full rounded-md border border-input bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/40'
 			/>

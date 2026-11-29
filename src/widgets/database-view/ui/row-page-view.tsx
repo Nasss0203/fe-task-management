@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { isAxiosError } from "axios";
 import { ChevronRight, PanelRightOpen, Table2 } from "lucide-react";
 import Link from "next/link";
@@ -26,6 +27,7 @@ interface RowPageViewProps {
 
 /** A task opened full page: the side peek's content with room for long writing. */
 export function RowPageView({ pageId, rowId }: RowPageViewProps) {
+	const t = useTranslations("db.row");
 	const router = useRouter();
 	const pageQuery = usePage(pageId);
 	const rowQuery = useDatabaseRow(rowId);
@@ -66,14 +68,14 @@ export function RowPageView({ pageId, rowId }: RowPageViewProps) {
 	const rowTitle = (target: DatabaseRow) =>
 		(titleProperty &&
 			(getRowValueMap(target).get(titleProperty.id) as string)) ||
-		"Untitled";
+		t("untitled");
 	const parentRow = rows.find((item) => item.id === row.parentRowId);
 	const openRow = (id: string) => router.push(rowPageHref(pageId, id));
 
 	return (
 		<div className='mx-auto flex min-h-[70vh] w-full min-w-0 max-w-[1200px] flex-col px-6 pb-16 pt-8 md:px-12 lg:px-24'>
 			<nav
-				aria-label='Breadcrumb'
+				aria-label={t("breadcrumb")}
 				className='-ml-1 mb-5 flex min-w-0 flex-wrap items-center gap-1.5 text-[13px] text-muted-foreground'
 			>
 				<Link
@@ -97,8 +99,8 @@ export function RowPageView({ pageId, rowId }: RowPageViewProps) {
 				{/* Back to the database with this task in the side peek. */}
 				<Link
 					href={`/page/${pageId}?row=${rowId}`}
-					aria-label='Open in side peek'
-					title='Open in side peek'
+					aria-label={t("sidePeek")}
+					title={t("sidePeek")}
 					className='ml-1 flex size-6 shrink-0 items-center justify-center rounded-sm hover:bg-muted hover:text-foreground'
 				>
 					<PanelRightOpen className='size-3.5' />

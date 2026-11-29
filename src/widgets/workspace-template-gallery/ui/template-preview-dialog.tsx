@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { format } from "date-fns";
+import { useLocale, useTranslations } from "next-intl";
 import {
 	ExternalLink,
 	FileText,
@@ -10,6 +10,7 @@ import {
 	Lock,
 	Users,
 } from "lucide-react";
+import { formatDate } from "@/shared/lib/locale-format";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import {
@@ -49,16 +50,20 @@ export function TemplatePreviewDialog({
 	onOpenChange,
 	onUse,
 }: TemplatePreviewDialogProps) {
+	const t = useTranslations("marketplace.library");
+	const locale = useLocale();
+
 	if (!template) return null;
 
 	const formattedDate = (() => {
 		try {
-			return format(
-				new Date(template.claimed_at ?? template.updated_at ?? ""),
-				"MMMM d, yyyy",
+			return formatDate(
+				template.claimed_at ?? template.updated_at ?? "",
+				locale,
+				"long",
 			);
 		} catch {
-			return "Recently";
+			return t("recently");
 		}
 	})();
 
@@ -87,9 +92,9 @@ export function TemplatePreviewDialog({
 					<div className='min-w-0 flex-1'>
 						<DialogTitle className='truncate text-base font-semibold leading-[23px] text-foreground'>
 							{isRestricted
-								? "Restricted Template"
+								? t("restrictedTitle")
 								: isArchived
-									? "Archived Template"
+									? t("archivedTitle")
 									: template.name}
 						</DialogTitle>
 
@@ -97,24 +102,24 @@ export function TemplatePreviewDialog({
 							{template.visibility === "PRIVATE" && (
 								<Badge variant='secondary' className={pillClass}>
 									<Lock />
-									Private
+									{t("private")}
 								</Badge>
 							)}
 							{template.visibility === "WORKSPACE" && (
 								<Badge variant='secondary' className={pillClass}>
 									<Users />
-									Workspace
+									{t("workspace")}
 								</Badge>
 							)}
 							{template.visibility === "PUBLIC" && (
 								<Badge variant='secondary' className={pillClass}>
 									<Globe />
-									Public
+									{t("public")}
 								</Badge>
 							)}
 							{isUnpublished && (
 								<span className='text-xs leading-[17px] text-muted-foreground'>
-									Unpublished · In your library
+									{t("statuses.unpublished")}
 								</span>
 							)}
 							{template.version?.status && !isUnpublished && (
@@ -128,11 +133,11 @@ export function TemplatePreviewDialog({
 					<div className='flex-1 bg-sidebar p-7'>
 						<DialogDescription className='whitespace-pre-line text-[13.5px] leading-5 text-muted-foreground'>
 							{isRestricted
-								? "This template is no longer publicly accessible."
+								? t("notAccessible")
 								: isArchived
-									? "This template is no longer available for use."
+									? t("notAvailable")
 									: template.description ||
-										"No description provided for this template."}
+										t("noTemplateDescription")}
 						</DialogDescription>
 					</div>
 
@@ -141,20 +146,20 @@ export function TemplatePreviewDialog({
 							{isUnpublished ? (
 								<>
 									<p className='text-[13px] font-semibold leading-[19px] text-foreground'>
-										Template information
+										{t("information")}
 									</p>
 									<p className='rounded-lg bg-amber-50 px-2.5 py-2 text-xs leading-[17px] text-amber-700 dark:bg-amber-500/10 dark:text-amber-400'>
-										This template is no longer listed on the public Marketplace.
+										{t("notListed")}
 									</p>
 									<p className='text-[12.5px] leading-[18px] text-muted-foreground'>
-										You previously claimed this template.
+										{t("previouslyClaimed")}
 									</p>
 									<p className='text-[12.5px] leading-[18px] text-muted-foreground'>
-										Claimed {formattedDate}
+										{t("claimedOn", { date: formattedDate })}
 									</p>
 									{template.version && (
 										<div className='flex items-center justify-between text-[12.5px] leading-[18px]'>
-											<span className='text-muted-foreground'>Published version</span>
+											<span className='text-muted-foreground'>{t("publishedVersion")}</span>
 											<span className='font-medium text-foreground'>
 												v{template.version.version_number ?? 1}
 											</span>
@@ -164,14 +169,16 @@ export function TemplatePreviewDialog({
 							) : (
 								<>
 									<p className='text-[13px] font-semibold leading-[19px] text-foreground'>
-										Template Overview
+										{t("overview")}
 									</p>
 									<p className='text-[12.5px] leading-[18px] text-muted-foreground'>
-										{template.claimed_at ? "Claimed" : "Updated"} {formattedDate}
+										{template.claimed_at
+											? t("claimedOn", { date: formattedDate })
+											: t("updatedOn", { date: formattedDate })}
 									</p>
 									<div className='flex items-center justify-between gap-2 text-[12.5px] leading-[18px]'>
 										<span className='text-muted-foreground'>
-											Standard Workspace Format
+											{t("standardFormat")}
 										</span>
 										{template.version?.version_number && (
 											<span className='font-medium text-foreground'>
@@ -190,7 +197,7 @@ export function TemplatePreviewDialog({
 						<Link href={`/page/${template.source_page_id}`} target='_blank'>
 							<Button variant='outline' size='sm' className='h-8 gap-1.5 px-3 text-[13px]'>
 								<ExternalLink className='size-3.5' />
-								Source Page
+								{t("sourcePage")}
 							</Button>
 						</Link>
 					)}
@@ -200,7 +207,7 @@ export function TemplatePreviewDialog({
 						onClick={() => onOpenChange(false)}
 						className='h-8 px-3 text-[13px]'
 					>
-						Close
+						{t("close")}
 					</Button>
 					{isUnpublished && template.allowUseAttempt && onUse && (
 						<Button
@@ -211,7 +218,7 @@ export function TemplatePreviewDialog({
 							}}
 							className='h-8 px-3 text-[13px]'
 						>
-							Use template
+							{t("useTemplate")}
 						</Button>
 					)}
 				</div>

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { assignListNumbers } from "@/entities/page-block/lib/assign-list-numbers";
 import {
 	assignTocHeadings,
@@ -103,6 +104,7 @@ export function TemplateBlockRenderer(props: TemplateBlockRendererProps) {
 }
 
 function TemplateBlockLeaf(props: TemplateBlockRendererProps) {
+	const t = useTranslations("templatePreview");
 	const {
 		block,
 		databases,
@@ -227,7 +229,7 @@ function TemplateBlockLeaf(props: TemplateBlockRendererProps) {
 		default:
 			return (
 				<div className='min-h-7 text-sm text-muted-foreground'>
-					Unsupported block: {block.type}
+					{t("unsupportedBlock", { type: block.type })}
 				</div>
 			);
 	}

@@ -22,6 +22,7 @@ import type {
 import { useWorkspaceAccess } from "@/entities/workspace/model/workspace.queries";
 import { formatMegabytes, useBillingDialog } from "@/features/workspace-billing";
 import { getApiErrorMessage } from "@/shared/lib/api-error-message";
+import { toIntlLocale } from "@/shared/lib/locale-format";
 import { cn } from "@/shared/lib/utils";
 import {
 	AlertDialog,
@@ -76,6 +77,7 @@ const LEVEL_BAR_CLASSES = {
 
 function UsageItem({ feature }: { feature: WorkspaceEntitlementFeature }) {
 	const t = useTranslations("settings.billing");
+	const locale = useLocale();
 	const label = FEATURE_LABEL_CODES.has(feature.code)
 		? t(`features.${feature.code}`)
 		: feature.name;
@@ -95,7 +97,7 @@ function UsageItem({ feature }: { feature: WorkspaceEntitlementFeature }) {
 
 	const isMegabytes = feature.code === "MAX_STORAGE_MB" || feature.code === "MAX_FILE_SIZE_MB";
 	const format = (value: number) =>
-		isMegabytes ? formatMegabytes(value) : value.toLocaleString("en-US");
+		isMegabytes ? formatMegabytes(value) : value.toLocaleString(toIntlLocale(locale));
 
 	if (feature.usage === null) {
 		return (
@@ -283,7 +285,7 @@ const BillingSection = ({ workspaceId }: BillingSectionProps) => {
 							{isFree
 								? t("freeForever")
 								: currentPrice
-									? `${currentPrice.amount.toLocaleString("vi-VN")} ${currentPrice.currency} / ${
+									? `${currentPrice.amount.toLocaleString(toIntlLocale(locale))} ${currentPrice.currency} / ${
 											currentPrice.billingInterval === "YEARLY" ? t("year") : t("month")
 										}`
 									: (currentPlan?.description ?? "")}
@@ -510,11 +512,11 @@ function PaymentHistory({ workspaceId }: { workspaceId: string }) {
 											{order.provider === "STRIPE" ? t("card") : t("bankTransfer")}
 										</td>
 										<td className='pr-4 font-medium tabular-nums whitespace-nowrap'>
-											{order.amount.toLocaleString("vi-VN")} {order.currency}
+											{order.amount.toLocaleString(toIntlLocale(locale))} {order.currency}
 											{order.creditAmount > 0 && (
 												<span className='block text-xs font-normal text-muted-foreground'>
 													{t("prorated", {
-														amount: order.creditAmount.toLocaleString("vi-VN"),
+														amount: order.creditAmount.toLocaleString(toIntlLocale(locale)),
 														currency: order.currency,
 													})}
 												</span>

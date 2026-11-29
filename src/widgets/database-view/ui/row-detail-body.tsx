@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -56,6 +57,7 @@ export function RowDetailBody({
 	onDeleted,
 	variant = "peek",
 }: RowDetailBodyProps) {
+	const t = useTranslations("db.row");
 	const mode = readOnly ? "readonly" : "editable";
 	const deleteRowMutation = useDeleteDatabaseRow(database.id);
 	const shareToken = useDatabaseShareToken();
@@ -92,7 +94,7 @@ export function RowDetailBody({
 			)}
 
 			<section
-				aria-label='Properties'
+				aria-label={t("properties")}
 				className={cn("-mx-2 mt-4", variant === "page" && "max-w-3xl")}
 			>
 				{properties.map((property) => (
@@ -130,7 +132,7 @@ export function RowDetailBody({
 				))}
 				{properties.length === 0 && (
 					<p className='px-2 py-3 text-sm text-muted-foreground'>
-						No other properties yet
+						{t("noProperties")}
 					</p>
 				)}
 			</section>
@@ -176,15 +178,15 @@ export function RowDetailBody({
 							deleteRowMutation.mutate(row.id, {
 								onSuccess: onDeleted,
 								onError: () =>
-									toast.error("Couldn't delete row"),
+									toast.error(t("deleteFailed")),
 							});
 						}}
 						className='flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm text-muted-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive disabled:opacity-50'
 					>
 						<Trash2 className='size-4' />
 						{confirmDeleteId === row.id
-							? `Delete with ${subtaskCount} sub-task${subtaskCount > 1 ? "s" : ""}?`
-							: "Delete row"}
+							? t("deleteWithSubtasks", { count: subtaskCount })
+							: t("delete")}
 					</button>
 				</div>
 			)}

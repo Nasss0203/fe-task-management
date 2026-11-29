@@ -1,6 +1,7 @@
 "use client";
 
 import { Gift, Tag } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import { Input } from "@/shared/ui/input";
@@ -10,6 +11,8 @@ import { formatVnd, type ListingFormValues } from "../../model/listing-form";
 import { FieldMessage, ListingSection, OptionCard } from "./listing-primitives";
 
 export function ListingPricingSection({ disabled }: { disabled?: boolean }) {
+	const t = useTranslations("creator.listing");
+	const locale = useLocale();
 	const { control, setValue, register, formState } =
 		useFormContext<ListingFormValues>();
 	const offerType = useWatch({ control, name: "offer_type" });
@@ -20,8 +23,8 @@ export function ListingPricingSection({ disabled }: { disabled?: boolean }) {
 	return (
 		<ListingSection
 			id='listing-pricing'
-			title='Pricing'
-			description='Choose whether people get this template for free or pay for it.'
+			title={t("pricing")}
+			description={t("pricingText")}
 		>
 			<div className='grid gap-3 sm:grid-cols-2'>
 				<OptionCard
@@ -34,8 +37,8 @@ export function ListingPricingSection({ disabled }: { disabled?: boolean }) {
 							shouldValidate: formState.isSubmitted,
 						})
 					}
-					title='Free'
-					description='Anyone can claim and use it.'
+					title={t("free")}
+					description={t("freeText")}
 					icon={<Gift className='size-4' />}
 					disabled={disabled}
 				/>
@@ -49,8 +52,8 @@ export function ListingPricingSection({ disabled }: { disabled?: boolean }) {
 							shouldValidate: formState.isSubmitted,
 						})
 					}
-					title='Paid'
-					description='Buyers pay once to get full access.'
+					title={t("paid")}
+					description={t("paidText")}
 					icon={<Tag className='size-4' />}
 					disabled={disabled}
 				/>
@@ -58,7 +61,7 @@ export function ListingPricingSection({ disabled }: { disabled?: boolean }) {
 
 			{offerType === "PAID" && (
 				<div className='flex flex-col gap-2'>
-					<Label htmlFor='listing-price'>Price</Label>
+					<Label htmlFor='listing-price'>{t("price")}</Label>
 					<div className='flex max-w-sm items-stretch'>
 						<Input
 							id='listing-price'
@@ -80,8 +83,8 @@ export function ListingPricingSection({ disabled }: { disabled?: boolean }) {
 					</div>
 					<p className='text-xs text-muted-foreground'>
 						{amount > 0
-							? `Buyers pay ${formatVnd(amount)}. VND is the only supported currency.`
-							: "Whole Vietnamese đồng. VND is the only supported currency."}
+							? t("buyersPay", { price: formatVnd(amount, locale) })
+							: t("priceHint")}
 					</p>
 					<FieldMessage message={formState.errors.price?.message} />
 				</div>

@@ -3,12 +3,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
 import { AlertCircle, ArrowLeft, ExternalLink, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import {
+	useCategoryName,
 	useCreateTemplateListing,
 	usePublishTemplateListing,
 	useTemplateDetail,
@@ -39,7 +41,7 @@ import {
 } from "../../model/listing-form";
 import {
 	getListingState,
-	LISTING_STATE_PRESENTATION,
+	LISTING_STATE_DOT,
 } from "../../model/listing-state";
 import { ConfirmActionDialog } from "./confirm-action-dialog";
 import { ListingCardPreview } from "./listing-card-preview";
@@ -49,6 +51,7 @@ import { ListingPricingSection } from "./listing-pricing-section";
 import { ListingReleaseSection } from "./listing-release-section";
 
 export function CreatorListingEditorPage({ templateId }: { templateId: string }) {
+	const t = useTranslations("creator.listing");
 	const templateQuery = useTemplateDetail(templateId);
 	const versionsQuery = useTemplateVersions(templateId);
 	const listingQuery = useTemplateListing(templateId);
@@ -70,12 +73,12 @@ export function CreatorListingEditorPage({ templateId }: { templateId: string })
 		return (
 			<div className='flex flex-col items-center gap-3 py-20 text-center'>
 				<AlertCircle className='size-6 text-muted-foreground' />
-				<h1 className='text-lg font-semibold'>Unable to load the listing</h1>
+				<h1 className='text-lg font-semibold'>{t("loadFailed")}</h1>
 				<div className='flex gap-2'>
 					<Button asChild variant='outline' size='sm'>
 						<Link href={`/creator/templates/${templateId}`}>
 							<ArrowLeft className='size-3.5' />
-							Back to template
+							{t("back")}
 						</Link>
 					</Button>
 					<Button
@@ -86,7 +89,7 @@ export function CreatorListingEditorPage({ templateId }: { templateId: string })
 							listingQuery.refetch();
 						}}
 					>
-						Try again
+						{t("tryAgain")}
 					</Button>
 				</div>
 			</div>
@@ -111,6 +114,9 @@ function ListingEditor({
 	listing: TemplateListingDto | null | undefined;
 	versions: TemplateVersion[];
 }) {
+	const t = useTranslations("creator.listing");
+	const tState = useTranslations("creator.listingState");
+	const categoryName = useCategoryName();
 	const publishedVersions = versions.filter((v) => v.status === "PUBLISHED");
 	const form = useForm<ListingFormValues>({
 		resolver: zodResolver(listingFormSchema),
@@ -129,7 +135,6 @@ function ListingEditor({
 	const isArchived = template.status === "ARCHIVED";
 	const isSaving = formState.isSubmitting;
 	const state = getListingState(template, listing);
-	const statePresentation = LISTING_STATE_PRESENTATION[state];
 
 	const leaveGuard = useUnsavedChangesGuard(formState.isDirty && !isSaving);
 
@@ -161,11 +166,11 @@ function ListingEditor({
 					: await createListing.mutateAsync({ templateId: template.id, payload });
 			}
 			form.reset(toListingFormValues(nextTemplate, nextListing, publishedVersions));
-			toast.success("Listing saved");
+			toast.success(t("saved"));
 		} catch (error) {
-			const message = getApiErrorMessage(error, "Unable to save your changes.");
+			const message = getApiErrorMessage(error, t("saveFailed"));
 			setSaveError(message);
-			toast.error("Changes not saved", { description: message });
+			toast.error(t("notSaved"), { description: message });
 		}
 	});
 
@@ -173,15 +178,15 @@ function ListingEditor({
 		const mutation = action === "publish" ? publishListing : unpublishListing;
 		try {
 			await mutation.mutateAsync(template.id);
-			toast.success(action === "publish" ? "Listing is live" : "Listing unpublished");
+			toast.success(action === "publish" ? t("listingLive") : t("listingUnpublished"));
 			setConfirm(null);
 		} catch (error) {
 			toast.error(
 				getApiErrorMessage(
 					error,
 					action === "publish"
-						? "Unable to publish the listing."
-						: "Unable to unpublish the listing.",
+						? t("publishFailed")
+						: t("unpublishFailed"),
 				),
 			);
 		}
@@ -201,11 +206,11 @@ function ListingEditor({
 				<header className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
 					<div className='flex flex-wrap items-center gap-2.5'>
 						<h1 className='text-2xl font-semibold tracking-tight'>
-							Marketplace listing
+							{t("title")}
 						</h1>
 						<span className='inline-flex items-center gap-1.5 text-[13px] text-muted-foreground'>
-							<span className={cn("size-[7px] rounded-full", statePresentation.dot)} />
-							{statePresentation.label}
+							<span className={cn("size-[7px] rounded-full", LISTING_STATE_DOT[state])} />
+							{tState(state)}
 						</span>
 					</div>
 					<div className='flex flex-wrap gap-2'>
@@ -213,7 +218,7 @@ function ListingEditor({
 							<Button asChild variant='outline' size='sm'>
 								<Link href={`/templates/${template.id}`} target='_blank'>
 									<ExternalLink className='size-3.5' />
-									View public page
+									{t("viewPublic")}
 								</Link>
 							</Button>
 						)}
@@ -225,7 +230,7 @@ function ListingEditor({
 								onClick={() => setConfirm("unpublish")}
 								disabled={isArchived}
 							>
-								Unpublish
+								{t("unpublish")}
 							</Button>
 						)}
 						{state === "UNPUBLISHED" && listing?.status !== "PUBLISHED" && (
@@ -236,7 +241,7 @@ function ListingEditor({
 								onClick={() => setConfirm("publish")}
 								disabled={isArchived}
 							>
-								Publish listing
+								{t("publishListing")}
 							</Button>
 						)}
 					</div>
@@ -244,7 +249,7 @@ function ListingEditor({
 
 				{isArchived && (
 					<p className='rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-400'>
-						This template is archived. Restore it before editing the listing.
+						{t("archived")}
 					</p>
 				)}
 
@@ -252,11 +257,11 @@ function ListingEditor({
 					<div className='flex min-w-0 flex-col gap-6'>
 						<ListingSection
 							id='listing-basic'
-							title='Basic information'
-							description='Shown on the marketplace. Also updates the template itself.'
+							title={t("basic")}
+							description={t("basicText")}
 						>
 							<div className='flex flex-col gap-2'>
-								<Label htmlFor='listing-name'>Name</Label>
+								<Label htmlFor='listing-name'>{t("name")}</Label>
 								<Input
 									id='listing-name'
 									disabled={isArchived}
@@ -266,12 +271,12 @@ function ListingEditor({
 								<FieldMessage message={formState.errors.name?.message} />
 							</div>
 							<div className='flex flex-col gap-2'>
-								<Label htmlFor='listing-description'>Description</Label>
+								<Label htmlFor='listing-description'>{t("description")}</Label>
 								<textarea
 									id='listing-description'
 									rows={4}
 									disabled={isArchived}
-									placeholder='What does this template help people do?'
+									placeholder={t("descriptionHint")}
 									className='w-full resize-y rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50 dark:bg-input/30'
 									{...register("description")}
 								/>
@@ -304,7 +309,9 @@ function ListingEditor({
 							thumbnailVersionId={
 								listing?.published_version_id ?? publishedVersions[0]?.id
 							}
-							categoryNames={(listing?.categories ?? []).map((c) => c.name)}
+							categoryNames={(listing?.categories ?? []).map((c) =>
+								categoryName(c.name),
+							)}
 						/>
 					</aside>
 				</div>
@@ -318,7 +325,7 @@ function ListingEditor({
 								saveError ? "text-destructive" : "text-muted-foreground",
 							)}
 						>
-							{saveError ?? "You have unsaved changes"}
+							{saveError ?? t("unsaved")}
 						</p>
 						<div className='flex gap-2'>
 							<Button
@@ -331,7 +338,7 @@ function ListingEditor({
 									setSaveError(null);
 								}}
 							>
-								Discard
+								{t("discard")}
 							</Button>
 							<Button
 								type='submit'
@@ -339,7 +346,7 @@ function ListingEditor({
 								disabled={isSaving || isArchived || !formState.isDirty}
 							>
 								{isSaving && <Loader2 className='size-3.5 animate-spin' />}
-								Save changes
+								{t("save")}
 							</Button>
 						</div>
 					</div>
@@ -349,9 +356,9 @@ function ListingEditor({
 			<ConfirmActionDialog
 				open={confirm === "unpublish"}
 				onOpenChange={(open) => !open && setConfirm(null)}
-				title='Unpublish this listing?'
-				description='It disappears from the marketplace. People who already have the template keep it.'
-				confirmLabel='Unpublish'
+				title={t("unpublishTitle")}
+				description={t("unpublishText")}
+				confirmLabel={t("unpublish")}
 				destructive
 				pending={unpublishListing.isPending}
 				onConfirm={() => runListingAction("unpublish")}
@@ -359,19 +366,19 @@ function ListingEditor({
 			<ConfirmActionDialog
 				open={confirm === "publish"}
 				onOpenChange={(open) => !open && setConfirm(null)}
-				title='Publish this listing again?'
-				description='The listing returns to the marketplace with its current release and settings.'
-				confirmLabel='Publish'
+				title={t("republishTitle")}
+				description={t("republishText")}
+				confirmLabel={t("publish")}
 				pending={publishListing.isPending}
 				onConfirm={() => runListingAction("publish")}
 			/>
 			<ConfirmActionDialog
 				open={leaveGuard.leaveTarget !== null}
 				onOpenChange={(open) => !open && leaveGuard.stay()}
-				title='Leave without saving?'
-				description='Your changes to this listing will be lost.'
-				cancelLabel='Stay'
-				confirmLabel='Leave'
+				title={t("leaveTitle")}
+				description={t("leaveText")}
+				cancelLabel={t("stay")}
+				confirmLabel={t("leave")}
 				destructive
 				pending={false}
 				onConfirm={async () => leaveGuard.leave()}

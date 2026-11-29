@@ -85,8 +85,8 @@ describe("TemplateAnalyticsPanel", () => {
 		const versions = within(
 			screen.getByRole("region", { name: "By version" }),
 		).getAllByRole("row");
-		expect(versions[1]).toHaveTextContent(/v2\s*22100\.000/);
-		expect(versions[2]).toHaveTextContent(/v1\s*100/);
+		expect(versions[1]).toHaveTextContent(/v2\s*22₫100,000/);
+		expect(versions[2]).toHaveTextContent(/v1\s*10₫0/);
 
 		await user.click(screen.getByText("Show as table"));
 		const days = within(
@@ -107,8 +107,8 @@ describe("TemplateAnalyticsPanel", () => {
 		).getAllByRole("row");
 		expect(sales[1]).toHaveTextContent("TP1");
 		expect(sales[1]).toHaveTextContent("v2");
-		expect(sales[1]).toHaveTextContent(/5\.000\s*₫\s*\(5%\)/);
-		expect(sales[1]).toHaveTextContent(/95\.000\s*₫$/);
+		expect(sales[1]).toHaveTextContent(/₫5,000\s*\(5%\)/);
+		expect(sales[1]).toHaveTextContent(/₫95,000$/);
 	});
 
 	it("explains an empty version list", async () => {

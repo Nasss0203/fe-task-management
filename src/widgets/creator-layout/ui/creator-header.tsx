@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { Fragment } from "react";
@@ -26,6 +27,7 @@ interface Crumb {
 }
 
 export function CreatorHeader() {
+	const t = useTranslations("creator.layout");
 	const pathname = usePathname();
 	const { templateId } = useParams<{ templateId?: string }>();
 	const navItem = getActiveCreatorNavItem(pathname);
@@ -36,16 +38,16 @@ export function CreatorHeader() {
 
 	const crumbs: Crumb[] = [{ label: "Creator Studio", href: "/creator" }];
 	if (navItem) {
-		crumbs.push({ label: navItem.title, href: navItem.href });
+		crumbs.push({ label: t(`nav.${navItem.id}`), href: navItem.href });
 	}
 	if (templateId) {
 		crumbs.push({
-			label: template?.name ?? "Template",
+			label: template?.name ?? t("template"),
 			href: `/creator/templates/${templateId}`,
 		});
 	}
 	if (pathname.endsWith("/listing")) {
-		crumbs.push({ label: "Listing" });
+		crumbs.push({ label: t("listing") });
 	}
 
 	return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import React from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -33,6 +34,7 @@ export function PublishTemplateDialog({
 	onOpenChange,
 	onPublished,
 }: PublishTemplateDialogProps) {
+	const t = useTranslations("creator.manage");
 	const publishMutation = usePublishTemplateVersion();
 	const isPending = publishMutation.isPending;
 
@@ -43,16 +45,16 @@ export function PublishTemplateDialog({
 				versionId: version.id,
 			});
 
-			toast.success(`Version v${version.version_number} published successfully.`);
+			toast.success(t("published", { number: version.version_number }));
 			onOpenChange(false);
 			onPublished?.(updated);
 		} catch (error: unknown) {
-			let message = "Unable to publish version. Please try again.";
+			let message = t("publishFailed");
 			if (axios.isAxiosError(error)) {
 				const status = error.response?.status;
 				const data = error.response?.data as { message?: string | string[] } | undefined;
 				if (status === 403) {
-					message = "You don't have permission to publish this template version.";
+					message = t("publishForbidden");
 				} else if (data?.message) {
 					message = Array.isArray(data.message) ? data.message.join(", ") : data.message;
 				}
@@ -79,10 +81,10 @@ export function PublishTemplateDialog({
 						</div>
 						<div>
 							<DialogTitle className='text-base font-semibold'>
-								Publish this version?
+								{t("publishTitle")}
 							</DialogTitle>
 							<DialogDescription className='text-xs text-muted-foreground mt-0.5'>
-								Make version v{version.version_number} available for use.
+								{t("makeAvailable", { number: version.version_number })}
 							</DialogDescription>
 						</div>
 					</div>
@@ -90,21 +92,21 @@ export function PublishTemplateDialog({
 
 				<div className='px-6 py-5 space-y-4 text-xs text-muted-foreground'>
 					<p className='leading-relaxed text-foreground/80'>
-						Once published, this version can be used by anyone who has access to this template.
+						{t("publishText")}
 					</p>
 
 					<div className='rounded-xl border border-border/70 bg-muted/20 p-3.5 space-y-2'>
 						<div className='flex items-center justify-between'>
-							<span className='font-medium text-foreground'>Template</span>
+							<span className='font-medium text-foreground'>{t("template")}</span>
 							<span className='text-foreground/90'>{template.name}</span>
 						</div>
 						<div className='flex items-center justify-between'>
-							<span className='font-medium text-foreground'>Version</span>
+							<span className='font-medium text-foreground'>{t("version")}</span>
 							<Badge
 								variant='outline'
 								className='bg-amber-500/10 text-amber-500 border-amber-500/30 text-[10px]'
 							>
-								v{version.version_number} Draft → Published
+								{t("draftToPublished", { number: version.version_number })}
 							</Badge>
 						</div>
 					</div>
@@ -118,7 +120,7 @@ export function PublishTemplateDialog({
 						disabled={isPending}
 						onClick={() => onOpenChange(false)}
 					>
-						Cancel
+						{t("cancel")}
 					</Button>
 					<Button
 						type='button'
@@ -130,10 +132,10 @@ export function PublishTemplateDialog({
 						{isPending ? (
 							<>
 								<Loader2 className='mr-1.5 size-3.5 animate-spin' />
-								Publishing...
+								{t("publishing")}
 							</>
 						) : (
-							"Publish"
+							t("publish")
 						)}
 					</Button>
 				</DialogFooter>

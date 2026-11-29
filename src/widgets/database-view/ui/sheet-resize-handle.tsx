@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { PointerEvent as ReactPointerEvent } from "react";
 
 import { clampRowSheetWidth } from "../lib/row-sheet-width";
@@ -14,6 +15,7 @@ interface SheetResizeHandleProps {
 
 /** Drag the left edge of a right-side sheet to widen or narrow it. */
 export function SheetResizeHandle({ width, onResize, onCommit }: SheetResizeHandleProps) {
+	const t = useTranslations("db.row");
 	const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
 		if (event.button !== 0) return;
 		event.preventDefault();
@@ -54,10 +56,10 @@ export function SheetResizeHandle({ width, onResize, onCommit }: SheetResizeHand
 		<div
 			role='separator'
 			aria-orientation='vertical'
-			aria-label='Resize panel'
+			aria-label={t("resizePanel")}
 			aria-valuenow={width}
 			tabIndex={0}
-			title='Drag to resize · double-click to reset'
+			title={t("resizeHint")}
 			onPointerDown={handlePointerDown}
 			onDoubleClick={() => onCommit(null)}
 			onKeyDown={(event) => {

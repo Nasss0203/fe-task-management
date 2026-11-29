@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -8,6 +8,8 @@ import type {
 	WorkspaceSubscription,
 } from "@/entities/billing/model/billing.types";
 import { BillingDialog, useBillingDialog } from "@/features/workspace-billing";
+
+import { renderWithIntl } from "../utils/render-with-intl";
 
 const billingApi = vi.hoisted(() => ({
 	getBillingPlans: vi.fn(),
@@ -110,9 +112,12 @@ const businessPlan = {
 	],
 };
 
-function renderDialog(subscription: WorkspaceSubscription = freeSubscription) {
+function renderDialog(
+	subscription: WorkspaceSubscription = freeSubscription,
+	locale: "en" | "vi" = "vi",
+) {
 	const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-	return render(
+	return renderWithIntl(
 		<QueryClientProvider client={client}>
 			<BillingDialog
 				workspaceId='ws-1'
@@ -120,6 +125,7 @@ function renderDialog(subscription: WorkspaceSubscription = freeSubscription) {
 				subscription={subscription}
 			/>
 		</QueryClientProvider>,
+		{ locale },
 	);
 }
 
@@ -142,6 +148,19 @@ describe("BillingDialog", () => {
 		const free = await within(dialog).findByRole("region", { name: "Free" });
 		expect(within(free).getByText("Gói hiện tại")).toBeInTheDocument();
 		expect(within(dialog).getByText("Tối đa 25 thành viên")).toBeInTheDocument();
+	});
+
+	it("shows plans, prices and payment methods in English", async () => {
+		renderDialog(freeSubscription, "en");
+		act(() => useBillingDialog.getState().setOpen(true));
+
+		const plus = await screen.findByRole("region", { name: "Plus" });
+		expect(within(plus).getByText("Up to 25 members")).toBeInTheDocument();
+		expect(within(plus).getByText("₫99,000")).toBeInTheDocument();
+		expect(within(plus).getByText("/ month")).toBeInTheDocument();
+		expect(
+			within(plus).getByRole("button", { name: /QR bank transfer/ }),
+		).toBeInTheDocument();
 	});
 
 	it("shows storage in GB and hides the AI request quota", async () => {

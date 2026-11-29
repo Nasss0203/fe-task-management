@@ -2,6 +2,7 @@
 
 import axios from "axios";
 import { ArrowLeft, Calendar, Heart, Star, UserRound } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -15,7 +16,8 @@ import {
 } from "@/entities/creator";
 import { useInfinitePublicTemplates } from "@/entities/template";
 import type { PublicTemplateSort } from "@/entities/template/model/template.types";
-import { formatRatingSummary } from "@/features/template-feedback";
+import { useFormatRatingSummary } from "@/features/template-feedback";
+import { formatCompactNumber, toIntlLocale } from "@/shared/lib/locale-format";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
@@ -31,14 +33,8 @@ const LINK_LABELS: Record<CreatorLinkKey, string> = {
 	facebook: "Facebook",
 };
 
-const joinedFormatter = new Intl.DateTimeFormat("en-US", {
-	month: "short",
-	year: "numeric",
-});
-
-const countFormatter = new Intl.NumberFormat("en", { notation: "compact" });
-
 export function PublicCreatorPage({ handle }: { handle: string }) {
+	const t = useTranslations("marketplace.creator");
 	const query = usePublicCreator(handle);
 	const isNotFound =
 		axios.isAxiosError(query.error) && query.error.response?.status === 404;
@@ -64,18 +60,18 @@ export function PublicCreatorPage({ handle }: { handle: string }) {
 						<UserRound className='size-6' />
 					</div>
 					<h1 className='text-2xl font-bold tracking-tight text-foreground'>
-						{isNotFound ? "Creator not found" : "Unable to load creator"}
+						{isNotFound ? t("notFound") : t("loadFailed")}
 					</h1>
 					<div className='flex justify-center gap-2 pt-2'>
 						{!isNotFound && (
 							<Button variant='outline' onClick={() => query.refetch()}>
-								Try again
+								{t("tryAgain")}
 							</Button>
 						)}
 						<Button asChild variant='outline'>
 							<Link href='/templates'>
 								<ArrowLeft className='mr-2 size-4' />
-								Browse templates
+								{t("browse")}
 							</Link>
 						</Button>
 					</div>
@@ -93,6 +89,9 @@ export function PublicCreatorPage({ handle }: { handle: string }) {
 }
 
 function CreatorHeader({ creator }: { creator: PublicCreatorProfile }) {
+	const t = useTranslations("marketplace.creator");
+	const locale = useLocale();
+	const formatRatingSummary = useFormatRatingSummary();
 	const links = CREATOR_LINK_KEYS.filter((key) => creator.links[key]);
 	const { stats } = creator;
 
@@ -140,7 +139,7 @@ function CreatorHeader({ creator }: { creator: PublicCreatorProfile }) {
 					)}
 
 					{links.length > 0 && (
-						<ul aria-label='Links' className='mt-1 flex flex-wrap items-center gap-3.5'>
+						<ul aria-label={t("linksLabel")} className='mt-1 flex flex-wrap items-center gap-3.5'>
 							{links.map((key) => (
 								<li key={key}>
 									<a
@@ -159,13 +158,13 @@ function CreatorHeader({ creator }: { creator: PublicCreatorProfile }) {
 
 					<dl className='mt-2 flex flex-wrap gap-x-9 gap-y-3 pt-3'>
 						<div className='flex flex-col gap-0.5'>
-							<dt className='text-[12px] text-muted-foreground'>Templates</dt>
+							<dt className='text-[12px] text-muted-foreground'>{t("templates")}</dt>
 							<dd className='text-[15px] font-semibold text-foreground'>
-								{countFormatter.format(stats.template_count)}
+								{formatCompactNumber(stats.template_count, locale)}
 							</dd>
 						</div>
 						<div className='flex flex-col gap-0.5'>
-							<dt className='text-[12px] text-muted-foreground'>Average rating</dt>
+							<dt className='text-[12px] text-muted-foreground'>{t("averageRating")}</dt>
 							<dd className='inline-flex items-center gap-1 text-[15px] font-semibold text-foreground'>
 								<Star
 									className={
@@ -179,15 +178,18 @@ function CreatorHeader({ creator }: { creator: PublicCreatorProfile }) {
 							</dd>
 						</div>
 						<div className='flex flex-col gap-0.5'>
-							<dt className='text-[12px] text-muted-foreground'>Likes</dt>
+							<dt className='text-[12px] text-muted-foreground'>{t("likes")}</dt>
 							<dd className='text-[15px] font-semibold text-foreground'>
-								{countFormatter.format(stats.like_count)}
+								{formatCompactNumber(stats.like_count, locale)}
 							</dd>
 						</div>
 						<div className='flex flex-col gap-0.5'>
-							<dt className='text-[12px] text-muted-foreground'>Joined</dt>
+							<dt className='text-[12px] text-muted-foreground'>{t("joined")}</dt>
 							<dd className='text-[15px] font-semibold text-foreground'>
-								{joinedFormatter.format(new Date(creator.joined_at))}
+								{new Date(creator.joined_at).toLocaleDateString(toIntlLocale(locale), {
+									month: "short",
+									year: "numeric",
+								})}
 							</dd>
 						</div>
 					</dl>
@@ -198,6 +200,8 @@ function CreatorHeader({ creator }: { creator: PublicCreatorProfile }) {
 }
 
 function CreatorTemplates({ handle }: { handle: string }) {
+	const t = useTranslations("marketplace.creator");
+	const tGallery = useTranslations("marketplace.gallery");
 	const [sort, setSort] = useState<PublicTemplateSort>("newest");
 	const {
 		data,
@@ -217,15 +221,15 @@ function CreatorTemplates({ handle }: { handle: string }) {
 					id='creator-templates-title'
 					className='text-xl font-semibold tracking-tight text-foreground'
 				>
-					Templates
+					{t("templates")}
 				</h2>
-				<div role='group' aria-label='Sort templates' className='flex flex-wrap gap-2'>
+				<div role='group' aria-label={t("sort")} className='flex flex-wrap gap-2'>
 					{SORT_OPTIONS.map((option) => (
 						<CategoryChip
-							key={option.value}
-							label={option.label}
-							selected={sort === option.value}
-							onClick={() => setSort(option.value)}
+							key={option}
+							label={tGallery(`sort.${option}`)}
+							selected={sort === option}
+							onClick={() => setSort(option)}
 						/>
 					))}
 				</div>
@@ -239,14 +243,14 @@ function CreatorTemplates({ handle }: { handle: string }) {
 				</div>
 			) : isError ? (
 				<div role='alert' className='py-12 text-center text-sm text-destructive'>
-					<p>Unable to load templates.</p>
+					<p>{t("templatesFailed")}</p>
 					<Button variant='outline' className='mt-4' onClick={() => refetch()}>
-						Try again
+						{t("tryAgain")}
 					</Button>
 				</div>
 			) : templates.length === 0 ? (
 				<p className='rounded-xl border border-dashed border-border bg-card/40 p-10 text-center text-sm text-muted-foreground'>
-					This creator has not published any templates yet.
+					{t("empty")}
 				</p>
 			) : (
 				<>
@@ -266,7 +270,7 @@ function CreatorTemplates({ handle }: { handle: string }) {
 								disabled={isFetchingNextPage}
 								onClick={() => fetchNextPage()}
 							>
-								{isFetchingNextPage ? "Loading..." : "Load more"}
+								{isFetchingNextPage ? t("loadingMore") : t("loadMore")}
 							</Button>
 						</div>
 					)}

@@ -1,6 +1,7 @@
 "use client";
 
 import { LayoutTemplate } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import {
@@ -22,6 +23,8 @@ export function ListingCardPreview({
 	thumbnailVersionId,
 	categoryNames,
 }: ListingCardPreviewProps) {
+	const t = useTranslations("creator.listing");
+	const locale = useLocale();
 	const { control } = useFormContext<ListingFormValues>();
 	const [name, description, offerType, price] = useWatch({
 		control,
@@ -36,7 +39,7 @@ export function ListingCardPreview({
 	return (
 		<div className='flex flex-col gap-2'>
 			<p className='text-xs font-medium text-muted-foreground'>
-				Marketplace card preview
+				{t("cardPreview")}
 			</p>
 			<div className='overflow-hidden rounded-[12px] border bg-card'>
 				<div className='flex aspect-video items-center justify-center overflow-hidden border-b bg-gradient-to-br from-[#e2e7f6] to-[#d9f3ef] dark:from-indigo-950/50 dark:to-teal-950/50'>
@@ -58,18 +61,18 @@ export function ListingCardPreview({
 				<div className='flex flex-col gap-2 p-4'>
 					<div className='flex items-start justify-between gap-3'>
 						<p className='line-clamp-1 text-sm font-semibold'>
-							{name.trim() || "Untitled template"}
+							{name.trim() || t("untitled")}
 						</p>
 						<span className='shrink-0 text-sm font-semibold'>
 							{offerType === "PAID"
 								? amount > 0
-									? formatVnd(amount)
+									? formatVnd(amount, locale)
 									: "—"
-								: "Free"}
+								: t("free")}
 						</span>
 					</div>
 					<p className='line-clamp-2 min-h-8 text-xs text-muted-foreground'>
-						{description.trim() || "No description yet."}
+						{description.trim() || t("noDescription")}
 					</p>
 					{categoryNames.length > 0 && (
 						<div className='flex flex-wrap gap-1'>

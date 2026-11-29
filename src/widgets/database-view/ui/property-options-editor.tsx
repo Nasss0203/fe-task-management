@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ChevronRight, Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -25,6 +26,7 @@ export function PropertyOptionsEditor({
 	databaseId,
 	property,
 }: PropertyOptionsEditorProps) {
+	const t = useTranslations("db.options");
 	const [adding, setAdding] = useState(false);
 	const [newName, setNewName] = useState("");
 	const addOptionMutation = useAddPropertyOption(databaseId, property.id);
@@ -39,14 +41,14 @@ export function PropertyOptionsEditor({
 			return;
 		}
 		if (options.some((option) => option.name.toLowerCase() === name.toLowerCase())) {
-			toast.error(`"${name}" already exists`);
+			toast.error(t("exists", { name }));
 			return;
 		}
 		addOptionMutation.mutate(
 			{ name, color: null },
 			{
 				onSuccess: () => setNewName(""),
-				onError: () => toast.error("Couldn't add option"),
+				onError: () => toast.error(t("addFailed")),
 			},
 		);
 	};
@@ -54,10 +56,10 @@ export function PropertyOptionsEditor({
 	return (
 		<div>
 			<div className='flex items-center justify-between pr-1'>
-				<MenuSectionLabel>Options</MenuSectionLabel>
+				<MenuSectionLabel>{t("title")}</MenuSectionLabel>
 				<button
 					type='button'
-					aria-label='Add option'
+					aria-label={t("add")}
 					onClick={() => setAdding(true)}
 					className='flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground'
 				>
@@ -78,8 +80,8 @@ export function PropertyOptionsEditor({
 						}
 					}}
 					disabled={addOptionMutation.isPending}
-					placeholder='Type a new option'
-					aria-label='New option'
+					placeholder={t("placeholder")}
+					aria-label={t("new")}
 					autoFocus
 					className='mb-1 h-7 w-full rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/40'
 				/>
@@ -96,7 +98,7 @@ export function PropertyOptionsEditor({
 				))}
 				{options.length === 0 && !adding && (
 					<p className='px-2 py-1 text-xs text-muted-foreground'>
-						No options yet
+						{t("empty")}
 					</p>
 				)}
 			</div>

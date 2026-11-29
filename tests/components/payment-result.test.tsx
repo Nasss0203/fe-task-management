@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { useSyncExternalStore } from "react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,6 +10,8 @@ import {
 	PaymentResultDialog,
 	useBillingDialog,
 } from "@/features/workspace-billing";
+
+import { renderWithIntl } from "../utils/render-with-intl";
 
 const paymentOrderId = "11111111-1111-4111-8111-111111111111";
 const workspaceId = "22222222-2222-4222-8222-222222222222";
@@ -71,10 +73,11 @@ function renderDialog() {
 	});
 	const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries");
 
-	render(
+	renderWithIntl(
 		<QueryClientProvider client={queryClient}>
 			<PaymentResultDialog />
 		</QueryClientProvider>,
+		{ locale: "vi" },
 	);
 
 	return { invalidateQueries };

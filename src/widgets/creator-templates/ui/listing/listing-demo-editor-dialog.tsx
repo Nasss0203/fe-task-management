@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Eye, PencilRuler, RotateCw } from "lucide-react";
 
 import {
@@ -52,6 +53,7 @@ export function ListingDemoEditorDialog({
 	versionLabel,
 	disabled,
 }: ListingDemoEditorDialogProps) {
+	const t = useTranslations("creator.listing");
 	// Owner preview: the full snapshot is the creator's own content.
 	const snapshot = useTemplatePreview(template.id, versionId, { enabled: open });
 	const blocks = snapshot.data?.blocks ?? [];
@@ -76,25 +78,26 @@ export function ListingDemoEditorDialog({
 			>
 				<DialogHeader className='flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b px-5 py-3 text-left'>
 					<div className='min-w-0'>
-						<DialogTitle className='text-base'>Demo content · {versionLabel}</DialogTitle>
+						<DialogTitle className='text-base'>{t("demoContentOf", { version: versionLabel })}</DialogTitle>
 						<DialogDescription className='text-xs'>
-							Click blocks to show or hide them. Anything hidden never leaves
-							the server.
+							{t("editorHint")}
 						</DialogDescription>
 					</div>
 
 					<div className='flex flex-wrap items-center gap-3'>
 						{summary && (
 							<span className='text-xs text-muted-foreground'>
-								<b className='font-medium text-foreground'>{summary.shownBlocks}</b>/
-								{summary.totalBlocks} blocks ·{" "}
-								<b className='font-medium text-foreground'>{summary.shownRows}</b>/
-								{summary.totalRows} rows shown
+								{t.rich("editorSummary", {
+									...summary,
+									b: (chunks) => (
+										<b className='font-medium text-foreground'>{chunks}</b>
+									),
+								})}
 							</span>
 						)}
 						<div
 							role='tablist'
-							aria-label='Demo editor view'
+							aria-label={t("editorView")}
 							className='inline-flex rounded-lg bg-muted p-0.5'
 							onKeyDown={(event) => {
 								if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -105,7 +108,7 @@ export function ListingDemoEditorDialog({
 						>
 							<TabButton id='edit' active={tab === "edit"} onClick={() => onTabChange("edit")}>
 								<PencilRuler className='size-3.5' />
-								Edit
+								{t("editTab")}
 							</TabButton>
 							<TabButton
 								id='visitor'
@@ -113,11 +116,11 @@ export function ListingDemoEditorDialog({
 								onClick={() => onTabChange("visitor")}
 							>
 								<Eye className='size-3.5' />
-								Visitor view
+								{t("visitorTab")}
 							</TabButton>
 						</div>
 						<Button type='button' size='sm' onClick={() => onOpenChange(false)}>
-							Done
+							{t("done")}
 						</Button>
 					</div>
 				</DialogHeader>
@@ -138,7 +141,7 @@ export function ListingDemoEditorDialog({
 						<div className='flex h-full items-center justify-center'>
 							<Button type='button' variant='outline' onClick={() => snapshot.refetch()}>
 								<RotateCw className='size-3.5' />
-								Reload content
+								{t("reloadContent")}
 							</Button>
 						</div>
 					) : tab === "visitor" ? (

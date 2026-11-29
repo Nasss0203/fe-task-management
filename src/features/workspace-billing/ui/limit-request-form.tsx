@@ -1,11 +1,13 @@
 "use client";
 
 import axios from "axios";
+import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
 
 import { useCreateWorkspaceLimitRequest } from "@/entities/billing/model/billing.mutations";
 import { getApiErrorMessage } from "@/shared/lib/api-error-message";
+import { toIntlLocale } from "@/shared/lib/locale-format";
 import { Button } from "@/shared/ui/button";
 import { DialogFooter } from "@/shared/ui/dialog";
 import { Input } from "@/shared/ui/input";
@@ -16,20 +18,16 @@ const REASON_MAX_LENGTH = 1000;
 const CUSTOM = "custom";
 const OTHER = "other";
 
-const AMOUNT_LABELS: Record<string, string> = {
-	MAX_MEMBERS: "Members you need",
-	MAX_TEAMSPACES: "Teamspaces you need",
-	MAX_STORAGE_MB: "Storage you need",
-};
-
 const REASONS = [
-	"Our team is growing",
-	"We're starting a new project",
-	"We're moving existing work into Taskmanly",
-];
+	{ key: "growing", value: "Our team is growing" },
+	{ key: "newProject", value: "We're starting a new project" },
+	{ key: "moving", value: "We're moving existing work into Taskmanly" },
+] as const;
 
-function formatAmount(feature: string, amount: number): string {
-	return feature === "MAX_STORAGE_MB" ? formatMegabytes(amount) : amount.toLocaleString("en-US");
+function formatAmount(feature: string, amount: number, locale: string): string {
+	return feature === "MAX_STORAGE_MB"
+		? formatMegabytes(amount)
+		: amount.toLocaleString(toIntlLocale(locale));
 }
 
 interface ChoiceButtonProps {
@@ -62,6 +60,9 @@ interface LimitRequestFormProps {
 }
 
 export function LimitRequestForm({ workspaceId, target, onCancel, onSent }: LimitRequestFormProps) {
+	const t = useTranslations("billing.limitRequest");
+	const locale = useLocale();
+	const amountLabelKey = `amounts.${target.feature}` as "amounts.MAX_MEMBERS";
 	const minimum = target.currentLimit + 1;
 	const amountOptions = suggestedLimitAmounts(target.currentLimit);
 	const defaultAmount = target.currentLimit * 2;
@@ -87,14 +88,14 @@ export function LimitRequestForm({ workspaceId, target, onCancel, onSent }: Limi
 			{ featureCode: target.feature, requestedAmount, reason },
 			{
 				onSuccess: () => {
-					toast.success("Request sent. You'll get an Inbox notification when it's reviewed.");
+					toast.success(t("sent"));
 					onSent();
 				},
 				onError: (requestError) => {
 					setError(
 						axios.isAxiosError(requestError) && requestError.response?.status === 409
-							? "A request for this limit is already pending review."
-							: getApiErrorMessage(requestError, "Couldn't send the request. Try again."),
+							? t("pending")
+							: getApiErrorMessage(requestError, t("failed")),
 					);
 				},
 			},
@@ -104,7 +105,7 @@ export function LimitRequestForm({ workspaceId, target, onCancel, onSent }: Limi
 	return (
 		<form onSubmit={submit} className='flex flex-col gap-4'>
 			<div className='space-y-1.5'>
-				<p className='text-xs font-medium'>{AMOUNT_LABELS[target.feature] ?? "Amount you need"}</p>
+				<p className='text-xs font-medium'>{t.has(amountLabelKey) ? t(amountLabelKey) : t("amounts.other")}</p>
 				<div className='flex flex-wrap gap-1.5'>
 					{amountOptions.map((option) => (
 						<ChoiceButton
@@ -113,7 +114,7 @@ export function LimitRequestForm({ workspaceId, target, onCancel, onSent }: Limi
 							disabled={isPending}
 							onSelect={() => setAmountChoice(option)}
 						>
-							{formatAmount(target.feature, option)}
+							{formatAmount(target.feature, option, locale)}
 						</ChoiceButton>
 					))}
 					<ChoiceButton
@@ -121,12 +122,12 @@ export function LimitRequestForm({ workspaceId, target, onCancel, onSent }: Limi
 						disabled={isPending}
 						onSelect={() => setAmountChoice(CUSTOM)}
 					>
-						Custom
+						{t("custom")}
 					</ChoiceButton>
 				</div>
 				{amountChoice === CUSTOM ? (
 					<Input
-						aria-label={target.feature === "MAX_STORAGE_MB" ? "Custom amount (MB)" : "Custom amount"}
+						aria-label={target.feature === "MAX_STORAGE_MB" ? t("customAmountMb") : t("customAmount")}
 						type='number'
 						inputMode='numeric'
 						min={minimum}
@@ -137,32 +138,41 @@ export function LimitRequestForm({ workspaceId, target, onCancel, onSent }: Limi
 					/>
 				) : null}
 				<p className='text-xs text-muted-foreground'>
-					Current limit: {formatAmount(target.feature, target.currentLimit)}
+					{t("currentLimit", {
+						amount: formatAmount(target.feature, target.currentLimit, locale),
+					})}
 				</p>
 			</div>
 
 			<div className='space-y-1.5'>
-				<p className='text-xs font-medium'>Why do you need more?</p>
+				<p className='text-xs font-medium'>{t("why")}</p>
 				<div className='flex flex-wrap gap-1.5'>
-					{[...REASONS, OTHER].map((option) => (
+					{REASONS.map((option) => (
 						<ChoiceButton
-							key={option}
-							selected={reasonChoice === option}
+							key={option.key}
+							selected={reasonChoice === option.value}
 							disabled={isPending}
-							onSelect={() => setReasonChoice(option)}
+							onSelect={() => setReasonChoice(option.value)}
 						>
-							{option === OTHER ? "Other" : option}
+							{t(`reasons.${option.key}`)}
 						</ChoiceButton>
 					))}
+					<ChoiceButton
+						selected={reasonChoice === OTHER}
+						disabled={isPending}
+						onSelect={() => setReasonChoice(OTHER)}
+					>
+						{t("other")}
+					</ChoiceButton>
 				</div>
 				{reasonChoice === OTHER ? (
 					<textarea
-						aria-label='Your reason'
+						aria-label={t("reason")}
 						value={otherReason}
 						rows={3}
 						maxLength={REASON_MAX_LENGTH}
 						disabled={isPending}
-						placeholder='Tell us how your team will use it'
+						placeholder={t("reasonPlaceholder")}
 						onChange={(event) => setOtherReason(event.target.value)}
 						className='w-full resize-none rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50'
 					/>
@@ -177,10 +187,10 @@ export function LimitRequestForm({ workspaceId, target, onCancel, onSent }: Limi
 
 			<DialogFooter>
 				<Button type='button' variant='ghost' onClick={onCancel} disabled={isPending}>
-					Back
+					{t("back")}
 				</Button>
 				<Button type='submit' disabled={!canSubmit || isPending}>
-					{isPending ? "Sending..." : "Send request"}
+					{isPending ? t("sending") : t("send")}
 				</Button>
 			</DialogFooter>
 		</form>

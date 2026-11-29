@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -50,6 +51,7 @@ export function DatabaseViewBlock({
 	shareToken,
 	onActiveViewChange,
 }: DatabaseViewBlockProps) {
+	const t = useTranslations("db.view");
 	const shared = Boolean(shareToken);
 
 	const databaseQuery = useDatabase(databaseId, !shared);
@@ -108,21 +110,21 @@ export function DatabaseViewBlock({
 	if (isDatabaseLoading || isViewsLoading || isRowsLoading) {
 		return (
 			<div className='text-sm text-muted-foreground'>
-				Loading database...
+				{t("loadingDatabase")}
 			</div>
 		);
 	}
 
 	if (!database) {
 		return (
-			<div className='text-sm text-destructive'>Database not found</div>
+			<div className='text-sm text-destructive'>{t("notFound")}</div>
 		);
 	}
 
 	if (!activeView) {
 		return (
 			<div className='text-sm text-muted-foreground'>
-				No database views
+				{t("noViews")}
 			</div>
 		);
 	}
@@ -132,7 +134,7 @@ export function DatabaseViewBlock({
 		<div className='w-full min-w-0 max-w-full'>
 			{readOnly ? (
 				<h3 className='mb-2 truncate px-1 py-0.5 text-2xl font-bold tracking-[-0.02em]'>
-					{database.name || "Untitled database"}
+					{database.name || t("untitledDatabase")}
 				</h3>
 			) : (
 				<DatabaseTitle databaseId={database.id} name={database.name} />
@@ -203,7 +205,7 @@ export function DatabaseViewBlock({
 										rows={visibleRows}
 									/>
 									<MenuItem icon={Upload} onClick={() => setIsImportOpen(true)}>
-										Import CSV
+										{t("importCsv")}
 									</MenuItem>
 								</>
 							}

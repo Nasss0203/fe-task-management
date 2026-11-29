@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import { CreatorAnalyticsPage } from "@/widgets/creator-analytics";
 
-export const metadata: Metadata = {
-	title: "Analytics · Creator Studio",
-};
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations("metadata.creatorAnalytics");
+	return { title: t("title") };
+}
 
 export default function Page() {
 	return <CreatorAnalyticsPage />;

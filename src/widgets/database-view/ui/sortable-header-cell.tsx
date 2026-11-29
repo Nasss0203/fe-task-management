@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { ReactNode } from "react";
@@ -18,6 +19,7 @@ export function SortableHeaderCell({
 	children: ReactNode;
 	resizeHandle: ReactNode;
 }) {
+	const t = useTranslations("db.table");
 	const { setNodeRef, attributes, listeners, transform, transition, isDragging } =
 		useSortable({ id });
 
@@ -38,7 +40,7 @@ export function SortableHeaderCell({
 				{...listeners}
 				tabIndex={-1}
 				role='presentation'
-				aria-label={`Drag to move ${label}`}
+				aria-label={t("dragColumn", { name: label })}
 				className='cursor-grab active:cursor-grabbing'
 			>
 				{children}

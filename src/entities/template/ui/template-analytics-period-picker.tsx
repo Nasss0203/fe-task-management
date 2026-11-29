@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/shared/lib/utils";
 
 import {
@@ -15,10 +16,11 @@ export function TemplateAnalyticsPeriodPicker({
 	value: TemplateAnalyticsPeriod;
 	onChange: (period: TemplateAnalyticsPeriod) => void;
 }) {
+	const t = useTranslations("templateAnalytics");
 	return (
 		<div
 			role='group'
-			aria-label='Time period'
+			aria-label={t("period")}
 			className='inline-flex w-fit rounded-lg bg-muted p-[3px]'
 		>
 			{TEMPLATE_ANALYTICS_PERIODS.map((item) => (
@@ -32,7 +34,7 @@ export function TemplateAnalyticsPeriodPicker({
 						value === item.value && "bg-background text-foreground shadow-sm",
 					)}
 				>
-					{item.label}
+					{t(`periods.${item.value}`)}
 				</button>
 			))}
 		</div>

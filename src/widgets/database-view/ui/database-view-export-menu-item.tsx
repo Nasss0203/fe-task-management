@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Download, FileSpreadsheet } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -32,6 +33,7 @@ export function DatabaseViewExportMenuItem({
 	viewDetail,
 	rows,
 }: DatabaseViewExportMenuItemProps) {
+	const t = useTranslations("db.export");
 	const [isExportingXlsx, setIsExportingXlsx] = useState(false);
 	const properties = getVisibleProperties(database, viewDetail);
 	const hasPersonColumn = properties.some(
@@ -56,7 +58,7 @@ export function DatabaseViewExportMenuItem({
 				stickyRowsCount: 1,
 			}).toFile(getXlsxFileName(database.name, view.name));
 		} catch {
-			toast.error("Couldn't export to Excel");
+			toast.error(t("excelFailed"));
 		} finally {
 			setIsExportingXlsx(false);
 		}
@@ -69,14 +71,14 @@ export function DatabaseViewExportMenuItem({
 				disabled={waitingForPeople}
 				onClick={exportCsv}
 			>
-				Export CSV
+				{t("csv")}
 			</MenuItem>
 			<MenuItem
 				icon={FileSpreadsheet}
 				disabled={waitingForPeople || isExportingXlsx}
 				onClick={() => void exportXlsx()}
 			>
-				Export Excel
+				{t("excel")}
 			</MenuItem>
 		</>
 	);

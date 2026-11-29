@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { CalendarDays, CalendarSync, Copy, RefreshCw, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -25,6 +26,7 @@ import { toolbarIconButtonClass } from "./toolbar-button";
 const GOOGLE_CALENDAR_PARAM = "googleCalendar";
 
 function useGoogleCalendarRedirectToast() {
+	const t = useTranslations("db.feed");
 	useEffect(() => {
 		const url = new URL(window.location.href);
 		const result = url.searchParams.get(GOOGLE_CALENDAR_PARAM);
@@ -32,16 +34,16 @@ function useGoogleCalendarRedirectToast() {
 		if (!result) return;
 
 		if (result === "connected") {
-			toast.success("Google Calendar connected. Pick a Date property to sync.", {
+			toast.success(t("googleConnected"), {
 				id: GOOGLE_CALENDAR_PARAM,
 			});
 		} else {
-			toast.error("Couldn't connect Google Calendar", { id: GOOGLE_CALENDAR_PARAM });
+			toast.error(t("googleFailed"), { id: GOOGLE_CALENDAR_PARAM });
 		}
 
 		url.searchParams.delete(GOOGLE_CALENDAR_PARAM);
 		window.history.replaceState(window.history.state, "", url.toString());
-	}, []);
+	}, [t]);
 }
 
 interface DatabaseCalendarFeedPopoverProps {
@@ -53,6 +55,7 @@ export function DatabaseCalendarFeedPopover({
 	databaseId,
 	properties,
 }: DatabaseCalendarFeedPopoverProps) {
+	const t = useTranslations("db.feed");
 	const [open, setOpen] = useState(false);
 	useGoogleCalendarRedirectToast();
 	const { data: feed, isLoading } = useCalendarFeed(databaseId, open);
@@ -69,7 +72,7 @@ export function DatabaseCalendarFeedPopover({
 		upsertMutation.mutate(datePropertyId, {
 			onError: (error) =>
 				toast.error(
-					getApiErrorMessage(error, "Couldn't create the calendar link"),
+					getApiErrorMessage(error, t("createFailed")),
 				),
 		});
 
@@ -78,9 +81,9 @@ export function DatabaseCalendarFeedPopover({
 
 		try {
 			await navigator.clipboard.writeText(url);
-			toast.success("Link copied");
+			toast.success(t("copied"));
 		} catch {
-			toast.error("Could not copy. Select the link and copy it manually.");
+			toast.error(t("copyFailed"));
 		}
 	};
 
@@ -90,15 +93,15 @@ export function DatabaseCalendarFeedPopover({
 		revokeMutation.mutate(undefined, {
 			onSuccess: () => subscribe(feed.datePropertyId),
 			onError: (error) =>
-				toast.error(getApiErrorMessage(error, "Couldn't reset the link")),
+				toast.error(getApiErrorMessage(error, t("resetFailed"))),
 		});
 	};
 
 	const stopSharing = () =>
 		revokeMutation.mutate(undefined, {
-			onSuccess: () => toast.success("Calendar link turned off"),
+			onSuccess: () => toast.success(t("turnedOff")),
 			onError: (error) =>
-				toast.error(getApiErrorMessage(error, "Couldn't turn off the link")),
+				toast.error(getApiErrorMessage(error, t("turnOffFailed"))),
 		});
 
 	return (
@@ -106,8 +109,8 @@ export function DatabaseCalendarFeedPopover({
 			<PopoverTrigger asChild>
 				<button
 					type='button'
-					aria-label='Subscribe in a calendar app'
-					title='Subscribe in a calendar app'
+					aria-label={t("subscribe")}
+					title={t("subscribe")}
 					className={toolbarIconButtonClass(Boolean(feed))}
 				>
 					<CalendarSync className='size-4' />
@@ -119,15 +122,15 @@ export function DatabaseCalendarFeedPopover({
 				className='w-[336px] rounded-xl border border-border/80 bg-popover p-2 shadow-xl'
 			>
 				<div className='flex items-center justify-between px-2 pb-1 pt-1'>
-					<MenuSectionLabel>Subscribe by date</MenuSectionLabel>
+					<MenuSectionLabel>{t("byDate")}</MenuSectionLabel>
 					<span className='rounded border border-border/70 bg-muted/50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground'>
-						iCal
+						{t("ical")}
 					</span>
 				</div>
 
 				{dateProperties.length === 0 ? (
 					<p className='mx-1.5 my-1 rounded-lg border border-dashed border-border/70 bg-muted/20 px-2.5 py-2 text-xs text-muted-foreground'>
-						Add a Date property to subscribe in a calendar app.
+						{t("needsDate")}
 					</p>
 				) : (
 					<div className='space-y-0.5'>
@@ -142,7 +145,7 @@ export function DatabaseCalendarFeedPopover({
 										isActive ? (
 											<span className='inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400'>
 												<span className='size-1.5 rounded-full bg-emerald-500' />
-												In use
+												{t("inUse")}
 											</span>
 										) : undefined
 									}
@@ -162,21 +165,20 @@ export function DatabaseCalendarFeedPopover({
 							<Input
 								readOnly
 								value={url}
-								aria-label='Calendar link'
+								aria-label={t("link")}
 								className='h-8 border-border/80 bg-background/90 font-mono text-[11.5px] text-foreground shadow-2xs'
 								onFocus={(event) => event.currentTarget.select()}
 							/>
 							<p className='text-[11px] leading-relaxed text-muted-foreground'>
-								In Google Calendar: Other calendars, then From URL. Anyone
-								with this link can see these dates.
+								{t("googleHint")}
 							</p>
 						</div>
 						<div className='border-t border-border/50 pt-1 space-y-0.5'>
 							<MenuItem icon={Copy} onClick={copyLink}>
-								Copy link
+								{t("copyLink")}
 							</MenuItem>
 							<MenuItem icon={RefreshCw} disabled={busy} onClick={resetLink}>
-								Reset link
+								{t("resetLink")}
 							</MenuItem>
 							<MenuItem
 								icon={Trash2}
@@ -184,7 +186,7 @@ export function DatabaseCalendarFeedPopover({
 								disabled={busy}
 								onClick={stopSharing}
 							>
-								Turn off link
+								{t("turnOffLink")}
 							</MenuItem>
 						</div>
 					</div>

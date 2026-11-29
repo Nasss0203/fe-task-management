@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { CalendarDays, KanbanSquare, List, Plus, Table2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -53,6 +54,7 @@ export function AddDatabaseViewPopover({
 	views,
 	onCreated,
 }: AddDatabaseViewPopoverProps) {
+	const t = useTranslations("db.addView");
 	const [open, setOpen] = useState(false);
 	const [name, setName] = useState("");
 	const createViewMutation = useCreateDatabaseView(databaseId);
@@ -72,7 +74,7 @@ export function AddDatabaseViewPopover({
 					setName("");
 					onCreated?.(view);
 				},
-				onError: () => toast.error("Couldn't create view"),
+				onError: () => toast.error(t("failed")),
 			},
 		);
 	};
@@ -88,8 +90,8 @@ export function AddDatabaseViewPopover({
 			<PopoverTrigger asChild>
 				<button
 					type='button'
-					aria-label='Add a view'
-					title='Add a view'
+					aria-label={t("title")}
+					title={t("title")}
 					className='flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground data-[state=open]:bg-muted'
 				>
 					<Plus className='size-4' />
@@ -99,13 +101,13 @@ export function AddDatabaseViewPopover({
 			<PopoverContent align='start' className='w-72 p-0'>
 				<div className='border-b p-2'>
 					<div className='px-1 pb-1.5 text-xs font-medium text-muted-foreground'>
-						Add a view
+						{t("title")}
 					</div>
 					<input
 						value={name}
 						onChange={(event) => setName(event.target.value)}
-						placeholder='View name (optional)'
-						aria-label='View name'
+						placeholder={t("namePlaceholder")}
+						aria-label={t("name")}
 						maxLength={255}
 						autoFocus
 						className='h-8 w-full rounded-md border border-input bg-transparent px-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40'
@@ -130,10 +132,10 @@ export function AddDatabaseViewPopover({
 
 								<span className='min-w-0'>
 									<span className='block text-sm'>
-										{item.label}
+										{t(`types.${item.type}.label`)}
 									</span>
 									<span className='block truncate text-xs text-muted-foreground'>
-										{item.description}
+										{t(`types.${item.type}.description`)}
 									</span>
 								</span>
 							</button>

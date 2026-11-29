@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { FileText, PanelRightOpen, Plus } from "lucide-react";
 import { useState } from "react";
 
@@ -42,6 +43,7 @@ export function ListView({
 	onOpenRow,
 	readOnly = false,
 }: ListViewProps) {
+	const t = useTranslations("db.table");
 	const titleProperty = getTitleProperty(database);
 	const visibleProperties = getVisibleProperties(database, viewDetail);
 	const { addRow, isPending } = useQuickAddRow(database);
@@ -153,7 +155,7 @@ export function ListView({
 
 				{rows.length === 0 && (
 					<li className='border-b border-border px-2 py-5 text-[13.5px] text-faint'>
-						No rows yet
+						{t("noRowsYet")}
 					</li>
 				)}
 			</ul>
@@ -169,7 +171,7 @@ export function ListView({
 					className='flex h-9 w-full items-center gap-1.5 rounded-md px-2 text-[13.5px] text-faint transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50'
 				>
 					<Plus className='size-3.5' />
-					{isPending ? "Adding..." : "New row"}
+					{isPending ? t("adding") : t("newRow")}
 				</button>
 			)}
 		</div>

@@ -8,6 +8,7 @@ import {
 	Eye,
 	LayoutTemplate,
 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { useRecordTemplateView } from "@/entities/template/model/template.mutations";
@@ -17,12 +18,14 @@ import {
 	useTemplateVersionThumbnail,
 } from "@/entities/template/model/template.queries";
 import type { PublicTemplateListItem } from "@/entities/template/model/template.types";
+import { useCategoryName } from "@/entities/template/model/use-category-name";
 import { useUser } from "@/features/auth";
+import { formatDate } from "@/shared/lib/locale-format";
 import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
-import { getTemplatePriceLabel } from "./template-card";
+import { useTemplatePriceLabel } from "./template-card";
 import { TemplateDetailActions } from "./template-detail-actions";
 import {
 	TemplateFeedbackSummary,
@@ -39,6 +42,7 @@ export function PublicTemplateDetailPage({
 	templateId,
 	basePath = "/templates",
 }: PublicTemplateDetailPageProps) {
+	const t = useTranslations("marketplace.detail");
 	const { data: template, isLoading, isError, error, refetch } =
 		usePublicTemplate(templateId);
 
@@ -55,14 +59,14 @@ export function PublicTemplateDetailPage({
 					className='flex flex-col items-center gap-2 rounded-[14px] border bg-card px-6 py-10 text-center'
 				>
 					<h1 className='text-base font-semibold leading-6 text-foreground'>
-						Unable to load template
+						{t("loadFailed")}
 					</h1>
 					<p className='text-[13px] leading-5 text-destructive'>
-						Unable to load template details.
+						{t("loadFailedText")}
 					</p>
 					<div>
 						<Button variant='outline' onClick={() => refetch()} className='rounded-[7px]'>
-							Try again
+							{t("tryAgain")}
 						</Button>
 					</div>
 				</div>
@@ -75,15 +79,15 @@ export function PublicTemplateDetailPage({
 			<div className='mx-auto w-full max-w-[600px] px-4 py-16 sm:px-6 lg:px-8'>
 				<div className='flex flex-col items-center gap-2 rounded-[14px] border bg-card px-6 py-10 text-center'>
 					<h1 className='text-base font-semibold leading-6 text-foreground'>
-						Template not found
+						{t("notFound")}
 					</h1>
 					<p className='text-[13px] leading-5 text-muted-foreground'>
-						The template you are looking for does not exist or has been removed.
+						{t("notFoundText")}
 					</p>
 					<div>
 						<Button asChild variant='outline' className='rounded-[7px]'>
 							<Link href={basePath}>
-								Back to templates
+								{t("back")}
 							</Link>
 						</Button>
 					</div>
@@ -102,6 +106,10 @@ function TemplateDetailContent({
 	template: PublicTemplateListItem;
 	basePath: string;
 }) {
+	const t = useTranslations("marketplace.detail");
+	const locale = useLocale();
+	const priceLabel = useTemplatePriceLabel();
+	const categoryName = useCategoryName();
 	const { user } = useUser();
 	// Mounted only once the template loaded, so failed or 404 loads are not views.
 	useRecordTemplateView(template.id);
@@ -138,19 +146,9 @@ function TemplateDetailContent({
 				}`
 			: null;
 
-	const formattedDate = template.version?.published_at
-		? new Date(template.version.published_at).toLocaleDateString("en-US", {
-			year: "numeric",
-			month: "short",
-			day: "numeric",
-		})
-		: template.updated_at
-			? new Date(template.updated_at).toLocaleDateString("en-US", {
-				year: "numeric",
-				month: "short",
-				day: "numeric",
-			})
-			: null;
+	const creatorHref = `/creators/${encodeURIComponent(template.creator?.handle ?? "")}`;
+	const updatedAt = template.version?.published_at || template.updated_at;
+	const formattedDate = updatedAt ? formatDate(updatedAt, locale) : null;
 
 	return (
 		<div
@@ -166,7 +164,7 @@ function TemplateDetailContent({
 					className='group -ml-1.5 inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[13px] leading-5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 				>
 					<ChevronLeft className='size-3.5 transition-transform group-hover:-translate-x-0.5' />
-					<span>Back to templates</span>
+					<span>{t("back")}</span>
 				</Link>
 			</div>
 
@@ -178,7 +176,7 @@ function TemplateDetailContent({
 						{previewHref ? (
 							<Link
 								href={previewHref}
-								aria-label={`Interactive preview of ${template.name}`}
+								aria-label={t("interactivePreviewOf", { name: template.name })}
 								className='group relative block h-full w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 							>
 								{visualUrl ? (
@@ -203,7 +201,7 @@ function TemplateDetailContent({
 								{/* Interactive preview hover indicator */}
 								<div className='absolute bottom-2.5 right-2.5 flex items-center gap-1.5 rounded-[14px] border bg-background px-2.5 py-[5px] text-xs font-medium leading-[18px] text-foreground transition-colors group-hover:bg-accent'>
 									<Eye className='size-[13px] text-brand-indigo' />
-									<span>Interactive preview</span>
+									<span>{t("interactivePreview")}</span>
 								</div>
 							</Link>
 						) : visualUrl ? (
@@ -261,7 +259,7 @@ function TemplateDetailContent({
 											: "rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold leading-[18px] text-emerald-600 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400"
 									}
 								>
-									{getTemplatePriceLabel(template)}
+									{priceLabel(template)}
 								</Badge>
 
 								{!isPaid && isClaimed && (
@@ -269,7 +267,7 @@ function TemplateDetailContent({
 										variant='secondary'
 										className='rounded-xl border border-input bg-transparent px-2.5 py-0.5 text-xs font-medium leading-[18px] text-muted-foreground'
 									>
-										Claimed
+										{t("claimed")}
 									</Badge>
 								)}
 
@@ -277,13 +275,13 @@ function TemplateDetailContent({
 									variant='secondary'
 									className='rounded-xl border border-input bg-transparent px-2.5 py-0.5 text-xs font-medium leading-[18px] text-muted-foreground'
 								>
-									Version v{versionNumber}
+									{t("version", { number: versionNumber })}
 								</Badge>
 
 								{formattedDate && (
 									<span className='flex items-center gap-[5px] text-xs leading-[18px] text-muted-foreground'>
 										<Calendar className='size-3' />
-										Updated {formattedDate}
+										{t("updated", { date: formattedDate })}
 									</span>
 								)}
 							</div>
@@ -296,12 +294,12 @@ function TemplateDetailContent({
 										key={category.id}
 										className='rounded-md bg-muted px-2 py-0.5 text-[11.5px] leading-[17px] text-muted-foreground'
 									>
-										{category.name}
+										{categoryName(category.name)}
 									</span>
 								))}
 
 								{template.tags && template.tags.length > 0 && (
-									<ul aria-label='Tags' className='flex flex-wrap gap-1.5'>
+									<ul aria-label={t("tags")} className='flex flex-wrap gap-1.5'>
 										{template.tags.map((tag) => (
 											<li key={tag}>
 												<Link
@@ -319,13 +317,17 @@ function TemplateDetailContent({
 
 						{template.creator && (
 							<p className='text-[12.5px] leading-[19px] text-muted-foreground'>
-								By{" "}
-								<Link
-									href={`/creators/${encodeURIComponent(template.creator.handle)}`}
-									className='rounded-sm underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-								>
-									{template.creator.display_name ?? template.creator.username}
-								</Link>
+								{t.rich("by", {
+									name: template.creator.display_name ?? template.creator.username,
+									creator: (chunks) => (
+										<Link
+											href={creatorHref}
+											className='rounded-sm underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+										>
+											{chunks}
+										</Link>
+									),
+								})}
 							</p>
 						)}
 
@@ -342,15 +344,15 @@ function TemplateDetailContent({
 						<div className='space-y-2.5 border-t pt-4 text-[12.5px] leading-[19px] text-muted-foreground'>
 							<div className='flex items-center gap-2'>
 								<Check className='size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400' />
-								<span>Claim once, use across workspaces</span>
+								<span>{t("benefitClaim")}</span>
 							</div>
 							<div className='flex items-center gap-2'>
 								<Check className='size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400' />
-								<span>Full layout & database views cloning</span>
+								<span>{t("benefitClone")}</span>
 							</div>
 							<div className='flex items-center gap-2'>
 								<Check className='size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400' />
-								<span>Non-destructive workspace import</span>
+								<span>{t("benefitImport")}</span>
 							</div>
 						</div>
 						)}
@@ -362,7 +364,7 @@ function TemplateDetailContent({
 					<div className='md:col-span-7 md:col-start-1 md:row-start-2'>
 						<div className='space-y-3 rounded-[18px] border p-[26px]'>
 							<h2 className='text-lg font-semibold leading-[27px] text-foreground'>
-								About this template
+								{t("about")}
 							</h2>
 							<p className='whitespace-pre-line text-sm leading-[21px] text-muted-foreground'>
 								{template.description}

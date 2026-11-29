@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 import { buildPageBlockTree } from "@/entities/page-block/lib/build-page-block-tree";
@@ -21,6 +22,7 @@ export function RowContent({
 	readOnly,
 	shareToken,
 }: RowContentProps) {
+	const t = useTranslations("db.row");
 	const { data: blocks = [], isLoading } = useRowPageBlocks(
 		rowId,
 		shareToken,
@@ -30,7 +32,7 @@ export function RowContent({
 	if (isLoading || (readOnly && blocks.length === 0)) return null;
 
 	return (
-		<section aria-label='Content' className='mt-8 border-t pt-5'>
+		<section aria-label={t("content")} className='mt-8 border-t pt-5'>
 			<PageBlockRowProvider value={rowId}>
 				<PageBlockList
 					key={rowId}

@@ -110,16 +110,19 @@ export function selectAllDemoBlocks(blocks: TemplateBlock[]): DemoSelection {
 }
 
 /** Short human label for a block in the picker. */
-export function describeBlock(block: TemplateBlock): string {
+export function describeBlock(
+	block: TemplateBlock,
+	typeLabel = BLOCK_TYPE_LABELS[block.type] ?? block.type,
+): string {
 	const text =
 		block.title ||
 		(typeof block.content?.text === "string" ? block.content.text : "") ||
 		(typeof block.content?.caption === "string" ? block.content.caption : "");
 	const clean = String(text).replace(/\s+/g, " ").trim();
-	return clean ? clean.slice(0, 80) : BLOCK_TYPE_LABELS[block.type] ?? block.type;
+	return clean ? clean.slice(0, 80) : typeLabel;
 }
 
-export const BLOCK_TYPE_LABELS: Record<string, string> = {
+const BLOCK_TYPE_LABELS: Record<string, string> = {
 	TEXT: "Text",
 	HEADER: "Heading",
 	QUOTE: "Quote",

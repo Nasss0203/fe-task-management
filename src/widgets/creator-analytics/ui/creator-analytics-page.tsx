@@ -1,11 +1,11 @@
 "use client";
 
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 
 import {
-	analyticsCountFormatter,
 	sumAnalyticsTotals,
 	TemplateAnalyticsDaily,
 	TemplateAnalyticsPeriodPicker,
@@ -19,6 +19,7 @@ import type {
 } from "@/entities/template/model/template.types";
 import { useUser } from "@/features/auth";
 import { formatVnd } from "@/shared/lib/currency";
+import { formatCompactNumber, formatRating } from "@/shared/lib/locale-format";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -34,57 +35,48 @@ type SortKey = TotalsKey | "rating" | "likes";
 
 type Column = {
 	key: SortKey;
-	label: string;
-	title?: string;
+	hint?: "ratingHint" | "likesHint";
 	value: (row: TemplateAnalyticsTemplateTotals) => number;
-	format: (row: TemplateAnalyticsTemplateTotals) => string;
+	format: (row: TemplateAnalyticsTemplateTotals, locale: string) => string;
 };
 
 const totalsColumn = (
 	key: TotalsKey,
-	label: string,
-	format: (value: number) => string,
+	format: (value: number, locale: string) => string,
 ): Column => ({
 	key,
-	label,
 	value: (row) => row.totals[key],
-	format: (row) => format(row.totals[key]),
-});
-
-const count = (value: number) => analyticsCountFormatter.format(value);
-
-const ratingFormatter = new Intl.NumberFormat("en", {
-	minimumFractionDigits: 1,
-	maximumFractionDigits: 1,
+	format: (row, locale) => format(row.totals[key], locale),
 });
 
 const COLUMNS: Column[] = [
-	totalsColumn("views", "Views", count),
-	totalsColumn("uniqueViewers", "Signed-in viewers", count),
-	totalsColumn("uses", "Uses", count),
-	totalsColumn("paidPurchases", "Purchases", count),
-	totalsColumn("grossRevenue", "Gross", formatVnd),
-	totalsColumn("earnings", "Earnings", formatVnd),
+	totalsColumn("views", formatCompactNumber),
+	totalsColumn("uniqueViewers", formatCompactNumber),
+	totalsColumn("uses", formatCompactNumber),
+	totalsColumn("paidPurchases", formatCompactNumber),
+	totalsColumn("grossRevenue", formatVnd),
+	totalsColumn("earnings", formatVnd),
 	{
 		key: "rating",
-		label: "Rating",
-		title: "Average rating, all time",
+		hint: "ratingHint",
 		value: (row) => row.feedback?.ratingAverage ?? 0,
-		format: (row) =>
+		format: (row, locale) =>
 			row.feedback?.ratingAverage == null
 				? "—"
-				: `★ ${ratingFormatter.format(row.feedback.ratingAverage)} (${count(row.feedback.ratingCount)})`,
+				: `★ ${formatRating(row.feedback.ratingAverage, locale)} (${formatCompactNumber(row.feedback.ratingCount, locale)})`,
 	},
 	{
 		key: "likes",
-		label: "Likes",
-		title: "Likes, all time",
+		hint: "likesHint",
 		value: (row) => row.feedback?.likeCount ?? 0,
-		format: (row) => count(row.feedback?.likeCount ?? 0),
+		format: (row, locale) =>
+			formatCompactNumber(row.feedback?.likeCount ?? 0, locale),
 	},
 ];
 
 export function CreatorAnalyticsPage() {
+	const t = useTranslations("creator.analytics");
+	const locale = useLocale();
 	const { user } = useUser();
 	const [period, setPeriod] = useState<TemplateAnalyticsPeriod>("30d");
 	const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({
@@ -116,10 +108,9 @@ export function CreatorAnalyticsPage() {
 		<div className='flex flex-col gap-8'>
 			<header className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
 				<div className='flex min-w-0 flex-col gap-1'>
-					<h1 className='text-2xl font-semibold tracking-tight'>Analytics</h1>
+					<h1 className='text-2xl font-semibold tracking-tight'>{t("title")}</h1>
 					<p className='text-sm text-muted-foreground'>
-						How your templates perform · Vietnam time · your own visits
-						excluded
+						{t("description")}
 					</p>
 				</div>
 				<TemplateAnalyticsPeriodPicker
@@ -137,21 +128,23 @@ export function CreatorAnalyticsPage() {
 					className='flex flex-col items-start gap-3 rounded-xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between'
 				>
 					<p className='text-sm text-muted-foreground'>
-						Unable to load analytics.
+						{t("loadFailed")}
 					</p>
 					<Button
 						variant='outline'
 						size='sm'
 						onClick={() => query.refetch()}
 					>
-						Try again
+						{t("tryAgain")}
 					</Button>
 				</div>
 			) : (
 				<>
 					<TemplateAnalyticsStats
 						totals={totals}
-						viewsCaption={`${analyticsCountFormatter.format(totals.guestViews)} from guests`}
+						viewsCaption={t("fromGuests", {
+							count: formatCompactNumber(totals.guestViews, locale),
+						})}
 						isLoading={query.isPending}
 						isStale={query.isPlaceholderData}
 					/>
@@ -173,11 +166,10 @@ export function CreatorAnalyticsPage() {
 								id='creator-analytics-table-title'
 								className='text-base font-semibold'
 							>
-								By template
+								{t("byTemplate")}
 							</h2>
 							<p className='text-xs text-muted-foreground'>
-								Signed-in viewers are counted per template, so they are not
-								added up above.
+								{t("viewersNote")}
 							</p>
 						</div>
 
@@ -189,7 +181,7 @@ export function CreatorAnalyticsPage() {
 								</div>
 							) : rows.length === 0 ? (
 								<p className='px-5 py-10 text-center text-sm text-muted-foreground'>
-									No templates yet. Analytics appear once you create one.
+									{t("empty")}
 								</p>
 							) : (
 								<ComparisonTable
@@ -209,7 +201,7 @@ export function CreatorAnalyticsPage() {
 
 						{pageCount > 1 && (
 							<nav
-								aria-label='Template analytics pagination'
+								aria-label={t("pagination")}
 								className='flex items-center justify-end gap-2'
 							>
 								<Button
@@ -219,10 +211,10 @@ export function CreatorAnalyticsPage() {
 									onClick={() => setPage(currentPage - 1)}
 								>
 									<ChevronLeft className='size-3.5' />
-									Previous
+									{t("previous")}
 								</Button>
 								<span className='px-1 text-xs tabular-nums text-muted-foreground'>
-									Page {currentPage + 1} of {pageCount}
+									{t("pageOf", { page: currentPage + 1, total: pageCount })}
 								</span>
 								<Button
 									variant='outline'
@@ -230,7 +222,7 @@ export function CreatorAnalyticsPage() {
 									disabled={currentPage >= pageCount - 1}
 									onClick={() => setPage(currentPage + 1)}
 								>
-									Next
+									{t("next")}
 									<ChevronRight className='size-3.5' />
 								</Button>
 							</nav>
@@ -251,12 +243,15 @@ function ComparisonTable({
 	sort: { key: SortKey; desc: boolean };
 	onSort: (key: SortKey) => void;
 }) {
+	const t = useTranslations("creator.analytics");
+	const locale = useLocale();
+
 	return (
 		<table className='w-full min-w-[880px] text-sm'>
 			<thead className='bg-muted/40 text-xs text-muted-foreground'>
 				<tr>
 					<th scope='col' className='px-4 py-2 text-left font-medium'>
-						Template
+						{t("template")}
 					</th>
 					{COLUMNS.map((column) => {
 						const active = sort.key === column.key;
@@ -272,14 +267,14 @@ function ComparisonTable({
 							>
 								<button
 									type='button'
-									title={column.title}
+									title={column.hint && t(column.hint)}
 									onClick={() => onSort(column.key)}
 									className={cn(
 										"inline-flex items-center gap-1 whitespace-nowrap rounded hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
 										active && "text-foreground",
 									)}
 								>
-									{column.label}
+									{t(`columns.${column.key}`)}
 									<Arrow
 										aria-hidden
 										className={cn("size-3", !active && "invisible")}
@@ -306,7 +301,7 @@ function ComparisonTable({
 								key={column.key}
 								className='px-4 py-2.5 text-right tabular-nums whitespace-nowrap'
 							>
-								{column.format(row)}
+								{column.format(row, locale)}
 							</td>
 						))}
 					</tr>

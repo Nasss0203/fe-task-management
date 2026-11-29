@@ -1,12 +1,11 @@
+import { useLocale, useTranslations } from "next-intl";
+
 import { formatVnd } from "@/shared/lib/currency";
+import { formatCompactNumber } from "@/shared/lib/locale-format";
 import { cn } from "@/shared/lib/utils";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import type { TemplateAnalyticsTotals } from "../model/template.types";
-
-export const analyticsCountFormatter = new Intl.NumberFormat("en", {
-	notation: "compact",
-});
 
 export const EMPTY_ANALYTICS_TOTALS: TemplateAnalyticsTotals = {
 	views: 0,
@@ -52,26 +51,30 @@ export function TemplateAnalyticsStats({
 	/** Previous period still on screen while the next one loads. */
 	isStale: boolean;
 }) {
+	const t = useTranslations("templateAnalytics");
+	const locale = useLocale();
 	const tiles = [
 		{
-			label: "Views",
-			value: analyticsCountFormatter.format(totals.views),
+			label: t("views"),
+			value: formatCompactNumber(totals.views, locale),
 			caption: viewsCaption,
 		},
 		{
-			label: "Uses",
-			value: analyticsCountFormatter.format(totals.uses),
-			caption: "Pages created by other users",
+			label: t("uses"),
+			value: formatCompactNumber(totals.uses, locale),
+			caption: t("usesCaption"),
 		},
 		{
-			label: "Purchases",
-			value: analyticsCountFormatter.format(totals.paidPurchases),
-			caption: "Paid orders",
+			label: t("purchases"),
+			value: formatCompactNumber(totals.paidPurchases, locale),
+			caption: t("paidOrders"),
 		},
 		{
-			label: "Earnings",
-			value: formatVnd(totals.earnings),
-			caption: `${formatVnd(totals.grossRevenue)} gross · after platform fee`,
+			label: t("earnings"),
+			value: formatVnd(totals.earnings, locale),
+			caption: t("grossCaption", {
+				gross: formatVnd(totals.grossRevenue, locale),
+			}),
 		},
 	];
 

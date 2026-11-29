@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { EyeOff, ListChecks, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -39,6 +40,7 @@ export function PropertySettings({
 	property,
 	onDone,
 }: PropertySettingsProps) {
+	const t = useTranslations("db.property");
 	const [page, setPage] = useState<"main" | "options">("main");
 	const [name, setName] = useState(property.name);
 	const renameMutation = useRenameDatabaseProperty(databaseId);
@@ -52,7 +54,7 @@ export function PropertySettings({
 	if (page === "options") {
 		return (
 			<div>
-				<MenuPageHeader title='Edit property' onBack={() => setPage("main")} />
+				<MenuPageHeader title={t("edit")} onBack={() => setPage("main")} />
 				<PropertyOptionsEditor databaseId={databaseId} property={property} />
 			</div>
 		);
@@ -69,7 +71,7 @@ export function PropertySettings({
 			{
 				onError: () => {
 					setName(property.name);
-					toast.error("Couldn't rename property");
+					toast.error(t("renameFailed"));
 				},
 			},
 		);
@@ -89,7 +91,7 @@ export function PropertySettings({
 						if (event.key === "Enter") event.currentTarget.blur();
 						if (event.key === "Escape") setName(property.name);
 					}}
-					aria-label='Property name'
+					aria-label={t("name")}
 					autoFocus
 					className='h-8 min-w-0 flex-1 rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/40'
 				/>
@@ -98,11 +100,11 @@ export function PropertySettings({
 			{OPTION_TYPES.has(property.type) && (
 				<MenuItem
 					icon={ListChecks}
-					hint={`${property.options.length} options`}
+					hint={t("optionCount", { count: property.options.length })}
 					submenu
 					onClick={() => setPage("options")}
 				>
-					Edit property
+					{t("edit")}
 				</MenuItem>
 			)}
 
@@ -117,12 +119,12 @@ export function PropertySettings({
 							{ propertyId: property.id, visible: false },
 							{
 								onSuccess: onDone,
-								onError: () => toast.error("Couldn't hide property"),
+								onError: () => toast.error(t("hideFailed")),
 							},
 						)
 					}
 				>
-					Hide in view
+					{t("hide")}
 				</MenuItem>
 			)}
 
@@ -134,11 +136,11 @@ export function PropertySettings({
 					onClick={() =>
 						deleteMutation.mutate(property.id, {
 							onSuccess: onDone,
-							onError: () => toast.error("Couldn't delete property"),
+							onError: () => toast.error(t("deleteFailed")),
 						})
 					}
 				>
-					Delete property
+					{t("delete")}
 				</MenuItem>
 			)}
 		</div>

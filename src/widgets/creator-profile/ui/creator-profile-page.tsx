@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ArrowRight, Check, ImageIcon, ImageUp, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
@@ -35,12 +36,13 @@ const LINK_FIELDS: Record<CreatorLinkKey, { label: string; placeholder: string }
 	facebook: { label: "Facebook", placeholder: "https://facebook.com/you" },
 };
 
-const IMAGE_RULES: Record<CreatorImageKind, { label: string; maxMb: number }> = {
-	avatar: { label: "Avatar", maxMb: 2 },
-	cover: { label: "Cover image", maxMb: 5 },
+const IMAGE_MAX_MB: Record<CreatorImageKind, number> = {
+	avatar: 2,
+	cover: 5,
 };
 
 export function CreatorProfilePage() {
+	const t = useTranslations("creator.profile");
 	const { user } = useUser();
 	const query = useMyCreatorProfile(user?.id);
 
@@ -48,16 +50,16 @@ export function CreatorProfilePage() {
 		<div className='flex flex-col gap-6'>
 			<header className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
 				<div className='flex min-w-0 flex-col gap-1'>
-					<h1 className='text-2xl font-semibold tracking-tight'>Profile</h1>
+					<h1 className='text-2xl font-semibold tracking-tight'>{t("title")}</h1>
 					<p className='text-[13.5px] text-muted-foreground'>
-						Your public creator page on the marketplace. Only what you fill in here is shown.
+						{t("description")}
 					</p>
 				</div>
 				{query.data?.has_profile && (
 					<Button asChild variant='outline' size='sm'>
 						<Link href={`/creators/${query.data.handle}`} target='_blank'>
 							<ArrowRight className='size-3.5' />
-							View public profile
+							{t("viewPublic")}
 						</Link>
 					</Button>
 				)}
@@ -73,9 +75,9 @@ export function CreatorProfilePage() {
 					role='alert'
 					className='flex items-center justify-between gap-3 rounded-xl border bg-card p-5 text-sm text-muted-foreground'
 				>
-					Unable to load your profile.
+					{t("loadFailed")}
 					<Button variant='outline' size='sm' onClick={() => query.refetch()}>
-						Try again
+						{t("tryAgain")}
 					</Button>
 				</div>
 			) : (
@@ -99,6 +101,7 @@ function ImagesSection({
 	profile: MyCreatorProfile;
 	userId: string | undefined;
 }) {
+	const t = useTranslations("creator.profile");
 	return (
 		<section
 			aria-labelledby='creator-images-title'
@@ -106,10 +109,10 @@ function ImagesSection({
 		>
 			<div className='flex flex-col gap-0.5'>
 				<h2 id='creator-images-title' className='text-[15px] font-semibold'>
-					Images
+					{t("imagesTitle")}
 				</h2>
 				<p className='text-[13px] text-muted-foreground'>
-					PNG, JPEG or WebP. Avatar up to 2 MB, cover up to 5 MB.
+					{t("imagesHint")}
 				</p>
 			</div>
 
@@ -126,10 +129,10 @@ function ImagesSection({
 					<div className='flex flex-wrap items-center justify-between gap-2'>
 						<div className='flex flex-col'>
 							<span className='text-[13px] font-medium text-foreground'>
-								Avatar
+								{t("avatar")}
 							</span>
 							<span className='text-[11.5px] text-muted-foreground'>
-								Square · max 2 MB
+								{t("avatarHint")}
 							</span>
 						</div>
 						{profile.has_profile && (
@@ -151,17 +154,17 @@ function ImagesSection({
 						) : (
 							<div className='flex flex-col items-center gap-1.5 text-muted-foreground/70'>
 								<ImageIcon className='size-6' />
-								<span className='text-xs'>No cover image</span>
+								<span className='text-xs'>{t("noCover")}</span>
 							</div>
 						)}
 					</div>
 					<div className='flex flex-wrap items-center justify-between gap-2'>
 						<div className='flex flex-col'>
 							<span className='text-[13px] font-medium text-foreground'>
-								Cover image
+								{t("cover")}
 							</span>
 							<span className='text-[11.5px] text-muted-foreground'>
-								Wide banner · max 5 MB
+								{t("coverHint")}
 							</span>
 						</div>
 						{profile.has_profile && (
@@ -173,7 +176,7 @@ function ImagesSection({
 
 			{!profile.has_profile && (
 				<p className='text-[13px] text-muted-foreground'>
-					Save your profile below first, then you can upload an avatar and a cover image.
+					{t("saveFirst")}
 				</p>
 			)}
 		</section>
@@ -189,22 +192,23 @@ function ImageControl({
 	profile: MyCreatorProfile;
 	userId: string | undefined;
 }) {
+	const t = useTranslations("creator.profile");
 	const inputRef = useRef<HTMLInputElement>(null);
 	const mutation = useSetCreatorImage(userId);
 	const [error, setError] = useState<string | null>(null);
-	const rule = IMAGE_RULES[kind];
+	const maxMb = IMAGE_MAX_MB[kind];
 	const hasImage = kind === "avatar" ? Boolean(profile.avatar_url) : Boolean(profile.cover_url);
 
 	function upload(file: File | null) {
 		setError(null);
 		if (!file) return;
-		if (file.size > rule.maxMb * 1024 * 1024) {
-			setError(`${rule.label} must be at most ${rule.maxMb} MB.`);
+		if (file.size > maxMb * 1024 * 1024) {
+			setError(t(`images.${kind}.tooLarge`, { size: maxMb }));
 			return;
 		}
 		mutation.mutate(
 			{ kind, file },
-			{ onError: (mutationError) => setError(getApiErrorMessage(mutationError, "Upload failed")) },
+			{ onError: (mutationError) => setError(getApiErrorMessage(mutationError, t("uploadFailed"))) },
 		);
 	}
 
@@ -216,7 +220,7 @@ function ImageControl({
 					type='file'
 					accept='image/png,image/jpeg,image/webp'
 					className='sr-only'
-					aria-label={`Upload ${rule.label.toLowerCase()}`}
+					aria-label={t(`images.${kind}.upload`)}
 					onChange={(event) => {
 						upload(event.target.files?.[0] ?? null);
 						event.target.value = "";
@@ -230,14 +234,14 @@ function ImageControl({
 					onClick={() => inputRef.current?.click()}
 				>
 					<ImageUp className='mr-1.5 size-4' />
-					{mutation.isPending ? "Uploading…" : `Upload ${rule.label.toLowerCase()}`}
+					{mutation.isPending ? t("uploading") : t(`images.${kind}.upload`)}
 				</Button>
 				{hasImage && (
 					<Button
 						type='button'
 						variant='ghost'
 						size='sm'
-						aria-label={`Remove ${rule.label.toLowerCase()}`}
+						aria-label={t(`images.${kind}.remove`)}
 						disabled={mutation.isPending}
 						onClick={() => mutation.mutate({ kind, file: null })}
 					>
@@ -261,6 +265,7 @@ function ProfileForm({
 	profile: MyCreatorProfile;
 	userId: string | undefined;
 }) {
+	const t = useTranslations("creator.profile");
 	const mutation = useUpsertMyCreatorProfile(userId);
 	const [handle, setHandle] = useState(profile.handle);
 	const [displayName, setDisplayName] = useState(profile.display_name ?? "");
@@ -301,7 +306,7 @@ function ProfileForm({
 			<div className='flex flex-col gap-4'>
 				<div className='flex flex-col gap-1.5'>
 					<Label htmlFor='creator-handle' className='text-[13px] font-medium'>
-						Handle
+						{t("handle")}
 					</Label>
 					<div className='flex h-9 items-center overflow-hidden rounded-[8px] border focus-within:ring-2 focus-within:ring-ring/50'>
 						<span className='flex h-full shrink-0 items-center border-r bg-muted/60 px-2.5 text-[13px] text-muted-foreground'>
@@ -321,41 +326,41 @@ function ProfileForm({
 						id='creator-handle-help'
 						className={cn("text-[12px]", handleIsValid ? "text-muted-foreground" : "text-destructive")}
 					>
-						3–30 characters: lowercase letters, numbers and hyphens. Changing it changes your public link.
+						{t("handleHint")}
 					</p>
 				</div>
 
 				<div className='flex flex-col gap-1.5'>
 					<Label htmlFor='creator-display-name' className='text-[13px] font-medium'>
-						Display name
+						{t("displayName")}
 					</Label>
 					<Input
 						id='creator-display-name'
 						value={displayName}
 						onChange={(event) => setDisplayName(event.target.value)}
 						maxLength={60}
-						placeholder='Shown instead of your username'
+						placeholder={t("displayNameHint")}
 						className='rounded-[8px] text-[13.5px]'
 					/>
 				</div>
 
 				<div className='flex flex-col gap-1.5'>
 					<Label htmlFor='creator-headline' className='text-[13px] font-medium'>
-						Headline
+						{t("headline")}
 					</Label>
 					<Input
 						id='creator-headline'
 						value={headline}
 						onChange={(event) => setHeadline(event.target.value)}
 						maxLength={120}
-						placeholder='e.g. Notion-style templates for product teams'
+						placeholder={t("headlineHint")}
 						className='rounded-[8px] text-[13.5px]'
 					/>
 				</div>
 
 				<div className='flex flex-col gap-1.5'>
 					<Label htmlFor='creator-bio' className='text-[13px] font-medium'>
-						Bio
+						{t("bio")}
 					</Label>
 					<textarea
 						id='creator-bio'
@@ -364,7 +369,7 @@ function ProfileForm({
 						maxLength={MAX_BIO_LENGTH}
 						rows={4}
 						className='w-full resize-y rounded-[8px] border bg-transparent px-3 py-2 text-[13.5px] shadow-xs outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/50'
-						placeholder='Tell buyers who you are and what you build.'
+						placeholder={t("bioHint")}
 					/>
 					<p className='text-right text-[11px] tabular-nums text-muted-foreground'>
 						{bio.length}/{MAX_BIO_LENGTH}
@@ -373,7 +378,7 @@ function ProfileForm({
 			</div>
 
 			<fieldset className='flex flex-col gap-2 pt-1'>
-				<legend className='mb-1.5 text-[13px] font-medium'>Links</legend>
+				<legend className='mb-1.5 text-[13px] font-medium'>{t("links")}</legend>
 				<div className='flex flex-col gap-2'>
 					{CREATOR_LINK_KEYS.map((key) => (
 						<div
@@ -406,7 +411,7 @@ function ProfileForm({
 
 			{mutation.isError && (
 				<p role='alert' className='text-sm text-destructive'>
-					{getApiErrorMessage(mutation.error, "Unable to save your profile")}
+					{getApiErrorMessage(mutation.error, t("saveFailed"))}
 				</p>
 			)}
 
@@ -417,7 +422,7 @@ function ProfileForm({
 						className='inline-flex items-center gap-1 text-[12.5px] text-emerald-600 dark:text-emerald-400'
 					>
 						<Check className='size-3.5' />
-						Saved
+						{t("saved")}
 					</span>
 				)}
 				<Button
@@ -425,7 +430,7 @@ function ProfileForm({
 					size='sm'
 					disabled={!handleIsValid || mutation.isPending}
 				>
-					{mutation.isPending ? "Saving…" : profile.has_profile ? "Save changes" : "Create profile"}
+					{mutation.isPending ? t("saving") : profile.has_profile ? t("save") : t("create")}
 				</Button>
 			</div>
 		</form>

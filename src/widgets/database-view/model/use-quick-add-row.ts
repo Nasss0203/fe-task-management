@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -31,6 +32,7 @@ function getDefaultValues(database: Database): InitialRowValue[] {
  * title can take focus. Refetches once so the row first renders in its group.
  */
 export function useQuickAddRow(database: Database) {
+	const t = useTranslations("db.row");
 	const queryClient = useQueryClient();
 	const [focusRowId, setFocusRowId] = useState<string | null>(null);
 	const [isPending, setIsPending] = useState(false);
@@ -59,13 +61,13 @@ export function useQuickAddRow(database: Database) {
 				),
 			);
 			if (results.some((result) => result.status === "rejected")) {
-				toast.error("Row added, but some values couldn't be set");
+				toast.error(t("partial"));
 			}
 
 			setFocusRowId(row.id);
 			rowId = row.id;
 		} catch {
-			toast.error("Couldn't add row");
+			toast.error(t("addFailed"));
 		} finally {
 			await queryClient.invalidateQueries({
 				queryKey: databaseKeys.rows(database.id),

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp, ArrowUpDown, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -31,6 +32,7 @@ export function DatabaseViewSortPopover({
 	properties,
 	sorts,
 }: DatabaseViewSortPopoverProps) {
+	const t = useTranslations("db.sort");
 	const [open, setOpen] = useState(false);
 	const [picking, setPicking] = useState(false);
 	const sortsMutation = useSetViewSorts(databaseId, viewId);
@@ -47,7 +49,7 @@ export function DatabaseViewSortPopover({
 
 	const save = (next: DatabaseViewSort[]) =>
 		sortsMutation.mutate(next, {
-			onError: () => toast.error("Couldn't update sort"),
+			onError: () => toast.error(t("failed")),
 		});
 
 	const addSort = (propertyId: string) => {
@@ -72,15 +74,15 @@ export function DatabaseViewSortPopover({
 	const picker = (
 		<div>
 			{activeSorts.length > 0 ? (
-				<MenuPageHeader title='Sort by' onBack={() => setPicking(false)} />
+				<MenuPageHeader title={t("by")} onBack={() => setPicking(false)} />
 			) : (
 				<div className='px-2 pb-1 pt-1.5 text-xs font-medium text-muted-foreground'>
-					Sort by
+					{t("by")}
 				</div>
 			)}
 			{candidates.length === 0 ? (
 				<p className='px-2 py-2 text-[13px] text-muted-foreground'>
-					No more properties to sort by.
+					{t("noMore")}
 				</p>
 			) : (
 				<div className='max-h-72 overflow-y-auto'>
@@ -106,7 +108,7 @@ export function DatabaseViewSortPopover({
 	const list = (
 		<div>
 			<div className='px-2 pb-1 pt-1.5 text-xs font-medium text-muted-foreground'>
-				Sorted by
+				{t("sortedBy")}
 			</div>
 			<div className='space-y-0.5'>
 				{activeSorts.map((sort) => {
@@ -126,7 +128,7 @@ export function DatabaseViewSortPopover({
 							<button
 								type='button'
 								onClick={() => toggleDirection(sort.propertyId)}
-								aria-label={`Sort ${property.name} ${ascending ? "descending" : "ascending"}`}
+								aria-label={t(ascending ? "sortDescending" : "sortAscending", { name: property.name })}
 								className='flex h-7 items-center gap-1 rounded-md border border-input px-2 text-[13px] text-foreground transition-colors hover:bg-accent'
 							>
 								{ascending ? (
@@ -134,12 +136,12 @@ export function DatabaseViewSortPopover({
 								) : (
 									<ArrowDown className='size-3' />
 								)}
-								{ascending ? "Ascending" : "Descending"}
+								{ascending ? t("ascending") : t("descending")}
 							</button>
 							<button
 								type='button'
 								onClick={() => removeSort(sort.propertyId)}
-								aria-label={`Remove sort by ${property.name}`}
+								aria-label={t("removeBy", { name: property.name })}
 								className='flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground'
 							>
 								<X className='size-3.5' />
@@ -154,10 +156,10 @@ export function DatabaseViewSortPopover({
 				disabled={activeSorts.length >= MAX_SORTS || candidates.length === 0}
 				onClick={() => setPicking(true)}
 			>
-				Add sort
+				{t("add")}
 			</MenuItem>
 			<MenuItem icon={Trash2} destructive onClick={() => save([])}>
-				Delete sort
+				{t("delete")}
 			</MenuItem>
 		</div>
 	);
@@ -174,9 +176,9 @@ export function DatabaseViewSortPopover({
 				<button
 					type='button'
 					aria-label={
-						activeSorts.length > 0 ? `Sort (${activeSorts.length} active)` : "Sort"
+						activeSorts.length > 0 ? t("activeCount", { count: activeSorts.length }) : t("title")
 					}
-					title='Sort'
+					title={t("title")}
 					className={toolbarIconButtonClass(activeSorts.length > 0)}
 				>
 					<ArrowUpDown className='size-4' />

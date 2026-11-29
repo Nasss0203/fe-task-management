@@ -1,4 +1,5 @@
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { useCallback } from "react";
 
 import { getBillingPlans, getWorkspaceEntitlements } from "@/entities/billing/api/billing.api";
@@ -11,6 +12,7 @@ import {
 	exceedsFileSizeLimit,
 	getPlanLimitError,
 	type PlanLimitError,
+	type PlanLimitTranslator,
 } from "../lib/plan-limit";
 import { usePlanLimitDialog } from "./use-plan-limit-dialog";
 
@@ -43,6 +45,7 @@ async function showPlanLimitDialog(
 	queryClient: QueryClient,
 	workspaceId: string | undefined,
 	limitError: PlanLimitError,
+	t: PlanLimitTranslator,
 ) {
 	const [plans, canManageBilling] = await Promise.all([
 		loadPlans(queryClient),
@@ -50,21 +53,22 @@ async function showPlanLimitDialog(
 	]);
 	usePlanLimitDialog
 		.getState()
-		.show(describePlanLimit(limitError, plans, canManageBilling), workspaceId);
+		.show(describePlanLimit(limitError, plans, canManageBilling, t), workspaceId);
 }
 
 export function usePlanLimitNotifier(workspaceId: string | undefined) {
 	const queryClient = useQueryClient();
+	const t = useTranslations("billing.planLimit");
 
 	return useCallback(
 		(error: unknown): boolean => {
 			const limitError = getPlanLimitError(error);
 			if (!limitError) return false;
 
-			void showPlanLimitDialog(queryClient, workspaceId, limitError);
+			void showPlanLimitDialog(queryClient, workspaceId, limitError, t);
 			return true;
 		},
-		[queryClient, workspaceId],
+		[queryClient, workspaceId, t],
 	);
 }
 
@@ -84,6 +88,7 @@ async function loadFileSizeLimit(queryClient: QueryClient, workspaceId: string) 
 
 export function useFileSizeLimitGuard(workspaceId: string | undefined) {
 	const queryClient = useQueryClient();
+	const t = useTranslations("billing.planLimit");
 
 	return useCallback(
 		async (file: File): Promise<boolean> => {
@@ -92,9 +97,14 @@ export function useFileSizeLimitGuard(workspaceId: string | undefined) {
 			const limit = await loadFileSizeLimit(queryClient, workspaceId);
 			if (typeof limit !== "number" || !exceedsFileSizeLimit(file.size, limit)) return true;
 
-			await showPlanLimitDialog(queryClient, workspaceId, { feature: FILE_SIZE_FEATURE, limit });
+			await showPlanLimitDialog(
+				queryClient,
+				workspaceId,
+				{ feature: FILE_SIZE_FEATURE, limit },
+				t,
+			);
 			return false;
 		},
-		[queryClient, workspaceId],
+		[queryClient, workspaceId, t],
 	);
 }

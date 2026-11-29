@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Globe, LayoutTemplate, Lock, Users } from "lucide-react";
 
 import type {
@@ -7,19 +8,16 @@ import type {
 } from "@/entities/template";
 import { cn } from "@/shared/lib/utils";
 
-const STATUS: Record<TemplateStatus, { label: string; dot: string }> = {
-	DRAFT: { label: "Draft", dot: "bg-amber-500" },
-	PUBLISHED: { label: "Published", dot: "bg-emerald-500" },
-	ARCHIVED: { label: "Archived", dot: "bg-muted-foreground/50" },
+const STATUS_DOT: Record<TemplateStatus, string> = {
+	DRAFT: "bg-amber-500",
+	PUBLISHED: "bg-emerald-500",
+	ARCHIVED: "bg-muted-foreground/50",
 };
 
-export const VISIBILITY: Record<
-	TemplateVisibility,
-	{ label: string; icon: typeof Lock }
-> = {
-	PRIVATE: { label: "Private", icon: Lock },
-	WORKSPACE: { label: "Workspace", icon: Users },
-	PUBLIC: { label: "Public", icon: Globe },
+export const VISIBILITY_ICON: Record<TemplateVisibility, typeof Lock> = {
+	PRIVATE: Lock,
+	WORKSPACE: Users,
+	PUBLIC: Globe,
 };
 
 /**
@@ -42,7 +40,7 @@ export function TemplateStatusLabel({
 	status: TemplateStatus;
 	className?: string;
 }) {
-	const { label, dot } = STATUS[status];
+	const t = useTranslations("creator.status");
 
 	return (
 		<span
@@ -51,8 +49,8 @@ export function TemplateStatusLabel({
 				className,
 			)}
 		>
-			<span className={cn("size-1.5 shrink-0 rounded-full", dot)} />
-			{label}
+			<span className={cn("size-1.5 shrink-0 rounded-full", STATUS_DOT[status])} />
+			{t(status)}
 		</span>
 	);
 }
@@ -64,7 +62,8 @@ export function TemplateVisibilityLabel({
 	visibility: TemplateVisibility;
 	className?: string;
 }) {
-	const { label, icon: Icon } = VISIBILITY[visibility];
+	const t = useTranslations("creator.visibility");
+	const Icon = VISIBILITY_ICON[visibility];
 
 	return (
 		<span
@@ -74,7 +73,7 @@ export function TemplateVisibilityLabel({
 			)}
 		>
 			<Icon className='size-3.5 shrink-0' />
-			{label}
+			{t(visibility)}
 		</span>
 	);
 }

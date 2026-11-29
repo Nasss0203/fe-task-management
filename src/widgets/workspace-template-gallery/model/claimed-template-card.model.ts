@@ -1,5 +1,14 @@
 import type { ClaimedTemplateDto, PageTemplate } from "@/entities/template";
 
+const STATUS_MESSAGES = {
+	archived: "Archived · Unavailable",
+	restricted: "Restricted · Unavailable",
+	noVersion: "No published version available",
+	unpublished: "Unpublished · In your library",
+} as const;
+
+type LibraryStatusKey = keyof typeof STATUS_MESSAGES;
+
 /** Keep the library summary separate from creator aggregates and permission grants. */
 export function toClaimedTemplateCard(template: ClaimedTemplateDto) {
 	const isRestricted =
@@ -12,6 +21,15 @@ export function toClaimedTemplateCard(template: ClaimedTemplateDto) {
 			? version
 			: null;
 	const isArchived = template.status === "ARCHIVED";
+	const statusKey: LibraryStatusKey | null = isArchived
+		? "archived"
+		: isRestricted
+			? "restricted"
+			: !publishedVersion
+				? "noVersion"
+				: template.listing_status === "DRAFT"
+					? "unpublished"
+					: null;
 	const isUnpublished =
 		!isArchived &&
 		!isRestricted &&
@@ -40,15 +58,8 @@ export function toClaimedTemplateCard(template: ClaimedTemplateDto) {
 		// UI eligibility to attempt Use; backend remains authoritative.
 		allowUseAttempt: !isArchived && !isRestricted && publishedVersion !== null,
 		allowDetails: !isArchived && !isRestricted,
-		statusMessage: isArchived
-			? "Archived · Unavailable"
-			: isRestricted
-				? "Restricted · Unavailable"
-				: !publishedVersion
-					? "No published version available"
-					: template.listing_status === "DRAFT"
-						? "Unpublished · In your library"
-						: null,
+		statusKey,
+		statusMessage: statusKey ? STATUS_MESSAGES[statusKey] : null,
 		isFree: template.source === "FREE_CLAIM",
 		sourceLabel: (template.source === "PAID_PURCHASE"
 			? "Purchased"
@@ -79,7 +90,8 @@ export function toCreatedTemplateCard(
 		canNavigateToPublicDetail: false,
 		allowUseAttempt: !isArchived,
 		allowDetails: true,
-		statusMessage: isArchived ? "Archived · Unavailable" : null,
+		statusKey: isArchived ? "archived" : null,
+		statusMessage: isArchived ? STATUS_MESSAGES.archived : null,
 		isFree: false,
 		sourceLabel: "Created",
 	};

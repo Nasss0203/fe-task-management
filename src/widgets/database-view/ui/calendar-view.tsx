@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import FullCalendar, {
 	type CalendarRef,
 	type DateSelectInfo,
@@ -12,6 +13,7 @@ import FullCalendar, {
 } from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/react/daygrid";
 import interactionPlugin, { Draggable } from "@fullcalendar/react/interaction";
+import viCalendarLocale from "@fullcalendar/react/locales/vi";
 import formaTheme from "@fullcalendar/react/themes/forma";
 import "@fullcalendar/react/skeleton.css";
 import "@fullcalendar/react/themes/forma/theme.css";
@@ -111,6 +113,7 @@ export function CalendarView({
 	onOpenRow,
 	readOnly = false,
 }: CalendarViewProps) {
+	const t = useTranslations("db.calendar");
 	const candidates = database.properties.filter(
 		(property) => property.type === PropertyType.DATE,
 	);
@@ -125,8 +128,8 @@ export function CalendarView({
 		return readOnly ? (
 			<DatabaseViewEmptyGuide
 				icon={CalendarDays}
-				title='Calendar needs a Date property'
-				description='Ask someone who can edit this page to add one.'
+				title={t("needsDate")}
+				description={t("askEditor")}
 			/>
 		) : (
 			<CalendarSetupGuide database={database} />
@@ -147,13 +150,14 @@ export function CalendarView({
 }
 
 function CalendarSetupGuide({ database }: { database: Database }) {
+	const t = useTranslations("db.calendar");
 	const addPropertyMutation = useAddDatabaseProperty(database.id);
 
 	return (
 		<DatabaseViewEmptyGuide
 			icon={CalendarDays}
-			title='Calendar needs a Date property'
-			description='Rows are placed on the calendar by a Date property. Add one to start scheduling.'
+			title={t("needsDate")}
+			description={t("setupDescription")}
 		>
 			<button
 				type='button'
@@ -167,13 +171,13 @@ function CalendarSetupGuide({ database }: { database: Database }) {
 							),
 							type: PropertyType.DATE,
 						},
-						{ onError: () => toast.error("Couldn't add property") },
+						{ onError: () => toast.error(t("addPropertyFailed")) },
 					)
 				}
 				className='inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50'
 			>
 				<PropertyIcon type={PropertyType.DATE} />
-				Add Date property
+				{t("addDate")}
 			</button>
 		</DatabaseViewEmptyGuide>
 	);
@@ -220,6 +224,7 @@ function toMetaField(
 	property: DatabaseProperty,
 	value: unknown,
 	people: DatabasePerson[],
+	dateLocale: string,
 ): CalendarMetaField {
 	const field = { id: property.id, label: property.name, text: "" };
 	const ids = Array.isArray(value) ? value : [value];
@@ -240,7 +245,7 @@ function toMetaField(
 					.join(", "),
 			};
 		default:
-			return { ...field, text: formatDatabaseValue(value) };
+			return { ...field, text: formatDatabaseValue(value, dateLocale) };
 	}
 }
 
@@ -268,6 +273,10 @@ function CalendarMonth({
 	onDatePropertyChange,
 	readOnly = false,
 }: CalendarMonthProps) {
+	const t = useTranslations("db.calendar");
+	const locale = useLocale();
+	const dateLocale = locale === "vi" ? "vi-VN" : "en-US";
+	const tCommon = useTranslations("common");
 	const calendarRef = useRef<CalendarRef>(null);
 	const gridRef = useRef<HTMLDivElement>(null);
 	const trayRef = useRef<HTMLDivElement>(null);
@@ -301,7 +310,7 @@ function CalendarMonth({
 	const titleOf = (row: DatabaseRow) =>
 		(titleProperty &&
 			(getRowValueMap(row).get(titleProperty.id) as string | undefined)) ||
-		"Untitled";
+		tCommon("untitled");
 
 	const metaOf = (row: DatabaseRow, value: DateValue | undefined): CalendarRowMeta => {
 		const values = getRowValueMap(row);
@@ -326,7 +335,7 @@ function CalendarMonth({
 							: [],
 					}
 				: null,
-			date: { label: dateProperty.name, text: formatDatabaseDate(value) },
+			date: { label: dateProperty.name, text: formatDatabaseDate(value, dateLocale) },
 			fields: database.properties
 				.filter(
 					(property) =>
@@ -337,7 +346,7 @@ function CalendarMonth({
 						!isEmptyValue(values.get(property.id)),
 				)
 				.map((property) =>
-					toMetaField(property, values.get(property.id), databasePeople),
+					toMetaField(property, values.get(property.id), databasePeople, dateLocale),
 				)
 				.filter((field) => field.text || field.options?.length),
 		};
@@ -381,7 +390,7 @@ function CalendarMonth({
 			{
 				onError: () => {
 					revert?.();
-					toast.error("Couldn't update date");
+					toast.error(t("updateFailed"));
 				},
 			},
 		);
@@ -468,13 +477,13 @@ function CalendarMonth({
 						onClick={() => api()?.today()}
 						className='h-7 rounded-md border border-input bg-background px-2.5 text-[13px] text-foreground hover:bg-accent'
 					>
-						Today
+						{t("today")}
 					</button>
 
 					<div className='flex h-7 items-center gap-1 rounded-md border border-input px-2 text-[12.5px] text-muted-foreground'>
 						{candidates.length > 1 ? (
 							<label className='flex items-center gap-1'>
-								By
+								{t("by")}
 								<select
 									value={dateProperty.id}
 									onChange={(event) =>
@@ -491,7 +500,7 @@ function CalendarMonth({
 							</label>
 						) : (
 							<span>
-								By{" "}
+								{t("by")}{" "}
 								<span className='font-medium text-foreground'>
 									{dateProperty.name}
 								</span>
@@ -502,7 +511,7 @@ function CalendarMonth({
 					<div className='flex items-center'>
 						<button
 							type='button'
-							aria-label='Previous month'
+							aria-label={t("previous")}
 							onClick={() => api()?.prev()}
 							className='flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground'
 						>
@@ -510,7 +519,7 @@ function CalendarMonth({
 						</button>
 						<button
 							type='button'
-							aria-label='Next month'
+							aria-label={t("next")}
 							onClick={() => api()?.next()}
 							className='flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground'
 						>
@@ -532,7 +541,7 @@ function CalendarMonth({
 					{draggingEvent ? (
 						<span className='flex w-full items-center justify-center gap-1.5 text-xs text-ring'>
 							<CalendarX2 className='size-3.5' aria-hidden />
-							Drag an event here to clear its date
+							{t("dragToClear")}
 						</span>
 					) : undated.length ? (
 						<>
@@ -550,7 +559,7 @@ function CalendarMonth({
 									aria-hidden
 								/>
 								<CalendarX2 className='size-3.5' aria-hidden />
-								No date
+								{t("noDate")}
 								<span className='rounded bg-muted px-1 text-[11px] tabular-nums'>
 									{undated.length}
 								</span>
@@ -589,7 +598,7 @@ function CalendarMonth({
 											<span
 												className={cn(
 													"truncate",
-													titleOf(row) === "Untitled" &&
+													titleOf(row) === tCommon("untitled") &&
 														"italic text-muted-foreground",
 												)}
 											>
@@ -605,7 +614,7 @@ function CalendarMonth({
 									onClick={() => setTrayExpanded(true)}
 									className='h-6 shrink-0 rounded-md px-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground'
 								>
-									+{undated.length - COLLAPSED_UNDATED_COUNT} more
+									{t("more", { count: undated.length - COLLAPSED_UNDATED_COUNT })}
 								</button>
 							)}
 						</>
@@ -613,8 +622,8 @@ function CalendarMonth({
 						<span className='flex items-center gap-1.5 px-1.5 text-xs text-faint'>
 							<CalendarX2 className='size-3.5' aria-hidden />
 							{readOnly
-								? "No undated rows"
-								: "Drag an event here to clear its date"}
+								? t("noUndated")
+								: t("dragToClear")}
 						</span>
 					)}
 				</div>
@@ -627,6 +636,8 @@ function CalendarMonth({
 							className='db-calendar'
 							initialView='dayGridMonth'
 							firstDay={1}
+							locales={[viCalendarLocale]}
+							locale={locale}
 							fixedWeekCount={false}
 							height='auto'
 							dayMaxEvents={3}
@@ -719,6 +730,8 @@ function CreateRowForm({
 	onCancel,
 	onCreate,
 }: CreateRowFormProps) {
+	const t = useTranslations("db.calendar");
+	const tCommon = useTranslations("common");
 	const [name, setName] = useState("");
 	const [date, setDate] = useState(value);
 
@@ -732,13 +745,13 @@ function CreateRowForm({
 			<div className='px-3 pt-3 pb-1'>
 				<div className='flex items-center gap-1 text-[11px] font-medium text-faint'>
 					<Plus className='size-3' aria-hidden />
-					New row
+					{t("newRow")}
 				</div>
 				<input
 					value={name}
 					onChange={(event) => setName(event.target.value)}
-					placeholder='Untitled'
-					aria-label='Name'
+					placeholder={tCommon("untitled")}
+					aria-label={t("name")}
 					autoFocus
 					className='h-8 w-full bg-transparent text-base font-semibold outline-none placeholder:text-faint'
 				/>
@@ -754,21 +767,21 @@ function CreateRowForm({
 			</PropertyRow>
 
 			<div className='mt-2 flex items-center justify-between gap-2 border-t px-3 py-2'>
-				<span className='text-[11px] text-faint'>Enter to create · Esc to cancel</span>
+				<span className='text-[11px] text-faint'>{t("createHint")}</span>
 				<div className='flex gap-1.5'>
 					<button
 						type='button'
 						onClick={onCancel}
 						className='h-7 rounded-md px-2.5 text-[12.5px] text-muted-foreground hover:bg-accent hover:text-foreground'
 					>
-						Cancel
+						{t("cancel")}
 					</button>
 					<button
 						type='submit'
 						disabled={isPending}
 						className='h-7 rounded-md bg-primary px-3 text-[12.5px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50'
 					>
-						{isPending ? "Creating..." : "Create"}
+						{isPending ? t("creating") : t("create")}
 					</button>
 				</div>
 			</div>

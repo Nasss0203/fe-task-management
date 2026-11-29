@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
@@ -21,6 +22,7 @@ export function LibraryUseTemplateDialog({
 	userId,
 	onClose,
 }: LibraryUseTemplateDialogProps) {
+	const t = useTranslations("marketplace.library");
 	const usable = useUsableTemplateVersions(template.id, { userId });
 	const versions = usable.data?.items ?? [];
 	const current = versions.find((version) => version.is_current) ?? versions[0];
@@ -28,9 +30,9 @@ export function LibraryUseTemplateDialog({
 
 	useEffect(() => {
 		if (!unavailable) return;
-		toast.error("No release of this template is available for you to use.");
+		toast.error(t("noRelease"));
 		onClose();
-	}, [unavailable, onClose]);
+	}, [unavailable, onClose, t]);
 
 	if (!current) return null;
 

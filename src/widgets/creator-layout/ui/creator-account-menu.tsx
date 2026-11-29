@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ArrowLeft, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -15,6 +16,7 @@ import {
 } from "@/shared/ui/dropdown-menu";
 
 export function CreatorAccountMenu() {
+	const t = useTranslations("creator.layout");
 	const router = useRouter();
 	const { user } = useUser();
 	const logout = useLogout();
@@ -28,7 +30,7 @@ export function CreatorAccountMenu() {
 		<DropdownMenu>
 			<DropdownMenuTrigger
 				className='rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring'
-				aria-label='Account menu'
+				aria-label={t("accountMenu")}
 			>
 				<Avatar size='sm'>
 					{user.avatarUrl && (
@@ -50,7 +52,7 @@ export function CreatorAccountMenu() {
 				<DropdownMenuSeparator />
 				<DropdownMenuItem onSelect={() => router.push("/dashboard")}>
 					<ArrowLeft className='size-4' />
-					Back to workspace
+					{t("backToWorkspace")}
 				</DropdownMenuItem>
 				<DropdownMenuSeparator />
 				<DropdownMenuItem
@@ -58,7 +60,7 @@ export function CreatorAccountMenu() {
 					onSelect={() => logout.mutate()}
 				>
 					<LogOut className='size-4' />
-					Log out
+					{t("logOut")}
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>

@@ -137,7 +137,7 @@ export function navigateToBillingCheckout(checkout: BillingCheckout): void {
 		url.port ||
 		(!validStripe && !validSepay)
 	) {
-		throw new Error("Địa chỉ checkout không hợp lệ.");
+		throw new Error("Invalid checkout URL.");
 	}
 
 	if (checkout.checkoutMethod === "GET") {

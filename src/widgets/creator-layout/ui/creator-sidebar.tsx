@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ChevronLeft, Crown } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -23,6 +24,7 @@ import {
 import { CREATOR_NAV, isCreatorNavActive } from "../model/creator-nav";
 
 export function CreatorSidebar() {
+	const t = useTranslations("creator.layout");
 	const pathname = usePathname();
 	const { isMobile, setOpenMobile } = useSidebar();
 
@@ -50,7 +52,7 @@ export function CreatorSidebar() {
 										Creator Studio
 									</span>
 									<span className='truncate text-[11.5px] text-muted-foreground'>
-										Templates & marketplace
+										{t("subtitle")}
 									</span>
 								</div>
 							</Link>
@@ -74,13 +76,15 @@ export function CreatorSidebar() {
 												<SidebarMenuButton
 													disabled
 													aria-disabled
-													tooltip={`${item.title} · Coming soon`}
+													tooltip={t("comingSoon", {
+														title: t(`nav.${item.id}`),
+													})}
 												>
 													<item.icon />
-													<span>{item.title}</span>
+													<span>{t(`nav.${item.id}`)}</span>
 												</SidebarMenuButton>
 												<SidebarMenuBadge className='rounded-full bg-muted px-1.5 text-[10px] font-medium text-muted-foreground'>
-													Soon
+													{t("soon")}
 												</SidebarMenuBadge>
 											</>
 										) : (
@@ -90,14 +94,14 @@ export function CreatorSidebar() {
 													pathname,
 													item.href,
 												)}
-												tooltip={item.title}
+												tooltip={t(`nav.${item.id}`)}
 											>
 												<Link
 													href={item.href}
 													onClick={handleNavigate}
 												>
 													<item.icon />
-													<span>{item.title}</span>
+													<span>{t(`nav.${item.id}`)}</span>
 												</Link>
 											</SidebarMenuButton>
 										)}
@@ -114,24 +118,24 @@ export function CreatorSidebar() {
 					<SidebarMenuItem>
 						<SidebarMenuButton
 							asChild
-							tooltip='Public marketplace'
+							tooltip={t("publicMarketplace")}
 							className='text-[13.5px] text-muted-foreground hover:text-foreground'
 						>
 							<Link href='/templates' onClick={handleNavigate}>
 								<ChevronLeft className='text-muted-foreground' />
-								<span>Public marketplace</span>
+								<span>{t("publicMarketplace")}</span>
 							</Link>
 						</SidebarMenuButton>
 					</SidebarMenuItem>
 					<SidebarMenuItem>
 						<SidebarMenuButton
 							asChild
-							tooltip='Back to workspace'
+							tooltip={t("backToWorkspace")}
 							className='text-[13.5px] text-muted-foreground hover:text-foreground'
 						>
 							<Link href='/dashboard'>
 								<ChevronLeft className='text-muted-foreground' />
-								<span>Back to workspace</span>
+								<span>{t("backToWorkspace")}</span>
 							</Link>
 						</SidebarMenuButton>
 					</SidebarMenuItem>

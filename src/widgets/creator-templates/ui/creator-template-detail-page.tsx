@@ -1,7 +1,6 @@
 "use client";
 
 import axios from "axios";
-import { format } from "date-fns";
 import {
 	Archive,
 	ArchiveRestore,
@@ -14,6 +13,7 @@ import {
 	Plus,
 	RotateCw,
 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -30,6 +30,7 @@ import {
 	useRestoreTemplate,
 } from "@/entities/template/model/template.mutations";
 import { getApiErrorMessage } from "@/shared/lib/api-error-message";
+import { formatDate } from "@/shared/lib/locale-format";
 import { Button } from "@/shared/ui/button";
 import {
 	DropdownMenu,
@@ -69,11 +70,9 @@ function parseTab(value: string | null): Tab {
 	return TABS.find((tab) => tab === value) ?? "overview";
 }
 
-function formatDate(value?: string | null) {
-	return value ? format(new Date(value), "MMM d, yyyy") : "—";
-}
-
 export function CreatorTemplateDetailPage({ templateId }: { templateId: string }) {
+	const t = useTranslations("creator.templates");
+	const locale = useLocale();
 	const router = useRouter();
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
@@ -116,22 +115,24 @@ export function CreatorTemplateDetailPage({ templateId }: { templateId: string }
 	const handleCreateVersion = async () => {
 		try {
 			const created = await createVersion.mutateAsync({ templateId });
-			toast.success("Version created", {
-				description: `v${created.version_number} was created from the latest source page.`,
+			toast.success(t("versionCreated"), {
+				description: t("versionCreatedText", {
+					number: created.version_number,
+				}),
 			});
 			updateParams({ tab: "overview", version: created.id });
 		} catch (error) {
 			if (axios.isAxiosError(error) && error.response?.status === 409) {
-				toast.error("No changes detected", {
+				toast.error(t("noChanges"), {
 					description:
-						"The source page has not changed since the latest version.",
+						t("noChangesText"),
 				});
 				return;
 			}
-			toast.error("Failed to create version", {
+			toast.error(t("createFailed"), {
 				description: getApiErrorMessage(
 					error,
-					"Failed to create a new template version.",
+					t("createFailedText"),
 				),
 			});
 		}
@@ -140,9 +141,9 @@ export function CreatorTemplateDetailPage({ templateId }: { templateId: string }
 	const handleRestore = async () => {
 		try {
 			await restore.mutateAsync(templateId);
-			toast.success("Template restored");
+			toast.success(t("restored"));
 		} catch {
-			toast.error("Failed to restore template");
+			toast.error(t("restoreFailed"));
 		}
 	};
 
@@ -160,22 +161,22 @@ export function CreatorTemplateDetailPage({ templateId }: { templateId: string }
 			<div className='flex flex-col items-center gap-3 py-20 text-center'>
 				<h1 className='text-lg font-semibold'>
 					{status === 404
-						? "Template not found"
+						? t("notFound")
 						: status === 403
-							? "You don't have access to this template"
-							: "Unable to load template"}
+							? t("noAccess")
+							: t("loadOneFailed")}
 				</h1>
 				<div className='flex gap-2'>
 					<Button asChild variant='outline' size='sm'>
 						<Link href='/creator/templates'>
 							<ArrowLeft className='size-3.5' />
-							My templates
+							{t("title")}
 						</Link>
 					</Button>
 					{status !== 404 && status !== 403 && (
 						<Button size='sm' onClick={() => templateQuery.refetch()}>
 							<RotateCw className='size-3.5' />
-							Try again
+							{t("tryAgain")}
 						</Button>
 					)}
 				</div>
@@ -202,7 +203,7 @@ export function CreatorTemplateDetailPage({ templateId }: { templateId: string }
 				className='inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground'
 			>
 				<ArrowLeft className='size-3.5' />
-				My templates
+				{t("title")}
 			</Link>
 
 			<header className='flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between'>
@@ -222,7 +223,7 @@ export function CreatorTemplateDetailPage({ templateId }: { templateId: string }
 							<TemplateVisibilityLabel visibility={template.visibility} />
 							{versions[0] && (
 								<span className='text-sm text-muted-foreground'>
-									Latest v{versions[0].version_number}
+									{t("latest", { number: versions[0].version_number })}
 								</span>
 							)}
 						</div>
@@ -237,7 +238,7 @@ export function CreatorTemplateDetailPage({ templateId }: { templateId: string }
 						disabled={isArchived}
 					>
 						<Pencil className='size-3.5' />
-						Edit details
+						{t("editDetails")}
 					</Button>
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
@@ -245,7 +246,7 @@ export function CreatorTemplateDetailPage({ templateId }: { templateId: string }
 								variant='outline'
 								size='icon'
 								className='size-8'
-								aria-label='More actions'
+								aria-label={t("moreActions")}
 							>
 								<MoreHorizontal className='size-4' />
 							</Button>
@@ -256,7 +257,7 @@ export function CreatorTemplateDetailPage({ templateId }: { templateId: string }
 									<DropdownMenuItem asChild>
 										<Link href={`/page/${template.source_page_id}`}>
 											<FileText className='size-4' />
-											Open source page
+											{t("openSource")}
 										</Link>
 									</DropdownMenuItem>
 									<DropdownMenuSeparator />
@@ -268,7 +269,7 @@ export function CreatorTemplateDetailPage({ templateId }: { templateId: string }
 									onSelect={handleRestore}
 								>
 									<ArchiveRestore className='size-4' />
-									Restore
+									{t("restore")}
 								</DropdownMenuItem>
 							) : (
 								<DropdownMenuItem
@@ -276,7 +277,7 @@ export function CreatorTemplateDetailPage({ templateId }: { templateId: string }
 									onSelect={() => setDialog("archive")}
 								>
 									<Archive className='size-4' />
-									Archive
+									{t("archive")}
 								</DropdownMenuItem>
 							)}
 						</DropdownMenuContent>
@@ -287,19 +288,19 @@ export function CreatorTemplateDetailPage({ templateId }: { templateId: string }
 			<Tabs value={tab} onValueChange={(value) => updateParams({ tab: parseTab(value) })} className='gap-6'>
 				<TabsList variant='line' className='w-full justify-start border-b pb-1'>
 					<TabsTrigger value='overview' className='flex-none'>
-						Overview
+						{t("overview")}
 					</TabsTrigger>
 					<TabsTrigger value='versions' className='flex-none gap-1.5'>
-						Versions
+						{t("versions")}
 						<span className='rounded-[10px] bg-muted px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground'>
 							{versions.length}
 						</span>
 					</TabsTrigger>
 					<TabsTrigger value='marketplace' className='flex-none'>
-						Marketplace
+						{t("marketplace")}
 					</TabsTrigger>
 					<TabsTrigger value='analytics' className='flex-none'>
-						Analytics
+						{t("analytics")}
 					</TabsTrigger>
 				</TabsList>
 
@@ -309,19 +310,19 @@ export function CreatorTemplateDetailPage({ templateId }: { templateId: string }
 							{versions.length > 0 ? (
 								<>
 									<div className='flex items-center justify-between gap-3'>
-										<h2 className='text-sm font-semibold'>Snapshot preview</h2>
+										<h2 className='text-sm font-semibold'>{t("snapshotPreview")}</h2>
 										<Select
 											value={activeVersion?.id}
 											onValueChange={(id) => updateParams({ version: id })}
 										>
-											<SelectTrigger size='sm' aria-label='Preview version'>
+											<SelectTrigger size='sm' aria-label={t("previewVersion")}>
 												<SelectValue />
 											</SelectTrigger>
 											<SelectContent position='popper' align='end'>
 												{versions.map((version) => (
 													<SelectItem key={version.id} value={version.id}>
 														v{version.version_number} ·{" "}
-														{version.status === "PUBLISHED" ? "Published" : "Draft"}
+														{version.status === "PUBLISHED" ? t("published") : t("draft")}
 													</SelectItem>
 												))}
 											</SelectContent>
@@ -342,10 +343,10 @@ export function CreatorTemplateDetailPage({ templateId }: { templateId: string }
 									</span>
 									<div className='flex flex-col gap-1'>
 										<p className='text-sm font-medium'>
-											{versionsQuery.isPending ? "Loading versions…" : "No versions yet"}
+											{versionsQuery.isPending ? t("loadingVersions") : t("noVersions")}
 										</p>
 										<p className='max-w-sm text-sm text-muted-foreground'>
-											Create a version to snapshot the source page.
+											{t("noVersionsText")}
 										</p>
 									</div>
 									<Button
@@ -358,24 +359,28 @@ export function CreatorTemplateDetailPage({ templateId }: { templateId: string }
 										) : (
 											<Plus className='size-3.5' />
 										)}
-										Create version
+										{t("createVersion")}
 									</Button>
 								</div>
 							)}
 						</div>
 
 						<aside className='flex flex-col gap-3 rounded-[12px] border bg-card p-4'>
-							<h2 className='text-[14px] font-semibold'>Details</h2>
+							<h2 className='text-[14px] font-semibold'>{t("details")}</h2>
 							<dl className='flex flex-col gap-2.5 text-[13px]'>
-								<DetailRow label='Status'>
+								<DetailRow label={t("status")}>
 									<TemplateStatusLabel status={displayStatus} />
 								</DetailRow>
-								<DetailRow label='Visibility'>
+								<DetailRow label={t("visibility")}>
 									<TemplateVisibilityLabel visibility={template.visibility} />
 								</DetailRow>
-								<DetailRow label='Versions'>{versions.length}</DetailRow>
-								<DetailRow label='Created'>{formatDate(template.created_at)}</DetailRow>
-								<DetailRow label='Last updated'>{formatDate(template.updated_at)}</DetailRow>
+								<DetailRow label={t("versions")}>{versions.length}</DetailRow>
+								<DetailRow label={t("created")}>
+									{template.created_at ? formatDate(template.created_at, locale) : "—"}
+								</DetailRow>
+								<DetailRow label={t("lastUpdated")}>
+									{template.updated_at ? formatDate(template.updated_at, locale) : "—"}
+								</DetailRow>
 							</dl>
 						</aside>
 					</div>

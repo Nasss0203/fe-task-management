@@ -1,11 +1,13 @@
 "use client";
 
 import { Check, Rocket, RotateCw } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import {
+	useCategoryName,
 	usePublishTemplateToMarketplace,
 	useTemplateCategories,
 	type PageTemplate,
@@ -46,6 +48,9 @@ export function ListingReleaseSection({
 	hasUnsavedChanges,
 	disabled,
 }: ListingReleaseSectionProps) {
+	const t = useTranslations("creator.listing");
+	const locale = useLocale();
+	const categoryName = useCategoryName();
 	const officialVersion = publishedVersions.find(
 		(version) => version.id === listing?.published_version_id,
 	);
@@ -84,9 +89,9 @@ export function ListingReleaseSection({
 	const blocker = !selectedVersion
 		? null
 		: hasUnsavedChanges
-			? "Save your changes before releasing."
+			? t("saveBeforeRelease")
 			: isFullDemoVersion
-				? `v${selectedVersion.version_number} is set as your separate demo, so it can't be sold. In Preview, switch the demo to "Limited preview" to release it.`
+				? t("separateDemoBlocked", { number: selectedVersion.version_number })
 				: null;
 
 	const toggleCategory = (id: string) =>
@@ -110,47 +115,49 @@ export function ListingReleaseSection({
 					tags,
 				},
 			});
-			toast.success(`v${selectedVersion.version_number} is live on the marketplace`);
+			toast.success(t("isLive", { number: selectedVersion.version_number }));
 			setConfirmOpen(false);
 		} catch (error) {
-			toast.error("Release failed", {
-				description: getApiErrorMessage(error, "Unable to release this version."),
+			toast.error(t("releaseFailed"), {
+				description: getApiErrorMessage(error, t("releaseFailedText")),
 			});
 		}
 	};
 
 	const categoryNames = (categoriesQuery.data ?? [])
 		.filter((category) => categoryIds.includes(category.id))
-		.map((category) => category.name);
+		.map((category) => categoryName(category.name));
 
 	return (
 		<ListingSection
 			id='listing-release'
-			title='Marketplace release'
-			description='Choose the version buyers get and where it appears.'
+			title={t("releaseSection")}
+			description={t("releaseText")}
 			aside={
 				<span className='shrink-0 text-xs text-muted-foreground'>
 					{officialVersion
-						? `Currently v${officialVersion.version_number}`
-						: "Not released yet"}
+						? t("currentVersion", { number: officialVersion.version_number })
+						: t("notReleased")}
 				</span>
 			}
 		>
 			{publishedVersions.length === 0 ? (
 				<p className='rounded-lg bg-muted/50 px-4 py-3 text-sm text-muted-foreground'>
-					Publish a version first. You can do this from the{" "}
-					<Link
-						href={`/creator/templates/${template.id}?tab=versions`}
-						className='font-medium text-primary hover:underline'
-					>
-						Versions
-					</Link>{" "}
-					tab.
+					{t.rich("publishFirst", {
+						link: (chunks) => (
+							<Link
+								href={`/creator/templates/${template.id}?tab=versions`}
+								className='font-medium text-primary hover:underline'
+							>
+								{chunks}
+							</Link>
+						),
+					})}
 				</p>
 			) : (
 				<>
 					<div className='flex flex-col gap-2'>
-						<Label htmlFor='listing-release-version'>Version to release</Label>
+						<Label htmlFor='listing-release-version'>{t("versionToRelease")}</Label>
 						<Select value={versionId} onValueChange={setVersionId} disabled={disabled}>
 							<SelectTrigger id='listing-release-version' className='w-56'>
 								<SelectValue />
@@ -159,13 +166,13 @@ export function ListingReleaseSection({
 								{publishedVersions.map((version) => (
 									<SelectItem key={version.id} value={version.id}>
 										v{version.version_number}
-										{version.id === officialVersion?.id ? " · current" : ""}
+										{version.id === officialVersion?.id ? t("current") : ""}
 									</SelectItem>
 								))}
 							</SelectContent>
 						</Select>
 						<p className='text-xs text-muted-foreground'>
-							Only published versions can be released.
+							{t("onlyPublished")}
 						</p>
 					</div>
 
@@ -175,11 +182,11 @@ export function ListingReleaseSection({
 								id='listing-categories-label'
 								className='text-[13px] leading-none font-medium'
 							>
-								Categories
+								{t("categories")}
 							</span>
 							{categoriesChanged && (
 								<span className='text-xs text-amber-600 dark:text-amber-400'>
-									Applied when you release
+									{t("appliedOnRelease")}
 								</span>
 							)}
 						</div>
@@ -197,11 +204,11 @@ export function ListingReleaseSection({
 								onClick={() => categoriesQuery.refetch()}
 							>
 								<RotateCw className='size-3.5' />
-								Reload categories
+								{t("reloadCategories")}
 							</Button>
 						) : categoriesQuery.data.length === 0 ? (
 							<p className='text-sm text-muted-foreground'>
-								No categories available.
+								{t("noCategories")}
 							</p>
 						) : (
 							<div
@@ -226,7 +233,7 @@ export function ListingReleaseSection({
 											)}
 										>
 											{selected && <Check className='size-3 text-current' />}
-											{category.name}
+											{categoryName(category.name)}
 										</button>
 									);
 								})}
@@ -244,7 +251,7 @@ export function ListingReleaseSection({
 					<div className='flex flex-col gap-2 border-t pt-5 sm:flex-row sm:items-center sm:justify-between'>
 						<p className='text-xs text-muted-foreground'>
 							{blocker ??
-								"Releasing makes the template public and updates what new buyers get."}
+								t("releaseNote")}
 						</p>
 						<Button
 							type='button'
@@ -253,7 +260,9 @@ export function ListingReleaseSection({
 							className='shrink-0'
 						>
 							<Rocket className='size-4' />
-							Release{selectedVersion ? ` v${selectedVersion.version_number}` : ""}
+							{selectedVersion
+								? t("releaseVersion", { number: selectedVersion.version_number })
+								: t("release")}
 						</Button>
 					</div>
 				</>
@@ -262,26 +271,28 @@ export function ListingReleaseSection({
 			<ConfirmActionDialog
 				open={confirmOpen}
 				onOpenChange={setConfirmOpen}
-				title={`Release v${selectedVersion?.version_number ?? ""} to the marketplace?`}
-				description='The template becomes public and the listing goes live with these settings.'
-				confirmLabel='Release'
+				title={t("releaseTitle", {
+					number: selectedVersion?.version_number ?? "",
+				})}
+				description={t("releaseConfirmText")}
+				confirmLabel={t("release")}
 				pending={release.isPending}
 				onConfirm={handleRelease}
 			>
 				<dl className='grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-lg border p-4 text-sm'>
-					<dt className='text-muted-foreground'>Version</dt>
+					<dt className='text-muted-foreground'>{t("version")}</dt>
 					<dd className='font-medium'>v{selectedVersion?.version_number}</dd>
-					<dt className='text-muted-foreground'>Offer</dt>
+					<dt className='text-muted-foreground'>{t("offer")}</dt>
 					<dd className='font-medium'>
-						{offerType === "PAID" ? formatVnd(price) : "Free"}
+						{offerType === "PAID" ? formatVnd(price, locale) : t("free")}
 					</dd>
-					<dt className='text-muted-foreground'>Categories</dt>
+					<dt className='text-muted-foreground'>{t("categories")}</dt>
 					<dd className='font-medium'>
-						{categoryNames.length > 0 ? categoryNames.join(", ") : "None"}
+						{categoryNames.length > 0 ? categoryNames.join(", ") : t("none")}
 					</dd>
-					<dt className='text-muted-foreground'>Tags</dt>
+					<dt className='text-muted-foreground'>{t("tags")}</dt>
 					<dd className='font-medium'>
-						{tags.length > 0 ? tags.map((tag) => `#${tag}`).join(" ") : "None"}
+						{tags.length > 0 ? tags.map((tag) => `#${tag}`).join(" ") : t("none")}
 					</dd>
 				</dl>
 			</ConfirmActionDialog>

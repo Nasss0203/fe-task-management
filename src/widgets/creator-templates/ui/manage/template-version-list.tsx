@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { format } from "date-fns";
+import { useLocale, useTranslations } from "next-intl";
 import { GitBranch, Loader2, Plus } from "lucide-react";
 import type { PageTemplate, TemplateVersion } from "@/entities/template";
+import { formatDate } from "@/shared/lib/locale-format";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
@@ -26,12 +27,14 @@ export function TemplateVersionList({
 	onCreateVersion,
 	isCreatingVersion,
 }: TemplateVersionListProps) {
+	const t = useTranslations("creator.manage");
+	const locale = useLocale();
 	const activeVersionId = selectedVersionId || versions[0]?.id;
 
 	const formatSafeDate = (dateStr?: string | null) => {
 		if (!dateStr) return null;
 		try {
-			return format(new Date(dateStr), "MMM d, yyyy");
+			return formatDate(dateStr, locale);
 		} catch {
 			return null;
 		}
@@ -42,10 +45,10 @@ export function TemplateVersionList({
 			<div className='flex flex-col justify-between gap-3 border-b px-4 py-3.5 sm:flex-row sm:items-center sm:gap-4'>
 				<div className='flex flex-col gap-0.5'>
 					<h2 className='text-[14px] font-semibold text-foreground'>
-						Versions
+						{t("versions")}
 					</h2>
 					<p className='text-[12.5px] text-muted-foreground'>
-						Manage saved versions of this template.
+						{t("versionsText")}
 					</p>
 				</div>
 
@@ -58,12 +61,12 @@ export function TemplateVersionList({
 					{isCreatingVersion ? (
 						<>
 							<Loader2 className='size-3.5 animate-spin' />
-							Creating...
+							{t("creating")}
 						</>
 					) : (
 						<>
 							<Plus className='size-3.5' />
-							Create new version
+							{t("createVersion")}
 						</>
 					)}
 				</Button>
@@ -75,10 +78,10 @@ export function TemplateVersionList({
 						<GitBranch className='size-5' />
 					</div>
 					<p className='text-sm font-medium text-foreground'>
-						No versions available
+						{t("noVersions")}
 					</p>
 					<p className='mt-1 text-xs text-muted-foreground'>
-						This template does not have any saved versions yet.
+						{t("noVersionsText")}
 					</p>
 				</div>
 			) : (
@@ -106,21 +109,21 @@ export function TemplateVersionList({
 
 								{isDraft && (
 									<span className='rounded-[10px] bg-[#fbf3db] px-2 py-0.5 text-[11.5px] font-medium text-[#8a6500] dark:bg-amber-500/15 dark:text-amber-400'>
-										Draft
+										{t("draftBadge")}
 									</span>
 								)}
 
 								{isPublished && (
 									<span className='rounded-[10px] bg-[#e9f6ec] px-2 py-0.5 text-[11.5px] font-medium text-[#2f9e44] dark:bg-emerald-500/15 dark:text-emerald-400'>
-										Published
+										{t("publishedBadge")}
 									</span>
 								)}
 
 								<span className='min-w-[140px] flex-1 text-[13px] text-muted-foreground'>
 									{publishedDate
-										? `Published ${publishedDate}`
+										? t("publishedOn", { date: publishedDate })
 										: createdDate
-											? `Created ${createdDate}`
+											? t("createdOn", { date: createdDate })
 											: "—"}
 								</span>
 
@@ -132,13 +135,13 @@ export function TemplateVersionList({
 											onClick={() => onPublishVersion(version)}
 											className='h-[30px] px-2.5 text-[13px]'
 										>
-											Publish
+											{t("publish")}
 										</Button>
 									)}
 
 									{isPreviewing ? (
 										<span className='px-1 text-[12.5px] font-medium text-[#5e6ad2] dark:text-indigo-400'>
-											Previewing
+											{t("previewingNow")}
 										</span>
 									) : (
 										<Button
@@ -147,7 +150,7 @@ export function TemplateVersionList({
 											onClick={() => onPreviewVersion(version.id)}
 											className='h-[30px] px-2.5 text-[13px]'
 										>
-											Preview
+											{t("preview")}
 										</Button>
 									)}
 								</div>

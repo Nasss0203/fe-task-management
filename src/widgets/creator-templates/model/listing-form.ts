@@ -22,7 +22,7 @@ export type DemoDatabaseRules = z.infer<typeof demoDatabaseRulesSchema>;
 
 export const listingFormSchema = z
 	.object({
-		name: z.string().trim().min(1, "Template name is required."),
+		name: z.string().trim().min(1, "nameRequired"),
 		description: z.string(),
 		offer_type: z.enum(["FREE", "PAID"]),
 		/** Digits only; kept as a string so an empty field is representable. */
@@ -42,7 +42,7 @@ export const listingFormSchema = z
 			ctx.addIssue({
 				code: "custom",
 				path: ["price"],
-				message: "Enter a price greater than 0.",
+				message: "priceRequired",
 			});
 		}
 		if (values.preview_mode !== "INTERACTIVE") return;
@@ -52,14 +52,14 @@ export const listingFormSchema = z
 			ctx.addIssue({
 				code: "custom",
 				path: ["demo_version_id"],
-				message: "Choose a version for the live demo.",
+				message: "demoVersionRequired",
 			});
 		}
 		if (values.demo_mode === "LIMITED" && values.demo_block_ids.length === 0) {
 			ctx.addIssue({
 				code: "custom",
 				path: ["demo_block_ids"],
-				message: "Choose at least one block to show in the demo.",
+				message: "demoBlocksRequired",
 			});
 		}
 	});

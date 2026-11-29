@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	ChevronLeft,
 	ChevronRight,
@@ -21,6 +22,7 @@ import { CreatorTemplateTable } from "./creator-template-table";
 const PAGE_SIZE = 10;
 
 export function CreatorTemplatesPage() {
+	const t = useTranslations("creator.templates");
 	const [search, setSearch] = useState("");
 	const debouncedSearch = useDebounce(search, 350);
 	// The page index belongs to one search; a new search starts at page 1.
@@ -54,17 +56,16 @@ export function CreatorTemplatesPage() {
 			<header className='flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
 				<div className='flex flex-col gap-1'>
 					<h1 className='text-2xl font-semibold tracking-tight'>
-						My templates
+						{t("title")}
 					</h1>
 					<p className='text-sm text-muted-foreground'>
-						Manage versions and marketplace listings for templates you
-						created.
+						{t("description")}
 					</p>
 				</div>
 				<Button asChild size='sm' className='w-fit shrink-0'>
 					<Link href='/dashboard'>
 						<Plus className='size-4' />
-						Create from a page
+						{t("createFromPage")}
 					</Link>
 				</Button>
 			</header>
@@ -75,8 +76,8 @@ export function CreatorTemplatesPage() {
 					type='search'
 					value={search}
 					onChange={(event) => setSearch(event.target.value)}
-					placeholder='Search templates'
-					aria-label='Search templates'
+					placeholder={t("search")}
+					aria-label={t("search")}
 					className='pl-8'
 				/>
 			</div>
@@ -95,13 +96,13 @@ export function CreatorTemplatesPage() {
 						<div className='flex flex-col gap-1'>
 							<p className='text-sm font-medium'>
 								{isSearching
-									? "No templates match your search"
-									: "No templates yet"}
+									? t("noMatch")
+									: t("empty")}
 							</p>
 							<p className='max-w-sm text-sm text-muted-foreground'>
 								{isSearching
-									? "Try a different name."
-									: "Open a page in your workspace, click ••• and choose Save as template."}
+									? t("noMatchText")
+									: t("emptyText")}
 							</p>
 						</div>
 					</div>
@@ -110,7 +111,7 @@ export function CreatorTemplatesPage() {
 
 			{(page > 0 || hasNext) && (
 				<nav
-					aria-label='Templates pagination'
+					aria-label={t("pagination")}
 					className='flex items-center justify-end gap-2'
 				>
 					<Button
@@ -120,10 +121,10 @@ export function CreatorTemplatesPage() {
 						onClick={() => goTo(page - 1)}
 					>
 						<ChevronLeft className='size-3.5' />
-						Previous
+						{t("previous")}
 					</Button>
 					<span className='px-1 text-xs tabular-nums text-muted-foreground'>
-						Page {page + 1}
+						{t("page", { page: page + 1 })}
 					</span>
 					<Button
 						variant='outline'
@@ -131,7 +132,7 @@ export function CreatorTemplatesPage() {
 						disabled={!hasNext || query.isFetchingNextPage}
 						onClick={() => goTo(page + 1)}
 					>
-						Next
+						{t("next")}
 						{query.isFetchingNextPage ? (
 							<Loader2 className='size-3.5 animate-spin' />
 						) : (

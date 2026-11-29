@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -22,7 +23,12 @@ export function GroupedRows({
 	children: (rows: DatabaseRow[]) => ReactNode;
 }) {
 	const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
-	const groups = groupRows(rows, property);
+	const t = useTranslations("db.groups");
+	const groups = groupRows(rows, property, {
+		checked: t("checked"),
+		unchecked: t("unchecked"),
+		none: (name) => t("none", { name }),
+	});
 
 	const toggle = (id: string) =>
 		setCollapsed((current) => {

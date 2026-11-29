@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import { SquareCheck } from "lucide-react";
 
 import {
@@ -39,6 +40,7 @@ export function RowPropertySummary({
 	values,
 	layout,
 }: RowPropertySummaryProps) {
+	const locale = useLocale();
 	const filled = properties.filter(
 		(property) =>
 			property.type !== PropertyType.TITLE &&
@@ -78,7 +80,7 @@ export function RowPropertySummary({
 							title={property.name}
 							className='max-w-full truncate text-foreground/80'
 						>
-							{formatDatabaseValue(value)}
+							{formatDatabaseValue(value, locale === "vi" ? "vi-VN" : "en-US")}
 						</span>
 					);
 				}

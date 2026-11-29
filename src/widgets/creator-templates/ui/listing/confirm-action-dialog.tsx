@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -34,11 +35,12 @@ export function ConfirmActionDialog({
 	description,
 	children,
 	confirmLabel,
-	cancelLabel = "Cancel",
+	cancelLabel,
 	pending,
 	destructive,
 	onConfirm,
 }: ConfirmActionDialogProps) {
+	const t = useTranslations("creator.listing");
 	return (
 		<AlertDialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
 			<AlertDialogContent>
@@ -48,7 +50,7 @@ export function ConfirmActionDialog({
 				</AlertDialogHeader>
 				{children}
 				<AlertDialogFooter>
-					<AlertDialogCancel disabled={pending}>{cancelLabel}</AlertDialogCancel>
+					<AlertDialogCancel disabled={pending}>{cancelLabel ?? t("cancel")}</AlertDialogCancel>
 					<AlertDialogAction
 						disabled={pending}
 						variant={destructive ? "destructive" : "default"}

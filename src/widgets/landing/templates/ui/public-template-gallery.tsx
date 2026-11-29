@@ -1,10 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Layers, Search, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useDeferredValue, useState } from "react";
 
 import {
+	useCategoryName,
 	useInfinitePublicTemplates,
 	useTemplateCategories,
 	type TemplateOfferType,
@@ -23,16 +25,16 @@ interface PublicTemplateGalleryProps {
 
 const TAG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export const SORT_OPTIONS: { label: string; value: PublicTemplateSort }[] = [
-	{ label: "Newest", value: "newest" },
-	{ label: "Top rated", value: "top_rated" },
-	{ label: "Most liked", value: "most_liked" },
+export const SORT_OPTIONS: PublicTemplateSort[] = [
+	"newest",
+	"top_rated",
+	"most_liked",
 ];
 
-const OFFER_FILTERS: { label: string; value?: TemplateOfferType }[] = [
-	{ label: "Any price" },
-	{ label: "Free", value: "FREE" },
-	{ label: "Paid", value: "PAID" },
+const OFFER_FILTERS: (TemplateOfferType | undefined)[] = [
+	undefined,
+	"FREE",
+	"PAID",
 ];
 
 /**
@@ -50,6 +52,8 @@ export function PublicTemplateGallery(props: PublicTemplateGalleryProps) {
 }
 
 function PublicTemplateGalleryContent({ detailHref }: PublicTemplateGalleryProps) {
+	const t = useTranslations("marketplace.gallery");
+	const categoryName = useCategoryName();
 	const router = useRouter();
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
@@ -100,8 +104,8 @@ function PublicTemplateGalleryContent({ detailHref }: PublicTemplateGalleryProps
 						<Search className='absolute left-3 top-1/2 size-[15px] -translate-y-1/2 text-muted-foreground' />
 						<input
 							type='search'
-							aria-label='Search templates'
-							placeholder='Search templates...'
+							aria-label={t("search")}
+							placeholder={t("searchPlaceholder")}
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							className='h-9 w-full rounded-lg border border-input bg-background pl-[33px] pr-3 text-[13.5px] text-foreground transition-colors placeholder:text-faint focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20'
@@ -109,24 +113,24 @@ function PublicTemplateGalleryContent({ detailHref }: PublicTemplateGalleryProps
 					</div>
 
 					<div className='flex flex-wrap items-center gap-1.5 sm:ml-auto'>
-						<div role='group' aria-label='Sort templates' className='flex gap-1.5'>
+						<div role='group' aria-label={t("sortLabel")} className='flex gap-1.5'>
 							{SORT_OPTIONS.map((option) => (
 								<CategoryChip
-									key={option.value}
-									label={option.label}
-									selected={sort === option.value}
-									onClick={() => setSort(option.value)}
+									key={option}
+									label={t(`sort.${option}`)}
+									selected={sort === option}
+									onClick={() => setSort(option)}
 								/>
 							))}
 						</div>
 						<span aria-hidden className='mx-1.5 h-5 w-px bg-border' />
-						<div role='group' aria-label='Filter by price' className='flex gap-1.5'>
+						<div role='group' aria-label={t("filterPrice")} className='flex gap-1.5'>
 							{OFFER_FILTERS.map((filter) => (
 								<CategoryChip
-									key={filter.label}
-									label={filter.label}
-									selected={offerType === filter.value}
-									onClick={() => setOfferType(filter.value)}
+									key={filter ?? "ANY"}
+									label={t(`offers.${filter ?? "ANY"}`)}
+									selected={offerType === filter}
+									onClick={() => setOfferType(filter)}
 								/>
 							))}
 						</div>
@@ -137,18 +141,18 @@ function PublicTemplateGalleryContent({ detailHref }: PublicTemplateGalleryProps
 					<div className='flex flex-wrap items-center gap-1.5'>
 						<div
 							role='group'
-							aria-label='Filter by category'
+							aria-label={t("filterCategory")}
 							className='flex flex-wrap gap-1.5'
 						>
 							<CategoryChip
-								label='All'
+								label={t("all")}
 								selected={!category}
 								onClick={() => setCategory(undefined)}
 							/>
 							{categories.map((item) => (
 								<CategoryChip
 									key={item.id}
-									label={item.name}
+									label={categoryName(item.name)}
 									selected={category === item.slug}
 									onClick={() =>
 										setCategory(category === item.slug ? undefined : item.slug)
@@ -163,7 +167,7 @@ function PublicTemplateGalleryContent({ detailHref }: PublicTemplateGalleryProps
 								<button
 									type='button'
 									onClick={clearTag}
-									aria-label={`Remove tag filter ${tag}`}
+									aria-label={t("removeTag", { tag })}
 									className='inline-flex size-5 items-center justify-center rounded-full hover:bg-brand-indigo/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 								>
 									<X className='size-3' aria-hidden />
@@ -197,14 +201,14 @@ function PublicTemplateGalleryContent({ detailHref }: PublicTemplateGalleryProps
 
 			{isError && (
 				<div role='alert' className='py-16 text-center text-sm text-destructive'>
-					<p>Unable to load templates.</p>
+					<p>{t("loadFailed")}</p>
 					<Button
 						type='button'
 						variant='outline'
 						className='mt-4'
 						onClick={() => refetch()}
 					>
-						Try again
+						{t("tryAgain")}
 					</Button>
 				</div>
 			)}
@@ -224,12 +228,12 @@ function PublicTemplateGalleryContent({ detailHref }: PublicTemplateGalleryProps
 							<div className='col-span-full flex flex-col items-center gap-1.5 rounded-[14px] border bg-card px-6 py-10 text-center'>
 								<Layers className='size-[22px] text-muted-foreground' aria-hidden />
 								<p className='text-sm font-semibold leading-[21px] text-foreground'>
-									No templates found
+									{t("empty")}
 								</p>
 								<p className='text-[13px] leading-5 text-muted-foreground'>
 									{isFiltered
-										? "Try another search keyword, category, price or tag."
-										: "Templates appear here once creators publish them."}
+										? t("emptyFiltered")
+										: t("emptyAll")}
 								</p>
 							</div>
 						)}
@@ -244,7 +248,7 @@ function PublicTemplateGalleryContent({ detailHref }: PublicTemplateGalleryProps
 								disabled={isFetchingNextPage}
 								onClick={() => fetchNextPage()}
 							>
-								{isFetchingNextPage ? "Loading..." : "Load more"}
+								{isFetchingNextPage ? t("loadingMore") : t("loadMore")}
 							</Button>
 						</div>
 					)}

@@ -212,7 +212,7 @@ describe("BillingSection", () => {
 			},
 		]);
 
-		expect(await screen.findByText(/163\.200/)).toBeInTheDocument();
-		expect(screen.getByText(/Prorated −85\.800 VND/)).toBeInTheDocument();
+		expect(await screen.findByText(/163,200/)).toBeInTheDocument();
+		expect(screen.getByText(/Prorated −85,800 VND/)).toBeInTheDocument();
 	});
 });

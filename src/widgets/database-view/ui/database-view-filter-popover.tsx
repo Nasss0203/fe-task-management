@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Check, ChevronDown, ListFilter, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -45,6 +46,7 @@ function FieldPicker({
 	onChange: (value: string) => void;
 	className?: string;
 }) {
+	const t = useTranslations("db.filter");
 	const current = options.find((option) => option.value === value);
 
 	return (
@@ -59,14 +61,14 @@ function FieldPicker({
 						className,
 					)}
 				>
-					<span className='truncate'>{current?.label ?? "Select…"}</span>
+					<span className='truncate'>{current?.label ?? t("select")}</span>
 					<ChevronDown className='size-[11px] shrink-0 text-muted-foreground' />
 				</button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align='start' className='min-w-40'>
 				{options.length === 0 ? (
 					<div className='px-2 py-1.5 text-[13px] text-muted-foreground'>
-						No options
+						{t("noOptions")}
 					</div>
 				) : (
 					options.map((option) => (
@@ -104,6 +106,7 @@ export function DatabaseViewFilterPopover({
 	properties,
 	filters,
 }: DatabaseViewFilterPopoverProps) {
+	const t = useTranslations("db.filter");
 	const [open, setOpen] = useState(false);
 	const [picking, setPicking] = useState(false);
 	const filtersMutation = useSetViewFilters(databaseId, viewId);
@@ -116,7 +119,7 @@ export function DatabaseViewFilterPopover({
 
 	const save = (next: DatabaseViewFilter[]) =>
 		filtersMutation.mutate(next, {
-			onError: () => toast.error("Couldn't update filters"),
+			onError: () => toast.error(t("failed")),
 		});
 
 	const addFilter = (property: DatabaseProperty) => {
@@ -146,15 +149,15 @@ export function DatabaseViewFilterPopover({
 	const picker = (
 		<div>
 			{activeFilters.length > 0 ? (
-				<MenuPageHeader title='Filter by' onBack={() => setPicking(false)} />
+				<MenuPageHeader title={t("by")} onBack={() => setPicking(false)} />
 			) : (
 				<div className='px-2 pb-1 pt-1.5 text-xs font-medium text-muted-foreground'>
-					Filter by
+					{t("by")}
 				</div>
 			)}
 			{candidates.length === 0 ? (
 				<p className='px-2 py-2 text-[13px] text-muted-foreground'>
-					No properties can be filtered.
+					{t("noProperties")}
 				</p>
 			) : (
 				<div className='max-h-72 overflow-y-auto'>
@@ -180,7 +183,7 @@ export function DatabaseViewFilterPopover({
 	const list = (
 		<div>
 			<div className='text-[12.5px] leading-[18px] text-muted-foreground'>
-				Show rows where all conditions match
+				{t("allMatch")}
 			</div>
 			<div className='mt-2 space-y-2'>
 				{activeFilters.map((filter, index) => {
@@ -200,11 +203,13 @@ export function DatabaseViewFilterPopover({
 								{property.name}
 							</span>
 							<FieldPicker
-								label={`Condition for ${property.name}`}
+								label={t("conditionFor", { name: property.name })}
 								value={filter.operator}
 								options={operators.map((operator) => ({
 									value: operator,
-									label: OPERATOR_LABELS[operator] ?? operator,
+									label: t.has(`operators.${operator}`)
+										? t(`operators.${operator}` as "operators.is")
+										: (OPERATOR_LABELS[operator] ?? operator),
 								}))}
 								className='w-28 shrink-0'
 								onChange={(operator) => {
@@ -231,7 +236,7 @@ export function DatabaseViewFilterPopover({
 							<button
 								type='button'
 								onClick={() => removeFilter(index)}
-								aria-label={`Remove filter on ${property.name}`}
+								aria-label={t("removeOn", { name: property.name })}
 								className='ml-auto flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground'
 							>
 								<X className='size-[13px]' />
@@ -248,7 +253,7 @@ export function DatabaseViewFilterPopover({
 					className='flex items-center gap-[5px] rounded-sm text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50'
 				>
 					<Plus className='size-[13px]' />
-					Add filter
+					{t("add")}
 				</button>
 				<button
 					type='button'
@@ -256,7 +261,7 @@ export function DatabaseViewFilterPopover({
 					className='flex items-center gap-[5px] rounded-sm text-destructive transition-colors hover:text-destructive/80'
 				>
 					<Trash2 className='size-[13px]' />
-					Delete filters
+					{t("deleteAll")}
 				</button>
 			</div>
 		</div>
@@ -275,10 +280,10 @@ export function DatabaseViewFilterPopover({
 					type='button'
 					aria-label={
 						activeFilters.length > 0
-							? `Filter (${activeFilters.length} active)`
-							: "Filter"
+							? t("activeCount", { count: activeFilters.length })
+							: t("title")
 					}
-					title='Filter'
+					title={t("title")}
 					className={toolbarIconButtonClass(activeFilters.length > 0)}
 				>
 					<ListFilter className='size-4' />
@@ -305,12 +310,13 @@ function FilterValueInput({
 	value: DatabaseViewFilter["value"];
 	onChange: (value: string | number | null) => void;
 }) {
+	const t = useTranslations("db.filter");
 	const [draft, setDraft] = useState(value == null ? "" : String(value));
 
 	if (OPTION_TYPES.has(property.type)) {
 		return (
 			<FieldPicker
-				label={`Value for ${property.name}`}
+				label={t("valueFor", { name: property.name })}
 				value={typeof value === "string" ? value : ""}
 				options={[...property.options]
 					.sort((a, b) => Number(a.position) - Number(b.position))
@@ -337,10 +343,10 @@ function FilterValueInput({
 
 	return (
 		<input
-			aria-label={`Value for ${property.name}`}
+			aria-label={t("valueFor", { name: property.name })}
 			type={isNumber ? "number" : isDate ? "date" : "text"}
 			value={draft}
-			placeholder={isNumber ? "Number" : "Value"}
+			placeholder={isNumber ? t("number") : t("value")}
 			onChange={(event) => {
 				setDraft(event.target.value);
 				if (isDate && event.target.value) onChange(event.target.value);

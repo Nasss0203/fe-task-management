@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Layers, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -27,55 +28,15 @@ import { WorkspaceTemplatesHeader } from "./workspace-templates-header";
 
 type LibraryTab = {
 	id: "all" | "purchased" | "claimed" | "created" | "history";
-	label: string;
 	source?: TemplateEntitlementSource;
-	empty?: { title: string; text: string; href: string; cta: string };
 };
 
 const LIBRARY_TABS: LibraryTab[] = [
-	{
-		id: "all",
-		label: "All",
-		empty: {
-			title: "Your library is empty",
-			text: "Templates you get from the marketplace show up here.",
-			href: "/dashboard/templates",
-			cta: "Browse the marketplace",
-		},
-	},
-	{
-		id: "purchased",
-		label: "Purchased",
-		source: "PAID_PURCHASE",
-		empty: {
-			title: "No purchased templates",
-			text: "Paid templates you buy show up here.",
-			href: "/dashboard/templates",
-			cta: "Browse the marketplace",
-		},
-	},
-	{
-		id: "claimed",
-		label: "Claimed",
-		source: "FREE_CLAIM",
-		empty: {
-			title: "No claimed templates",
-			text: "Free templates you use show up here.",
-			href: "/dashboard/templates",
-			cta: "Browse the marketplace",
-		},
-	},
-	{
-		id: "created",
-		label: "Created",
-		empty: {
-			title: "You have not created a template",
-			text: "Save a page as a template, then manage it in Creator Studio.",
-			href: "/creator/templates",
-			cta: "Open Creator Studio",
-		},
-	},
-	{ id: "history", label: "Purchase history" },
+	{ id: "all" },
+	{ id: "purchased", source: "PAID_PURCHASE" },
+	{ id: "claimed", source: "FREE_CLAIM" },
+	{ id: "created" },
+	{ id: "history" },
 ];
 
 type Selection = { id: string; action: "details" | "use" };
@@ -90,6 +51,7 @@ export function WorkspaceTemplateLibraryPage() {
 }
 
 function LibraryContent() {
+	const t = useTranslations("marketplace.library");
 	const router = useRouter();
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
@@ -108,11 +70,11 @@ function LibraryContent() {
 
 	return (
 		<div className='mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 sm:px-6 lg:px-8'>
-			<WorkspaceTemplatesHeader description='Templates you purchased, claimed or created. Use them again in any workspace.' />
+			<WorkspaceTemplatesHeader description={t("description")} />
 
 			<div
 				role='tablist'
-				aria-label='Library sections'
+				aria-label={t("sections")}
 				className='-mb-1 flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5'
 			>
 				{LIBRARY_TABS.map((item) => (
@@ -129,7 +91,7 @@ function LibraryContent() {
 								: "text-muted-foreground hover:text-foreground",
 						)}
 					>
-						{item.label}
+						{t(`tabs.${item.id}`)}
 					</button>
 				))}
 			</div>
@@ -146,6 +108,7 @@ function LibraryContent() {
 }
 
 function LibraryTemplateGrid({ tab, userId }: { tab: LibraryTab; userId: string }) {
+	const t = useTranslations("marketplace.library");
 	const router = useRouter();
 	const [selection, setSelection] = useState<Selection | null>(null);
 	const isCreated = tab.id === "created";
@@ -182,30 +145,32 @@ function LibraryTemplateGrid({ tab, userId }: { tab: LibraryTab; userId: string 
 		return (
 			<div role='alert' className='flex flex-col items-center gap-3 py-16 text-center'>
 				<p className='text-sm text-muted-foreground'>
-					Unable to load your library.
+					{t("loadFailed")}
 				</p>
 				<Button variant='outline' size='sm' onClick={() => query.refetch()}>
 					<RotateCw className='size-3.5' />
-					Try again
+					{t("tryAgain")}
 				</Button>
 			</div>
 		);
 	}
 
-	if (templates.length === 0 && tab.empty) {
+	if (templates.length === 0 && tab.id !== "history") {
 		return (
 			<div className='flex flex-col items-center gap-2 rounded-xl border bg-card px-6 py-10 text-center'>
 				<span className='flex size-10 items-center justify-center rounded-lg bg-muted'>
 					<Layers className='size-5 text-muted-foreground' />
 				</span>
 				<div className='flex flex-col gap-2'>
-					<p className='text-[13.5px] font-medium leading-5'>{tab.empty.title}</p>
+					<p className='text-[13.5px] font-medium leading-5'>{t(`empty.${tab.id}.title`)}</p>
 					<p className='max-w-sm text-[13px] leading-5 text-muted-foreground'>
-						{tab.empty.text}
+						{t(`empty.${tab.id}.text`)}
 					</p>
 				</div>
 				<Button asChild size='sm' variant='outline' className='h-[30px] rounded-md px-3 text-[13px]'>
-					<Link href={tab.empty.href}>{tab.empty.cta}</Link>
+					<Link href={isCreated ? "/creator/templates" : "/dashboard/templates"}>
+						{isCreated ? t("openStudio") : t("browse")}
+					</Link>
 				</Button>
 			</div>
 		);
@@ -232,7 +197,7 @@ function LibraryTemplateGrid({ tab, userId }: { tab: LibraryTab; userId: string 
 
 			{query.isError && (
 				<p role='alert' className='text-center text-sm text-destructive'>
-					Unable to load more templates.
+					{t("loadMoreFailed")}
 				</p>
 			)}
 			{query.hasNextPage && (
@@ -243,7 +208,7 @@ function LibraryTemplateGrid({ tab, userId }: { tab: LibraryTab; userId: string 
 					disabled={query.isFetchingNextPage}
 					onClick={() => query.fetchNextPage()}
 				>
-					{query.isFetchingNextPage ? "Loading..." : "Load more"}
+					{query.isFetchingNextPage ? t("loadingMore") : t("loadMore")}
 				</Button>
 			)}
 
@@ -271,9 +236,10 @@ function LibraryTemplateGrid({ tab, userId }: { tab: LibraryTab; userId: string 
 }
 
 function LibrarySkeleton() {
+	const t = useTranslations("marketplace.library");
 	return (
 		<div
-			aria-label='Loading your library'
+			aria-label={t("loading")}
 			className='grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3'
 		>
 			{Array.from({ length: 3 }, (_, index) => (

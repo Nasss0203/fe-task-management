@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { useSettingsDialog } from "@/features/workspace-settings/model/use-settings-dialog";
@@ -18,6 +19,7 @@ import { usePlanLimitDialog } from "../model/use-plan-limit-dialog";
 import { LimitRequestForm } from "./limit-request-form";
 
 export function PlanLimitDialog() {
+	const t = useTranslations("billing.planLimit");
 	const notice = usePlanLimitDialog((state) => state.notice);
 	const workspaceId = usePlanLimitDialog((state) => state.workspaceId);
 	const closeNotice = usePlanLimitDialog((state) => state.close);
@@ -47,11 +49,11 @@ export function PlanLimitDialog() {
 			<DialogContent className='gap-6 sm:max-w-[420px]'>
 				<DialogHeader className='text-left'>
 					<DialogTitle className='text-base'>
-						{requesting ? "Request a higher limit" : notice.title}
+						{requesting ? t("requestTitle") : notice.title}
 					</DialogTitle>
 					<DialogDescription className='leading-6'>
 						{requesting
-							? "An administrator reviews the request. You'll get the result in Inbox."
+							? t("requestDescription")
 							: notice.description}
 					</DialogDescription>
 				</DialogHeader>
@@ -68,7 +70,7 @@ export function PlanLimitDialog() {
 						{notice.action || requestTarget ? (
 							<>
 								<Button type='button' variant='ghost' onClick={close}>
-									Not now
+									{t("notNow")}
 								</Button>
 								{requestTarget ? (
 									<Button
@@ -76,7 +78,7 @@ export function PlanLimitDialog() {
 										variant={notice.action ? "outline" : "default"}
 										onClick={() => setRequesting(true)}
 									>
-										Request more
+										{t("requestMore")}
 									</Button>
 								) : null}
 								{notice.action ? (
@@ -87,7 +89,7 @@ export function PlanLimitDialog() {
 							</>
 						) : (
 							<Button type='button' onClick={close}>
-								Got it
+								{t("gotIt")}
 							</Button>
 						)}
 					</DialogFooter>

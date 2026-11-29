@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { DatabaseValueControl } from "@/entities/database/ui/database-value-control";
 import { formatDatabaseValue } from "@/entities/database/ui/database-visuals";
 
@@ -68,6 +69,8 @@ export function DatabaseCell({
 	autoFocus = false,
 	onValueChange,
 }: DatabaseCellProps) {
+	const t = useTranslations("db.cell");
+	const locale = useLocale();
 	const [inputValue, setInputValue] = useState(toInputText(value));
 
 	const setValueMutation = useSetDatabaseRowValue(databaseId);
@@ -132,7 +135,7 @@ export function DatabaseCell({
 
 		if (formatError && !isValidContactValue(property.type, trimmed)) {
 			setInputValue(toInputText(value));
-			toast.error(formatError);
+			toast.error(t(`formatErrors.${property.type}` as "formatErrors.URL"));
 			return;
 		}
 
@@ -188,7 +191,7 @@ export function DatabaseCell({
 								);
 							}
 						}}
-						placeholder={isTitle ? "Untitled" : ""}
+						placeholder={isTitle ? t("untitled") : ""}
 						autoFocus={autoFocus}
 						readOnly={!interactive}
 						disabled={disabled}
@@ -205,7 +208,7 @@ export function DatabaseCell({
 							href={href}
 							target={property.type === PropertyType.URL ? "_blank" : undefined}
 							rel='noopener noreferrer'
-							aria-label={`Open ${inputValue}`}
+							aria-label={t("openValue", { value: inputValue })}
 							className='absolute right-1.5 flex size-[22px] items-center justify-center rounded-[5px] bg-muted text-muted-foreground opacity-0 transition-colors hover:bg-sidebar-accent hover:text-foreground group-hover/text:opacity-100 focus-visible:opacity-100'
 						>
 							<LinkIcon className='size-3' />
@@ -266,7 +269,7 @@ export function DatabaseCell({
 		default:
 			return (
 				<span className='block cursor-default truncate px-1.5 text-[13.5px] text-muted-foreground'>
-					{formatDatabaseValue(value)}
+					{formatDatabaseValue(value, locale === "vi" ? "vi-VN" : "en-US")}
 				</span>
 			);
 	}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -73,6 +74,7 @@ export function DatabaseViewTab({
 	onDuplicated,
 	readOnly = false,
 }: DatabaseViewTabProps) {
+	const t = useTranslations("db.tab");
 	const [open, setOpen] = useState(false);
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
@@ -90,7 +92,7 @@ export function DatabaseViewTab({
 				setOpen(false);
 				onDuplicated?.(copy);
 			},
-			onError: () => toast.error("Couldn't duplicate view"),
+			onError: () => toast.error(t("duplicateFailed")),
 		});
 	};
 
@@ -187,7 +189,7 @@ export function DatabaseViewTab({
 								className='flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-muted'
 							>
 								<Pencil className='size-4' />
-								Rename
+								{t("rename")}
 							</button>
 						)}
 
@@ -198,7 +200,7 @@ export function DatabaseViewTab({
 							className='flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-muted disabled:opacity-50'
 						>
 							<Copy className='size-4' />
-							Duplicate
+							{t("duplicate")}
 						</button>
 
 						<div className='my-2 border-t' />
@@ -213,7 +215,7 @@ export function DatabaseViewTab({
 							className='flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm text-destructive hover:bg-destructive/10 disabled:opacity-50'
 						>
 							<Trash2 className='size-4' />
-							Delete view
+							{t("deleteView")}
 						</button>
 					</PopoverContent>
 				</Popover>
@@ -225,17 +227,16 @@ export function DatabaseViewTab({
 				<AlertDialogContent>
 					<AlertDialogHeader>
 						<AlertDialogTitle>
-							Delete &quot;{view.name}&quot;?
+							{t("deleteTitle", { name: view.name })}
 						</AlertDialogTitle>
 
 						<AlertDialogDescription>
-							This will permanently delete this database view. The
-							database and its rows will not be deleted.
+							{t("deleteDescription")}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 
 					<AlertDialogFooter>
-						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
 
 						<AlertDialogAction
 							disabled={deleteMutation.isPending}
@@ -252,8 +253,8 @@ export function DatabaseViewTab({
 							className='bg-destructive text-destructive-foreground hover:bg-destructive/90'
 						>
 							{deleteMutation.isPending
-								? "Deleting..."
-								: "Delete"}
+								? t("deleting")
+								: t("delete")}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>

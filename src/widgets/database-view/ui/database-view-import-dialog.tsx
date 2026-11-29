@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, FileText, Table2 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -55,8 +56,6 @@ const NEW_PROPERTY = "__new__";
 const MAX_OPTIONS_SHOWN = 6;
 const CHECKED_WORDS = new Set(["true", "1", "yes", "x"]);
 const PROPERTY_TYPE_OPTIONS = PROPERTY_GROUPS.flatMap((group) => group.items);
-const typeLabel = (type: PropertyType) =>
-	PROPERTY_TYPE_OPTIONS.find((option) => option.type === type)?.label ?? type;
 const UNMAPPABLE_TYPES = new Set<PropertyType>([
 	PropertyType.FILE,
 	PropertyType.CREATED_TIME,
@@ -143,6 +142,8 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 	importFile,
 	onImported,
 }: CsvImportDialogProps<Result>) {
+	const t = useTranslations("db.import");
+	const tTypes = useTranslations("db.propertyTypes");
 	const [step, setStep] = useState<Step>("file");
 	const [file, setFile] = useState<File | null>(null);
 	const [mapping, setMapping] = useState<ImportColumnMapping[]>([]);
@@ -251,7 +252,7 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 		try {
 			return await importFile(selectedFile, { mapping: nextMapping, dryRun });
 		} catch (requestError) {
-			setError(getApiErrorMessage(requestError, "Couldn't read this file"));
+			setError(getApiErrorMessage(requestError, t("readFailed")));
 			return null;
 		} finally {
 			setIsPending(false);
@@ -263,7 +264,7 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 		event.target.value = "";
 		if (!selectedFile) return;
 		if (selectedFile.size > MAX_FILE_SIZE) {
-			setError("The file is larger than 5 MB");
+			setError(t("tooLarge"));
 			return;
 		}
 
@@ -292,7 +293,7 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 			} catch (requestError) {
 				if (id === checkId.current)
 					setError(
-						getApiErrorMessage(requestError, "Couldn't check this mapping"),
+						getApiErrorMessage(requestError, t("checkFailed")),
 					);
 			} finally {
 				if (id === checkId.current) setIsChecking(false);
@@ -326,7 +327,7 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 
 		await onImported(imported);
 		toast.success(
-			`Imported ${imported.createdRows} rows, skipped ${imported.skippedRows}`,
+			t("imported", { created: imported.createdRows, skipped: imported.skippedRows }),
 		);
 		close(false);
 	};
@@ -352,18 +353,18 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 				{step === "file" && (
 					<>
 						<DialogHeader>
-							<DialogTitle>Import CSV</DialogTitle>
+							<DialogTitle>{t("title")}</DialogTitle>
 							<DialogDescription>
-								{`${description} (up to 1,000 rows, 5 MB).`}
+								{t("limits", { description })}
 							</DialogDescription>
 						</DialogHeader>
 						<label className='flex h-28 cursor-pointer items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground hover:bg-accent/50'>
-							{isPending ? "Reading file..." : "Choose a .csv file"}
+							{isPending ? t("reading") : t("choose")}
 							<input
 								type='file'
 								accept='.csv,text/csv'
 								className='sr-only'
-								aria-label='CSV file'
+								aria-label={t("file")}
 								disabled={isPending}
 								onChange={(event) => void chooseFile(event)}
 							/>
@@ -380,16 +381,16 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 					<>
 						<aside className='flex min-h-0 flex-col gap-4 border-b p-6 md:border-r md:border-b-0'>
 							<DialogHeader>
-								<DialogTitle>Set up columns</DialogTitle>
+								<DialogTitle>{t("setup")}</DialogTitle>
 								<DialogDescription>
-									Choose where each column of {file?.name ?? "the file"} goes.
+									{t("chooseWhere", { file: file?.name ?? t("theFile") })}
 								</DialogDescription>
 							</DialogHeader>
 
 							<div className='grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1.3fr)] items-center gap-x-2 text-xs text-muted-foreground'>
-								<span>CSV column</span>
+								<span>{t("csvColumn")}</span>
 								<span />
-								<span>Property</span>
+								<span>{t("property")}</span>
 							</div>
 
 							<ul className='-mr-2 min-h-0 flex-1 space-y-2 overflow-y-auto pr-2'>
@@ -415,14 +416,14 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 													<SelectTrigger
 														size='sm'
 														className='w-full'
-														aria-label={`Property for ${header}`}
+														aria-label={t("propertyFor", { header })}
 													>
 														<SelectValue />
 													</SelectTrigger>
 													<SelectContent position='popper'>
-														<SelectItem value={SKIP}>Don&apos;t import</SelectItem>
+														<SelectItem value={SKIP}>{t("skip")}</SelectItem>
 														<SelectItem value={NEW_PROPERTY}>
-															+ New property
+															{t("newProperty")}
 														</SelectItem>
 														{properties.map((property) => (
 															<SelectItem
@@ -452,7 +453,7 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 														<SelectTrigger
 															size='sm'
 															className='w-full'
-															aria-label={`Type for ${header}`}
+															aria-label={t("typeFor", { header })}
 														>
 															<SelectValue />
 														</SelectTrigger>
@@ -463,7 +464,7 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 																		type={option.type}
 																		className='size-3.5 text-muted-foreground'
 																	/>
-																	{option.label}
+																	{tTypes(`${option.type}.label` as "TEXT.label")}
 																</SelectItem>
 															))}
 														</SelectContent>
@@ -482,10 +483,10 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 									onClick={() => void runImport()}
 								>
 									{isPending
-										? "Importing..."
+										? t("importing")
 										: isChecking
-											? "Checking..."
-											: `Import ${result.validRows} rows`}
+											? t("checking")
+											: t("importRows", { count: result.validRows })}
 								</Button>
 								<Button
 									variant='ghost'
@@ -493,7 +494,7 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 									disabled={isPending}
 									onClick={() => close(false)}
 								>
-									Cancel
+									{t("cancel")}
 								</Button>
 							</div>
 						</aside>
@@ -506,14 +507,13 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 								</h3>
 								<p aria-live='polite' className='text-muted-foreground'>
 									{isChecking ? (
-										"Checking..."
+										t("checking")
 									) : (
 										<>
-											{result.validRows} of {result.totalRows} rows are ready to
-											import
+											{t("ready", { valid: result.validRows, total: result.totalRows })}
 											{result.skippedRows > 0 && (
 												<span className='text-destructive'>
-													, {result.skippedRows} will be skipped
+													{t("willSkip", { count: result.skippedRows })}
 												</span>
 											)}
 											.
@@ -533,7 +533,7 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 
 							{mappedColumns.length === 0 ? (
 								<p className='rounded-lg border border-dashed px-3 py-6 text-center text-muted-foreground'>
-									Choose at least one column to import.
+									{t("chooseColumn")}
 								</p>
 							) : (
 								<div className='overflow-auto rounded-lg border'>
@@ -586,9 +586,9 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 							{result.newProperties.length > 0 && (
 								<section className='space-y-1.5'>
 									<h4 className='text-xs font-medium text-muted-foreground'>
-										New properties
+										{t("newProperties")}
 									</h4>
-									<ul aria-label='New properties' className='flex flex-wrap gap-1.5'>
+									<ul aria-label={t("newProperties")} className='flex flex-wrap gap-1.5'>
 										{result.newProperties.map((property) => (
 											<li
 												key={property.column}
@@ -597,7 +597,7 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 												{property.name}
 												<span className='text-muted-foreground'>
 													{" · "}
-													{typeLabel(property.type)}
+													{tTypes(`${property.type}.label` as "TEXT.label")}
 												</span>
 											</li>
 										))}
@@ -608,9 +608,9 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 							{optionGroups.length > 0 && (
 								<section className='space-y-1.5'>
 									<h4 className='text-xs font-medium text-muted-foreground'>
-										New options
+										{t("newOptions")}
 									</h4>
-									<ul aria-label='New options' className='space-y-1 text-xs'>
+									<ul aria-label={t("newOptions")} className='space-y-1 text-xs'>
 										{optionGroups.map((group) => (
 											<li key={group.propertyId} className='flex items-start gap-2'>
 												<span className='w-28 shrink-0 truncate py-0.5 text-muted-foreground'>
@@ -626,7 +626,7 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 													))}
 													{group.options.length > MAX_OPTIONS_SHOWN && (
 														<span className='text-muted-foreground'>
-															+{group.options.length - MAX_OPTIONS_SHOWN} more
+															{t("more", { count: group.options.length - MAX_OPTIONS_SHOWN })}
 														</span>
 													)}
 												</span>
@@ -639,10 +639,10 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 							{result.errors.length > 0 && (
 								<section className='space-y-1.5'>
 									<h4 className='text-xs font-medium text-destructive'>
-										Rows that will be skipped
+										{t("skippedRows")}
 									</h4>
 									<ul
-										aria-label='Import problems'
+										aria-label={t("problems")}
 										className='max-h-48 divide-y divide-destructive/15 overflow-y-auto rounded-lg border border-destructive/30 bg-destructive/5 text-xs'
 									>
 										{result.errors.map((problem) => (
@@ -651,7 +651,7 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 												className='flex gap-2 px-3 py-1.5'
 											>
 												<span className='w-36 shrink-0 font-medium text-destructive'>
-													Row {problem.row} · {problem.column}
+													{t("row")} {problem.row} · {problem.column}
 												</span>
 												<span className='min-w-0 flex-1 break-words'>
 													{problem.message}
@@ -680,13 +680,14 @@ export function DatabaseViewImportDialog({
 	open,
 	onOpenChange,
 }: DatabaseViewImportDialogProps) {
+	const t = useTranslations("db.import");
 	const queryClient = useQueryClient();
 
 	return (
 		<CsvImportDialog
 			open={open}
 			onOpenChange={onOpenChange}
-			description={`Add rows to ${database.name} from a .csv file`}
+			description={t("addRows", { name: database.name })}
 			getTarget={() => database}
 			importFile={(file, options) =>
 				databaseApi.importRows(database.id, file, options)
@@ -742,6 +743,7 @@ export function PageCsvImportDialog({
 	open,
 	onOpenChange,
 }: PageCsvImportDialogProps) {
+	const t = useTranslations("db.import");
 	const queryClient = useQueryClient();
 	const router = useRouter();
 	const [fileName, setFileName] = useState("");
@@ -752,12 +754,12 @@ export function PageCsvImportDialog({
 			onOpenChange={onOpenChange}
 			description={
 				target === "child_page"
-					? `Create a page with a database inside ${page.title || "this page"} from a .csv file`
-					: "Add a database to the end of this page from a .csv file"
+					? t("createChild", { title: page.title || t("thisPage") })
+					: t("appendDatabase")
 			}
 			getTarget={(mapping, result) =>
 				newDatabaseTarget(
-					fileName.replace(/\.csv$/i, "").trim() || "Untitled",
+					fileName.replace(/\.csv$/i, "").trim() || t("untitled"),
 					mapping,
 					result,
 				)

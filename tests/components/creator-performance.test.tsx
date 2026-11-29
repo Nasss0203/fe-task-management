@@ -94,7 +94,7 @@ describe("CreatorPerformance", () => {
 		await waitFor(() => expect(tileValue("Views")).toBe("15"));
 		expect(tileValue("Uses")).toBe("6");
 		expect(tileValue("Purchases")).toBe("2");
-		expect(tileValue("Earnings")).toMatch(/142\.500/);
+		expect(tileValue("Earnings")).toMatch(/142,500/);
 		expect(screen.getByText("4 from guests")).toBeInTheDocument();
 		expect(spy).toHaveBeenCalledWith(
 			{ from: "2026-09-20", to: "2026-10-19" },
@@ -184,7 +184,7 @@ describe("CreatorTemplateTable metrics", () => {
 		const [planner, fresh] = screen.getAllByRole("listitem");
 		await waitFor(() => expect(planner).toHaveTextContent("1.3K"));
 		expect(planner).toHaveTextContent("3");
-		expect(planner.querySelector("[title*='1.250.000']")).not.toBeNull();
+		expect(planner.querySelector("[title*='1,250,000']")).not.toBeNull();
 		// A template with no analytics row yet shows a dash, not a fake zero.
 		expect(fresh.textContent?.match(/—/g)).toHaveLength(3);
 		expect(spy).toHaveBeenCalledWith(

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Archive, ArchiveRestore, ExternalLink, Loader2, MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -25,10 +26,12 @@ import {
 } from "@/shared/ui/dropdown-menu";
 
 import { ArchiveTemplateDialog } from "./manage/archive-template-dialog";
-import { VISIBILITY } from "./template-meta";
+import { VISIBILITY_ICON } from "./template-meta";
 
 /** Quick visibility / archive changes without opening the template. */
 export function TemplateRowActions({ template }: { template: PageTemplate }) {
+	const t = useTranslations("creator.templates");
+	const tVisibility = useTranslations("creator.visibility");
 	const update = useUpdateTemplate();
 	const restore = useRestoreTemplate();
 	const [archiveOpen, setArchiveOpen] = useState(false);
@@ -43,18 +46,23 @@ export function TemplateRowActions({ template }: { template: PageTemplate }) {
 				templateId: template.id,
 				payload: { visibility },
 			});
-			toast.success(`"${template.name}" is now ${VISIBILITY[visibility].label}.`);
+			toast.success(
+				t("visibilityChanged", {
+					name: template.name,
+					visibility: tVisibility(visibility),
+				}),
+			);
 		} catch (error) {
-			toast.error(getApiErrorMessage(error, "Unable to change visibility."));
+			toast.error(getApiErrorMessage(error, t("visibilityFailed")));
 		}
 	};
 
 	const restoreTemplate = async () => {
 		try {
 			await restore.mutateAsync(template.id);
-			toast.success("Template restored");
+			toast.success(t("restored"));
 		} catch (error) {
-			toast.error(getApiErrorMessage(error, "Failed to restore template"));
+			toast.error(getApiErrorMessage(error, t("restoreFailed")));
 		}
 	};
 
@@ -68,7 +76,7 @@ export function TemplateRowActions({ template }: { template: PageTemplate }) {
 						size='icon'
 						className='size-8'
 						disabled={isBusy}
-						aria-label={`Actions for ${template.name}`}
+						aria-label={t("actionsFor", { name: template.name })}
 					>
 						{isBusy ? (
 							<Loader2 className='size-4 animate-spin' />
@@ -81,7 +89,7 @@ export function TemplateRowActions({ template }: { template: PageTemplate }) {
 					<DropdownMenuItem asChild>
 						<Link href={`/creator/templates/${template.id}`}>
 							<ExternalLink />
-							Open
+							{t("open")}
 						</Link>
 					</DropdownMenuItem>
 
@@ -89,19 +97,19 @@ export function TemplateRowActions({ template }: { template: PageTemplate }) {
 						<>
 							<DropdownMenuSeparator />
 							<DropdownMenuLabel className='text-xs text-muted-foreground'>
-								Visibility
+								{t("visibility")}
 							</DropdownMenuLabel>
 							<DropdownMenuRadioGroup
 								value={template.visibility}
 								onValueChange={changeVisibility}
 							>
-								{(Object.keys(VISIBILITY) as TemplateVisibility[]).map(
+								{(Object.keys(VISIBILITY_ICON) as TemplateVisibility[]).map(
 									(value) => {
-										const { label, icon: Icon } = VISIBILITY[value];
+										const Icon = VISIBILITY_ICON[value];
 										return (
 											<DropdownMenuRadioItem key={value} value={value}>
 												<Icon />
-												{label}
+												{tVisibility(value)}
 											</DropdownMenuRadioItem>
 										);
 									},
@@ -114,7 +122,7 @@ export function TemplateRowActions({ template }: { template: PageTemplate }) {
 					{isArchived ? (
 						<DropdownMenuItem onSelect={restoreTemplate}>
 							<ArchiveRestore />
-							Restore
+							{t("restore")}
 						</DropdownMenuItem>
 					) : (
 						<DropdownMenuItem
@@ -122,7 +130,7 @@ export function TemplateRowActions({ template }: { template: PageTemplate }) {
 							onSelect={() => setArchiveOpen(true)}
 						>
 							<Archive />
-							Archive
+							{t("archive")}
 						</DropdownMenuItem>
 					)}
 				</DropdownMenuContent>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Check, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import {
@@ -35,6 +36,7 @@ export function DatabaseValueControl({
 	disabled = false,
 	onValueChange,
 }: DatabaseValueControlProps) {
+	const t = useTranslations("db.cell");
 	const [open, setOpen] = useState(false);
 	const interactive = canInteract(mode) && Boolean(onValueChange);
 	const emit = (next: unknown) => {
@@ -87,7 +89,7 @@ export function DatabaseValueControl({
 						badges
 					) : (
 						<span className='text-muted-foreground opacity-0 group-hover/select:opacity-100 group-focus-visible/select:opacity-100'>
-							Select an option
+							{t("selectOption")}
 						</span>
 					)}
 					<ChevronDown className='ml-auto size-3.5 shrink-0 text-muted-foreground opacity-0 group-hover/select:opacity-100' />
@@ -96,7 +98,7 @@ export function DatabaseValueControl({
 			<PopoverContent align='start' className='w-56 p-1'>
 				{options.length === 0 ? (
 					<div className='px-2 py-2 text-sm text-muted-foreground'>
-						No options
+						{t("noOptions")}
 					</div>
 				) : (
 					[...options]

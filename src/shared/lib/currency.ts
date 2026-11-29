@@ -1,9 +1,13 @@
-const vndFormatter = new Intl.NumberFormat("vi-VN", {
-	style: "currency",
-	currency: "VND",
-	maximumFractionDigits: 0,
-});
+import { toIntlLocale } from "./locale-format";
 
-export function formatVnd(amount: number) {
-	return vndFormatter.format(amount);
+export function formatMoney(amount: number, currency: string, locale: string) {
+	return new Intl.NumberFormat(toIntlLocale(locale), {
+		style: "currency",
+		currency,
+		maximumFractionDigits: 0,
+	}).format(amount);
+}
+
+export function formatVnd(amount: number, locale: string) {
+	return formatMoney(amount, "VND", locale);
 }

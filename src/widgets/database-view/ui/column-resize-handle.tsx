@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { PointerEvent as ReactPointerEvent } from "react";
 
 // Must match the backend validation on SetViewPropertyWidthRequest.
@@ -22,6 +23,7 @@ export function ColumnResizeHandle({
 	onResize,
 	onCommit,
 }: ColumnResizeHandleProps) {
+	const t = useTranslations("db.table");
 	const currentWidth = (element: HTMLElement) =>
 		element.closest("th")?.getBoundingClientRect().width ?? MIN_COLUMN_WIDTH;
 
@@ -62,9 +64,9 @@ export function ColumnResizeHandle({
 		<div
 			role='separator'
 			aria-orientation='vertical'
-			aria-label={`Resize ${label} column`}
+			aria-label={t("resizeColumn", { name: label })}
 			tabIndex={0}
-			title='Drag to resize · double-click to reset'
+			title={t("resizeHint")}
 			onPointerDown={handlePointerDown}
 			onDoubleClick={() => onCommit(null)}
 			onKeyDown={(event) => {

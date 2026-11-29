@@ -515,7 +515,7 @@ describe("Workspace template library (claimed templates)", () => {
 		expect(screen.getByText("Expired")).toBeInTheDocument();
 		expect(screen.getByText("Unavailable template")).toBeInTheDocument();
 		expect(screen.getByText(/v3 ·/)).toBeInTheDocument();
-		expect(screen.getByText(/50\.000/)).toBeInTheDocument();
+		expect(screen.getByText(/50,000/)).toBeInTheDocument();
 		expect(templateApi.listMyClaimedTemplates).not.toHaveBeenCalled();
 	});
 
