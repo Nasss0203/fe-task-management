@@ -1,17 +1,19 @@
+import { useTranslations } from "next-intl";
 import { CORE_FEATURES } from "../data/marketing-data";
 import { FeatureCard } from "./feature-card";
 import { MarketingContainer } from "./marketing-container";
 import { SectionHeading } from "./section-heading";
 
 export function FeaturesGrid() {
+	const t = useTranslations("landing.featuresGrid");
 	return (
 		<section id='features' className='py-16 sm:py-24 relative'>
 			<MarketingContainer>
 				{/* Standardized Section Heading */}
 				<SectionHeading
-					eyebrow='Core Platform'
-					title='Everything you need in one place'
-					description='Stop switching between fragmented documentation tools and databases. Taskmanly brings your knowledge, structured views, permissions, and AI into one connected flow.'
+					eyebrow={t("eyebrow")}
+					title={t("title")}
+					description={t("description")}
 					className='mb-12 sm:mb-16'
 				/>
 

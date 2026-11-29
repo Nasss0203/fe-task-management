@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -15,51 +16,47 @@ import {
 	Users,
 } from "lucide-react";
 import { useUser } from "@/features/auth";
+import { LocaleSwitcher } from "@/features/locale-switch";
 import { Button } from "@/shared/ui/button";
 import ThemeToggle from "@/shared/ui/dark-mode";
 import { Sheet, SheetContent, SheetTrigger } from "@/shared/ui/sheet";
-import HeaderMegaMenu, { MegaMenuItemType } from "./header-mega-menu";
+import HeaderMegaMenu from "./header-mega-menu";
 
-const productMegaMenuItems: MegaMenuItemType[] = [
+const productMegaMenuItems = [
 	{
-		title: "Pages & Notes",
-		description: "Rich block documents with nested pages and markdown.",
+		id: "pages",
 		icon: <FileText className='h-5 w-5 text-muted-foreground' />,
 		href: "/features#pages-notes",
 	},
 	{
-		title: "Database & Views",
-		description: "Relational data with Table, Board, List, and Calendar views.",
+		id: "database",
 		icon: <Database className='h-5 w-5 text-muted-foreground' />,
 		href: "/features#database-views",
 	},
 	{
-		title: "Team Collaboration",
-		description: "Squad teamspaces with granular role-based permissions.",
+		id: "team",
 		icon: <Users className='h-5 w-5 text-muted-foreground' />,
 		href: "/features#team-collaboration",
 	},
 	{
-		title: "Starter Templates",
-		description: "Curated workspace templates for docs, wikis, and databases.",
+		id: "templates",
 		icon: <LayoutTemplate className='h-5 w-5 text-muted-foreground' />,
 		href: "/templates",
 	},
 	{
-		title: "Publish to Web",
-		description: "Convert pages into public sites with custom subdomains.",
+		id: "publish",
 		icon: <Globe className='h-5 w-5 text-muted-foreground' />,
 		href: "/publish",
 	},
 	{
-		title: "AI Assistant",
-		description: "Contextual AI to draft docs, summarize, and structure knowledge.",
+		id: "ai",
 		icon: <Sparkles className='h-5 w-5 text-muted-foreground' />,
 		href: "/ai",
 	},
 ];
 
 export const HeaderLanding = () => {
+	const t = useTranslations("landing.header");
 	const { user } = useUser();
 	const pathname = usePathname();
 	const [isOpen, setIsOpen] = useState(false);
@@ -83,7 +80,11 @@ export const HeaderLanding = () => {
 
 			{/* Desktop Navigation */}
 			<nav className='hidden items-center gap-1 lg:flex'>
-				<HeaderMegaMenu label='Product' items={productMegaMenuItems} />
+				<HeaderMegaMenu label={t("product")} items={productMegaMenuItems.map((item) => ({
+						...item,
+						title: t(`menu.${item.id}.title`),
+						description: t(`menu.${item.id}.description`),
+					}))} />
 
 				<Link
 					href='/features'
@@ -93,7 +94,7 @@ export const HeaderLanding = () => {
 							: "text-muted-foreground hover:text-foreground"
 					}`}
 				>
-					Features
+					{t("features")}
 				</Link>
 
 				<Link
@@ -104,7 +105,7 @@ export const HeaderLanding = () => {
 							: "text-muted-foreground hover:text-foreground"
 					}`}
 				>
-					Templates
+					{t("templates")}
 				</Link>
 
 				<Link
@@ -117,7 +118,7 @@ export const HeaderLanding = () => {
 				>
 					<span>AI</span>
 					<span className='rounded-full bg-[#eeeffc] text-[#5e6ad2] border border-[#5e6ad2]/25 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-400/25 text-[10px] font-semibold px-1.5 py-0.5 leading-none'>
-						New
+						{t("new")}
 					</span>
 				</Link>
 
@@ -129,7 +130,7 @@ export const HeaderLanding = () => {
 							: "text-muted-foreground hover:text-foreground"
 					}`}
 				>
-					Pricing
+					{t("pricing")}
 				</Link>
 			</nav>
 
@@ -141,16 +142,17 @@ export const HeaderLanding = () => {
 							variant='ghost'
 							className='rounded-lg px-3.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60'
 						>
-							Log in
+							{t("logIn")}
 						</Button>
 					</Link>
 				)}
 
+				<LocaleSwitcher variant='compact' />
 				<ThemeToggle />
 
 				<Link href='/dashboard'>
 					<Button className='rounded-lg bg-primary text-primary-foreground hover:bg-primary/85 px-5 text-sm font-medium'>
-						Go to Workspace
+						{t("goToWorkspace")}
 						<ArrowRight className='ml-1.5 h-3.5 w-3.5' />
 					</Button>
 				</Link>
@@ -160,7 +162,7 @@ export const HeaderLanding = () => {
 			<div className='flex items-center md:hidden'>
 				<Sheet open={isOpen} onOpenChange={setIsOpen}>
 					<SheetTrigger asChild>
-						<Button variant='ghost' size='icon' className='h-9 w-9 rounded-full' aria-label='Open Menu'>
+						<Button variant='ghost' size='icon' className='h-9 w-9 rounded-full' aria-label={t("openMenu")}>
 							<Menu className='h-5 w-5' />
 						</Button>
 					</SheetTrigger>
@@ -184,7 +186,7 @@ export const HeaderLanding = () => {
 										: "text-muted-foreground hover:bg-muted/40 hover:text-foreground"
 								}`}
 							>
-								Features
+								{t("features")}
 							</Link>
 
 							<Link
@@ -196,7 +198,7 @@ export const HeaderLanding = () => {
 										: "text-muted-foreground hover:bg-muted/40 hover:text-foreground"
 								}`}
 							>
-								Templates
+								{t("templates")}
 							</Link>
 
 							<Link
@@ -208,9 +210,9 @@ export const HeaderLanding = () => {
 										: "text-muted-foreground hover:bg-muted/40 hover:text-foreground"
 								}`}
 							>
-								<span>AI Assistant</span>
+								<span>{t("aiAssistant")}</span>
 								<span className='text-[10px] bg-muted text-muted-foreground border border-border font-semibold px-1.5 py-0.5 rounded-full'>
-									New
+									{t("new")}
 								</span>
 							</Link>
 
@@ -223,7 +225,7 @@ export const HeaderLanding = () => {
 										: "text-muted-foreground hover:bg-muted/40 hover:text-foreground"
 								}`}
 							>
-								Web Publishing
+								{t("webPublishing")}
 							</Link>
 
 							<Link
@@ -235,20 +237,25 @@ export const HeaderLanding = () => {
 										: "text-muted-foreground hover:bg-muted/40 hover:text-foreground"
 								}`}
 							>
-								Pricing
+								{t("pricing")}
 							</Link>
 						</div>
 
 						{/* Mobile Utility & Workspace CTA footer */}
 						<div className='mt-auto flex flex-col gap-3.5 pt-6 border-t border-border/60'>
 							<div className='flex items-center justify-between px-1 text-sm font-medium text-foreground'>
-								<span>Theme</span>
+								<span>{t("language")}</span>
+								<LocaleSwitcher variant='compact' />
+							</div>
+
+							<div className='flex items-center justify-between px-1 text-sm font-medium text-foreground'>
+								<span>{t("theme")}</span>
 								<ThemeToggle />
 							</div>
 
 							<Link href='/dashboard' onClick={() => setIsOpen(false)}>
 								<Button className='w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/85 h-11 font-medium flex items-center justify-center gap-1.5'>
-									Go to Workspace
+									{t("goToWorkspace")}
 									<ArrowRight className='h-4 w-4' />
 								</Button>
 							</Link>
@@ -259,7 +266,7 @@ export const HeaderLanding = () => {
 										variant='outline'
 										className='w-full rounded-xl h-10 font-medium border-border/80 hover:bg-muted/60'
 									>
-										Log in
+										{t("logIn")}
 									</Button>
 								</Link>
 							)}

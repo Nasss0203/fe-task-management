@@ -2,8 +2,6 @@ import type { BillingFeature, BillingPlan, BillingPrice } from "@/entities/billi
 
 export interface FeatureItem {
 	id: string;
-	title: string;
-	description: string;
 	iconName:
 		| "file-text"
 		| "database"
@@ -12,18 +10,13 @@ export interface FeatureItem {
 		| "globe"
 		| "layout-template"
 		| "sparkles";
-	badge: string;
 	capabilities: string[];
 }
 
 export const CORE_FEATURES: FeatureItem[] = [
 	{
 		id: "pages-notes",
-		title: "Pages & Notes",
-		description:
-			"Rich block documents with markdown shortcuts, code snippets, nested pages, and comments.",
 		iconName: "file-text",
-		badge: "Core Editor",
 		capabilities: [
 			"Block-based editor with markdown formatting shortcuts",
 			"Infinite nested page hierarchy and knowledge trees",
@@ -33,11 +26,7 @@ export const CORE_FEATURES: FeatureItem[] = [
 	},
 	{
 		id: "database-views",
-		title: "Database & Views",
-		description:
-			"Structure information with custom properties and seamless Table, Board, List, and Calendar views.",
 		iconName: "database",
-		badge: "Structured Data",
 		capabilities: [
 			"Custom property types: Status, Select, Date, Number",
 			"Multi-view switches: Table, Board, List, and Calendar",
@@ -47,11 +36,7 @@ export const CORE_FEATURES: FeatureItem[] = [
 	},
 	{
 		id: "workspace-teamspaces",
-		title: "Workspace & Teamspaces",
-		description:
-			"Organize squads into teamspaces — open or private, with owners, members, and invite links.",
 		iconName: "users",
-		badge: "Team Hub",
 		capabilities: [
 			"Dedicated teamspaces for company departments",
 			"Workspace switcher with member directory management",
@@ -61,11 +46,7 @@ export const CORE_FEATURES: FeatureItem[] = [
 	},
 	{
 		id: "sharing-permissions",
-		title: "Sharing & Permissions",
-		description:
-			"Protect confidential records with workspace roles (owner, member, guest) and page access from view to full access.",
 		iconName: "shield",
-		badge: "Access Control",
 		capabilities: [
 			"Workspace roles: owner, member and guest",
 			"Private personal drafts alongside shared spaces",
@@ -75,11 +56,7 @@ export const CORE_FEATURES: FeatureItem[] = [
 	},
 	{
 		id: "publish-to-web",
-		title: "Publish to Web",
-		description:
-			"Turn any page or documentation tree into a public website with unique subdomains in seconds.",
 		iconName: "globe",
-		badge: "Instant Sites",
 		capabilities: [
 			"One-click public site publishing with custom subdomain",
 			"Optional inclusion of nested child pages and links",
@@ -89,11 +66,7 @@ export const CORE_FEATURES: FeatureItem[] = [
 	},
 	{
 		id: "ai-assistant",
-		title: "AI Assistant",
-		description:
-			"Context-aware intelligence to draft documents, summarize notes, brainstorm, and answer questions.",
 		iconName: "sparkles",
-		badge: "Intelligence",
 		capabilities: [
 			"Draft product specifications and engineering RFCs",
 			"Summarize extensive meeting notes into action items",
@@ -395,86 +368,12 @@ export const MARKETING_TEMPLATES: MarketingTemplate[] = [
 	},
 ];
 
-export interface AiCapability {
-	id: string;
-	title: string;
-	description: string;
-	examplePrompt: string;
-	exampleResultTitle: string;
-	exampleResultItems: string[];
-}
-
-export const AI_CAPABILITIES: AiCapability[] = [
-	{
-		id: "draft-specs",
-		title: "Draft Specs & Documents",
-		description:
-			"Draft comprehensive specifications, RFCs, meeting agendas, and team announcements.",
-		examplePrompt: "Draft an architecture spec for public page publishing with subdomains.",
-		exampleResultTitle: "Architecture Spec: Public Site Publishing Engine",
-		exampleResultItems: [
-			"Overview: Edge routing middleware mapping hostnames to public page records",
-			"Security: Read-only query filter guaranteeing isolation from private teamspaces",
-			"Data Model: Page publication state, subdomain slug, and recursive child flag",
-			"API: Endpoints for publish, republish, and unpublish with cache invalidation",
-		],
-	},
-	{
-		id: "summarize-notes",
-		title: "Summarize Information",
-		description:
-			"Condense long technical discussions, meeting notes, and research into actionable takeaways.",
-		examplePrompt: "Summarize our weekly product review and extract key action items.",
-		exampleResultTitle: "Executive Summary & Key Takeaways",
-		exampleResultItems: [
-			"Decision: Adopt unified marketing container with standardized card anatomy",
-			"Takeaway: Database multi-views (Table, Board, Calendar) prioritized for release",
-			"Action: Update permission matrix in workspace settings modal",
-			"Action: Publish new developer handbook to public subdomain",
-		],
-	},
-	{
-		id: "structure-database",
-		title: "Organize Database Schemas",
-		description:
-			"Transform messy unstructured text and notes into clean relational database properties.",
-		examplePrompt: "Suggest a database structure for our team content calendar.",
-		exampleResultTitle: "Proposed Database Properties",
-		exampleResultItems: [
-			"Property 1: Title (Title) — Article or release headline",
-			"Property 2: Status (Select) — Idea, Drafting, Review, Published",
-			"Property 3: Author (Person) — Assigned team member",
-			"Property 4: Release Date (Date) — Target publication schedule",
-		],
-	},
-	{
-		id: "brainstorm-ideas",
-		title: "Brainstorm & Expand Ideas",
-		description:
-			"Generate outlines, creative perspectives, and structured brainstorming boards.",
-		examplePrompt: "Brainstorm 4 high-impact use cases for our teamspace documentation.",
-		exampleResultTitle: "Teamspace Documentation Use Cases",
-		exampleResultItems: [
-			"Engineering: Microservice API contracts and architecture RFCs",
-			"Design: Component style guides, design tokens, and review notes",
-			"Operations: Onboarding roadmaps and standard operating procedures (SOPs)",
-			"Product: Customer research repository and quarterly feature briefs",
-		],
-	},
-	{
-		id: "answer-questions",
-		title: "Answer Workspace Questions",
-		description:
-			"Query your internal team documentation, policies, and workspace records naturally.",
-		examplePrompt: "What is our company policy on publishing public pages?",
-		exampleResultTitle: "Workspace Policy Summary",
-		exampleResultItems: [
-			"Permission: Only Workspace Owners and Admins can publish public sites",
-			"Scope: Public pages can include child pages via the recursive flag",
-			"Subdomains: Subdomain slugs must be unique across the Taskmanly network",
-			"Security: Private notes and unshared blocks remain completely protected",
-		],
-	},
+export const AI_CAPABILITY_IDS = [
+	"draft-specs",
+	"summarize-notes",
+	"structure-database",
+	"brainstorm-ideas",
+	"answer-questions",
 ];
 
 const fallbackFeatures = (
@@ -523,30 +422,4 @@ export const MARKETING_PRICING_PLANS: BillingPlan[] = [
 		prices: fallbackPrices("business", 249000, 2490000),
 	},
 ];
-export const PRICING_FAQS = [
-	{
-		question: "Can I try Taskmanly before committing to a paid plan?",
-		answer:
-			"Yes! The Free plan is completely free forever with no credit card required. Upgrade to Plus or Business whenever your workspace needs higher limits.",
-	},
-	{
-		question: "What happens when I publish a page to the web?",
-		answer:
-			"When you publish a page, Taskmanly generates a secure public subdomain URL. Anyone with the link can view your formatted page and its nested child pages with fast edge caching.",
-	},
-	{
-		question: "How does the AI Assistant work?",
-		answer:
-			"Taskmanly AI is integrated directly into your workspace. It can draft content, summarize documents, propose database schemas, and answer questions using your workspace context.",
-	},
-	{
-		question: "Can I change or cancel my plan at any time?",
-		answer:
-			"Yes. You can upgrade, downgrade, or cancel your subscription at any time directly in your Workspace Billing settings.",
-	},
-	{
-		question: "What payment methods are supported?",
-		answer:
-			"We support international credit cards via Stripe, as well as domestic Vietnamese bank QR transfers via SePay.",
-	},
-];
+export const PRICING_FAQ_IDS = ["tryFree", "publish", "ai", "changePlan", "payment"];

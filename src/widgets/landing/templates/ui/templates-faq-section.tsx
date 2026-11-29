@@ -1,43 +1,13 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
-const faqs = [
-	{
-		id: "item-1",
-		question: "What is Taskmanly and how does it help my team?",
-		answer: "Taskmanly is an all-in-one collaborative workspace that unites flexible documents, structured databases, teamspaces, web publishing, and AI assistance into a single unified platform.",
-	},
-	{
-		id: "item-2",
-		question: "Is Taskmanly suitable for remote and distributed squads?",
-		answer: "Yes. Taskmanly provides comments, share links, instant workspace invitations, owner, member and guest roles, and dedicated teamspaces for every department.",
-	},
-	{
-		id: "item-3",
-		question: "Can I use templates for personal and company workspaces?",
-		answer: "Absolutely. Our curated template gallery includes ready-to-use setups for team wikis, meeting agendas, knowledge bases, content calendars, and personal planners.",
-	},
-	{
-		id: "item-4",
-		question: "How secure is my data in Taskmanly?",
-		answer: "We utilize encryption in transit and at rest, strict workspace role isolation (owner, member, guest), and token-based authentication.",
-	},
-	{
-		id: "item-5",
-		question: "Can I publish pages to the public web?",
-		answer: "Yes. With one click you can turn any document or nested subpage tree into a fast, public website hosted on a custom Taskmanly subdomain.",
-	},
-	{
-		id: "item-6",
-		question: "How does Taskmanly AI assist my daily workflow?",
-		answer: "Taskmanly AI understands your workspace context, drafting technical specs, summarizing long docs, extracting actionable checklist items, and organizing unstructured ideas.",
-	},
-];
+const faqIds = ["item-1", "item-2", "item-3", "item-4", "item-5", "item-6"];
 
 function FaqCard({
 	question,
@@ -95,15 +65,16 @@ function FaqCard({
 }
 
 export default function TemplatesFaqSection() {
+	const t = useTranslations("landing.faq");
 	const [openId, setOpenId] = useState<string>("item-1");
 
 	const toggleItem = (id: string) => {
 		setOpenId((prev) => (prev === id ? "" : id));
 	};
 
-	const half = Math.ceil(faqs.length / 2);
-	const col1 = faqs.slice(0, half);
-	const col2 = faqs.slice(half);
+	const half = Math.ceil(faqIds.length / 2);
+	const col1 = faqIds.slice(0, half);
+	const col2 = faqIds.slice(half);
 
 	return (
 		<section className='py-14 md:py-20 border-t border-border/60'>
@@ -111,38 +82,37 @@ export default function TemplatesFaqSection() {
 				<div className='text-center max-w-xl mx-auto mb-12 sm:mb-14 space-y-3'>
 					<div className='inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-2xs'>
 						<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-						<span>Common Questions</span>
+						<span>{t("eyebrow")}</span>
 					</div>
 					<h2 className='text-3xl sm:text-4xl font-bold tracking-tight text-foreground'>
-						Frequently Asked Questions
+						{t("title")}
 					</h2>
 					<p className='text-sm text-muted-foreground'>
-						Everything you need to know about Taskmanly templates
-						and workspaces.
+						{t("description")}
 					</p>
 				</div>
 
 				<div className='grid gap-4 md:grid-cols-2 items-start'>
 					<div className='space-y-4'>
-						{col1.map((item) => (
+						{col1.map((id) => (
 							<FaqCard
-								key={item.id}
-								question={item.question}
-								answer={item.answer}
-								open={openId === item.id}
-								onClick={() => toggleItem(item.id)}
+								key={id}
+								question={t(`items.${id}.question`)}
+								answer={t(`items.${id}.answer`)}
+								open={openId === id}
+								onClick={() => toggleItem(id)}
 							/>
 						))}
 					</div>
 
 					<div className='space-y-4'>
-						{col2.map((item) => (
+						{col2.map((id) => (
 							<FaqCard
-								key={item.id}
-								question={item.question}
-								answer={item.answer}
-								open={openId === item.id}
-								onClick={() => toggleItem(item.id)}
+								key={id}
+								question={t(`items.${id}.question`)}
+								answer={t(`items.${id}.answer`)}
+								open={openId === id}
+								onClick={() => toggleItem(id)}
 							/>
 						))}
 					</div>
@@ -154,15 +124,13 @@ export default function TemplatesFaqSection() {
 						<div className='space-y-2 max-w-xl'>
 							<div className='inline-flex items-center gap-2 rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground'>
 								<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-								<span>Start Building Today</span>
+								<span>{t("cta.eyebrow")}</span>
 							</div>
 							<h3 className='text-2xl font-bold tracking-tight text-foreground'>
-								Ready to build your workspace?
+								{t("cta.title")}
 							</h3>
 							<p className='text-xs sm:text-sm text-muted-foreground leading-relaxed'>
-								Start with any template or build from scratch.
-								Collaborate on docs, databases, and wikis with zero
-								setup friction.
+								{t("cta.description")}
 							</p>
 						</div>
 
@@ -172,7 +140,7 @@ export default function TemplatesFaqSection() {
 									size='lg'
 									className='h-10 rounded-lg bg-[#5e6ad2] hover:bg-[#4e5ac0] font-medium text-white px-5 border-none'
 								>
-									Get started free
+									{t("cta.start")}
 								</Button>
 							</Link>
 							<Link href='/features'>
@@ -181,7 +149,7 @@ export default function TemplatesFaqSection() {
 									variant='outline'
 									className='h-10 rounded-lg border-border/80 bg-background hover:bg-muted/60 px-5'
 								>
-									Explore features
+									{t("cta.explore")}
 								</Button>
 							</Link>
 						</div>

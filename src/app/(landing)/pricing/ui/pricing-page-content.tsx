@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -14,55 +15,40 @@ import type {
 } from "@/entities/billing/model/billing.types";
 import { useUser } from "@/features/auth";
 import { formatMegabytes } from "@/features/workspace-billing";
+import { formatMoney } from "@/shared/lib/currency";
+import { toIntlLocale } from "@/shared/lib/locale-format";
 import { Button } from "@/shared/ui/button";
 import { CtaSection } from "@/widgets/landing/ui/cta-section";
 import {
 	MARKETING_PRICING_PLANS,
-	PRICING_FAQS,
+	PRICING_FAQ_IDS,
 } from "@/widgets/landing/data/marketing-data";
 
-const PLAN_FEATURE_ROWS = [
-	{ code: "MAX_MEMBERS", label: "Members" },
-	{ code: "MAX_TEAMSPACES", label: "Teamspaces" },
-	{ code: "MAX_STORAGE_MB", label: "File storage" },
-	{ code: "MAX_FILE_SIZE_MB", label: "Max file size" },
-	{ code: "PUBLIC_PAGE", label: "Publish pages to the web" },
+const PLAN_FEATURE_CODES = [
+	"MAX_MEMBERS",
+	"MAX_TEAMSPACES",
+	"MAX_STORAGE_MB",
+	"MAX_FILE_SIZE_MB",
+	"PUBLIC_PAGE",
 ] as const;
 
 function getFeatureValue(plan: BillingPlan, code: string) {
 	return plan.features.find((feature) => feature.code === code)?.value;
 }
 
-function describeFeature(code: string, value: number | boolean): string {
-	if (typeof value === "boolean") return "Publish pages to the web";
-	if (code === "MAX_MEMBERS") return `Up to ${value.toLocaleString("en-US")} members`;
-	if (code === "MAX_TEAMSPACES") return value === 1 ? "1 teamspace" : `${value.toLocaleString("en-US")} teamspaces`;
-	if (code === "MAX_FILE_SIZE_MB") return `Up to ${formatMegabytes(value)} per file`;
-	return `${formatMegabytes(value)} file storage`;
-}
-
-function formatLimit(code: string, value: number): string {
+function formatLimit(code: string, value: number, locale: string): string {
 	return code === "MAX_STORAGE_MB" || code === "MAX_FILE_SIZE_MB"
 		? formatMegabytes(value)
-		: value.toLocaleString("en-US");
+		: value.toLocaleString(toIntlLocale(locale));
 }
 
 function getMonthlyAmount(plan: BillingPlan): number {
 	return plan.prices.find((price) => price.billingInterval === "MONTHLY")?.amount ?? 0;
 }
 
-function formatPlanPrice(plan: BillingPlan, interval: BillingInterval) {
-	const price = plan.prices.find((item) => item.billingInterval === interval);
-	const amount = new Intl.NumberFormat("vi-VN", {
-		style: "currency",
-		currency: price?.currency ?? "VND",
-		maximumFractionDigits: 0,
-	}).format(price?.amount ?? 0);
-	if (!price) return { amount, period: "forever" };
-	return { amount, period: interval === "MONTHLY" ? "/ month" : "/ year" };
-}
-
 export function PricingPageContent() {
+	const locale = useLocale();
+	const t = useTranslations("landing.pricing");
 	const { user } = useUser();
 	const [billingInterval, setBillingInterval] = useState<BillingInterval>("MONTHLY");
 	const { data: billingPlansResponse } = useBillingPlans();
@@ -86,18 +72,18 @@ export function PricingPageContent() {
 			<section className='mx-auto max-w-4xl px-4 sm:px-6 text-center space-y-6'>
 				<div className='inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-2xs'>
 					<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-					<span>Transparent Pricing</span>
+					<span>{t("eyebrow")}</span>
 				</div>
 
 				<h1 className='text-4xl sm:text-6xl font-bold tracking-tight text-foreground leading-[1.08]'>
-					Choose the plan that{" "}
+					{t("title")}{" "}
 					<span className='text-muted-foreground font-semibold'>
-						fits your team.
+						{t("titleMuted")}
 					</span>
 				</h1>
 
 				<p className='text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed'>
-					Start free forever and upgrade whenever your team needs structured databases, advanced teamspaces, and unlimited AI intelligence.
+					{t("description")}
 				</p>
 
 				{/* Billing interval switcher */}
@@ -112,7 +98,7 @@ export function PricingPageContent() {
 									: "text-muted-foreground hover:text-foreground"
 							}`}
 						>
-							Monthly Billing
+							{t("monthly")}
 						</button>
 						<button
 							type='button'
@@ -123,7 +109,7 @@ export function PricingPageContent() {
 									: "text-muted-foreground hover:text-foreground"
 							}`}
 						>
-							<span>Yearly Billing</span>
+							<span>{t("yearly")}</span>
 						</button>
 					</div>
 				</div>
@@ -134,14 +120,16 @@ export function PricingPageContent() {
 				<div className='grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch'>
 					{plans.map((plan) => {
 						const isPro = plan.id === popularPlanId;
-						const { amount, period } = formatPlanPrice(plan, billingInterval);
+						const price = plan.prices.find(
+							(item) => item.billingInterval === billingInterval,
+						);
 
 						const ctaHref = user ? "/dashboard?upgrade=1" : "/sign-up";
 						const ctaLabel = user
-							? "Go to Billing"
+							? t("goToBilling")
 							: plan.prices.length > 0
-								? `Get started with ${plan.name}`
-								: "Get started free";
+								? t("getStartedWith", { plan: plan.name })
+								: t("getStartedFree");
 
 						return (
 							<div
@@ -161,7 +149,7 @@ export function PricingPageContent() {
 											{isPro && (
 												<span className='inline-flex items-center gap-1.5 rounded-full bg-[#5e6ad2] px-2.5 py-0.5 text-[10px] font-semibold text-white'>
 													<span className='h-1.5 w-1.5 rounded-full bg-white' />
-													Most popular
+													{t("popular")}
 												</span>
 											)}
 										</div>
@@ -172,10 +160,14 @@ export function PricingPageContent() {
 
 										<div className='pt-2 flex items-baseline gap-1'>
 											<span className='text-4xl font-bold tracking-tight text-foreground font-mono'>
-												{amount}
+												{formatMoney(
+													price?.amount ?? 0,
+													price?.currency ?? "VND",
+													locale,
+												)}
 											</span>
 											<span className='text-xs text-muted-foreground'>
-												{period}
+												{t(`period.${price?.billingInterval ?? "forever"}`)}
 											</span>
 										</div>
 									</div>
@@ -198,9 +190,9 @@ export function PricingPageContent() {
 									{/* Feature list */}
 									<div className='flex-1 border-t border-border/60 pt-6 space-y-3 text-xs'>
 										<div className='font-semibold text-muted-foreground text-[11px] uppercase tracking-wider'>
-											What&apos;s included:
+											{t("included")}
 										</div>
-										{PLAN_FEATURE_ROWS.map(({ code }) => {
+										{PLAN_FEATURE_CODES.map((code) => {
 											const value = getFeatureValue(plan, code);
 											if (value === undefined) return null;
 											const included = value !== false;
@@ -222,7 +214,14 @@ export function PricingPageContent() {
 															<Minus className='h-2.5 w-2.5' />
 														</div>
 													)}
-													<span>{describeFeature(code, value)}</span>
+													<span>
+														{t(
+															`planFeatures.${code}`,
+															typeof value === "number"
+																? { count: value, size: formatMegabytes(value) }
+																: {},
+														)}
+													</span>
 												</div>
 											);
 										})}
@@ -240,10 +239,10 @@ export function PricingPageContent() {
 					<div className='rounded-xl border border-border/80 bg-card p-6 sm:p-8 shadow-2xs overflow-hidden'>
 						<div className='mb-6'>
 							<h3 className='text-xl sm:text-2xl font-bold tracking-tight text-foreground'>
-								Compare Plan Features
+								{t("compare.title")}
 							</h3>
 							<p className='text-xs text-muted-foreground mt-1'>
-								Detailed breakdown of resource quotas and feature entitlements.
+								{t("compare.description")}
 							</p>
 						</div>
 
@@ -251,7 +250,7 @@ export function PricingPageContent() {
 							<table className='w-full text-xs text-left border-collapse'>
 								<thead>
 									<tr className='border-b border-border/60 text-muted-foreground font-semibold'>
-										<th className='py-3 px-3 w-2/5'>Feature</th>
+										<th className='py-3 px-3 w-2/5'>{t("compare.feature")}</th>
 										{plans.map((plan) => (
 											<th
 												key={plan.id}
@@ -263,19 +262,19 @@ export function PricingPageContent() {
 									</tr>
 								</thead>
 								<tbody className='divide-y divide-border/40 text-foreground'>
-									{PLAN_FEATURE_ROWS.map(({ code, label }) => (
+									{PLAN_FEATURE_CODES.map((code) => (
 										<tr key={code}>
-											<td className='py-3 px-3 font-medium'>{label}</td>
+											<td className='py-3 px-3 font-medium'>{t(`rows.${code}`)}</td>
 											{plans.map((plan) => {
 												const value = getFeatureValue(plan, code);
 												return (
 													<td key={plan.id} className='py-3 px-3'>
 														{typeof value === "number" ? (
-															formatLimit(code, value)
+															formatLimit(code, value, locale)
 														) : value ? (
-															<Check aria-label='Included' className='h-3.5 w-3.5 text-[#5e6ad2]' />
+															<Check aria-label={t("compare.yes")} className='h-3.5 w-3.5 text-[#5e6ad2]' />
 														) : (
-															<Minus aria-label='Not included' className='h-3 w-3 text-muted-foreground' />
+															<Minus aria-label={t("compare.no")} className='h-3 w-3 text-muted-foreground' />
 														)}
 													</td>
 												);
@@ -294,29 +293,29 @@ export function PricingPageContent() {
 				<div className='text-center max-w-xl mx-auto mb-12 space-y-2.5'>
 					<div className='inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-2xs'>
 						<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-						<span>Billing FAQ</span>
+						<span>{t("faq.eyebrow")}</span>
 					</div>
 					<h3 className='text-2xl sm:text-3xl font-bold tracking-tight text-foreground'>
-						Frequently Asked Questions
+						{t("faq.title")}
 					</h3>
 					<p className='text-sm text-muted-foreground'>
-						Everything you need to know about our plans and billing.
+						{t("faq.description")}
 					</p>
 				</div>
 
 				<div className='grid grid-cols-1 md:grid-cols-2 gap-5'>
-					{PRICING_FAQS.map((faq) => (
+					{PRICING_FAQ_IDS.map((id) => (
 						<div
-							key={faq.question}
+							key={id}
 							className='rounded-2xl border border-border/80 bg-muted/30 p-1.5'
 						>
 							<div className='h-full rounded-xl border border-border/70 bg-card p-5 space-y-2 shadow-2xs'>
 								<div className='flex items-start gap-2.5'>
 									<HelpCircle className='h-4 w-4 text-[#5e6ad2] shrink-0 mt-0.5' />
-									<h4 className='text-sm font-semibold text-foreground'>{faq.question}</h4>
+									<h4 className='text-sm font-semibold text-foreground'>{t(`faq.items.${id}.question`)}</h4>
 								</div>
 								<p className='text-xs text-muted-foreground leading-relaxed pl-6'>
-									{faq.answer}
+									{t(`faq.items.${id}.answer`)}
 								</p>
 							</div>
 						</div>

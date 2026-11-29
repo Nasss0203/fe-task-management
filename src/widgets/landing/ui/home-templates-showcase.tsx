@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ArrowRight, LayoutTemplate } from "lucide-react";
 import Link from "next/link";
 import { useUser } from "@/features/auth";
@@ -9,6 +10,7 @@ import { MARKETING_TEMPLATES } from "../data/marketing-data";
 import TemplatePreview from "../templates/ui/template-preview";
 
 export function HomeTemplatesShowcase() {
+	const t = useTranslations("landing.homeTemplates");
 	const { user } = useUser();
 	const ctaHref = user ? "/dashboard" : "/sign-up";
 
@@ -23,19 +25,19 @@ export function HomeTemplatesShowcase() {
 					<div className='max-w-xl space-y-3'>
 						<div className='inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-2xs'>
 							<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-							Curated Starter Frameworks
+							{t("eyebrow")}
 						</div>
 						<h2 className='text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground'>
-							Start faster with templates
+							{t("title")}
 						</h2>
 						<p className='text-base sm:text-lg text-muted-foreground leading-relaxed'>
-							Jumpstart your workspace with curated setups for team wikis, meeting notes, knowledge bases, and structured databases.
+							{t("description")}
 						</p>
 					</div>
 
 					<Link href='/templates'>
 						<Button variant='outline' className='rounded-lg group'>
-							Explore all templates
+							{t("exploreAll")}
 							<ArrowRight className='ml-2 h-4 w-4 transition-transform group-hover:translate-x-0.5' />
 						</Button>
 					</Link>
@@ -53,17 +55,17 @@ export function HomeTemplatesShowcase() {
 								<TemplatePreview previewType={template.previewType} variant={template.variant} />
 								<div className='absolute inset-0 pointer-events-none' />
 								<Badge className='absolute top-4 right-4 bg-background/95 text-foreground border border-border/80 text-[10px] shadow-2xs'>
-									{template.category}
+									{t(`tags.${template.category}`)}
 								</Badge>
 							</div>
 
 							{/* Content */}
 							<div className='flex-1 flex flex-col'>
 								<h3 className='text-base font-semibold text-foreground tracking-tight line-clamp-1'>
-									{template.name || template.title}
+									{t(`items.${template.id}.name`)}
 								</h3>
 								<p className='mt-1.5 text-xs text-muted-foreground line-clamp-2 leading-relaxed flex-1'>
-									{template.description}
+									{t(`items.${template.id}.description`)}
 								</p>
 
 								{/* Tags */}
@@ -73,7 +75,7 @@ export function HomeTemplatesShowcase() {
 											key={tag}
 											className='text-[10px] px-2 py-0.5 rounded-md bg-secondary text-secondary-foreground font-medium'
 										>
-											{tag}
+											{t(`tags.${tag}`)}
 										</span>
 									))}
 								</div>
@@ -86,7 +88,7 @@ export function HomeTemplatesShowcase() {
 											size='sm'
 											className='w-full rounded-lg text-xs font-medium'
 										>
-											Preview
+											{t("preview")}
 										</Button>
 									</Link>
 									<Link href={ctaHref} className='flex-1'>
@@ -94,7 +96,7 @@ export function HomeTemplatesShowcase() {
 											size='sm'
 											className='w-full rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90'
 										>
-											Use template
+											{t("use")}
 										</Button>
 									</Link>
 								</div>

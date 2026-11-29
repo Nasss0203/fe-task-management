@@ -14,6 +14,7 @@ import {
 	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from "@/shared/ui/breadcrumb";
+import { LocaleSwitcher } from "@/features/locale-switch";
 import ThemeToggle from "@/shared/ui/dark-mode";
 import { Separator } from "@/shared/ui/separator";
 import { SidebarTrigger } from "@/widgets/workspace-sidebar/ui/sidebar";
@@ -88,6 +89,7 @@ export function CreatorHeader() {
 			</Breadcrumb>
 
 			<div className='flex shrink-0 items-center gap-2'>
+				<LocaleSwitcher variant='compact' />
 				<ThemeToggle className='size-8 rounded-lg' />
 				<CreatorAccountMenu />
 			</div>

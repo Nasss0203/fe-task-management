@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
 	ArrowRight,
 	Check,
@@ -12,6 +13,7 @@ import { Button } from "@/shared/ui/button";
 import { BrowserMockup } from "./browser-mockup";
 
 export function HomePublishShowcase() {
+	const t = useTranslations("landing.homePublish");
 	return (
 		<section className='py-20 sm:py-28 relative bg-muted/15 border-t border-border/60'>
 			<div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
@@ -19,13 +21,13 @@ export function HomePublishShowcase() {
 				<div className='mx-auto max-w-2xl text-center mb-16'>
 					<div className='inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-2xs mb-4'>
 						<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-						Zero-Configuration Web Publishing
+						{t("eyebrow")}
 					</div>
 					<h2 className='text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground'>
-						Turn your pages into websites
+						{t("title")}
 					</h2>
 					<p className='mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed'>
-						Publish your internal documentation, product guides, or engineering wikis to the live web in seconds.
+						{t("description")}
 					</p>
 				</div>
 
@@ -40,9 +42,9 @@ export function HomePublishShowcase() {
 								</div>
 								<span className='font-mono text-xs font-semibold text-[#5e6ad2]'>01</span>
 							</div>
-							<h3 className='text-base font-bold text-foreground'>Create a page</h3>
+							<h3 className='text-base font-bold text-foreground'>{t("step1")}</h3>
 							<p className='mt-1.5 text-xs text-muted-foreground leading-relaxed'>
-								Draft your docs or handbook with blocks, checklists, and code snippets.
+								{t("step1Text")}
 							</p>
 						</div>
 					</div>
@@ -56,9 +58,9 @@ export function HomePublishShowcase() {
 								</div>
 								<span className='font-mono text-xs font-semibold text-[#5e6ad2]'>02</span>
 							</div>
-							<h3 className='text-base font-bold text-foreground'>Click Publish</h3>
+							<h3 className='text-base font-bold text-foreground'>{t("step2")}</h3>
 							<p className='mt-1.5 text-xs text-muted-foreground leading-relaxed'>
-								Toggle publish status and optionally include all child pages.
+								{t("step2Text")}
 							</p>
 						</div>
 					</div>
@@ -72,9 +74,9 @@ export function HomePublishShowcase() {
 								</div>
 								<span className='font-mono text-xs font-semibold text-[#5e6ad2]'>03</span>
 							</div>
-							<h3 className='text-base font-bold text-foreground'>Share public link</h3>
+							<h3 className='text-base font-bold text-foreground'>{t("step3")}</h3>
 							<p className='mt-1.5 text-xs text-muted-foreground leading-relaxed'>
-								Share your live subdomain URL with teammates or the global public.
+								{t("step3Text")}
 							</p>
 						</div>
 					</div>
@@ -84,7 +86,7 @@ export function HomePublishShowcase() {
 				<div className='mx-auto max-w-4xl rounded-2xl border border-border/80 bg-muted/40 p-2 shadow-xs'>
 					<BrowserMockup
 						url='acme-engineering.taskmanly.app/guides/onboarding'
-						title='Public Web View'
+						title={t("mockTitle")}
 					>
 						<div className='p-6 sm:p-10 bg-background text-foreground min-h-[300px] space-y-6'>
 							{/* Public Page Header */}
@@ -94,40 +96,40 @@ export function HomePublishShowcase() {
 										A
 									</div>
 									<div>
-										<div className='text-xs font-bold text-foreground'>Acme Engineering Guide</div>
-										<div className='text-[10px] text-muted-foreground'>Published via Taskmanly Web</div>
+										<div className='text-xs font-bold text-foreground'>{t("mockSite")}</div>
+										<div className='text-[10px] text-muted-foreground'>{t("mockVia")}</div>
 									</div>
 								</div>
 
 								<div className='flex items-center gap-2'>
 									<Badge variant='outline' className='text-[10px] text-foreground border-border bg-muted/50 gap-1.5'>
 										<span className='h-1.5 w-1.5 rounded-full bg-emerald-500' />
-										Public Site
+										{t("mockPublic")}
 									</Badge>
-									<span className='text-xs text-muted-foreground hidden sm:inline'>Read-only</span>
+									<span className='text-xs text-muted-foreground hidden sm:inline'>{t("mockReadOnly")}</span>
 								</div>
 							</div>
 
 							{/* Document Body */}
 							<div className='space-y-4 max-w-2xl'>
 								<h1 className='text-2xl sm:text-3xl font-bold tracking-tight text-foreground'>
-									Welcome to Engineering at Acme Corp
+									{t("mockHeading")}
 								</h1>
 								<p className='text-xs sm:text-sm text-muted-foreground leading-relaxed'>
-									This documentation is published straight from our Taskmanly workspace. All subpages, diagrams, and code snippets are automatically formatted for the web.
+									{t("mockText")}
 								</p>
 
 								{/* Nested child pages bar */}
 								<div className='pt-2'>
-									<div className='text-xs font-semibold text-foreground mb-2'>Included Sub-pages:</div>
+									<div className='text-xs font-semibold text-foreground mb-2'>{t("mockSubpages")}</div>
 									<div className='grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs'>
 										<div className='flex items-center gap-2 p-2.5 rounded-lg border border-border/70 bg-muted/25 hover:border-[#5e6ad2]/40 transition-colors cursor-pointer'>
 											<FileText className='h-3.5 w-3.5 text-[#5e6ad2]' />
-											<span className='font-medium text-foreground'>01. Local Development Setup</span>
+											<span className='font-medium text-foreground'>{t("mockPage1")}</span>
 										</div>
 										<div className='flex items-center gap-2 p-2.5 rounded-lg border border-border/70 bg-muted/25 hover:border-[#5e6ad2]/40 transition-colors cursor-pointer'>
 											<FileText className='h-3.5 w-3.5 text-[#5e6ad2]' />
-											<span className='font-medium text-foreground'>02. API Authentication Keys</span>
+											<span className='font-medium text-foreground'>{t("mockPage2")}</span>
 										</div>
 									</div>
 								</div>
@@ -141,25 +143,25 @@ export function HomePublishShowcase() {
 					<div className='flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground'>
 						<div className='flex items-center gap-1.5'>
 							<Check className='h-3.5 w-3.5 text-[#5e6ad2]' />
-							<span>Publish root page</span>
+							<span>{t("point1")}</span>
 						</div>
 						<div className='flex items-center gap-1.5'>
 							<Check className='h-3.5 w-3.5 text-[#5e6ad2]' />
-							<span>Include descendants</span>
+							<span>{t("point2")}</span>
 						</div>
 						<div className='flex items-center gap-1.5'>
 							<Check className='h-3.5 w-3.5 text-[#5e6ad2]' />
-							<span>Public subdomain / URL</span>
+							<span>{t("point3")}</span>
 						</div>
 						<div className='flex items-center gap-1.5'>
 							<Check className='h-3.5 w-3.5 text-[#5e6ad2]' />
-							<span>Instant republish updates</span>
+							<span>{t("point4")}</span>
 						</div>
 					</div>
 
 					<Link href='/publish'>
 						<Button variant='outline' className='rounded-lg group'>
-							Discover Web Publishing
+							{t("explore")}
 							<ArrowRight className='ml-2 h-4 w-4 transition-transform group-hover:translate-x-1' />
 						</Button>
 					</Link>

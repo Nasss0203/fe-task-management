@@ -1,7 +1,9 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { LayoutGrid } from "lucide-react";
 
 export const Footer = () => {
+	const t = useTranslations("landing.footer");
 	return (
 		<footer className='border-t border-border/80 bg-card/60 backdrop-blur-sm mt-8 sm:mt-12'>
 			<div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-14 sm:py-16'>
@@ -17,34 +19,34 @@ export const Footer = () => {
 							</span>
 						</Link>
 						<p className='text-xs text-muted-foreground leading-relaxed max-w-xs'>
-							The connected workspace for flexible documents, structured databases, web publishing, and AI collaboration.
+							{t("tagline")}
 						</p>
 					</div>
 
 					{/* Column 1: Product */}
 					<div className='space-y-3'>
 						<div className='text-xs font-semibold uppercase tracking-wider text-foreground'>
-							Product
+							{t("product")}
 						</div>
 						<ul className='space-y-2 text-xs text-muted-foreground'>
 							<li>
 								<Link href='/features' className='hover:text-foreground transition-colors'>
-									Features
+									{t("features")}
 								</Link>
 							</li>
 							<li>
 								<Link href='/templates' className='hover:text-foreground transition-colors'>
-									Templates
+									{t("templates")}
 								</Link>
 							</li>
 							<li>
 								<Link href='/ai' className='hover:text-foreground transition-colors'>
-									AI Assistant
+									{t("aiAssistant")}
 								</Link>
 							</li>
 							<li>
 								<Link href='/publish' className='hover:text-foreground transition-colors'>
-									Web Publishing
+									{t("webPublishing")}
 								</Link>
 							</li>
 						</ul>
@@ -53,27 +55,27 @@ export const Footer = () => {
 					{/* Column 2: Resources */}
 					<div className='space-y-3'>
 						<div className='text-xs font-semibold uppercase tracking-wider text-foreground'>
-							Resources
+							{t("resources")}
 						</div>
 						<ul className='space-y-2 text-xs text-muted-foreground'>
 							<li>
 								<Link href='/pricing' className='hover:text-foreground transition-colors'>
-									Pricing Plans
+									{t("pricingPlans")}
 								</Link>
 							</li>
 							<li>
 								<Link href='/templates' className='hover:text-foreground transition-colors'>
-									Template Gallery
+									{t("templateGallery")}
 								</Link>
 							</li>
 							<li>
 								<Link href='/features#database-views' className='hover:text-foreground transition-colors'>
-									Database Engine
+									{t("databaseEngine")}
 								</Link>
 							</li>
 							<li>
 								<Link href='/features#team-collaboration' className='hover:text-foreground transition-colors'>
-									Teamspaces & Roles
+									{t("teamspacesRoles")}
 								</Link>
 							</li>
 						</ul>
@@ -82,22 +84,22 @@ export const Footer = () => {
 					{/* Column 3: Account */}
 					<div className='space-y-3'>
 						<div className='text-xs font-semibold uppercase tracking-wider text-foreground'>
-							Account
+							{t("account")}
 						</div>
 						<ul className='space-y-2 text-xs text-muted-foreground'>
 							<li>
 								<Link href='/sign-in' className='hover:text-foreground transition-colors'>
-									Log in
+									{t("logIn")}
 								</Link>
 							</li>
 							<li>
 								<Link href='/sign-up' className='hover:text-foreground transition-colors'>
-									Get started free
+									{t("getStartedFree")}
 								</Link>
 							</li>
 							<li>
 								<Link href='/dashboard' className='hover:text-foreground transition-colors'>
-									Workspace Dashboard
+									{t("dashboard")}
 								</Link>
 							</li>
 						</ul>
@@ -107,12 +109,12 @@ export const Footer = () => {
 				{/* Bottom Bar */}
 				<div className='mt-12 pt-6 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground'>
 					<div>
-						© {new Date().getFullYear()} Taskmanly. All rights reserved.
+						© {new Date().getFullYear()} {t("rights")}
 					</div>
 					<div className='flex items-center gap-6'>
-						<span className='hover:text-foreground cursor-pointer'>Privacy</span>
-						<span className='hover:text-foreground cursor-pointer'>Terms</span>
-						<span className='hover:text-foreground cursor-pointer'>Security</span>
+						<span className='hover:text-foreground cursor-pointer'>{t("privacy")}</span>
+						<span className='hover:text-foreground cursor-pointer'>{t("terms")}</span>
+						<span className='hover:text-foreground cursor-pointer'>{t("security")}</span>
 					</div>
 				</div>
 			</div>

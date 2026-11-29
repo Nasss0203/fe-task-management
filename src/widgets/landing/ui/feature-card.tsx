@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
 	Database,
 	FileText,
@@ -17,6 +18,7 @@ interface FeatureCardProps {
 }
 
 export function FeatureCard({ feature, href }: FeatureCardProps) {
+	const t = useTranslations("landing.featuresGrid.items");
 	const getIcon = () => {
 		switch (feature.iconName) {
 			case "file-text":
@@ -46,24 +48,22 @@ export function FeatureCard({ feature, href }: FeatureCardProps) {
 						{getIcon()}
 					</div>
 
-					{feature.badge && (
-						<Badge
-							variant='outline'
-							className='h-6 px-2.5 rounded-md border-border/80 bg-muted/40 text-[11px] font-medium text-muted-foreground'
-						>
-							{feature.badge}
-						</Badge>
-					)}
+					<Badge
+						variant='outline'
+						className='h-6 px-2.5 rounded-md border-border/80 bg-muted/40 text-[11px] font-medium text-muted-foreground'
+					>
+						{t(`${feature.id}.badge`)}
+					</Badge>
 				</div>
 
 				{/* Title */}
 				<h3 className='text-base font-semibold tracking-tight text-foreground mt-4'>
-					{feature.title}
+					{t(`${feature.id}.title`)}
 				</h3>
 
 				{/* Description */}
 				<p className='mt-1.5 text-sm text-muted-foreground leading-relaxed'>
-					{feature.description}
+					{t(`${feature.id}.description`)}
 				</p>
 			</div>
 		</div>

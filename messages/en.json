@@ -828,6 +828,30 @@
 		},
 		"creatorTemplates": {
 			"title": "My templates · Creator Studio"
+		},
+		"landingHome": {
+			"title": "Taskmanly — Collaborative Workspace for Pages, Databases & AI",
+			"description": "Taskmanly combines flexible documents, structured relational databases, teamspaces, web publishing, and AI in one connected workspace."
+		},
+		"landingFeatures": {
+			"title": "Features — Taskmanly Workspace Capabilities",
+			"description": "Explore Taskmanly's full suite of productivity tools: Pages & Notes, Database Views, Teamspaces, Sharing & Permissions, Templates, Web Publishing, and AI Copilot."
+		},
+		"landingPricing": {
+			"title": "Pricing Plans — Simple, Transparent SaaS Pricing | Taskmanly",
+			"description": "Choose the Taskmanly plan that fits your team: Free forever, Pro for growing squads, or Team for scaled organizations. Start free today."
+		},
+		"landingPublish": {
+			"title": "Web Publishing — Turn Pages into Live Websites | Taskmanly",
+			"description": "Publish your Taskmanly workspace pages, engineering documentation, and product handbooks to the live web with custom subdomains in one click."
+		},
+		"landingAi": {
+			"title": "AI Assistant — Taskmanly Workspace Intelligence",
+			"description": "Taskmanly AI understands workspace context and helps users create documents, extract action items, summarize information, and organize knowledge with ease."
+		},
+		"landingContact": {
+			"title": "Contact & FAQ — Taskmanly",
+			"description": "Get in touch with the Taskmanly team or find answers to frequently asked questions about our collaborative workspace platform."
 		}
 	},
 	"share": {
@@ -3043,6 +3067,759 @@
 			"tagLimit": "Tag limit reached",
 			"addTag": "Add a tag and press Enter",
 			"tagHint": "Buyers can search and filter by tag."
+		}
+	},
+	"landing": {
+		"header": {
+			"product": "Product",
+			"features": "Features",
+			"templates": "Templates",
+			"new": "New",
+			"pricing": "Pricing",
+			"logIn": "Log in",
+			"goToWorkspace": "Go to Workspace",
+			"openMenu": "Open Menu",
+			"aiAssistant": "AI Assistant",
+			"webPublishing": "Web Publishing",
+			"theme": "Theme",
+			"menu": {
+				"pages": {
+					"title": "Pages & Notes",
+					"description": "Rich block documents with nested pages and markdown."
+				},
+				"database": {
+					"title": "Database & Views",
+					"description": "Relational data with Table, Board, List, and Calendar views."
+				},
+				"team": {
+					"title": "Team Collaboration",
+					"description": "Squad teamspaces with granular role-based permissions."
+				},
+				"templates": {
+					"title": "Starter Templates",
+					"description": "Curated workspace templates for docs, wikis, and databases."
+				},
+				"publish": {
+					"title": "Publish to Web",
+					"description": "Convert pages into public sites with custom subdomains."
+				},
+				"ai": {
+					"title": "AI Assistant",
+					"description": "Contextual AI to draft docs, summarize, and structure knowledge."
+				}
+			},
+			"language": "Language"
+		},
+		"footer": {
+			"tagline": "The connected workspace for flexible documents, structured databases, web publishing, and AI collaboration.",
+			"product": "Product",
+			"features": "Features",
+			"templates": "Templates",
+			"aiAssistant": "AI Assistant",
+			"webPublishing": "Web Publishing",
+			"resources": "Resources",
+			"pricingPlans": "Pricing Plans",
+			"templateGallery": "Template Gallery",
+			"databaseEngine": "Database Engine",
+			"teamspacesRoles": "Teamspaces & Roles",
+			"account": "Account",
+			"logIn": "Log in",
+			"getStartedFree": "Get started free",
+			"dashboard": "Workspace Dashboard",
+			"rights": "Taskmanly. All rights reserved.",
+			"privacy": "Privacy",
+			"terms": "Terms",
+			"security": "Security"
+		},
+		"hero": {
+			"badge": "Connected workspace with AI",
+			"title": "Organize your work, ideas and team",
+			"titleMuted": "in one powerful workspace.",
+			"description": "Taskmanly combines flexible documents, structured databases, web publishing, and AI in one collaborative workspace.",
+			"getStartedFree": "Get started free",
+			"viewFeatures": "View features",
+			"freePlan": "Free forever plan",
+			"noCard": "No credit card required",
+			"setup": "Instant setup in 30 seconds",
+			"mockupTitle": "Product Specs & Database Views"
+		},
+		"featuresGrid": {
+			"eyebrow": "Core Platform",
+			"title": "Everything you need in one place",
+			"description": "Stop switching between fragmented documentation tools and databases. Taskmanly brings your knowledge, structured views, permissions, and AI into one connected flow.",
+			"items": {
+				"pages-notes": {
+					"title": "Pages & Notes",
+					"description": "Rich block documents with markdown shortcuts, code snippets, nested pages, and comments.",
+					"badge": "Core Editor"
+				},
+				"database-views": {
+					"title": "Database & Views",
+					"description": "Structure information with custom properties and seamless Table, Board, List, and Calendar views.",
+					"badge": "Structured Data"
+				},
+				"workspace-teamspaces": {
+					"title": "Workspace & Teamspaces",
+					"description": "Organize squads into teamspaces — open or private, with owners, members, and invite links.",
+					"badge": "Team Hub"
+				},
+				"sharing-permissions": {
+					"title": "Sharing & Permissions",
+					"description": "Protect confidential records with workspace roles (owner, member, guest) and page access from view to full access.",
+					"badge": "Access Control"
+				},
+				"publish-to-web": {
+					"title": "Publish to Web",
+					"description": "Turn any page or documentation tree into a public website with unique subdomains in seconds.",
+					"badge": "Instant Sites"
+				},
+				"ai-assistant": {
+					"title": "AI Assistant",
+					"description": "Context-aware intelligence to draft documents, summarize notes, brainstorm, and answer questions.",
+					"badge": "Intelligence"
+				}
+			}
+		},
+		"cta": {
+			"eyebrow": "Start Building Faster Today",
+			"title": "Turn your ideas into",
+			"titleMuted": "real progress.",
+			"description": "Run your documents, structured databases, and workspace knowledge in one connected place. Set up your team workspace in less than a minute.",
+			"getStartedFree": "Get started free",
+			"signIn": "Sign in to account",
+			"freePlan": "Free forever plan",
+			"noCard": "No credit card required",
+			"collaboration": "Instant team collaboration",
+			"setup": "Workspace setup",
+			"views": "4 Views",
+			"viewsNote": "Table, Board, List & Cal",
+			"oneClick": "1-Click",
+			"publishNote": "Subdomain web publish",
+			"included": "Included in every workspace",
+			"allActive": "All modules active",
+			"modules": {
+				"pages": {
+					"title": "Pages & Nested Docs",
+					"subtitle": "Markdown, code blocks & callouts",
+					"status": "Ready"
+				},
+				"database": {
+					"title": "Relational Databases",
+					"subtitle": "Table, Board, List & Calendar views",
+					"status": "4 views"
+				},
+				"ai": {
+					"title": "Workspace AI Copilot",
+					"subtitle": "Draft pages, plans & summaries",
+					"status": "Context-aware"
+				},
+				"publish": {
+					"title": "Web Publishing",
+					"subtitle": "Instant custom subdomain sites",
+					"status": "Live SSL"
+				}
+			}
+		},
+		"homeTemplates": {
+			"eyebrow": "Curated Starter Frameworks",
+			"title": "Start faster with templates",
+			"description": "Jumpstart your workspace with curated setups for team wikis, meeting notes, knowledge bases, and structured databases.",
+			"exploreAll": "Explore all templates",
+			"preview": "Preview",
+			"use": "Use template",
+			"items": {
+				"team-wiki": {
+					"name": "Team Wiki",
+					"description": "Centralize team knowledge, guidelines, links, and shared documentation."
+				},
+				"meeting-notes": {
+					"name": "Meeting Notes",
+					"description": "Capture agendas, decisions, notes, and follow-up items in one place."
+				},
+				"knowledge-base": {
+					"name": "Knowledge Base",
+					"description": "Build an organized internal knowledge hub using pages and structured content."
+				}
+			},
+			"tags": {
+				"Team": "Team",
+				"Documentation": "Documentation",
+				"Wiki": "Wiki",
+				"Meetings": "Meetings",
+				"Notes": "Notes",
+				"Workspace": "Workspace",
+				"Guides": "Guides",
+				"Knowledge Base": "Knowledge Base"
+			}
+		},
+		"templatePreview": {
+			"sync": "Live Workspace Sync",
+			"weekly": "Weekly Sync",
+			"search": "Search across 24 docs"
+		},
+		"showcases": {
+			"pages": {
+				"eyebrow": "Pages & Notes",
+				"title": "Structured documents that adapt to your thoughts",
+				"description": "Combine markdown, flexible blocks, nested pages, and inline database embeds in an intuitive, distraction-free editor.",
+				"point1": "Create structured pages",
+				"point2": "Nested content hierarchy",
+				"point3": "Flexible blocks & code",
+				"point4": "Organize knowledge base",
+				"explore": "Explore Pages & Notes",
+				"mockTitle": "Product Architecture RFC",
+				"mockLive": "Live Editing",
+				"mockHeading": "System Architecture & State Flow",
+				"mockText": "Our unified workspace synchronizes state between collaborative note blocks and structured relational tables without layout lag.",
+				"mockDecision": "Key Decision:",
+				"mockDecisionText": "Single source of truth across database properties, team notes, and markdown checklists.",
+				"mockTask1": "Define recursive schema for nested blocks",
+				"mockTask2": "Implement AST parser for rich code snippets",
+				"mockTask3": "Enable drag-and-drop block reordering"
+			},
+			"database": {
+				"mockAll": "All Records",
+				"mockByPriority": "By Priority",
+				"mockCalendar": "Calendar",
+				"mockCount": "3 items",
+				"mockName": "Item Name",
+				"mockStatus": "Status",
+				"mockOwner": "Owner",
+				"mockPriority": "Priority",
+				"mockRow1": "Q4 Marketing Landing Website",
+				"mockInProgress": "In Progress",
+				"mockHigh": "High",
+				"mockRow2": "PostgreSQL Database Index Tuning",
+				"mockCompleted": "Completed",
+				"mockNormal": "Normal",
+				"mockRow3": "Template Clone Transaction Model",
+				"mockReview": "Review",
+				"mockUrgent": "Urgent",
+				"eyebrow": "Database & Views",
+				"title": "Databases that structure data exactly how you work",
+				"description": "Define custom properties, filter by dynamic criteria, and switch effortlessly between Table, Board, List, and Calendar layouts.",
+				"point1": "Custom property types",
+				"point2": "Dynamic multi-row views",
+				"point3": "Table, Board, List & Calendar",
+				"point4": "Sorting & multi-level filters",
+				"explore": "Explore Database"
+			},
+			"team": {
+				"eyebrow": "Team Collaboration",
+				"title": "Empower your entire company with granular access control",
+				"description": "Organize squads into dedicated Teamspaces. Protect private documents, share pages with the right people, and publish what should be public.",
+				"point1": "Squad Teamspaces",
+				"point2": "Owner, member & guest roles",
+				"point3": "Private & shared spaces",
+				"point4": "Share links & page invitations",
+				"explore": "Explore Collaboration",
+				"mockTitle": "Workspace Members & Roles",
+				"mockCount": "3 members",
+				"mockOwner": "Workspace Owner",
+				"mockMember": "Member",
+				"mockGuest": "Guest"
+			}
+		},
+		"homeAi": {
+			"eyebrow": "Workspace Intelligence",
+			"title": "Turn ideas into action with AI",
+			"description": "Taskmanly AI understands your workspace context and helps teams create, draft, and organize work with zero overhead.",
+			"assistant": "Taskmanly Assistant",
+			"assistantNote": "Document & Knowledge Copilot",
+			"liveContext": "Live Context",
+			"prompt": "Draft an architecture review page for our new database sync engine.",
+			"newDraft": "New Page Draft",
+			"draftTitle": "Architecture RFC: Database Sync Engine",
+			"blocks": "4 blocks",
+			"task1": "Define WebSocket connection lifecycle & heartbeat protocols",
+			"task2": "Implement client-side conflict resolution with CRDT timestamps",
+			"task3": "Add exponential backoff retry for network reconnects",
+			"task4": "Automated unit test suite for multi-client concurrent edits",
+			"applied": "Applied to Workspace",
+			"apply": "Apply to Workspace",
+			"applyNote": "Inserts 4 structured blocks into your page",
+			"sideTitle": "Context-aware intelligence across your workspace",
+			"sideDescription": "Unlike generic chatbots, Taskmanly AI connects directly to your databases and documents to eliminate repetitive manual setup and drafting.",
+			"explore": "Explore Taskmanly AI",
+			"capabilities": {
+				"draft": {
+					"title": "Draft specifications & docs",
+					"description": "Convert high-level requirements into structured PRDs, RFCs, and meeting agendas."
+				},
+				"actions": {
+					"title": "Extract action items & todos",
+					"description": "Identify actionable checklist items and follow-ups from meeting notes instantly."
+				},
+				"brainstorm": {
+					"title": "Brainstorm & organize ideas",
+					"description": "Structure unstructured thoughts into organized outlines and relational tables."
+				},
+				"summarize": {
+					"title": "Summarize information",
+					"description": "Extract key decisions and executive takeaways from long documents and wikis."
+				},
+				"answer": {
+					"title": "Answer workspace questions",
+					"description": "Query your workspace documents, notes, and team knowledge base naturally."
+				}
+			},
+			"composer": "Summarize the last 3 team standup decisions..."
+		},
+		"homePublish": {
+			"eyebrow": "Zero-Configuration Web Publishing",
+			"title": "Turn your pages into websites",
+			"description": "Publish your internal documentation, product guides, or engineering wikis to the live web in seconds.",
+			"step1": "Create a page",
+			"step1Text": "Draft your docs or handbook with blocks, checklists, and code snippets.",
+			"step2": "Click Publish",
+			"step2Text": "Toggle publish status and optionally include all child pages.",
+			"step3": "Share public link",
+			"step3Text": "Share your live subdomain URL with teammates or the global public.",
+			"mockTitle": "Public Web View",
+			"mockSite": "Acme Engineering Guide",
+			"mockVia": "Published via Taskmanly Web",
+			"mockPublic": "Public Site",
+			"mockReadOnly": "Read-only",
+			"mockHeading": "Welcome to Engineering at Acme Corp",
+			"mockText": "This documentation is published straight from our Taskmanly workspace. All subpages, diagrams, and code snippets are automatically formatted for the web.",
+			"mockSubpages": "Included Sub-pages:",
+			"mockPage1": "01. Local Development Setup",
+			"mockPage2": "02. API Authentication Keys",
+			"point1": "Publish root page",
+			"point2": "Include descendants",
+			"point3": "Public subdomain / URL",
+			"point4": "Instant republish updates",
+			"explore": "Discover Web Publishing"
+		},
+		"productPreview": {
+			"workspace": "Taskmanly Workspace",
+			"plan": "Pro Plan",
+			"active": "Active",
+			"documentPage": "Document Page",
+			"databaseTable": "Database Table",
+			"databaseBoard": "Database Board",
+			"aiAssistant": "AI Assistant",
+			"teamspaces": "Teamspaces",
+			"engineering": "Engineering",
+			"docs12": "12 docs",
+			"productSpecs": "Product Specs",
+			"docs8": "8 docs",
+			"handbook": "Company Handbook",
+			"docs6": "6 docs",
+			"synced": "Workspace Synced",
+			"live": "Live",
+			"upToDate": "All documents and views up to date",
+			"rfcTitle": "Architecture & System RFC",
+			"hubDatabase": "Knowledge Hub Database",
+			"boardTitle": "Database Board View",
+			"aiTitle": "Workspace AI Assistant",
+			"tabDocument": "Document",
+			"tabTable": "Table View",
+			"tabBoard": "Board View",
+			"rfcText": "This workspace document details our edge publishing proxy, block rendering architecture, and database relational indexing.",
+			"shared": "Shared with team:",
+			"sharedText": "Members can comment on blocks, tables, and nested pages.",
+			"milestones": "Documentation Milestones",
+			"milestone1": "Finalize workspace role & page access schema in database",
+			"milestone2": "Configure public subdomain routing with SSL certs",
+			"milestone3": "Deploy AI contextual assistant for workspace Q&A",
+			"colName": "Document Name",
+			"colCategory": "Category",
+			"colStatus": "Status",
+			"colAuthor": "Author",
+			"colUpdated": "Updated",
+			"onboarding": "Engineering Onboarding Guide",
+			"catHandbook": "Handbook",
+			"published": "Published",
+			"hours2": "2 hours ago",
+			"apiSpecs": "API Authentication Specs",
+			"catSpecs": "Specs",
+			"inReview": "In Review",
+			"yesterday": "Yesterday",
+			"subdomainDocs": "Public Subdomain Documentation",
+			"catPublishing": "Publishing",
+			"days3": "3 days ago",
+			"accessPolicy": "Team Access & Permission Policy",
+			"catSecurity": "Security",
+			"draft": "Draft",
+			"oct1": "Oct 01",
+			"drafting": "Drafting",
+			"rolePolicy": "Team Access & Role Policy",
+			"updatedToday": "Updated today",
+			"catSpecifications": "Specifications",
+			"apiSpecV2": "API Authentication Spec v2",
+			"reviewers": "2 reviewers",
+			"siteLive": "Public site live",
+			"sharedExternally": "Shared externally",
+			"aiPrompt": "Draft an architecture spec for public page publishing with subdomains.",
+			"aiSpec": "Architecture Spec: Public Site Publishing Engine",
+			"aiIntro": "Here is the structured document outline ready to insert into your engineering wiki:",
+			"aiOverview": "Overview:",
+			"aiOverviewText": "Edge proxy mapping hostnames to page records",
+			"aiSecurity": "Security:",
+			"aiSecurityText": "Read-only filter guaranteeing isolation from drafts",
+			"aiModel": "Data Model:",
+			"aiModelText": "Page publication state and recursive child flag",
+			"aiInsert": "Insert into Document",
+			"aiCopy": "Copy spec",
+			"aiPlaceholder": "Ask Taskmanly AI to draft, summarize or structure..."
+		},
+		"features": {
+			"eyebrow": "Product Capabilities",
+			"title": "Powerful features for",
+			"titleMuted": "modern teams.",
+			"description": "Discover how Taskmanly unites rich documentation, relational data views, teamspaces, web publishing, and contextual AI into one cohesive workspace.",
+			"pages": {
+				"title": "Pages & Notes",
+				"badge": "Core Editor",
+				"description": "Create rich documents that scale from quick personal meeting notes to multi-tiered company engineering wikis with block-level versatility.",
+				"point1": "Block-based editing with markdown shortcuts and rich formatting",
+				"point2": "Infinite nested page hierarchy for organized team knowledge",
+				"point3": "Code blocks with multi-language syntax highlighting",
+				"point4": "Comments and discussions on pages and blocks",
+				"cta": "Start writing free",
+				"mock": {
+					"path": "Engineering Wiki / Architecture",
+					"version": "v2.4 updated",
+					"title": "Payment Gateway Integration Spec",
+					"description": "Our architecture uses asynchronous webhooks to process payments with guaranteed idempotency keys.",
+					"task1": "Validate HMAC SHA256 header signature hash",
+					"task2": "Store incoming payload in idempotency audit log"
+				}
+			},
+			"nav": {
+				"databases": "Databases & Views",
+				"teamspaces": "Teamspaces & Roles",
+				"templates": "Starter Templates",
+				"publishing": "Web Publishing",
+				"ai": "AI Assistant"
+			},
+			"database": {
+				"mock": {
+					"title": "Workspace Database Views",
+					"views": "4 Views",
+					"feature": "Feature Spec",
+					"status": "Status",
+					"priority": "Priority",
+					"row1": "Workspace & Page Permissions",
+					"done": "Done",
+					"high": "High",
+					"row2": "Subdomain Web Routing",
+					"active": "Active",
+					"normal": "Normal",
+					"row3": "Formula Fields & Aggregations",
+					"review": "Review",
+					"urgent": "Urgent",
+					"owner": "Owner"
+				},
+				"badge": "Structured Data",
+				"title": "Database & Custom Views",
+				"description": "Structure business information with customizable properties, dynamic filters, and multi-view switches (Table, Board, List, and Calendar).",
+				"point1": "Rich property types: Status, Select, Date, Multi-select, Number",
+				"point2": "Seamless view toggles: Table, Board, List, and Calendar",
+				"point3": "Multi-criteria sorting and nested filter groups",
+				"point4": "Relational links between workspace pages and database items",
+				"cta": "Build a database"
+			},
+			"team": {
+				"mock": {
+					"owner": "Owner",
+					"title": "Workspace Access Control",
+					"people": "People",
+					"ownerDescription": "Full billing and member administration",
+					"member": "Member",
+					"memberDescription": "Can create pages, edit docs, and update records",
+					"guest": "Guest",
+					"guestDescription": "Can open only the pages shared with them"
+				},
+				"badge": "Workspace & Access",
+				"title": "Team Collaboration & Permissions",
+				"description": "Give departments their own Teamspaces while keeping sensitive documents secure with owner, member and guest roles, and page access from view to full access.",
+				"point1": "Squad Teamspaces for Engineering, Product, Marketing, and Ops",
+				"point2": "Workspace roles: owner, member and guest; page access from view to full access",
+				"point3": "Private personal drafts alongside shared organizational spaces",
+				"point4": "Instant workspace invite links and email invitations",
+				"cta": "Invite your team"
+			},
+			"templates": {
+				"mock": {
+					"title": "Company Wiki & Documentation Template",
+					"description": "Includes handbook, onboarding checklists, and team directory",
+					"preview": "Preview"
+				},
+				"title": "Pre-Built Workspace Templates",
+				"description": "Save hours of setup. Jumpstart your workspace with battle-tested frameworks for Engineering, Product Specs, Meeting Notes, and Knowledge Bases.",
+				"point1": "Curated templates across categories for fast adoption",
+				"point2": "Complete with sample data, tags, and pre-configured database views",
+				"point3": "One-click clone directly into your active workspace",
+				"point4": "Fully customizable after adding to your account",
+				"cta": "Browse template gallery"
+			},
+			"publish": {
+				"title": "Publish to Web",
+				"description": "Transform any document or entire documentation trees into blazing-fast public websites with custom Taskmanly subdomains in one click.",
+				"point1": "Publish root page and optionally all nested subpages",
+				"point2": "Custom public subdomains on the Taskmanly network",
+				"point3": "Share public guides, portfolios, or RFCs with anyone",
+				"point4": "Instant live updates whenever you republish changes",
+				"cta": "Learn more about publishing",
+				"mock": {
+					"title": "Live Public Site Preview",
+					"online": "Online",
+					"page": "Getting Started with Acme API",
+					"description": "Includes 4 nested pages, code samples, and public read access."
+				}
+			},
+			"ai": {
+				"mock": {
+					"prompt": "Break down 'Implement workspace & page permissions' into implementation steps.",
+					"result": "Generated 3 Action Items:",
+					"task1": "[P0] Define workspace role enum in Postgres schema",
+					"task2": "[P1] Add permission check middleware on API",
+					"task3": "[P2] Build team member roles management UI"
+				},
+				"badge": "AI Copilot",
+				"title": "Taskmanly AI Assistant",
+				"description": "An intelligent assistant built right into your workspace. Draft PRDs, extract action items, brainstorm ideas, and summarize meetings with full context.",
+				"point1": "Draft PRDs, technical specs, and executive summaries",
+				"point2": "Extract action items and todo checklists from notes",
+				"point3": "Organize unstructured thoughts into database schemas",
+				"point4": "Query your workspace documentation and team status naturally",
+				"cta": "Explore AI Capabilities"
+			}
+		},
+		"publish": {
+			"eyebrow": "Instant Web Publishing",
+			"title": "Turn your pages into",
+			"titleMuted": "beautiful websites.",
+			"description": "Publish your workspace pages and share them with anyone — no deployment, DNS configuration, or hosting setup required.",
+			"start": "Start publishing",
+			"seeHow": "See how it works",
+			"steps": {
+				"eyebrow": "3-Step Workflow",
+				"title": "How Web Publishing Works",
+				"description": "From internal scratchpad to live public website in three simple steps.",
+				"createTitle": "Create a page",
+				"createDescription": "Write documentation, product guides, or team policies using rich text blocks, code, and checklists.",
+				"publishTitle": "Click Publish",
+				"publishDescription": "Open page publication settings, set your preferred subdomain, and choose whether to include subpages.",
+				"shareTitle": "Share URL",
+				"shareDescription": "Your site is instantly accessible online with fast global caching and a clean, responsive layout.",
+				"step": "STEP {step}"
+			},
+			"reader": {
+				"title": "What Your Readers See",
+				"description": "Fast, elegant, distraction-free reading on desktop, tablet, and mobile.",
+				"frame": "Published Workspace Site",
+				"site": "Acme Engineering Handbook",
+				"published": "Published",
+				"heading": "Getting Started with Our Stack",
+				"body": "Welcome to the engineering onboarding handbook. This live site contains setup guides, code standards, and API specifications.",
+				"noteLabel": "Note for new engineers:",
+				"note": "Make sure your local environment has Node.js 20+ and Docker installed before proceeding.",
+				"children": "Included Child Pages:",
+				"child1": "Git Branching & PR Conventions",
+				"child2": "PostgreSQL Migrations Guide"
+			},
+			"capabilities": {
+				"eyebrow": "Edge Infrastructure",
+				"title": "Publishing Capabilities",
+				"description": "Built directly on Taskmanly's high-performance edge rendering proxy.",
+				"rootTitle": "Publish Root Page",
+				"rootDescription": "Turn any root workspace document into a standalone web page with custom title and styling.",
+				"childrenTitle": "Include Descendants",
+				"childrenDescription": "Optionally include all nested sub-pages and child links automatically as part of the public site.",
+				"subdomainTitle": "Custom Subdomain & URL",
+				"subdomainDescription": "Claim a unique public subdomain on Taskmanly (e.g. yourbrand.taskmanly.app) with automatic HTTPS.",
+				"shareTitle": "Share Outside Workspace",
+				"shareDescription": "Allow external clients, stakeholders, or public users to read your content without needing an account."
+			}
+		},
+		"ai": {
+			"assistant": "Taskmanly AI Assistant",
+			"title": "Get more done",
+			"titleMuted": "with AI.",
+			"description": "Taskmanly AI understands workspace context and helps users create, plan and organize work without tedious administrative overhead.",
+			"tryAi": "Try AI",
+			"explore": "Explore capabilities",
+			"connected": "Connected to active workspace context",
+			"modelReady": "Model Ready",
+			"samplePrompts": "Sample Prompts:",
+			"newDraft": "New Page Draft",
+			"draftDescription": "Structured proposal ready to commit directly into your workspace.",
+			"draftReady": "Draft Ready",
+			"applied": "Applied to workspace!",
+			"apply": "Apply to workspace",
+			"applyHint": "Instantly updates your tasks and notes",
+			"core": {
+				"eyebrow": "Core Capabilities",
+				"title": "Core AI Capabilities",
+				"description": "Engineered to remove friction across every step of your team's knowledge workflow.",
+				"generateTitle": "Generate Content",
+				"generateDescription": "Draft specifications, engineering RFCs, team meeting agendas, and documentation updates in seconds with structured formatting.",
+				"structureTitle": "Structure Knowledge",
+				"structureDescription": "Automatically organize messy notes into structured documents, assign properties, and arrange clear content hierarchies.",
+				"extractTitle": "Extract Action Items",
+				"extractDescription": "Break complex discussions into atomic, actionable checklist items with suggested priority levels and next steps.",
+				"summarizeTitle": "Summarize Information",
+				"summarizeDescription": "Condense lengthy documents, discussion threads, and research logs into digestible executive summaries.",
+				"answerTitle": "Answer Questions",
+				"answerDescription": "Ask contextual questions regarding workspace documents, member roles, meeting notes, and technical specifications.",
+				"applyTitle": "One-Click Apply",
+				"applyDescription": "Unlike standard chatbots, generated results can be added straight to your documents, tables, or checklist blocks."
+			},
+			"tryInWorkspace": "Try in Workspace",
+			"capabilities": {
+				"draft-specs": {
+					"title": "Draft Specs & Documents",
+					"prompt": "Draft an architecture spec for public page publishing with subdomains.",
+					"result": "Architecture Spec: Public Site Publishing Engine",
+					"item1": "Overview: Edge routing middleware mapping hostnames to public page records",
+					"item2": "Security: Read-only query filter guaranteeing isolation from private teamspaces",
+					"item3": "Data Model: Page publication state, subdomain slug, and recursive child flag",
+					"item4": "API: Endpoints for publish, republish, and unpublish with cache invalidation"
+				},
+				"summarize-notes": {
+					"title": "Summarize Information",
+					"prompt": "Summarize our weekly product review and extract key action items.",
+					"result": "Executive Summary & Key Takeaways",
+					"item1": "Decision: Adopt unified marketing container with standardized card anatomy",
+					"item2": "Takeaway: Database multi-views (Table, Board, Calendar) prioritized for release",
+					"item3": "Action: Update permission matrix in workspace settings modal",
+					"item4": "Action: Publish new developer handbook to public subdomain"
+				},
+				"structure-database": {
+					"title": "Organize Database Schemas",
+					"prompt": "Suggest a database structure for our team content calendar.",
+					"result": "Proposed Database Properties",
+					"item1": "Property 1: Title (Title) — Article or release headline",
+					"item2": "Property 2: Status (Select) — Idea, Drafting, Review, Published",
+					"item3": "Property 3: Author (Person) — Assigned team member",
+					"item4": "Property 4: Release Date (Date) — Target publication schedule"
+				},
+				"brainstorm-ideas": {
+					"title": "Brainstorm & Expand Ideas",
+					"prompt": "Brainstorm 4 high-impact use cases for our teamspace documentation.",
+					"result": "Teamspace Documentation Use Cases",
+					"item1": "Engineering: Microservice API contracts and architecture RFCs",
+					"item2": "Design: Component style guides, design tokens, and review notes",
+					"item3": "Operations: Onboarding roadmaps and standard operating procedures (SOPs)",
+					"item4": "Product: Customer research repository and quarterly feature briefs"
+				},
+				"answer-questions": {
+					"title": "Answer Workspace Questions",
+					"prompt": "What is our company policy on publishing public pages?",
+					"result": "Workspace Policy Summary",
+					"item1": "Permission: Only Workspace Owners and Admins can publish public sites",
+					"item2": "Scope: Public pages can include child pages via the recursive flag",
+					"item3": "Subdomains: Subdomain slugs must be unique across the Taskmanly network",
+					"item4": "Security: Private notes and unshared blocks remain completely protected"
+				}
+			}
+		},
+		"pricing": {
+			"eyebrow": "Transparent Pricing",
+			"title": "Choose the plan that",
+			"titleMuted": "fits your team.",
+			"description": "Start free forever and upgrade whenever your team needs structured databases, advanced teamspaces, and unlimited AI intelligence.",
+			"monthly": "Monthly Billing",
+			"yearly": "Yearly Billing",
+			"goToBilling": "Go to Billing",
+			"getStartedFree": "Get started free",
+			"popular": "Most popular",
+			"included": "What's included:",
+			"compare": {
+				"title": "Compare Plan Features",
+				"description": "Detailed breakdown of resource quotas and feature entitlements.",
+				"feature": "Feature",
+				"yes": "Included",
+				"no": "Not included"
+			},
+			"faq": {
+				"eyebrow": "Billing FAQ",
+				"title": "Frequently Asked Questions",
+				"description": "Everything you need to know about our plans and billing.",
+				"items": {
+					"tryFree": {
+						"question": "Can I try Taskmanly before committing to a paid plan?",
+						"answer": "Yes! The Free plan is completely free forever with no credit card required. Upgrade to Plus or Business whenever your workspace needs higher limits."
+					},
+					"publish": {
+						"question": "What happens when I publish a page to the web?",
+						"answer": "When you publish a page, Taskmanly generates a secure public subdomain URL. Anyone with the link can view your formatted page and its nested child pages with fast edge caching."
+					},
+					"ai": {
+						"question": "How does the AI Assistant work?",
+						"answer": "Taskmanly AI is integrated directly into your workspace. It can draft content, summarize documents, propose database schemas, and answer questions using your workspace context."
+					},
+					"changePlan": {
+						"question": "Can I change or cancel my plan at any time?",
+						"answer": "Yes. You can upgrade, downgrade, or cancel your subscription at any time directly in your Workspace Billing settings."
+					},
+					"payment": {
+						"question": "What payment methods are supported?",
+						"answer": "We support international credit cards via Stripe, as well as domestic Vietnamese bank QR transfers via SePay."
+					}
+				}
+			},
+			"rows": {
+				"MAX_MEMBERS": "Members",
+				"MAX_TEAMSPACES": "Teamspaces",
+				"MAX_STORAGE_MB": "File storage",
+				"MAX_FILE_SIZE_MB": "Max file size",
+				"PUBLIC_PAGE": "Publish pages to the web"
+			},
+			"planFeatures": {
+				"MAX_MEMBERS": "Up to {count, number} members",
+				"MAX_TEAMSPACES": "{count, plural, one {# teamspace} other {# teamspaces}}",
+				"MAX_STORAGE_MB": "{size} file storage",
+				"MAX_FILE_SIZE_MB": "Up to {size} per file",
+				"PUBLIC_PAGE": "Publish pages to the web"
+			},
+			"period": {
+				"forever": "forever",
+				"MONTHLY": "/ month",
+				"YEARLY": "/ year"
+			},
+			"getStartedWith": "Get started with {plan}"
+		},
+		"faq": {
+			"eyebrow": "Common Questions",
+			"title": "Frequently Asked Questions",
+			"description": "Everything you need to know about Taskmanly templates and workspaces.",
+			"cta": {
+				"eyebrow": "Start Building Today",
+				"title": "Ready to build your workspace?",
+				"description": "Start with any template or build from scratch. Collaborate on docs, databases, and wikis with zero setup friction.",
+				"start": "Get started free",
+				"explore": "Explore features"
+			},
+			"items": {
+				"item-1": {
+					"question": "What is Taskmanly and how does it help my team?",
+					"answer": "Taskmanly is an all-in-one collaborative workspace that unites flexible documents, structured databases, teamspaces, web publishing, and AI assistance into a single unified platform."
+				},
+				"item-2": {
+					"question": "Is Taskmanly suitable for remote and distributed squads?",
+					"answer": "Yes. Taskmanly provides comments, share links, instant workspace invitations, owner, member and guest roles, and dedicated teamspaces for every department."
+				},
+				"item-3": {
+					"question": "Can I use templates for personal and company workspaces?",
+					"answer": "Absolutely. Our curated template gallery includes ready-to-use setups for team wikis, meeting agendas, knowledge bases, content calendars, and personal planners."
+				},
+				"item-4": {
+					"question": "How secure is my data in Taskmanly?",
+					"answer": "We utilize encryption in transit and at rest, strict workspace role isolation (owner, member, guest), and token-based authentication."
+				},
+				"item-5": {
+					"question": "Can I publish pages to the public web?",
+					"answer": "Yes. With one click you can turn any document or nested subpage tree into a fast, public website hosted on a custom Taskmanly subdomain."
+				},
+				"item-6": {
+					"question": "How does Taskmanly AI assist my daily workflow?",
+					"answer": "Taskmanly AI understands your workspace context, drafting technical specs, summarizing long docs, extracting actionable checklist items, and organizing unstructured ideas."
+				}
+			}
 		}
 	}
 }

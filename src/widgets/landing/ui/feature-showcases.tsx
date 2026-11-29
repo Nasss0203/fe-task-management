@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import {
 	ArrowRight,
 	Check,
@@ -12,6 +13,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 
 export function FeatureShowcases() {
+	const t = useTranslations("landing.showcases");
 	return (
 		<section className='py-12 sm:py-20 space-y-24 sm:space-y-36'>
 			{/* SHOWCASE 1: Pages & Notes (Text Left | UI Right) */}
@@ -21,15 +23,15 @@ export function FeatureShowcases() {
 					<div className='space-y-6'>
 						<div className='inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-2xs'>
 							<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-							Pages & Notes
+							{t("pages.eyebrow")}
 						</div>
 
 						<h3 className='text-3xl sm:text-4xl font-bold tracking-tight text-foreground leading-tight'>
-							Structured documents that adapt to your thoughts
+							{t("pages.title")}
 						</h3>
 
 						<p className='text-base sm:text-lg text-muted-foreground leading-relaxed'>
-							Combine markdown, flexible blocks, nested pages, and inline database embeds in an intuitive, distraction-free editor.
+							{t("pages.description")}
 						</p>
 
 						<div className='grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-sm'>
@@ -37,32 +39,32 @@ export function FeatureShowcases() {
 								<div className='h-5 w-5 rounded-md border border-border bg-muted/50 text-[#5e6ad2] flex items-center justify-center shrink-0 mt-0.5'>
 									<Check className='h-3 w-3' />
 								</div>
-								<span className='text-foreground font-medium'>Create structured pages</span>
+								<span className='text-foreground font-medium'>{t("pages.point1")}</span>
 							</div>
 							<div className='flex items-start gap-2.5'>
 								<div className='h-5 w-5 rounded-md border border-border bg-muted/50 text-[#5e6ad2] flex items-center justify-center shrink-0 mt-0.5'>
 									<Check className='h-3 w-3' />
 								</div>
-								<span className='text-foreground font-medium'>Nested content hierarchy</span>
+								<span className='text-foreground font-medium'>{t("pages.point2")}</span>
 							</div>
 							<div className='flex items-start gap-2.5'>
 								<div className='h-5 w-5 rounded-md border border-border bg-muted/50 text-[#5e6ad2] flex items-center justify-center shrink-0 mt-0.5'>
 									<Check className='h-3 w-3' />
 								</div>
-								<span className='text-foreground font-medium'>Flexible blocks & code</span>
+								<span className='text-foreground font-medium'>{t("pages.point3")}</span>
 							</div>
 							<div className='flex items-start gap-2.5'>
 								<div className='h-5 w-5 rounded-md border border-border bg-muted/50 text-[#5e6ad2] flex items-center justify-center shrink-0 mt-0.5'>
 									<Check className='h-3 w-3' />
 								</div>
-								<span className='text-foreground font-medium'>Organize knowledge base</span>
+								<span className='text-foreground font-medium'>{t("pages.point4")}</span>
 							</div>
 						</div>
 
 						<div className='pt-2'>
 							<Link href='/features#pages-notes'>
 								<Button variant='outline' className='rounded-lg group'>
-									Explore Pages & Notes
+									{t("pages.explore")}
 									<ArrowRight className='ml-2 h-4 w-4 transition-transform group-hover:translate-x-1' />
 								</Button>
 							</Link>
@@ -75,28 +77,28 @@ export function FeatureShowcases() {
 							<div className='flex items-center justify-between pb-4 border-b border-border/60 text-xs text-muted-foreground'>
 								<div className='flex items-center gap-2'>
 									<FileText className='h-4 w-4 text-muted-foreground' />
-									<span className='font-semibold text-foreground'>Product Architecture RFC</span>
+									<span className='font-semibold text-foreground'>{t("pages.mockTitle")}</span>
 								</div>
 								<Badge variant='outline' className='text-[10px] border-border bg-muted/50 text-foreground gap-1.5'>
 									<span className='h-1.5 w-1.5 rounded-full bg-emerald-500' />
-									Live Editing
+									{t("pages.mockLive")}
 								</Badge>
 							</div>
 
 							<div className='mt-5 space-y-4 text-sm'>
 								<div className='font-bold text-foreground text-lg tracking-tight'>
-									System Architecture & State Flow
+									{t("pages.mockHeading")}
 								</div>
 
 								<p className='text-xs text-muted-foreground leading-relaxed'>
-									Our unified workspace synchronizes state between collaborative note blocks and structured relational tables without layout lag.
+									{t("pages.mockText")}
 								</p>
 
 								{/* Callout box */}
 								<div className='rounded-xl border border-border bg-muted/30 p-3.5 flex items-start gap-3 text-xs'>
 									<Sparkles className='h-4 w-4 text-[#5e6ad2] shrink-0 mt-0.5' />
 									<div>
-										<span className='font-semibold text-foreground'>Key Decision:</span> Single source of truth across database properties, team notes, and markdown checklists.
+										<span className='font-semibold text-foreground'>{t("pages.mockDecision")}</span> {t("pages.mockDecisionText")}
 									</div>
 								</div>
 
@@ -107,7 +109,7 @@ export function FeatureShowcases() {
 											<Check className='h-3 w-3' />
 										</div>
 										<span className='line-through text-muted-foreground'>
-											Define recursive schema for nested blocks
+											{t("pages.mockTask1")}
 										</span>
 									</div>
 									<div className='flex items-center gap-2.5 text-xs text-foreground'>
@@ -115,12 +117,12 @@ export function FeatureShowcases() {
 											<Check className='h-3 w-3' />
 										</div>
 										<span className='line-through text-muted-foreground'>
-											Implement AST parser for rich code snippets
+											{t("pages.mockTask2")}
 										</span>
 									</div>
 									<div className='flex items-center gap-2.5 text-xs text-foreground'>
 										<div className='h-4 w-4 rounded border border-border bg-card flex items-center justify-center' />
-										<span>Enable drag-and-drop block reordering</span>
+										<span>{t("pages.mockTask3")}</span>
 									</div>
 								</div>
 							</div>
@@ -139,12 +141,12 @@ export function FeatureShowcases() {
 							<div className='flex items-center justify-between pb-3.5 border-b border-border/60 text-xs'>
 								<div className='flex items-center gap-1 rounded-lg border border-border/60 p-0.5 bg-muted/40'>
 									<span className='px-2 py-0.5 rounded bg-background font-semibold text-foreground shadow-xs'>
-										All Records
+										{t("database.mockAll")}
 									</span>
-									<span className='px-2 py-0.5 rounded text-muted-foreground'>By Priority</span>
-									<span className='px-2 py-0.5 rounded text-muted-foreground'>Calendar</span>
+									<span className='px-2 py-0.5 rounded text-muted-foreground'>{t("database.mockByPriority")}</span>
+									<span className='px-2 py-0.5 rounded text-muted-foreground'>{t("database.mockCalendar")}</span>
 								</div>
-								<span className='text-[11px] text-muted-foreground font-mono'>3 items</span>
+								<span className='text-[11px] text-muted-foreground font-mono'>{t("database.mockCount")}</span>
 							</div>
 
 							{/* Table rows */}
@@ -152,42 +154,42 @@ export function FeatureShowcases() {
 								<table className='w-full text-xs text-left border-collapse'>
 									<thead>
 										<tr className='text-muted-foreground font-semibold border-b border-border/50'>
-											<th className='py-2 px-2'>Item Name</th>
-											<th className='py-2 px-2'>Status</th>
-											<th className='py-2 px-2'>Owner</th>
-											<th className='py-2 px-2'>Priority</th>
+											<th className='py-2 px-2'>{t("database.mockName")}</th>
+											<th className='py-2 px-2'>{t("database.mockStatus")}</th>
+											<th className='py-2 px-2'>{t("database.mockOwner")}</th>
+											<th className='py-2 px-2'>{t("database.mockPriority")}</th>
 										</tr>
 									</thead>
 									<tbody className='divide-y divide-border/40 text-foreground'>
 										<tr>
-											<td className='py-2.5 px-2 font-medium'>Q4 Marketing Landing Website</td>
+											<td className='py-2.5 px-2 font-medium'>{t("database.mockRow1")}</td>
 											<td className='py-2.5 px-2'>
 												<Badge variant='outline' className='text-[9px] bg-[#eeeffc]/70 text-[#5e6ad2] dark:bg-indigo-500/15 dark:text-indigo-300 border-[#5e6ad2]/20'>
-													In Progress
+													{t("database.mockInProgress")}
 												</Badge>
 											</td>
 											<td className='py-2.5 px-2 text-muted-foreground'>Alex V.</td>
-											<td className='py-2.5 px-2 text-foreground font-medium'>High</td>
+											<td className='py-2.5 px-2 text-foreground font-medium'>{t("database.mockHigh")}</td>
 										</tr>
 										<tr>
-											<td className='py-2.5 px-2 font-medium'>PostgreSQL Database Index Tuning</td>
+											<td className='py-2.5 px-2 font-medium'>{t("database.mockRow2")}</td>
 											<td className='py-2.5 px-2'>
 												<Badge variant='outline' className='text-[9px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'>
-													Completed
+													{t("database.mockCompleted")}
 												</Badge>
 											</td>
 											<td className='py-2.5 px-2 text-muted-foreground'>Nam N.</td>
-											<td className='py-2.5 px-2 text-muted-foreground font-medium'>Normal</td>
+											<td className='py-2.5 px-2 text-muted-foreground font-medium'>{t("database.mockNormal")}</td>
 										</tr>
 										<tr>
-											<td className='py-2.5 px-2 font-medium'>Template Clone Transaction Model</td>
+											<td className='py-2.5 px-2 font-medium'>{t("database.mockRow3")}</td>
 											<td className='py-2.5 px-2'>
 												<Badge variant='outline' className='text-[9px] bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20'>
-													Review
+													{t("database.mockReview")}
 												</Badge>
 											</td>
 											<td className='py-2.5 px-2 text-muted-foreground'>Sara K.</td>
-											<td className='py-2.5 px-2 text-foreground font-medium'>Urgent</td>
+											<td className='py-2.5 px-2 text-foreground font-medium'>{t("database.mockUrgent")}</td>
 										</tr>
 									</tbody>
 								</table>
@@ -199,15 +201,15 @@ export function FeatureShowcases() {
 					<div className='order-1 lg:order-2 space-y-6'>
 						<div className='inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-2xs'>
 							<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-							Database & Views
+							{t("database.eyebrow")}
 						</div>
 
 						<h3 className='text-3xl sm:text-4xl font-bold tracking-tight text-foreground leading-tight'>
-							Databases that structure data exactly how you work
+							{t("database.title")}
 						</h3>
 
 						<p className='text-base sm:text-lg text-muted-foreground leading-relaxed'>
-							Define custom properties, filter by dynamic criteria, and switch effortlessly between Table, Board, List, and Calendar layouts.
+							{t("database.description")}
 						</p>
 
 						<div className='grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-sm'>
@@ -215,32 +217,32 @@ export function FeatureShowcases() {
 								<div className='h-5 w-5 rounded-md border border-border bg-muted/50 text-[#5e6ad2] flex items-center justify-center shrink-0 mt-0.5'>
 									<Check className='h-3 w-3' />
 								</div>
-								<span className='text-foreground font-medium'>Custom property types</span>
+								<span className='text-foreground font-medium'>{t("database.point1")}</span>
 							</div>
 							<div className='flex items-start gap-2.5'>
 								<div className='h-5 w-5 rounded-md border border-border bg-muted/50 text-[#5e6ad2] flex items-center justify-center shrink-0 mt-0.5'>
 									<Check className='h-3 w-3' />
 								</div>
-								<span className='text-foreground font-medium'>Dynamic multi-row views</span>
+								<span className='text-foreground font-medium'>{t("database.point2")}</span>
 							</div>
 							<div className='flex items-start gap-2.5'>
 								<div className='h-5 w-5 rounded-md border border-border bg-muted/50 text-[#5e6ad2] flex items-center justify-center shrink-0 mt-0.5'>
 									<Check className='h-3 w-3' />
 								</div>
-								<span className='text-foreground font-medium'>Table, Board, List & Calendar</span>
+								<span className='text-foreground font-medium'>{t("database.point3")}</span>
 							</div>
 							<div className='flex items-start gap-2.5'>
 								<div className='h-5 w-5 rounded-md border border-border bg-muted/50 text-[#5e6ad2] flex items-center justify-center shrink-0 mt-0.5'>
 									<Check className='h-3 w-3' />
 								</div>
-								<span className='text-foreground font-medium'>Sorting & multi-level filters</span>
+								<span className='text-foreground font-medium'>{t("database.point4")}</span>
 							</div>
 						</div>
 
 						<div className='pt-2'>
 							<Link href='/features#database-views'>
 								<Button variant='outline' className='rounded-lg group'>
-									Explore Database
+									{t("database.explore")}
 									<ArrowRight className='ml-2 h-4 w-4 transition-transform group-hover:translate-x-1' />
 								</Button>
 							</Link>
@@ -256,15 +258,15 @@ export function FeatureShowcases() {
 					<div className='space-y-6'>
 						<div className='inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-2xs'>
 							<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-							Team Collaboration
+							{t("team.eyebrow")}
 						</div>
 
 						<h3 className='text-3xl sm:text-4xl font-bold tracking-tight text-foreground leading-tight'>
-							Empower your entire company with granular access control
+							{t("team.title")}
 						</h3>
 
 						<p className='text-base sm:text-lg text-muted-foreground leading-relaxed'>
-							Organize squads into dedicated Teamspaces. Protect private documents, share pages with the right people, and publish what should be public.
+							{t("team.description")}
 						</p>
 
 						<div className='grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-sm'>
@@ -272,32 +274,32 @@ export function FeatureShowcases() {
 								<div className='h-5 w-5 rounded-md border border-border bg-muted/50 text-[#5e6ad2] flex items-center justify-center shrink-0 mt-0.5'>
 									<Check className='h-3 w-3' />
 								</div>
-								<span className='text-foreground font-medium'>Squad Teamspaces</span>
+								<span className='text-foreground font-medium'>{t("team.point1")}</span>
 							</div>
 							<div className='flex items-start gap-2.5'>
 								<div className='h-5 w-5 rounded-md border border-border bg-muted/50 text-[#5e6ad2] flex items-center justify-center shrink-0 mt-0.5'>
 									<Check className='h-3 w-3' />
 								</div>
-								<span className='text-foreground font-medium'>Owner, member & guest roles</span>
+								<span className='text-foreground font-medium'>{t("team.point2")}</span>
 							</div>
 							<div className='flex items-start gap-2.5'>
 								<div className='h-5 w-5 rounded-md border border-border bg-muted/50 text-[#5e6ad2] flex items-center justify-center shrink-0 mt-0.5'>
 									<Check className='h-3 w-3' />
 								</div>
-								<span className='text-foreground font-medium'>Private & shared spaces</span>
+								<span className='text-foreground font-medium'>{t("team.point3")}</span>
 							</div>
 							<div className='flex items-start gap-2.5'>
 								<div className='h-5 w-5 rounded-md border border-border bg-muted/50 text-[#5e6ad2] flex items-center justify-center shrink-0 mt-0.5'>
 									<Check className='h-3 w-3' />
 								</div>
-								<span className='text-foreground font-medium'>Share links & page invitations</span>
+								<span className='text-foreground font-medium'>{t("team.point4")}</span>
 							</div>
 						</div>
 
 						<div className='pt-2'>
 							<Link href='/features#team-collaboration'>
 								<Button variant='outline' className='rounded-lg group'>
-									Explore Collaboration
+									{t("team.explore")}
 									<ArrowRight className='ml-2 h-4 w-4 transition-transform group-hover:translate-x-1' />
 								</Button>
 							</Link>
@@ -310,10 +312,10 @@ export function FeatureShowcases() {
 							<div className='flex items-center justify-between pb-4 border-b border-border/60 text-xs'>
 								<div className='flex items-center gap-2 font-semibold text-foreground'>
 									<Shield className='h-4 w-4 text-muted-foreground' />
-									Workspace Members & Roles
+									{t("team.mockTitle")}
 								</div>
 								<Badge variant='outline' className='text-[10px] border-border bg-muted/50 text-muted-foreground'>
-									3 members
+									{t("team.mockCount")}
 								</Badge>
 							</div>
 
@@ -329,7 +331,7 @@ export function FeatureShowcases() {
 											<div className='text-[10px] text-muted-foreground'>alex@taskmanly.app</div>
 										</div>
 									</div>
-									<Badge className='bg-[#5e6ad2] text-white text-[10px] hover:bg-[#5e6ad2]'>Workspace Owner</Badge>
+									<Badge className='bg-[#5e6ad2] text-white text-[10px] hover:bg-[#5e6ad2]'>{t("team.mockOwner")}</Badge>
 								</div>
 
 								<div className='flex items-center justify-between p-2.5 rounded-xl border border-border/60 bg-muted/20 text-xs'>
@@ -343,7 +345,7 @@ export function FeatureShowcases() {
 										</div>
 									</div>
 									<Badge variant='secondary' className='text-[10px]'>
-										Member
+										{t("team.mockMember")}
 									</Badge>
 								</div>
 
@@ -358,7 +360,7 @@ export function FeatureShowcases() {
 										</div>
 									</div>
 									<Badge variant='outline' className='text-[10px]'>
-										Guest
+										{t("team.mockGuest")}
 									</Badge>
 								</div>
 							</div>

@@ -1,4 +1,6 @@
+import { useTranslations } from "next-intl";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import {
 	Check,
@@ -16,13 +18,13 @@ import { Button } from "@/shared/ui/button";
 import { CtaSection } from "@/widgets/landing/ui/cta-section";
 import TemplatePreview from "@/widgets/landing/templates/ui/template-preview";
 
-export const metadata: Metadata = {
-	title: "Features — Taskmanly Workspace Capabilities",
-	description:
-		"Explore Taskmanly's full suite of productivity tools: Pages & Notes, Database Views, Teamspaces, Sharing & Permissions, Templates, Web Publishing, and AI Copilot.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations("metadata.landingFeatures");
+	return { title: t("title"), description: t("description") };
+}
 
 export default function FeaturesPage() {
+	const t = useTranslations("landing.features");
 	return (
 		<div className='relative overflow-hidden py-12 sm:py-20 space-y-24 sm:space-y-32'>
 			{/* Subtle architectural grid backdrop in hero */}
@@ -35,29 +37,29 @@ export default function FeaturesPage() {
 			<section className='mx-auto max-w-4xl px-4 sm:px-6 text-center space-y-6'>
 				<div className='inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-2xs'>
 					<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-					<span>Product Capabilities</span>
+					<span>{t("eyebrow")}</span>
 				</div>
 
 				<h1 className='text-4xl sm:text-6xl font-bold tracking-tight text-foreground leading-[1.08]'>
-					Powerful features for{" "}
+					{t("title")}{" "}
 					<span className='text-muted-foreground font-semibold'>
-						modern teams.
+						{t("titleMuted")}
 					</span>
 				</h1>
 
 				<p className='text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed'>
-					Discover how Taskmanly unites rich documentation, relational data views, teamspaces, web publishing, and contextual AI into one cohesive workspace.
+					{t("description")}
 				</p>
 
 				{/* Quick jump anchor bar */}
 				<div className='flex flex-wrap items-center justify-center gap-2 pt-3'>
 					{[
-						{ label: "Pages & Notes", href: "#pages-notes" },
-						{ label: "Databases & Views", href: "#database-views" },
-						{ label: "Teamspaces & Roles", href: "#team-collaboration" },
-						{ label: "Starter Templates", href: "#templates" },
-						{ label: "Web Publishing", href: "#publish-to-web" },
-						{ label: "AI Assistant", href: "#ai-assistant" },
+						{ label: t("pages.title"), href: "#pages-notes" },
+						{ label: t("nav.databases"), href: "#database-views" },
+						{ label: t("nav.teamspaces"), href: "#team-collaboration" },
+						{ label: t("nav.templates"), href: "#templates" },
+						{ label: t("nav.publishing"), href: "#publish-to-web" },
+						{ label: t("nav.ai"), href: "#ai-assistant" },
 					].map((item) => (
 						<a
 							key={item.label}
@@ -81,24 +83,24 @@ export default function FeaturesPage() {
 							</div>
 							<span className='inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1 text-xs font-medium text-muted-foreground'>
 								<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-								Core Editor
+								{t("pages.badge")}
 							</span>
 						</div>
 
 						<h2 className='text-3xl sm:text-4xl font-bold tracking-tight text-foreground'>
-							Pages & Notes
+							{t("pages.title")}
 						</h2>
 
 						<p className='text-base text-muted-foreground leading-relaxed'>
-							Create rich documents that scale from quick personal meeting notes to multi-tiered company engineering wikis with block-level versatility.
+							{t("pages.description")}
 						</p>
 
 						<div className='space-y-3 pt-2 text-sm'>
 							{[
-								"Block-based editing with markdown shortcuts and rich formatting",
-								"Infinite nested page hierarchy for organized team knowledge",
-								"Code blocks with multi-language syntax highlighting",
-								"Comments and discussions on pages and blocks",
+								t("pages.point1"),
+								t("pages.point2"),
+								t("pages.point3"),
+								t("pages.point4"),
 							].map((cap) => (
 								<div key={cap} className='flex items-start gap-2.5'>
 									<div className='h-5 w-5 rounded-md border border-border bg-muted/50 text-[#5e6ad2] flex items-center justify-center shrink-0 mt-0.5'>
@@ -112,7 +114,7 @@ export default function FeaturesPage() {
 						<div className='pt-2'>
 							<Link href='/sign-up'>
 								<Button className='rounded-lg bg-foreground text-background hover:bg-foreground/90 font-medium'>
-									Start writing free
+									{t("pages.cta")}
 								</Button>
 							</Link>
 						</div>
@@ -124,18 +126,18 @@ export default function FeaturesPage() {
 							<div className='flex items-center justify-between pb-4 border-b border-border/60 text-xs text-muted-foreground'>
 								<div className='flex items-center gap-2'>
 									<FileText className='h-4 w-4 text-muted-foreground' />
-									<span className='font-semibold text-foreground'>Engineering Wiki / Architecture</span>
+									<span className='font-semibold text-foreground'>{t("pages.mock.path")}</span>
 								</div>
 								<span className='rounded border border-border bg-muted/50 px-2 py-0.5 font-mono text-[10px] text-muted-foreground'>
-									v2.4 updated
+									{t("pages.mock.version")}
 								</span>
 							</div>
 							<div className='mt-5 space-y-3.5 text-xs'>
 								<div className='font-bold text-foreground text-base tracking-tight'>
-									Payment Gateway Integration Spec
+									{t("pages.mock.title")}
 								</div>
 								<p className='text-muted-foreground leading-relaxed'>
-									Our architecture uses asynchronous webhooks to process payments with guaranteed idempotency keys.
+									{t("pages.mock.description")}
 								</p>
 								<div className='rounded-lg bg-muted/50 p-3 font-mono text-[11px] text-foreground border border-border/70'>
 									<code>POST /api/v1/payments/verify-signature</code>
@@ -143,11 +145,11 @@ export default function FeaturesPage() {
 								<div className='space-y-2 pt-1'>
 									<div className='flex items-center gap-2 text-foreground font-medium'>
 										<CheckCircle2 className='h-4 w-4 text-[#5e6ad2]' />
-										<span>Validate HMAC SHA256 header signature hash</span>
+										<span>{t("pages.mock.task1")}</span>
 									</div>
 									<div className='flex items-center gap-2 text-foreground font-medium'>
 										<CheckCircle2 className='h-4 w-4 text-[#5e6ad2]' />
-										<span>Store incoming payload in idempotency audit log</span>
+										<span>{t("pages.mock.task2")}</span>
 									</div>
 								</div>
 							</div>
@@ -165,54 +167,54 @@ export default function FeaturesPage() {
 							<div className='flex items-center justify-between pb-3.5 border-b border-border/60 text-xs'>
 								<div className='flex items-center gap-2 font-semibold text-foreground'>
 									<Database className='h-4 w-4 text-muted-foreground' />
-									Workspace Database Views
+									{t("database.mock.title")}
 								</div>
-								<Badge variant='outline' className='text-[10px] font-mono'>4 Views</Badge>
+								<Badge variant='outline' className='text-[10px] font-mono'>{t("database.mock.views")}</Badge>
 							</div>
 
 							<div className='mt-4 overflow-x-auto text-xs'>
 								<table className='w-full text-left border-collapse'>
 									<thead>
 										<tr className='text-muted-foreground border-b border-border/60 text-[11px]'>
-											<th className='py-2 px-1 font-medium'>Feature Spec</th>
-											<th className='py-2 px-1 font-medium'>Status</th>
-											<th className='py-2 px-1 font-medium'>Owner</th>
-											<th className='py-2 px-1 font-medium'>Priority</th>
+											<th className='py-2 px-1 font-medium'>{t("database.mock.feature")}</th>
+											<th className='py-2 px-1 font-medium'>{t("database.mock.status")}</th>
+											<th className='py-2 px-1 font-medium'>{t("database.mock.owner")}</th>
+											<th className='py-2 px-1 font-medium'>{t("database.mock.priority")}</th>
 										</tr>
 									</thead>
 									<tbody className='divide-y divide-border/40 text-foreground'>
 										<tr>
-											<td className='py-2.5 px-1 font-medium'>Workspace &amp; Page Permissions</td>
+											<td className='py-2.5 px-1 font-medium'>{t("database.mock.row1")}</td>
 											<td className='py-2.5 px-1'>
 												<span className='inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'>
 													<span className='h-1.5 w-1.5 rounded-full bg-emerald-500' />
-													Done
+													{t("database.mock.done")}
 												</span>
 											</td>
 											<td className='py-2.5 px-1 text-muted-foreground'>Alex</td>
-											<td className='py-2.5 px-1 text-muted-foreground font-medium'>High</td>
+											<td className='py-2.5 px-1 text-muted-foreground font-medium'>{t("database.mock.high")}</td>
 										</tr>
 										<tr>
-											<td className='py-2.5 px-1 font-medium'>Subdomain Web Routing</td>
+											<td className='py-2.5 px-1 font-medium'>{t("database.mock.row2")}</td>
 											<td className='py-2.5 px-1'>
 												<span className='inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium bg-[#eeeffc] text-[#434cb8] dark:bg-indigo-500/15 dark:text-indigo-300'>
 													<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-													Active
+													{t("database.mock.active")}
 												</span>
 											</td>
 											<td className='py-2.5 px-1 text-muted-foreground'>Nam</td>
-											<td className='py-2.5 px-1 text-muted-foreground font-medium'>Normal</td>
+											<td className='py-2.5 px-1 text-muted-foreground font-medium'>{t("database.mock.normal")}</td>
 										</tr>
 										<tr>
-											<td className='py-2.5 px-1 font-medium'>Formula Fields &amp; Aggregations</td>
+											<td className='py-2.5 px-1 font-medium'>{t("database.mock.row3")}</td>
 											<td className='py-2.5 px-1'>
 												<span className='inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium bg-amber-500/10 text-amber-700 dark:text-amber-300'>
 													<span className='h-1.5 w-1.5 rounded-full bg-amber-500' />
-													Review
+													{t("database.mock.review")}
 												</span>
 											</td>
 											<td className='py-2.5 px-1 text-muted-foreground'>Sara</td>
-											<td className='py-2.5 px-1 text-muted-foreground font-medium'>Urgent</td>
+											<td className='py-2.5 px-1 text-muted-foreground font-medium'>{t("database.mock.urgent")}</td>
 										</tr>
 									</tbody>
 								</table>
@@ -228,24 +230,24 @@ export default function FeaturesPage() {
 							</div>
 							<span className='inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1 text-xs font-medium text-muted-foreground'>
 								<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-								Structured Data
+								{t("database.badge")}
 							</span>
 						</div>
 
 						<h2 className='text-3xl sm:text-4xl font-bold tracking-tight text-foreground'>
-							Database & Custom Views
+							{t("database.title")}
 						</h2>
 
 						<p className='text-base text-muted-foreground leading-relaxed'>
-							Structure business information with customizable properties, dynamic filters, and multi-view switches (Table, Board, List, and Calendar).
+							{t("database.description")}
 						</p>
 
 						<div className='space-y-3 pt-2 text-sm'>
 							{[
-								"Rich property types: Status, Select, Date, Multi-select, Number",
-								"Seamless view toggles: Table, Board, List, and Calendar",
-								"Multi-criteria sorting and nested filter groups",
-								"Relational links between workspace pages and database items",
+								t("database.point1"),
+								t("database.point2"),
+								t("database.point3"),
+								t("database.point4"),
 							].map((cap) => (
 								<div key={cap} className='flex items-start gap-2.5'>
 									<div className='h-5 w-5 rounded-md border border-border bg-muted/50 text-[#5e6ad2] flex items-center justify-center shrink-0 mt-0.5'>
@@ -259,7 +261,7 @@ export default function FeaturesPage() {
 						<div className='pt-2'>
 							<Link href='/sign-up'>
 								<Button className='rounded-lg bg-foreground text-background hover:bg-foreground/90 font-medium'>
-									Build a database
+									{t("database.cta")}
 								</Button>
 							</Link>
 						</div>
@@ -277,24 +279,24 @@ export default function FeaturesPage() {
 							</div>
 							<span className='inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1 text-xs font-medium text-muted-foreground'>
 								<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-								Workspace & Access
+								{t("team.badge")}
 							</span>
 						</div>
 
 						<h2 className='text-3xl sm:text-4xl font-bold tracking-tight text-foreground'>
-							Team Collaboration & Permissions
+							{t("team.title")}
 						</h2>
 
 						<p className='text-base text-muted-foreground leading-relaxed'>
-							Give departments their own Teamspaces while keeping sensitive documents secure with owner, member and guest roles, and page access from view to full access.
+							{t("team.description")}
 						</p>
 
 						<div className='space-y-3 pt-2 text-sm'>
 							{[
-								"Squad Teamspaces for Engineering, Product, Marketing, and Ops",
-								"Workspace roles: owner, member and guest; page access from view to full access",
-								"Private personal drafts alongside shared organizational spaces",
-								"Instant workspace invite links and email invitations",
+								t("team.point1"),
+								t("team.point2"),
+								t("team.point3"),
+								t("team.point4"),
 							].map((cap) => (
 								<div key={cap} className='flex items-start gap-2.5'>
 									<div className='h-5 w-5 rounded-md border border-border bg-muted/50 text-[#5e6ad2] flex items-center justify-center shrink-0 mt-0.5'>
@@ -308,7 +310,7 @@ export default function FeaturesPage() {
 						<div className='pt-2'>
 							<Link href='/sign-up'>
 								<Button className='rounded-lg bg-foreground text-background hover:bg-foreground/90 font-medium'>
-									Invite your team
+									{t("team.cta")}
 								</Button>
 							</Link>
 						</div>
@@ -318,35 +320,35 @@ export default function FeaturesPage() {
 					<div className='rounded-2xl border border-border/80 bg-muted/35 p-2'>
 						<div className='rounded-xl border border-border/80 bg-card p-6 shadow-2xs'>
 							<div className='flex items-center justify-between pb-3.5 border-b border-border/60 text-xs'>
-								<span className='font-bold text-foreground'>Workspace Access Control</span>
-								<Badge variant='outline' className='text-[10px]'>People</Badge>
+								<span className='font-bold text-foreground'>{t("team.mock.title")}</span>
+								<Badge variant='outline' className='text-[10px]'>{t("team.mock.people")}</Badge>
 							</div>
 							<div className='mt-4 space-y-2.5 text-xs'>
 								<div className='flex items-center justify-between p-3 rounded-lg border border-border/70 bg-muted/20'>
 									<div>
-										<div className='font-semibold text-foreground'>Owner</div>
-										<div className='text-[11px] text-muted-foreground'>Full billing and member administration</div>
+										<div className='font-semibold text-foreground'>{t("team.mock.owner")}</div>
+										<div className='text-[11px] text-muted-foreground'>{t("team.mock.ownerDescription")}</div>
 									</div>
 									<span className='rounded border border-[#5e6ad2]/25 bg-[#eeeffc] px-2 py-0.5 text-[10px] font-semibold text-[#434cb8] dark:bg-indigo-500/15 dark:text-indigo-300'>
-										Owner
+										{t("team.mock.owner")}
 									</span>
 								</div>
 								<div className='flex items-center justify-between p-3 rounded-lg border border-border/70 bg-muted/20'>
 									<div>
-										<div className='font-semibold text-foreground'>Member</div>
-										<div className='text-[11px] text-muted-foreground'>Can create pages, edit docs, and update records</div>
+										<div className='font-semibold text-foreground'>{t("team.mock.member")}</div>
+										<div className='text-[11px] text-muted-foreground'>{t("team.mock.memberDescription")}</div>
 									</div>
 									<span className='rounded border border-border bg-background px-2 py-0.5 text-[10px] font-medium text-foreground'>
-										Member
+										{t("team.mock.member")}
 									</span>
 								</div>
 								<div className='flex items-center justify-between p-3 rounded-lg border border-border/70 bg-muted/20'>
 									<div>
-										<div className='font-semibold text-foreground'>Guest</div>
-										<div className='text-[11px] text-muted-foreground'>Can open only the pages shared with them</div>
+										<div className='font-semibold text-foreground'>{t("team.mock.guest")}</div>
+										<div className='text-[11px] text-muted-foreground'>{t("team.mock.guestDescription")}</div>
 									</div>
 									<span className='rounded border border-border bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground'>
-										Guest
+										{t("team.mock.guest")}
 									</span>
 								</div>
 							</div>
@@ -366,12 +368,12 @@ export default function FeaturesPage() {
 							</div>
 							<div className='flex items-center justify-between gap-4 pt-1'>
 								<div>
-									<div className='text-xs font-bold text-foreground'>Company Wiki & Documentation Template</div>
-									<div className='text-[11px] text-muted-foreground mt-0.5'>Includes handbook, onboarding checklists, and team directory</div>
+									<div className='text-xs font-bold text-foreground'>{t("templates.mock.title")}</div>
+									<div className='text-[11px] text-muted-foreground mt-0.5'>{t("templates.mock.description")}</div>
 								</div>
 								<Link href='/templates/tpl-company-wiki'>
 									<Button size='sm' variant='outline' className='h-8 text-xs font-medium shrink-0'>
-										Preview
+										{t("templates.mock.preview")}
 									</Button>
 								</Link>
 							</div>
@@ -386,24 +388,24 @@ export default function FeaturesPage() {
 							</div>
 							<span className='inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1 text-xs font-medium text-muted-foreground'>
 								<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-								Starter Templates
+								{t("nav.templates")}
 							</span>
 						</div>
 
 						<h2 className='text-3xl sm:text-4xl font-bold tracking-tight text-foreground'>
-							Pre-Built Workspace Templates
+							{t("templates.title")}
 						</h2>
 
 						<p className='text-base text-muted-foreground leading-relaxed'>
-							Save hours of setup. Jumpstart your workspace with battle-tested frameworks for Engineering, Product Specs, Meeting Notes, and Knowledge Bases.
+							{t("templates.description")}
 						</p>
 
 						<div className='space-y-3 pt-2 text-sm'>
 							{[
-								"Curated templates across categories for fast adoption",
-								"Complete with sample data, tags, and pre-configured database views",
-								"One-click clone directly into your active workspace",
-								"Fully customizable after adding to your account",
+								t("templates.point1"),
+								t("templates.point2"),
+								t("templates.point3"),
+								t("templates.point4"),
 							].map((cap) => (
 								<div key={cap} className='flex items-start gap-2.5'>
 									<div className='h-5 w-5 rounded-md border border-border bg-muted/50 text-[#5e6ad2] flex items-center justify-center shrink-0 mt-0.5'>
@@ -417,7 +419,7 @@ export default function FeaturesPage() {
 						<div className='pt-2'>
 							<Link href='/templates'>
 								<Button className='rounded-lg bg-foreground text-background hover:bg-foreground/90 font-medium'>
-									Browse template gallery
+									{t("templates.cta")}
 								</Button>
 							</Link>
 						</div>
@@ -435,24 +437,24 @@ export default function FeaturesPage() {
 							</div>
 							<span className='inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1 text-xs font-medium text-muted-foreground'>
 								<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-								Web Publishing
+								{t("nav.publishing")}
 							</span>
 						</div>
 
 						<h2 className='text-3xl sm:text-4xl font-bold tracking-tight text-foreground'>
-							Publish to Web
+							{t("publish.title")}
 						</h2>
 
 						<p className='text-base text-muted-foreground leading-relaxed'>
-							Transform any document or entire documentation trees into blazing-fast public websites with custom Taskmanly subdomains in one click.
+							{t("publish.description")}
 						</p>
 
 						<div className='space-y-3 pt-2 text-sm'>
 							{[
-								"Publish root page and optionally all nested subpages",
-								"Custom public subdomains on the Taskmanly network",
-								"Share public guides, portfolios, or RFCs with anyone",
-								"Instant live updates whenever you republish changes",
+								t("publish.point1"),
+								t("publish.point2"),
+								t("publish.point3"),
+								t("publish.point4"),
 							].map((cap) => (
 								<div key={cap} className='flex items-start gap-2.5'>
 									<div className='h-5 w-5 rounded-md border border-border bg-muted/50 text-[#5e6ad2] flex items-center justify-center shrink-0 mt-0.5'>
@@ -466,7 +468,7 @@ export default function FeaturesPage() {
 						<div className='pt-2'>
 							<Link href='/publish'>
 								<Button className='rounded-lg bg-foreground text-background hover:bg-foreground/90 font-medium'>
-									Learn more about publishing
+									{t("publish.cta")}
 								</Button>
 							</Link>
 						</div>
@@ -476,10 +478,10 @@ export default function FeaturesPage() {
 					<div className='rounded-2xl border border-border/80 bg-muted/35 p-2'>
 						<div className='rounded-xl border border-border/80 bg-card p-6 shadow-2xs'>
 							<div className='flex items-center justify-between pb-3.5 border-b border-border/60 text-xs'>
-								<span className='font-bold text-foreground'>Live Public Site Preview</span>
+								<span className='font-bold text-foreground'>{t("publish.mock.title")}</span>
 								<span className='inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-[10px] font-medium text-foreground'>
 									<span className='h-1.5 w-1.5 rounded-full bg-emerald-500' />
-									Online
+									{t("publish.mock.online")}
 								</span>
 							</div>
 							<div className='mt-4 space-y-3 text-xs'>
@@ -488,8 +490,8 @@ export default function FeaturesPage() {
 									<ExternalLink className='h-3 w-3 text-muted-foreground' />
 								</div>
 								<div className='p-3.5 rounded-lg border border-border/80 bg-background space-y-1.5'>
-									<div className='font-bold text-foreground text-sm'>Getting Started with Acme API</div>
-									<div className='text-muted-foreground text-[11px]'>Includes 4 nested pages, code samples, and public read access.</div>
+									<div className='font-bold text-foreground text-sm'>{t("publish.mock.page")}</div>
+									<div className='text-muted-foreground text-[11px]'>{t("publish.mock.description")}</div>
 								</div>
 							</div>
 						</div>
@@ -514,27 +516,27 @@ export default function FeaturesPage() {
 							</div>
 							<div className='mt-4 space-y-3 text-xs'>
 								<div className='p-2.5 rounded-xl rounded-tr-none bg-muted border border-border/60 text-foreground text-[11px] ml-auto max-w-[85%] font-medium'>
-									Break down &apos;Implement workspace &amp; page permissions&apos; into implementation steps.
+									{t("ai.mock.prompt")}
 								</div>
 								<div className='p-3.5 rounded-xl rounded-tl-none bg-background border border-border/80 text-[11px] space-y-2 max-w-[92%]'>
-									<div className='font-semibold text-foreground'>Generated 3 Action Items:</div>
+									<div className='font-semibold text-foreground'>{t("ai.mock.result")}</div>
 									<div className='flex items-center gap-2 text-muted-foreground'>
 										<div className='h-4 w-4 rounded bg-[#eeeffc] text-[#5e6ad2] dark:bg-indigo-500/20 dark:text-indigo-300 flex items-center justify-center shrink-0'>
 											<Check className='h-2.5 w-2.5' />
 										</div>
-										<span className='text-foreground'>[P0] Define workspace role enum in Postgres schema</span>
+										<span className='text-foreground'>{t("ai.mock.task1")}</span>
 									</div>
 									<div className='flex items-center gap-2 text-muted-foreground'>
 										<div className='h-4 w-4 rounded bg-[#eeeffc] text-[#5e6ad2] dark:bg-indigo-500/20 dark:text-indigo-300 flex items-center justify-center shrink-0'>
 											<Check className='h-2.5 w-2.5' />
 										</div>
-										<span className='text-foreground'>[P1] Add permission check middleware on API</span>
+										<span className='text-foreground'>{t("ai.mock.task2")}</span>
 									</div>
 									<div className='flex items-center gap-2 text-muted-foreground'>
 										<div className='h-4 w-4 rounded bg-[#eeeffc] text-[#5e6ad2] dark:bg-indigo-500/20 dark:text-indigo-300 flex items-center justify-center shrink-0'>
 											<Check className='h-2.5 w-2.5' />
 										</div>
-										<span className='text-foreground'>[P2] Build team member roles management UI</span>
+										<span className='text-foreground'>{t("ai.mock.task3")}</span>
 									</div>
 								</div>
 							</div>
@@ -549,24 +551,24 @@ export default function FeaturesPage() {
 							</div>
 							<span className='inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1 text-xs font-medium text-muted-foreground'>
 								<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-								AI Copilot
+								{t("ai.badge")}
 							</span>
 						</div>
 
 						<h2 className='text-3xl sm:text-4xl font-bold tracking-tight text-foreground'>
-							Taskmanly AI Assistant
+							{t("ai.title")}
 						</h2>
 
 						<p className='text-base text-muted-foreground leading-relaxed'>
-							An intelligent assistant built right into your workspace. Draft PRDs, extract action items, brainstorm ideas, and summarize meetings with full context.
+							{t("ai.description")}
 						</p>
 
 						<div className='space-y-3 pt-2 text-sm'>
 							{[
-								"Draft PRDs, technical specs, and executive summaries",
-								"Extract action items and todo checklists from notes",
-								"Organize unstructured thoughts into database schemas",
-								"Query your workspace documentation and team status naturally",
+								t("ai.point1"),
+								t("ai.point2"),
+								t("ai.point3"),
+								t("ai.point4"),
 							].map((cap) => (
 								<div key={cap} className='flex items-start gap-2.5'>
 									<div className='h-5 w-5 rounded-md border border-border bg-muted/50 text-[#5e6ad2] flex items-center justify-center shrink-0 mt-0.5'>
@@ -580,7 +582,7 @@ export default function FeaturesPage() {
 						<div className='pt-2'>
 							<Link href='/ai'>
 								<Button className='rounded-lg bg-foreground text-background hover:bg-foreground/90 font-medium'>
-									Explore AI Capabilities
+									{t("ai.cta")}
 								</Button>
 							</Link>
 						</div>

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { TemplatesFaqSection } from "@/widgets/landing/templates";
 
-export const metadata: Metadata = {
-	title: "Contact & FAQ — Taskmanly",
-	description:
-		"Get in touch with the Taskmanly team or find answers to frequently asked questions about our collaborative workspace platform.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations("metadata.landingContact");
+	return { title: t("title"), description: t("description") };
+}
 
 export default function ContactPage() {
 	return (

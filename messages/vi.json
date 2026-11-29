@@ -828,6 +828,30 @@
 		},
 		"creatorTemplates": {
 			"title": "Template của tôi · Creator Studio"
+		},
+		"landingHome": {
+			"title": "Taskmanly — Workspace cộng tác cho page, database và AI",
+			"description": "Taskmanly kết hợp tài liệu linh hoạt, database quan hệ có cấu trúc, teamspace, xuất bản web và AI trong một workspace liền mạch."
+		},
+		"landingFeatures": {
+			"title": "Tính năng — Khả năng của workspace Taskmanly",
+			"description": "Khám phá trọn bộ công cụ của Taskmanly: page và ghi chú, các view database, teamspace, chia sẻ và phân quyền, template, xuất bản web và trợ lý AI."
+		},
+		"landingPricing": {
+			"title": "Bảng giá — Giá đơn giản, minh bạch | Taskmanly",
+			"description": "Chọn gói Taskmanly phù hợp với nhóm của bạn: Free miễn phí mãi mãi, Pro cho nhóm đang phát triển hoặc Team cho tổ chức lớn. Bắt đầu miễn phí ngay hôm nay."
+		},
+		"landingPublish": {
+			"title": "Xuất bản web — Biến page thành website | Taskmanly",
+			"description": "Xuất bản page trong workspace, tài liệu kỹ thuật và sổ tay sản phẩm lên web với subdomain riêng chỉ bằng một cú nhấp."
+		},
+		"landingAi": {
+			"title": "Trợ lý AI — Trí tuệ của workspace Taskmanly",
+			"description": "Taskmanly AI hiểu ngữ cảnh của workspace, giúp bạn dễ dàng tạo tài liệu, rút ra việc cần làm, tóm tắt thông tin và sắp xếp kiến thức."
+		},
+		"landingContact": {
+			"title": "Liên hệ và hỏi đáp — Taskmanly",
+			"description": "Liên hệ đội ngũ Taskmanly hoặc xem câu trả lời cho các câu hỏi thường gặp về nền tảng workspace cộng tác."
 		}
 	},
 	"share": {
@@ -3043,6 +3067,759 @@
 			"tagLimit": "Đã đủ số thẻ tối đa",
 			"addTag": "Nhập thẻ rồi nhấn Enter",
 			"tagHint": "Người mua có thể tìm và lọc theo thẻ."
+		}
+	},
+	"landing": {
+		"header": {
+			"product": "Sản phẩm",
+			"features": "Tính năng",
+			"templates": "Template",
+			"new": "Mới",
+			"pricing": "Bảng giá",
+			"logIn": "Đăng nhập",
+			"goToWorkspace": "Vào workspace",
+			"openMenu": "Mở menu",
+			"aiAssistant": "Trợ lý AI",
+			"webPublishing": "Xuất bản web",
+			"theme": "Giao diện",
+			"menu": {
+				"pages": {
+					"title": "Page và ghi chú",
+					"description": "Tài liệu dạng block, hỗ trợ page lồng nhau và markdown."
+				},
+				"database": {
+					"title": "Database và view",
+					"description": "Xem dữ liệu dạng Bảng, Board, Danh sách, Lịch."
+				},
+				"team": {
+					"title": "Cộng tác nhóm",
+					"description": "Teamspace cho từng nhóm, phân quyền theo vai trò."
+				},
+				"templates": {
+					"title": "Template khởi đầu",
+					"description": "Template chọn lọc cho tài liệu, wiki và database."
+				},
+				"publish": {
+					"title": "Xuất bản lên web",
+					"description": "Biến page thành site công khai với subdomain riêng."
+				},
+				"ai": {
+					"title": "Trợ lý AI",
+					"description": "AI soạn, tóm tắt và sắp xếp kiến thức theo ngữ cảnh."
+				}
+			},
+			"language": "Ngôn ngữ"
+		},
+		"footer": {
+			"tagline": "Workspace kết nối tài liệu linh hoạt, database có cấu trúc, xuất bản web và cộng tác cùng AI.",
+			"product": "Sản phẩm",
+			"features": "Tính năng",
+			"templates": "Template",
+			"aiAssistant": "Trợ lý AI",
+			"webPublishing": "Xuất bản web",
+			"resources": "Tài nguyên",
+			"pricingPlans": "Bảng giá",
+			"templateGallery": "Thư viện template",
+			"databaseEngine": "Hệ thống database",
+			"teamspacesRoles": "Teamspace và vai trò",
+			"account": "Tài khoản",
+			"logIn": "Đăng nhập",
+			"getStartedFree": "Bắt đầu miễn phí",
+			"dashboard": "Trang tổng quan workspace",
+			"rights": "Taskmanly. Bảo lưu mọi quyền.",
+			"privacy": "Quyền riêng tư",
+			"terms": "Điều khoản",
+			"security": "Bảo mật"
+		},
+		"hero": {
+			"badge": "Workspace kết nối, tích hợp AI",
+			"title": "Sắp xếp công việc, ý tưởng và đội nhóm",
+			"titleMuted": "trong một workspace mạnh mẽ.",
+			"description": "Taskmanly kết hợp tài liệu linh hoạt, database có cấu trúc, xuất bản web và AI trong một workspace cộng tác.",
+			"getStartedFree": "Bắt đầu miễn phí",
+			"viewFeatures": "Xem tính năng",
+			"freePlan": "Gói miễn phí mãi mãi",
+			"noCard": "Không cần thẻ tín dụng",
+			"setup": "Thiết lập trong 30 giây",
+			"mockupTitle": "Đặc tả sản phẩm và view database"
+		},
+		"featuresGrid": {
+			"eyebrow": "Nền tảng cốt lõi",
+			"title": "Mọi thứ bạn cần ở cùng một nơi",
+			"description": "Không còn phải chuyển qua lại giữa các công cụ tài liệu và database rời rạc. Taskmanly gom kiến thức, view có cấu trúc, phân quyền và AI vào một luồng liền mạch.",
+			"items": {
+				"pages-notes": {
+					"title": "Page và ghi chú",
+					"description": "Tài liệu dạng block với phím tắt markdown, đoạn code, page lồng nhau và bình luận.",
+					"badge": "Trình soạn thảo"
+				},
+				"database-views": {
+					"title": "Database và view",
+					"description": "Sắp xếp thông tin bằng property tuỳ chỉnh và các view Bảng, Board, Danh sách, Lịch.",
+					"badge": "Dữ liệu có cấu trúc"
+				},
+				"workspace-teamspaces": {
+					"title": "Workspace và teamspace",
+					"description": "Chia các nhóm vào teamspace mở hoặc riêng tư, có chủ, thành viên và link mời.",
+					"badge": "Không gian nhóm"
+				},
+				"sharing-permissions": {
+					"title": "Chia sẻ và phân quyền",
+					"description": "Bảo vệ dữ liệu mật bằng vai trò trong workspace (chủ, thành viên, khách) và quyền page từ xem đến toàn quyền.",
+					"badge": "Kiểm soát truy cập"
+				},
+				"publish-to-web": {
+					"title": "Xuất bản lên web",
+					"description": "Biến page hoặc cả cây tài liệu thành website công khai với subdomain riêng chỉ trong vài giây.",
+					"badge": "Site tức thì"
+				},
+				"ai-assistant": {
+					"title": "Trợ lý AI",
+					"description": "AI hiểu ngữ cảnh, giúp soạn tài liệu, tóm tắt ghi chú, động não và trả lời câu hỏi.",
+					"badge": "Trí tuệ nhân tạo"
+				}
+			}
+		},
+		"cta": {
+			"eyebrow": "Bắt đầu nhanh hơn ngay hôm nay",
+			"title": "Biến ý tưởng thành",
+			"titleMuted": "kết quả thật.",
+			"description": "Quản lý tài liệu, database có cấu trúc và kiến thức của workspace ở cùng một nơi. Tạo workspace cho đội nhóm trong chưa đầy một phút.",
+			"getStartedFree": "Bắt đầu miễn phí",
+			"signIn": "Đăng nhập tài khoản",
+			"freePlan": "Gói miễn phí mãi mãi",
+			"noCard": "Không cần thẻ tín dụng",
+			"collaboration": "Cộng tác nhóm tức thì",
+			"setup": "Thiết lập workspace",
+			"views": "4 view",
+			"viewsNote": "Bảng, Board, Danh sách và Lịch",
+			"oneClick": "1 cú nhấp",
+			"publishNote": "Xuất bản web qua subdomain",
+			"included": "Có trong mọi workspace",
+			"allActive": "Mọi mô-đun đang bật",
+			"modules": {
+				"pages": {
+					"title": "Page và tài liệu lồng nhau",
+					"subtitle": "Markdown, khối code và callout",
+					"status": "Sẵn sàng"
+				},
+				"database": {
+					"title": "Database quan hệ",
+					"subtitle": "View Bảng, Board, Danh sách và Lịch",
+					"status": "4 view"
+				},
+				"ai": {
+					"title": "Trợ lý AI của workspace",
+					"subtitle": "Soạn page, kế hoạch, tóm tắt",
+					"status": "Hiểu ngữ cảnh"
+				},
+				"publish": {
+					"title": "Xuất bản web",
+					"subtitle": "Có ngay site với subdomain riêng",
+					"status": "Có SSL"
+				}
+			}
+		},
+		"homeTemplates": {
+			"eyebrow": "Bộ khung khởi đầu chọn lọc",
+			"title": "Bắt đầu nhanh hơn với template",
+			"description": "Khởi động workspace với các mẫu chọn lọc cho wiki nhóm, ghi chú cuộc họp, kho kiến thức và database có cấu trúc.",
+			"exploreAll": "Xem tất cả template",
+			"preview": "Xem trước",
+			"use": "Dùng template",
+			"items": {
+				"team-wiki": {
+					"name": "Wiki nhóm",
+					"description": "Tập trung kiến thức, hướng dẫn, link và tài liệu dùng chung của nhóm."
+				},
+				"meeting-notes": {
+					"name": "Ghi chú cuộc họp",
+					"description": "Ghi chương trình họp, quyết định, ghi chú và việc cần theo dõi ở cùng một nơi."
+				},
+				"knowledge-base": {
+					"name": "Kho kiến thức",
+					"description": "Xây kho kiến thức nội bộ ngăn nắp bằng page và nội dung có cấu trúc."
+				}
+			},
+			"tags": {
+				"Team": "Nhóm",
+				"Documentation": "Tài liệu",
+				"Wiki": "Wiki",
+				"Meetings": "Cuộc họp",
+				"Notes": "Ghi chú",
+				"Workspace": "Workspace",
+				"Guides": "Hướng dẫn",
+				"Knowledge Base": "Kho kiến thức"
+			}
+		},
+		"templatePreview": {
+			"sync": "Workspace đồng bộ trực tiếp",
+			"weekly": "Họp tuần",
+			"search": "Tìm trong 24 tài liệu"
+		},
+		"showcases": {
+			"pages": {
+				"eyebrow": "Page và ghi chú",
+				"title": "Tài liệu có cấu trúc, linh hoạt theo cách bạn nghĩ",
+				"description": "Kết hợp markdown, block linh hoạt, page lồng nhau và database nhúng trong một trình soạn thảo trực quan, không gây xao nhãng.",
+				"point1": "Tạo page có cấu trúc",
+				"point2": "Nội dung phân cấp lồng nhau",
+				"point3": "Block và code linh hoạt",
+				"point4": "Sắp xếp kho kiến thức",
+				"explore": "Khám phá page và ghi chú",
+				"mockTitle": "RFC kiến trúc sản phẩm",
+				"mockLive": "Đang chỉnh sửa",
+				"mockHeading": "Kiến trúc hệ thống và luồng trạng thái",
+				"mockText": "Workspace hợp nhất đồng bộ trạng thái giữa các block ghi chú cộng tác và bảng quan hệ có cấu trúc mà không làm giật bố cục.",
+				"mockDecision": "Quyết định chính:",
+				"mockDecisionText": "Một nguồn dữ liệu chuẩn duy nhất cho property của database, ghi chú nhóm và checklist markdown.",
+				"mockTask1": "Định nghĩa schema đệ quy cho block lồng nhau",
+				"mockTask2": "Viết trình phân tích AST cho đoạn code",
+				"mockTask3": "Cho phép kéo thả để sắp xếp block"
+			},
+			"database": {
+				"mockAll": "Tất cả bản ghi",
+				"mockByPriority": "Theo độ ưu tiên",
+				"mockCalendar": "Lịch",
+				"mockCount": "3 mục",
+				"mockName": "Tên mục",
+				"mockStatus": "Trạng thái",
+				"mockOwner": "Phụ trách",
+				"mockPriority": "Độ ưu tiên",
+				"mockRow1": "Trang landing marketing quý 4",
+				"mockInProgress": "Đang làm",
+				"mockHigh": "Cao",
+				"mockRow2": "Tối ưu index cho PostgreSQL",
+				"mockCompleted": "Hoàn thành",
+				"mockNormal": "Bình thường",
+				"mockRow3": "Mô hình transaction khi nhân bản template",
+				"mockReview": "Chờ duyệt",
+				"mockUrgent": "Khẩn cấp",
+				"eyebrow": "Database và view",
+				"title": "Database sắp xếp dữ liệu đúng theo cách bạn làm việc",
+				"description": "Tạo property tuỳ chỉnh, lọc theo điều kiện động và dễ dàng chuyển giữa các kiểu Bảng, Board, Danh sách và Lịch.",
+				"point1": "Nhiều loại property tuỳ chỉnh",
+				"point2": "View nhiều hàng linh hoạt",
+				"point3": "Bảng, Board, Danh sách và Lịch",
+				"point4": "Sắp xếp và lọc nhiều cấp",
+				"explore": "Khám phá database"
+			},
+			"team": {
+				"eyebrow": "Cộng tác nhóm",
+				"title": "Phân quyền chi tiết cho cả công ty",
+				"description": "Chia các nhóm vào teamspace riêng. Bảo vệ tài liệu riêng tư, chia sẻ page với đúng người và xuất bản những gì cần công khai.",
+				"point1": "Teamspace cho từng nhóm",
+				"point2": "Vai trò chủ, thành viên và khách",
+				"point3": "Không gian riêng tư và dùng chung",
+				"point4": "Link chia sẻ và lời mời vào page",
+				"explore": "Khám phá tính năng cộng tác",
+				"mockTitle": "Thành viên và vai trò trong workspace",
+				"mockCount": "3 thành viên",
+				"mockOwner": "Chủ workspace",
+				"mockMember": "Thành viên",
+				"mockGuest": "Khách"
+			}
+		},
+		"homeAi": {
+			"eyebrow": "Trí tuệ cho workspace",
+			"title": "Biến ý tưởng thành hành động cùng AI",
+			"description": "AI của Taskmanly hiểu ngữ cảnh workspace, giúp đội nhóm tạo, soạn thảo và sắp xếp công việc mà không tốn thêm công sức.",
+			"assistant": "Trợ lý Taskmanly",
+			"assistantNote": "Trợ lý tài liệu và kiến thức",
+			"liveContext": "Ngữ cảnh trực tiếp",
+			"prompt": "Soạn page đánh giá kiến trúc cho bộ đồng bộ database mới.",
+			"newDraft": "Bản nháp page mới",
+			"draftTitle": "RFC kiến trúc: Bộ đồng bộ database",
+			"blocks": "4 block",
+			"task1": "Xác định vòng đời kết nối WebSocket và cơ chế heartbeat",
+			"task2": "Xử lý xung đột phía client bằng timestamp CRDT",
+			"task3": "Thử kết nối lại với thời gian chờ tăng dần khi mất mạng",
+			"task4": "Bộ unit test tự động cho nhiều client sửa cùng lúc",
+			"applied": "Đã áp dụng vào workspace",
+			"apply": "Áp dụng vào workspace",
+			"applyNote": "Chèn 4 block có cấu trúc vào page của bạn",
+			"sideTitle": "AI hiểu ngữ cảnh trong toàn bộ workspace",
+			"sideDescription": "Khác với chatbot thông thường, AI của Taskmanly kết nối trực tiếp với database và tài liệu của bạn, giúp bỏ bớt các bước thiết lập và soạn thảo lặp lại.",
+			"explore": "Khám phá AI của Taskmanly",
+			"capabilities": {
+				"draft": {
+					"title": "Soạn đặc tả và tài liệu",
+					"description": "Biến yêu cầu tổng quan thành PRD, RFC và chương trình họp có cấu trúc."
+				},
+				"actions": {
+					"title": "Rút ra việc cần làm",
+					"description": "Tìm ngay các việc cần làm và cần theo dõi từ ghi chú cuộc họp."
+				},
+				"brainstorm": {
+					"title": "Động não và sắp xếp ý tưởng",
+					"description": "Biến suy nghĩ rời rạc thành dàn ý rõ ràng và bảng quan hệ."
+				},
+				"summarize": {
+					"title": "Tóm tắt thông tin",
+					"description": "Rút ra quyết định và ý chính từ tài liệu và wiki dài."
+				},
+				"answer": {
+					"title": "Trả lời câu hỏi về workspace",
+					"description": "Hỏi về tài liệu, ghi chú và kho kiến thức của nhóm bằng ngôn ngữ tự nhiên."
+				}
+			},
+			"composer": "Tóm tắt quyết định của 3 buổi họp nhanh gần nhất..."
+		},
+		"homePublish": {
+			"eyebrow": "Xuất bản web không cần cấu hình",
+			"title": "Biến page thành website",
+			"description": "Đưa tài liệu nội bộ, hướng dẫn sản phẩm hoặc wiki kỹ thuật lên web chỉ trong vài giây.",
+			"step1": "Tạo page",
+			"step1Text": "Soạn tài liệu hoặc sổ tay bằng block, checklist và đoạn code.",
+			"step2": "Bấm Xuất bản",
+			"step2Text": "Bật xuất bản và có thể kèm theo tất cả page con.",
+			"step3": "Chia sẻ link công khai",
+			"step3Text": "Chia sẻ địa chỉ subdomain với đồng đội hoặc mọi người.",
+			"mockTitle": "Giao diện web công khai",
+			"mockSite": "Hướng dẫn kỹ thuật Acme",
+			"mockVia": "Xuất bản bằng Taskmanly Web",
+			"mockPublic": "Site công khai",
+			"mockReadOnly": "Chỉ đọc",
+			"mockHeading": "Chào mừng đến với đội kỹ thuật Acme Corp",
+			"mockText": "Tài liệu này được xuất bản thẳng từ workspace Taskmanly. Mọi page con, sơ đồ và đoạn code đều được tự động định dạng cho web.",
+			"mockSubpages": "Các page con đi kèm:",
+			"mockPage1": "01. Thiết lập môi trường dev",
+			"mockPage2": "02. Khoá xác thực API",
+			"point1": "Xuất bản page gốc",
+			"point2": "Kèm các page con",
+			"point3": "Subdomain / URL công khai",
+			"point4": "Xuất bản lại để cập nhật ngay",
+			"explore": "Tìm hiểu xuất bản web"
+		},
+		"productPreview": {
+			"workspace": "Workspace Taskmanly",
+			"plan": "Gói Pro",
+			"active": "Đang hoạt động",
+			"documentPage": "Page tài liệu",
+			"databaseTable": "Database dạng bảng",
+			"databaseBoard": "Database dạng board",
+			"aiAssistant": "Trợ lý AI",
+			"teamspaces": "Teamspace",
+			"engineering": "Kỹ thuật",
+			"docs12": "12 tài liệu",
+			"productSpecs": "Đặc tả sản phẩm",
+			"docs8": "8 tài liệu",
+			"handbook": "Sổ tay công ty",
+			"docs6": "6 tài liệu",
+			"synced": "Workspace đã đồng bộ",
+			"live": "Trực tiếp",
+			"upToDate": "Mọi tài liệu và view đều mới nhất",
+			"rfcTitle": "RFC kiến trúc và hệ thống",
+			"hubDatabase": "Database kho kiến thức",
+			"boardTitle": "View board của database",
+			"aiTitle": "Trợ lý AI của workspace",
+			"tabDocument": "Page",
+			"tabTable": "Bảng",
+			"tabBoard": "Board",
+			"rfcText": "Tài liệu này mô tả proxy xuất bản ở edge, kiến trúc hiển thị block và cách đánh index quan hệ cho database.",
+			"shared": "Đã chia sẻ với nhóm:",
+			"sharedText": "Thành viên có thể bình luận trên block, bảng và page con.",
+			"milestones": "Các mốc tài liệu",
+			"milestone1": "Chốt schema vai trò workspace và quyền truy cập page trong database",
+			"milestone2": "Cấu hình định tuyến subdomain công khai kèm chứng chỉ SSL",
+			"milestone3": "Triển khai trợ lý AI hỏi đáp theo ngữ cảnh workspace",
+			"colName": "Tên tài liệu",
+			"colCategory": "Danh mục",
+			"colStatus": "Trạng thái",
+			"colAuthor": "Tác giả",
+			"colUpdated": "Cập nhật",
+			"onboarding": "Hướng dẫn hội nhập cho kỹ sư",
+			"catHandbook": "Sổ tay",
+			"published": "Đã xuất bản",
+			"hours2": "2 giờ trước",
+			"apiSpecs": "Đặc tả xác thực API",
+			"catSpecs": "Đặc tả",
+			"inReview": "Đang duyệt",
+			"yesterday": "Hôm qua",
+			"subdomainDocs": "Tài liệu về subdomain công khai",
+			"catPublishing": "Xuất bản",
+			"days3": "3 ngày trước",
+			"accessPolicy": "Chính sách truy cập và phân quyền nhóm",
+			"catSecurity": "Bảo mật",
+			"draft": "Bản nháp",
+			"oct1": "01 thg 10",
+			"drafting": "Đang soạn",
+			"rolePolicy": "Chính sách truy cập và vai trò nhóm",
+			"updatedToday": "Cập nhật hôm nay",
+			"catSpecifications": "Đặc tả",
+			"apiSpecV2": "Đặc tả xác thực API v2",
+			"reviewers": "2 người duyệt",
+			"siteLive": "Site công khai đang chạy",
+			"sharedExternally": "Đã chia sẻ ra ngoài",
+			"aiPrompt": "Soạn đặc tả kiến trúc cho việc xuất bản page công khai qua subdomain.",
+			"aiSpec": "Đặc tả kiến trúc: Hệ thống xuất bản site công khai",
+			"aiIntro": "Đây là dàn ý có cấu trúc, sẵn sàng để chèn vào wiki kỹ thuật của bạn:",
+			"aiOverview": "Tổng quan:",
+			"aiOverviewText": "Proxy ở edge ánh xạ hostname tới bản ghi page",
+			"aiSecurity": "Bảo mật:",
+			"aiSecurityText": "Bộ lọc chỉ đọc giúp tách biệt với bản nháp",
+			"aiModel": "Mô hình dữ liệu:",
+			"aiModelText": "Trạng thái xuất bản của page và cờ kèm page con",
+			"aiInsert": "Chèn vào tài liệu",
+			"aiCopy": "Sao chép đặc tả",
+			"aiPlaceholder": "Nhờ AI của Taskmanly soạn thảo, tóm tắt hoặc sắp xếp..."
+		},
+		"features": {
+			"eyebrow": "Khả năng của sản phẩm",
+			"title": "Tính năng mạnh mẽ cho",
+			"titleMuted": "các nhóm hiện đại.",
+			"description": "Xem cách Taskmanly gom tài liệu, các view dữ liệu quan hệ, teamspace, xuất bản web và AI hiểu ngữ cảnh vào cùng một workspace.",
+			"pages": {
+				"title": "Page và ghi chú",
+				"badge": "Trình soạn thảo",
+				"description": "Tạo mọi loại tài liệu bằng các block linh hoạt, từ ghi chú họp cá nhân đến wiki kỹ thuật nhiều tầng của công ty.",
+				"point1": "Soạn thảo theo block với phím tắt markdown và định dạng phong phú",
+				"point2": "Page lồng nhau không giới hạn để kiến thức của nhóm luôn ngăn nắp",
+				"point3": "Khối code tô màu cú pháp cho nhiều ngôn ngữ",
+				"point4": "Bình luận và thảo luận trên page và block",
+				"cta": "Bắt đầu viết miễn phí",
+				"mock": {
+					"path": "Wiki kỹ thuật / Kiến trúc",
+					"version": "Cập nhật v2.4",
+					"title": "Đặc tả tích hợp cổng thanh toán",
+					"description": "Kiến trúc dùng webhook bất đồng bộ để xử lý thanh toán, có idempotency key đảm bảo.",
+					"task1": "Kiểm tra chữ ký HMAC SHA256 trong header",
+					"task2": "Lưu payload nhận được vào nhật ký idempotency"
+				}
+			},
+			"nav": {
+				"databases": "Database và view",
+				"teamspaces": "Teamspace và vai trò",
+				"templates": "Template khởi đầu",
+				"publishing": "Xuất bản web",
+				"ai": "Trợ lý AI"
+			},
+			"database": {
+				"mock": {
+					"title": "Các view database trong workspace",
+					"views": "4 view",
+					"feature": "Đặc tả tính năng",
+					"status": "Trạng thái",
+					"priority": "Ưu tiên",
+					"row1": "Phân quyền workspace và page",
+					"done": "Xong",
+					"high": "Cao",
+					"row2": "Định tuyến web theo subdomain",
+					"active": "Đang làm",
+					"normal": "Bình thường",
+					"row3": "Trường công thức và tổng hợp",
+					"review": "Đang duyệt",
+					"urgent": "Khẩn cấp",
+					"owner": "Phụ trách"
+				},
+				"badge": "Dữ liệu có cấu trúc",
+				"title": "Database và view tuỳ chỉnh",
+				"description": "Sắp xếp thông tin công việc bằng property tuỳ chỉnh, bộ lọc động và nhiều kiểu view (Bảng, Board, Danh sách và Lịch).",
+				"point1": "Nhiều loại property: trạng thái, chọn một, ngày, chọn nhiều, số",
+				"point2": "Chuyển view dễ dàng: Bảng, Board, Danh sách và Lịch",
+				"point3": "Sắp xếp theo nhiều tiêu chí và nhóm bộ lọc lồng nhau",
+				"point4": "Liên kết giữa page trong workspace và các mục trong database",
+				"cta": "Tạo database"
+			},
+			"team": {
+				"mock": {
+					"owner": "Chủ",
+					"title": "Quản lý quyền truy cập workspace",
+					"people": "Mọi người",
+					"ownerDescription": "Toàn quyền quản lý thanh toán và thành viên",
+					"member": "Thành viên",
+					"memberDescription": "Được tạo page, sửa tài liệu và cập nhật bản ghi",
+					"guest": "Khách",
+					"guestDescription": "Chỉ mở được các page được chia sẻ"
+				},
+				"badge": "Workspace và quyền truy cập",
+				"title": "Cộng tác nhóm và phân quyền",
+				"description": "Mỗi phòng ban có teamspace riêng. Tài liệu nhạy cảm được bảo vệ bằng vai trò chủ, thành viên, khách và quyền page từ xem đến toàn quyền.",
+				"point1": "Teamspace cho các nhóm kỹ thuật, sản phẩm, marketing và vận hành",
+				"point2": "Vai trò trong workspace: chủ, thành viên và khách; quyền page từ xem đến toàn quyền",
+				"point3": "Bản nháp cá nhân riêng tư bên cạnh không gian chung của tổ chức",
+				"point4": "Mời vào workspace ngay bằng link hoặc email",
+				"cta": "Mời nhóm của bạn"
+			},
+			"templates": {
+				"mock": {
+					"title": "Template wiki và tài liệu công ty",
+					"description": "Gồm sổ tay, checklist cho người mới và danh bạ nhóm",
+					"preview": "Xem trước"
+				},
+				"title": "Template workspace dựng sẵn",
+				"description": "Tiết kiệm nhiều giờ thiết lập. Bắt đầu nhanh với các mẫu đã qua thực tế cho kỹ thuật, đặc tả sản phẩm, ghi chú họp và kho kiến thức.",
+				"point1": "Template chọn lọc theo nhiều danh mục, dùng được ngay",
+				"point2": "Có sẵn dữ liệu mẫu, thẻ và các view database đã cấu hình",
+				"point3": "Sao chép vào workspace đang dùng chỉ với một cú nhấp",
+				"point4": "Tuỳ chỉnh thoải mái sau khi thêm vào tài khoản",
+				"cta": "Xem thư viện template"
+			},
+			"publish": {
+				"title": "Xuất bản lên web",
+				"description": "Biến một tài liệu hoặc cả cây tài liệu thành website công khai rất nhanh với subdomain Taskmanly riêng, chỉ với một cú nhấp.",
+				"point1": "Xuất bản page gốc, có thể kèm mọi page con",
+				"point2": "Subdomain công khai riêng trên hệ thống Taskmanly",
+				"point3": "Chia sẻ hướng dẫn, portfolio hoặc RFC với bất kỳ ai",
+				"point4": "Cập nhật ngay mỗi khi bạn xuất bản lại",
+				"cta": "Tìm hiểu thêm về xuất bản",
+				"mock": {
+					"title": "Xem trước site công khai",
+					"online": "Đang hoạt động",
+					"page": "Bắt đầu với Acme API",
+					"description": "Gồm 4 page con, code mẫu và quyền đọc công khai."
+				}
+			},
+			"ai": {
+				"mock": {
+					"prompt": "Chia việc 'Làm phân quyền workspace và page' thành các bước triển khai.",
+					"result": "Đã tạo 3 việc cần làm:",
+					"task1": "[P0] Khai báo enum vai trò workspace trong schema Postgres",
+					"task2": "[P1] Thêm middleware kiểm tra quyền cho API",
+					"task3": "[P2] Làm giao diện quản lý vai trò thành viên"
+				},
+				"badge": "Trợ lý AI",
+				"title": "Trợ lý AI của Taskmanly",
+				"description": "Trợ lý thông minh có sẵn trong workspace. Soạn PRD, rút ra việc cần làm, động não và tóm tắt cuộc họp với đầy đủ ngữ cảnh.",
+				"point1": "Soạn PRD, đặc tả kỹ thuật và bản tóm tắt cho quản lý",
+				"point2": "Rút ra việc cần làm và checklist từ ghi chú",
+				"point3": "Sắp xếp ý tưởng rời rạc thành cấu trúc database",
+				"point4": "Hỏi về tài liệu và tình hình của nhóm bằng ngôn ngữ tự nhiên",
+				"cta": "Khám phá khả năng của AI"
+			}
+		},
+		"publish": {
+			"eyebrow": "Xuất bản web tức thì",
+			"title": "Biến page của bạn thành",
+			"titleMuted": "website đẹp mắt.",
+			"description": "Xuất bản page trong workspace và chia sẻ với bất kỳ ai, không cần deploy, cấu hình DNS hay thiết lập hosting.",
+			"start": "Bắt đầu xuất bản",
+			"seeHow": "Xem cách hoạt động",
+			"steps": {
+				"eyebrow": "Quy trình 3 bước",
+				"title": "Cách xuất bản web hoạt động",
+				"description": "Từ bản nháp nội bộ đến website công khai chỉ với ba bước đơn giản.",
+				"createTitle": "Tạo page",
+				"createDescription": "Viết tài liệu, hướng dẫn sản phẩm hoặc quy định của nhóm bằng block văn bản, code và checklist.",
+				"publishTitle": "Bấm Xuất bản",
+				"publishDescription": "Mở cài đặt xuất bản của page, đặt subdomain bạn muốn và chọn có kèm page con hay không.",
+				"shareTitle": "Chia sẻ URL",
+				"shareDescription": "Site truy cập được ngay, có cache toàn cầu nhanh và giao diện gọn, hợp với mọi màn hình.",
+				"step": "BƯỚC {step}"
+			},
+			"reader": {
+				"title": "Người đọc sẽ thấy gì",
+				"description": "Đọc nhanh, đẹp và không bị phân tâm trên máy tính, máy tính bảng và điện thoại.",
+				"frame": "Site đã xuất bản từ workspace",
+				"site": "Sổ tay kỹ thuật Acme",
+				"published": "Đã xuất bản",
+				"heading": "Làm quen với công nghệ của chúng tôi",
+				"body": "Chào mừng bạn đến với sổ tay dành cho kỹ sư mới. Site này có hướng dẫn cài đặt, quy chuẩn code và đặc tả API.",
+				"noteLabel": "Lưu ý cho kỹ sư mới:",
+				"note": "Hãy cài Node.js 20+ và Docker trên máy trước khi bắt đầu.",
+				"children": "Các page con đi kèm:",
+				"child1": "Quy ước nhánh Git và PR",
+				"child2": "Hướng dẫn migration PostgreSQL"
+			},
+			"capabilities": {
+				"eyebrow": "Hạ tầng edge",
+				"title": "Khả năng xuất bản",
+				"description": "Xây trực tiếp trên proxy render ở edge hiệu năng cao của Taskmanly.",
+				"rootTitle": "Xuất bản page gốc",
+				"rootDescription": "Biến một tài liệu gốc bất kỳ trong workspace thành trang web độc lập với tiêu đề và kiểu dáng riêng.",
+				"childrenTitle": "Kèm các page con",
+				"childrenDescription": "Có thể tự động đưa mọi page con và liên kết con vào site công khai.",
+				"subdomainTitle": "Subdomain và URL riêng",
+				"subdomainDescription": "Chọn một subdomain công khai riêng trên Taskmanly (ví dụ yourbrand.taskmanly.app), tự động có HTTPS.",
+				"shareTitle": "Chia sẻ ra ngoài workspace",
+				"shareDescription": "Cho khách hàng, đối tác hoặc bất kỳ ai đọc nội dung mà không cần tài khoản."
+			}
+		},
+		"ai": {
+			"assistant": "Trợ lý AI của Taskmanly",
+			"title": "Làm được nhiều việc hơn",
+			"titleMuted": "cùng AI.",
+			"description": "Taskmanly AI hiểu ngữ cảnh của workspace, giúp bạn tạo, lên kế hoạch và sắp xếp công việc mà không tốn công quản lý.",
+			"tryAi": "Dùng thử AI",
+			"explore": "Khám phá khả năng",
+			"connected": "Đã kết nối với ngữ cảnh workspace đang dùng",
+			"modelReady": "Model sẵn sàng",
+			"samplePrompts": "Prompt mẫu:",
+			"newDraft": "Bản nháp page mới",
+			"draftDescription": "Đề xuất có cấu trúc, có thể đưa thẳng vào workspace.",
+			"draftReady": "Bản nháp sẵn sàng",
+			"applied": "Đã áp dụng vào workspace!",
+			"apply": "Áp dụng vào workspace",
+			"applyHint": "Cập nhật ngay công việc và ghi chú của bạn",
+			"core": {
+				"eyebrow": "Khả năng chính",
+				"title": "Các khả năng chính của AI",
+				"description": "Giúp mọi bước làm việc với kiến thức của nhóm trở nên trôi chảy.",
+				"generateTitle": "Tạo nội dung",
+				"generateDescription": "Soạn đặc tả, RFC kỹ thuật, chương trình họp và bản cập nhật tài liệu có cấu trúc chỉ trong vài giây.",
+				"structureTitle": "Sắp xếp kiến thức",
+				"structureDescription": "Tự động biến ghi chú lộn xộn thành tài liệu có cấu trúc, gán property và chia tầng nội dung rõ ràng.",
+				"extractTitle": "Rút ra việc cần làm",
+				"extractDescription": "Chia các cuộc thảo luận phức tạp thành việc nhỏ làm được ngay, kèm gợi ý mức ưu tiên và bước tiếp theo.",
+				"summarizeTitle": "Tóm tắt thông tin",
+				"summarizeDescription": "Rút gọn tài liệu dài, luồng thảo luận và ghi chép nghiên cứu thành bản tóm tắt dễ đọc.",
+				"answerTitle": "Trả lời câu hỏi",
+				"answerDescription": "Đặt câu hỏi theo ngữ cảnh về tài liệu trong workspace, vai trò thành viên, ghi chú họp và đặc tả kỹ thuật.",
+				"applyTitle": "Áp dụng bằng một cú nhấp",
+				"applyDescription": "Khác với chatbot thông thường, kết quả tạo ra có thể thêm thẳng vào tài liệu, bảng hoặc khối checklist."
+			},
+			"tryInWorkspace": "Dùng thử trong workspace",
+			"capabilities": {
+				"draft-specs": {
+					"title": "Soạn đặc tả và tài liệu",
+					"prompt": "Soạn đặc tả kiến trúc cho việc xuất bản page công khai bằng subdomain.",
+					"result": "Đặc tả kiến trúc: Hệ thống xuất bản site công khai",
+					"item1": "Tổng quan: Middleware định tuyến ở edge, nối hostname với page công khai",
+					"item2": "Bảo mật: Chỉ cho truy vấn đọc, tách biệt hoàn toàn với teamspace riêng tư",
+					"item3": "Mô hình dữ liệu: Trạng thái xuất bản của page, slug subdomain và cờ kèm page con",
+					"item4": "API: Endpoint xuất bản, xuất bản lại và gỡ xuất bản, kèm xoá cache"
+				},
+				"summarize-notes": {
+					"title": "Tóm tắt thông tin",
+					"prompt": "Tóm tắt buổi đánh giá sản phẩm hằng tuần và rút ra các việc cần làm chính.",
+					"result": "Tóm tắt và các ý chính",
+					"item1": "Quyết định: Dùng chung một khung cho các trang giới thiệu, thẻ có bố cục thống nhất",
+					"item2": "Ý chính: Ưu tiên phát hành nhiều view cho database (Bảng, Board, Lịch)",
+					"item3": "Việc cần làm: Cập nhật bảng phân quyền trong cài đặt workspace",
+					"item4": "Việc cần làm: Xuất bản sổ tay lập trình viên mới lên subdomain công khai"
+				},
+				"structure-database": {
+					"title": "Sắp xếp cấu trúc database",
+					"prompt": "Gợi ý cấu trúc database cho lịch nội dung của nhóm.",
+					"result": "Các property đề xuất cho database",
+					"item1": "Property 1: Tiêu đề (Tiêu đề) — Tên bài viết hoặc bản phát hành",
+					"item2": "Property 2: Trạng thái (Chọn một) — Ý tưởng, Đang viết, Đang duyệt, Đã xuất bản",
+					"item3": "Property 3: Tác giả (Người) — Thành viên được giao",
+					"item4": "Property 4: Ngày phát hành (Ngày) — Ngày dự kiến xuất bản"
+				},
+				"brainstorm-ideas": {
+					"title": "Động não và mở rộng ý tưởng",
+					"prompt": "Nghĩ ra 4 cách dùng hiệu quả cho tài liệu trong teamspace.",
+					"result": "Các cách dùng tài liệu trong teamspace",
+					"item1": "Kỹ thuật: Hợp đồng API giữa các microservice và RFC kiến trúc",
+					"item2": "Thiết kế: Hướng dẫn component, design token và ghi chú đánh giá",
+					"item3": "Vận hành: Lộ trình cho người mới và quy trình chuẩn (SOP)",
+					"item4": "Sản phẩm: Kho nghiên cứu khách hàng và tóm tắt tính năng theo quý"
+				},
+				"answer-questions": {
+					"title": "Trả lời câu hỏi về workspace",
+					"prompt": "Công ty quy định thế nào về việc xuất bản page công khai?",
+					"result": "Tóm tắt quy định của workspace",
+					"item1": "Quyền: Chỉ chủ và quản trị viên workspace được xuất bản site công khai",
+					"item2": "Phạm vi: Page công khai có thể kèm page con khi bật tuỳ chọn",
+					"item3": "Subdomain: Slug của subdomain phải là duy nhất trên toàn Taskmanly",
+					"item4": "Bảo mật: Ghi chú riêng và block chưa chia sẻ vẫn được bảo vệ hoàn toàn"
+				}
+			}
+		},
+		"pricing": {
+			"eyebrow": "Giá minh bạch",
+			"title": "Chọn gói",
+			"titleMuted": "phù hợp với nhóm của bạn.",
+			"description": "Dùng miễn phí mãi mãi và nâng cấp khi nhóm cần database có cấu trúc, teamspace nâng cao và AI không giới hạn.",
+			"monthly": "Theo tháng",
+			"yearly": "Theo năm",
+			"goToBilling": "Đến trang thanh toán",
+			"getStartedFree": "Bắt đầu miễn phí",
+			"popular": "Phổ biến nhất",
+			"included": "Bao gồm:",
+			"compare": {
+				"title": "So sánh tính năng các gói",
+				"description": "Chi tiết hạn mức và tính năng của từng gói.",
+				"feature": "Tính năng",
+				"yes": "Có",
+				"no": "Không có"
+			},
+			"faq": {
+				"eyebrow": "Hỏi đáp về thanh toán",
+				"title": "Câu hỏi thường gặp",
+				"description": "Mọi điều bạn cần biết về các gói và cách thanh toán.",
+				"items": {
+					"tryFree": {
+						"question": "Tôi có thể dùng thử Taskmanly trước khi mua gói trả phí không?",
+						"answer": "Có! Gói Free miễn phí mãi mãi và không cần thẻ tín dụng. Nâng cấp lên Plus hoặc Business khi workspace cần hạn mức cao hơn."
+					},
+					"publish": {
+						"question": "Điều gì xảy ra khi tôi xuất bản page lên web?",
+						"answer": "Khi bạn xuất bản page, Taskmanly tạo một URL subdomain công khai và an toàn. Ai có link đều xem được page và các page con, nhanh nhờ cache ở edge."
+					},
+					"ai": {
+						"question": "Trợ lý AI hoạt động thế nào?",
+						"answer": "Taskmanly AI có sẵn trong workspace. AI có thể soạn nội dung, tóm tắt tài liệu, đề xuất cấu trúc database và trả lời câu hỏi dựa trên ngữ cảnh workspace."
+					},
+					"changePlan": {
+						"question": "Tôi có thể đổi hoặc huỷ gói bất cứ lúc nào không?",
+						"answer": "Có. Bạn có thể nâng cấp, hạ cấp hoặc huỷ gói bất cứ lúc nào trong phần thanh toán ở cài đặt workspace."
+					},
+					"payment": {
+						"question": "Có những cách thanh toán nào?",
+						"answer": "Chúng tôi hỗ trợ thẻ tín dụng quốc tế qua Stripe và chuyển khoản ngân hàng Việt Nam bằng mã QR qua SePay."
+					}
+				}
+			},
+			"rows": {
+				"MAX_MEMBERS": "Thành viên",
+				"MAX_TEAMSPACES": "Teamspace",
+				"MAX_STORAGE_MB": "Lưu trữ tệp",
+				"MAX_FILE_SIZE_MB": "Dung lượng tối đa mỗi tệp",
+				"PUBLIC_PAGE": "Xuất bản page lên web"
+			},
+			"planFeatures": {
+				"MAX_MEMBERS": "Tối đa {count, number} thành viên",
+				"MAX_TEAMSPACES": "{count, number} teamspace",
+				"MAX_STORAGE_MB": "{size} lưu trữ tệp",
+				"MAX_FILE_SIZE_MB": "Tối đa {size} mỗi tệp",
+				"PUBLIC_PAGE": "Xuất bản page lên web"
+			},
+			"period": {
+				"forever": "mãi mãi",
+				"MONTHLY": "/ tháng",
+				"YEARLY": "/ năm"
+			},
+			"getStartedWith": "Bắt đầu với gói {plan}"
+		},
+		"faq": {
+			"eyebrow": "Câu hỏi phổ biến",
+			"title": "Câu hỏi thường gặp",
+			"description": "Mọi điều bạn cần biết về template và workspace của Taskmanly.",
+			"cta": {
+				"eyebrow": "Bắt đầu ngay hôm nay",
+				"title": "Sẵn sàng tạo workspace của bạn?",
+				"description": "Bắt đầu từ một template hoặc tự xây từ đầu. Cùng làm tài liệu, database và wiki mà không cần thiết lập phức tạp.",
+				"start": "Bắt đầu miễn phí",
+				"explore": "Khám phá tính năng"
+			},
+			"items": {
+				"item-1": {
+					"question": "Taskmanly là gì và giúp gì cho nhóm của tôi?",
+					"answer": "Taskmanly là workspace cộng tác tất cả trong một, gom tài liệu linh hoạt, database có cấu trúc, teamspace, xuất bản web và trợ lý AI vào một nền tảng duy nhất."
+				},
+				"item-2": {
+					"question": "Taskmanly có hợp với nhóm làm việc từ xa không?",
+					"answer": "Có. Taskmanly có bình luận, link chia sẻ, lời mời vào workspace tức thì, vai trò chủ, thành viên, khách và teamspace riêng cho từng phòng ban."
+				},
+				"item-3": {
+					"question": "Tôi có thể dùng template cho workspace cá nhân và công ty không?",
+					"answer": "Được. Thư viện template chọn lọc có sẵn mẫu cho wiki nhóm, chương trình họp, kho kiến thức, lịch nội dung và kế hoạch cá nhân."
+				},
+				"item-4": {
+					"question": "Dữ liệu của tôi trên Taskmanly an toàn đến mức nào?",
+					"answer": "Chúng tôi mã hoá dữ liệu khi truyền và khi lưu, tách quyền chặt chẽ theo vai trò trong workspace (chủ, thành viên, khách) và xác thực bằng token."
+				},
+				"item-5": {
+					"question": "Tôi có thể xuất bản page lên web không?",
+					"answer": "Có. Chỉ với một cú nhấp, bạn có thể biến một tài liệu hoặc cả cây page con thành website công khai, chạy nhanh trên subdomain Taskmanly riêng."
+				},
+				"item-6": {
+					"question": "Taskmanly AI giúp gì cho công việc hằng ngày của tôi?",
+					"answer": "Taskmanly AI hiểu ngữ cảnh workspace của bạn: soạn đặc tả kỹ thuật, tóm tắt tài liệu dài, rút ra việc cần làm và sắp xếp ý tưởng rời rạc."
+				}
+			}
 		}
 	}
 }

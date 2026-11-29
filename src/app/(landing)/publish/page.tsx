@@ -1,4 +1,6 @@
+import { useTranslations } from "next-intl";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import {
 	ArrowRight,
@@ -11,13 +13,13 @@ import { Button } from "@/shared/ui/button";
 import { BrowserMockup } from "@/widgets/landing/ui/browser-mockup";
 import { CtaSection } from "@/widgets/landing/ui/cta-section";
 
-export const metadata: Metadata = {
-	title: "Web Publishing — Turn Pages into Live Websites | Taskmanly",
-	description:
-		"Publish your Taskmanly workspace pages, engineering documentation, and product handbooks to the live web with custom subdomains in one click.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations("metadata.landingPublish");
+	return { title: t("title"), description: t("description") };
+}
 
 export default function PublishPage() {
+	const t = useTranslations("landing.publish");
 	return (
 		<div className='relative overflow-hidden py-12 sm:py-20 space-y-24 sm:space-y-32'>
 			{/* Subtle architectural grid backdrop in hero */}
@@ -30,18 +32,18 @@ export default function PublishPage() {
 			<section className='mx-auto max-w-4xl px-4 sm:px-6 text-center space-y-6'>
 				<div className='inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-2xs'>
 					<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-					<span>Instant Web Publishing</span>
+					<span>{t("eyebrow")}</span>
 				</div>
 
 				<h1 className='text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-foreground leading-[1.08]'>
-					Turn your pages into{" "}
+					{t("title")}{" "}
 					<span className='text-muted-foreground font-semibold'>
-						beautiful websites.
+						{t("titleMuted")}
 					</span>
 				</h1>
 
 				<p className='text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed'>
-					Publish your workspace pages and share them with anyone — no deployment, DNS configuration, or hosting setup required.
+					{t("description")}
 				</p>
 
 				{/* CTA */}
@@ -51,7 +53,7 @@ export default function PublishPage() {
 							size='lg'
 							className='h-10 w-full sm:w-auto rounded-lg bg-[#5e6ad2] hover:bg-[#4e5ac0] text-white px-[18px] text-sm font-medium border-none'
 						>
-							Start publishing
+							{t("start")}
 							<ArrowRight className='ml-2 h-4 w-4' />
 						</Button>
 					</Link>
@@ -61,7 +63,7 @@ export default function PublishPage() {
 							variant='outline'
 							className='h-10 w-full sm:w-auto rounded-lg border-border/80 bg-card px-[18px] text-sm font-medium text-foreground hover:bg-muted/60'
 						>
-							See how it works
+							{t("seeHow")}
 						</Button>
 					</Link>
 				</div>
@@ -72,13 +74,13 @@ export default function PublishPage() {
 				<div className='text-center max-w-xl mx-auto mb-12 space-y-2.5'>
 					<div className='inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-2xs'>
 						<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-						<span>3-Step Workflow</span>
+						<span>{t("steps.eyebrow")}</span>
 					</div>
 					<h2 className='text-2xl sm:text-3xl font-bold tracking-tight text-foreground'>
-						How Web Publishing Works
+						{t("steps.title")}
 					</h2>
 					<p className='text-sm text-muted-foreground'>
-						From internal scratchpad to live public website in three simple steps.
+						{t("steps.description")}
 					</p>
 				</div>
 
@@ -87,20 +89,20 @@ export default function PublishPage() {
 						{
 							step: "01",
 							icon: FileText,
-							title: "Create a page",
-							desc: "Write documentation, product guides, or team policies using rich text blocks, code, and checklists.",
+							title: t("steps.createTitle"),
+							desc: t("steps.createDescription"),
 						},
 						{
 							step: "02",
 							icon: UploadCloud,
-							title: "Click Publish",
-							desc: "Open page publication settings, set your preferred subdomain, and choose whether to include subpages.",
+							title: t("steps.publishTitle"),
+							desc: t("steps.publishDescription"),
 						},
 						{
 							step: "03",
 							icon: Share2,
-							title: "Share URL",
-							desc: "Your site is instantly accessible online with fast global caching and a clean, responsive layout.",
+							title: t("steps.shareTitle"),
+							desc: t("steps.shareDescription"),
 						},
 					].map((item) => {
 						const Icon = item.icon;
@@ -115,7 +117,7 @@ export default function PublishPage() {
 											<Icon className='h-5 w-5' />
 										</div>
 										<span className='rounded border border-[#5e6ad2]/25 bg-[#eeeffc] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#5e6ad2] dark:bg-indigo-500/15 dark:text-indigo-300'>
-											STEP {item.step}
+											{t("steps.step", { step: item.step })}
 										</span>
 									</div>
 									<div className='space-y-1.5'>
@@ -137,17 +139,17 @@ export default function PublishPage() {
 			<section className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
 				<div className='text-center max-w-xl mx-auto mb-8'>
 					<h3 className='text-xl sm:text-2xl font-bold tracking-tight text-foreground'>
-						What Your Readers See
+						{t("reader.title")}
 					</h3>
 					<p className='text-xs text-muted-foreground mt-1'>
-						Fast, elegant, distraction-free reading on desktop, tablet, and mobile.
+						{t("reader.description")}
 					</p>
 				</div>
 
 				<div className='rounded-2xl border border-border/80 bg-muted/35 p-2'>
 					<BrowserMockup
 						url='dev-handbook.taskmanly.app'
-						title='Published Workspace Site'
+						title={t("reader.frame")}
 					>
 						<div className='p-6 sm:p-12 bg-background text-foreground space-y-8 min-h-[360px]'>
 							{/* Site Header */}
@@ -157,7 +159,7 @@ export default function PublishPage() {
 										TM
 									</div>
 									<div>
-										<div className='text-sm font-bold text-foreground'>Acme Engineering Handbook</div>
+										<div className='text-sm font-bold text-foreground'>{t("reader.site")}</div>
 										<div className='text-xs font-mono text-muted-foreground'>https://dev-handbook.taskmanly.app</div>
 									</div>
 								</div>
@@ -165,7 +167,7 @@ export default function PublishPage() {
 								<div className='flex items-center gap-2'>
 									<span className='inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-[10px] font-medium text-foreground'>
 										<span className='h-1.5 w-1.5 rounded-full bg-emerald-500' />
-										Published
+										{t("reader.published")}
 									</span>
 								</div>
 							</div>
@@ -173,29 +175,29 @@ export default function PublishPage() {
 							{/* Document Body */}
 							<div className='space-y-4 max-w-2xl'>
 								<h1 className='text-2xl sm:text-4xl font-bold tracking-tight text-foreground'>
-									Getting Started with Our Stack
+									{t("reader.heading")}
 								</h1>
 
 								<p className='text-xs sm:text-sm text-muted-foreground leading-relaxed'>
-									Welcome to the engineering onboarding handbook. This live site contains setup guides, code standards, and API specifications.
+									{t("reader.body")}
 								</p>
 
 								{/* Callout */}
 								<div className='rounded-lg border border-[#5e6ad2]/25 bg-[#eeeffc]/60 dark:bg-indigo-500/10 p-4 text-xs text-[#434cb8] dark:text-indigo-300'>
-									<span className='font-semibold'>Note for new engineers:</span> Make sure your local environment has Node.js 20+ and Docker installed before proceeding.
+									<span className='font-semibold'>{t("reader.noteLabel")}</span> {t("reader.note")}
 								</div>
 
 								{/* Child pages list */}
 								<div className='pt-2 space-y-2'>
-									<div className='text-xs font-semibold text-foreground'>Included Child Pages:</div>
+									<div className='text-xs font-semibold text-foreground'>{t("reader.children")}</div>
 									<div className='grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs'>
 										<div className='flex items-center gap-2.5 p-3 rounded-lg border border-border/80 bg-card hover:border-foreground/25 transition-colors'>
 											<FileText className='h-4 w-4 text-[#5e6ad2]' />
-											<span className='font-medium text-foreground'>Git Branching & PR Conventions</span>
+											<span className='font-medium text-foreground'>{t("reader.child1")}</span>
 										</div>
 										<div className='flex items-center gap-2.5 p-3 rounded-lg border border-border/80 bg-card hover:border-foreground/25 transition-colors'>
 											<FileText className='h-4 w-4 text-[#5e6ad2]' />
-											<span className='font-medium text-foreground'>PostgreSQL Migrations Guide</span>
+											<span className='font-medium text-foreground'>{t("reader.child2")}</span>
 										</div>
 									</div>
 								</div>
@@ -212,33 +214,33 @@ export default function PublishPage() {
 						<div className='space-y-2'>
 							<div className='inline-flex items-center gap-2 rounded-full border border-border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground'>
 								<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-								<span>Edge Infrastructure</span>
+								<span>{t("capabilities.eyebrow")}</span>
 							</div>
 							<h2 className='text-2xl sm:text-3xl font-bold tracking-tight text-foreground'>
-								Publishing Capabilities
+								{t("capabilities.title")}
 							</h2>
 							<p className='text-sm text-muted-foreground'>
-								Built directly on Taskmanly&apos;s high-performance edge rendering proxy.
+								{t("capabilities.description")}
 							</p>
 						</div>
 
 						<div className='grid grid-cols-1 sm:grid-cols-2 gap-6 pt-1'>
 							{[
 								{
-									title: "Publish Root Page",
-									desc: "Turn any root workspace document into a standalone web page with custom title and styling.",
+									title: t("capabilities.rootTitle"),
+									desc: t("capabilities.rootDescription"),
 								},
 								{
-									title: "Include Descendants",
-									desc: "Optionally include all nested sub-pages and child links automatically as part of the public site.",
+									title: t("capabilities.childrenTitle"),
+									desc: t("capabilities.childrenDescription"),
 								},
 								{
-									title: "Custom Subdomain & URL",
-									desc: "Claim a unique public subdomain on Taskmanly (e.g. yourbrand.taskmanly.app) with automatic HTTPS.",
+									title: t("capabilities.subdomainTitle"),
+									desc: t("capabilities.subdomainDescription"),
 								},
 								{
-									title: "Share Outside Workspace",
-									desc: "Allow external clients, stakeholders, or public users to read your content without needing an account.",
+									title: t("capabilities.shareTitle"),
+									desc: t("capabilities.shareDescription"),
 								},
 							].map((cap) => (
 								<div key={cap.title} className='flex items-start gap-3 rounded-lg border border-border/70 bg-muted/20 p-4'>

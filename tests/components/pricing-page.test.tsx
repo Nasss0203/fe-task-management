@@ -71,7 +71,7 @@ describe("PricingPageContent", () => {
 		expect(screen.getByText("Up to 30 members")).toBeInTheDocument();
 		expect(screen.getByText("12 teamspaces")).toBeInTheDocument();
 		expect(screen.getByText("20 GB file storage")).toBeInTheDocument();
-		expect(screen.getByText(/120\.000/)).toBeInTheDocument();
+		expect(screen.getByText(/120,000/)).toBeInTheDocument();
 		expect(screen.getAllByText("/ month")).toHaveLength(2);
 		expect(screen.getByText("forever")).toBeInTheDocument();
 
@@ -88,7 +88,7 @@ describe("PricingPageContent", () => {
 		await screen.findByRole("heading", { name: "Growth" });
 		await user.click(screen.getByRole("button", { name: "Yearly Billing" }));
 
-		expect(screen.getByText(/1\.200\.000/)).toBeInTheDocument();
+		expect(screen.getByText(/1,200,000/)).toBeInTheDocument();
 		expect(screen.getAllByText("/ year")).toHaveLength(2);
 	});
 

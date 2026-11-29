@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { ArrowRight, Check, Database, FileText, Globe, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/shared/ui/badge";
@@ -6,31 +7,24 @@ import { Button } from "@/shared/ui/button";
 const WORKSPACE_MODULES = [
 	{
 		icon: FileText,
-		title: "Pages & Nested Docs",
-		subtitle: "Markdown, code blocks & callouts",
-		status: "Ready",
+		id: "pages",
 	},
 	{
 		icon: Database,
-		title: "Relational Databases",
-		subtitle: "Table, Board, List & Calendar views",
-		status: "4 views",
+		id: "database",
 	},
 	{
 		icon: Sparkles,
-		title: "Workspace AI Copilot",
-		subtitle: "Draft pages, plans & summaries",
-		status: "Context-aware",
+		id: "ai",
 	},
 	{
 		icon: Globe,
-		title: "Web Publishing",
-		subtitle: "Instant custom subdomain sites",
-		status: "Live SSL",
+		id: "publish",
 	},
 ];
 
 export function CtaSection() {
+	const t = useTranslations("landing.cta");
 	return (
 		<section className='relative pt-14 pb-8 sm:pt-20 sm:pb-12 overflow-hidden'>
 			<div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
@@ -47,18 +41,18 @@ export function CtaSection() {
 							<div className='lg:col-span-7 flex flex-col items-start text-left'>
 								<div className='inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-3 py-1 text-xs font-medium text-muted-foreground mb-5'>
 									<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-									Start Building Faster Today
+									{t("eyebrow")}
 								</div>
 
 								<h2 className='text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-foreground leading-[1.12]'>
-									Turn your ideas into{" "}
+									{t("title")}{" "}
 									<span className='text-muted-foreground font-semibold'>
-										real progress.
+										{t("titleMuted")}
 									</span>
 								</h2>
 
 								<p className='mt-4 max-w-xl text-sm sm:text-base text-muted-foreground leading-relaxed'>
-									Run your documents, structured databases, and workspace knowledge in one connected place. Set up your team workspace in less than a minute.
+									{t("description")}
 								</p>
 
 								<div className='mt-7 flex w-full flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:w-auto'>
@@ -67,7 +61,7 @@ export function CtaSection() {
 											size='lg'
 											className='h-10 w-full sm:w-auto rounded-lg px-5 text-sm font-medium group'
 										>
-											Get started free
+											{t("getStartedFree")}
 											<ArrowRight className='ml-1.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5' />
 										</Button>
 									</Link>
@@ -78,7 +72,7 @@ export function CtaSection() {
 											variant='outline'
 											className='h-10 w-full sm:w-auto rounded-lg border-border bg-background/80 px-5 text-sm font-medium text-foreground hover:bg-accent'
 										>
-											Sign in to account
+											{t("signIn")}
 										</Button>
 									</Link>
 								</div>
@@ -86,15 +80,15 @@ export function CtaSection() {
 								<div className='mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground'>
 									<div className='flex items-center gap-1.5'>
 										<Check className='h-3.5 w-3.5 text-[#5e6ad2]' />
-										<span>Free forever plan</span>
+										<span>{t("freePlan")}</span>
 									</div>
 									<div className='flex items-center gap-1.5'>
 										<Check className='h-3.5 w-3.5 text-[#5e6ad2]' />
-										<span>No credit card required</span>
+										<span>{t("noCard")}</span>
 									</div>
 									<div className='flex items-center gap-1.5'>
 										<Check className='h-3.5 w-3.5 text-[#5e6ad2]' />
-										<span>Instant team collaboration</span>
+										<span>{t("collaboration")}</span>
 									</div>
 								</div>
 
@@ -102,15 +96,15 @@ export function CtaSection() {
 								<div className='mt-8 pt-6 border-t border-border/60 grid grid-cols-3 gap-4 sm:gap-8 w-full'>
 									<div>
 										<div className='font-mono text-lg sm:text-xl font-bold text-foreground'>&lt; 30s</div>
-										<div className='text-[11px] text-muted-foreground mt-0.5'>Workspace setup</div>
+										<div className='text-[11px] text-muted-foreground mt-0.5'>{t("setup")}</div>
 									</div>
 									<div>
-										<div className='font-mono text-lg sm:text-xl font-bold text-foreground'>4 Views</div>
-										<div className='text-[11px] text-muted-foreground mt-0.5'>Table, Board, List &amp; Cal</div>
+										<div className='font-mono text-lg sm:text-xl font-bold text-foreground'>{t("views")}</div>
+										<div className='text-[11px] text-muted-foreground mt-0.5'>{t("viewsNote")}</div>
 									</div>
 									<div>
-										<div className='font-mono text-lg sm:text-xl font-bold text-foreground'>1-Click</div>
-										<div className='text-[11px] text-muted-foreground mt-0.5'>Subdomain web publish</div>
+										<div className='font-mono text-lg sm:text-xl font-bold text-foreground'>{t("oneClick")}</div>
+										<div className='text-[11px] text-muted-foreground mt-0.5'>{t("publishNote")}</div>
 									</div>
 								</div>
 							</div>
@@ -118,10 +112,10 @@ export function CtaSection() {
 							{/* Right Column: Workspace Modules Stack (5 cols) */}
 							<div className='lg:col-span-5 rounded-xl border border-border/80 bg-muted/30 p-3.5 sm:p-4 space-y-2.5'>
 								<div className='flex items-center justify-between px-1 pb-1.5 border-b border-border/60 text-xs'>
-									<span className='font-semibold text-foreground'>Included in every workspace</span>
+									<span className='font-semibold text-foreground'>{t("included")}</span>
 									<span className='inline-flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground'>
 										<span className='h-1.5 w-1.5 rounded-full bg-emerald-500' />
-										All modules active
+										{t("allActive")}
 									</span>
 								</div>
 
@@ -130,7 +124,7 @@ export function CtaSection() {
 										const Icon = item.icon;
 										return (
 											<div
-												key={item.title}
+												key={item.id}
 												className='flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-card p-3 shadow-2xs'
 											>
 												<div className='flex items-center gap-3 min-w-0'>
@@ -139,10 +133,10 @@ export function CtaSection() {
 													</div>
 													<div className='min-w-0'>
 														<div className='text-xs font-semibold text-foreground truncate'>
-															{item.title}
+															{t(`modules.${item.id}.title`)}
 														</div>
 														<div className='text-[11px] text-muted-foreground truncate'>
-															{item.subtitle}
+															{t(`modules.${item.id}.subtitle`)}
 														</div>
 													</div>
 												</div>
@@ -150,7 +144,7 @@ export function CtaSection() {
 													variant='outline'
 													className='shrink-0 text-[10px] border-border bg-muted/40 text-muted-foreground font-mono'
 												>
-													{item.status}
+													{t(`modules.${item.id}.status`)}
 												</Badge>
 											</div>
 										);
