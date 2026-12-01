@@ -114,7 +114,7 @@
 
 		"mermaid": "^11.17.2",
 
-		"next": "16.1.4",
+		"next": "16.4.5",
 
 		"next-intl": "^4.16.2",
 
@@ -180,7 +180,7 @@
 
 		"eslint": "^9",
 
-		"eslint-config-next": "16.1.4",
+		"eslint-config-next": "16.4.5",
 
 		"jsdom": "^29.1.1",
 
