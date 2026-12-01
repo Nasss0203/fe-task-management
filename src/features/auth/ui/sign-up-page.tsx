@@ -31,7 +31,7 @@ export default function SignUp() {
 			.string()
 			.email(t("invalidEmail"))
 			.min(5, t("emailMin"))
-			.max(32, t("emailMax")),
+			.max(255, t("emailMax")),
 		username: z
 			.string()
 			.min(5, t("usernameMin"))

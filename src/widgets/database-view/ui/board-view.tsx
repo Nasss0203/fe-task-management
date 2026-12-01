@@ -647,7 +647,7 @@ function BoardCard({
 			onClick={onOpen}
 			onKeyDown={(event) => {
 				listeners?.onKeyDown?.(event);
-				if (event.key === "Enter") onOpen();
+				if (event.key === "Enter" && !isDragging) onOpen();
 			}}
 			className={cn(
 				"group/row relative flex flex-col gap-2 rounded-lg bg-(--board-card) px-3 py-2.5 text-[13.5px] outline-none transition-colors hover:bg-(--board-card-hover) focus-visible:ring-2 focus-visible:ring-ring/50",

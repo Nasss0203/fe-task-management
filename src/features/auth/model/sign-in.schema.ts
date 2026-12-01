@@ -7,7 +7,7 @@ export const createSignInSchema = (t: (key: SignInMessageKey) => string) => z.ob
 		.string()
 		.email(t("invalidEmail"))
 		.min(5, t("emailMin"))
-		.max(32, t("emailMax")),
+		.max(255, t("emailMax")),
 	password: z
 		.string()
 		.min(6, t("passwordMin"))

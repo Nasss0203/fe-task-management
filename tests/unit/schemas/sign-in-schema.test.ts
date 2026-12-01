@@ -42,15 +42,23 @@ describe("SignIn formSchema", () => {
 			expect(result.success).toBe(false);
 		});
 
-		it("thất bại nếu email vượt quá 32 ký tự", () => {
-			const longEmail = "a".repeat(25) + "@test.com"; // 35 ký tự
+		it("hợp lệ với email dài 255 ký tự", () => {
+			const result = formSchema.safeParse({
+				email: "a".repeat(246) + "@test.com",
+				password: "password123",
+			});
+			expect(result.success).toBe(true);
+		});
+
+		it("thất bại nếu email vượt quá 255 ký tự", () => {
+			const longEmail = "a".repeat(247) + "@test.com";
 			const result = formSchema.safeParse({
 				email: longEmail,
 				password: "password123",
 			});
 			expect(result.success).toBe(false);
 			if (!result.success) {
-				expect(result.error.issues[0].message).toBe("Email không được vượt quá 32 ký tự.");
+				expect(result.error.issues[0].message).toBe("Email không được vượt quá 255 ký tự.");
 			}
 		});
 	});

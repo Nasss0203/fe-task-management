@@ -98,6 +98,7 @@ function CreatePageSession({
 	const locationRef = useRef(defaultLocation);
 	const pageIdRef = useRef<string | null>(null);
 	const savedTitleRef = useRef("");
+	const titleSaveRef = useRef<Promise<void>>(Promise.resolve());
 	const creatingRef = useRef<Promise<string> | null>(null);
 	const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -164,23 +165,38 @@ function CreatePageSession({
 		return creatingRef.current;
 	};
 
-	const saveTitle = async (id: string) => {
-		const nextTitle = titleRef.current.trim();
+	const saveTitle = (id: string) => {
+		titleSaveRef.current = titleSaveRef.current
+			.catch(() => undefined)
+			.then(async () => {
+				const nextTitle = titleRef.current.trim();
 
-		if (nextTitle === savedTitleRef.current) {
-			return;
-		}
+				if (nextTitle === savedTitleRef.current) {
+					return;
+				}
 
-		savedTitleRef.current = nextTitle;
+				await updatePage.mutateAsync({
+					pageId: id,
+					workspaceId: workspaceId ?? "",
+					input: { title: nextTitle },
+				});
 
-		await updatePage.mutateAsync({
-			pageId: id,
-			workspaceId: workspaceId ?? "",
-			input: { title: nextTitle },
-		});
+				savedTitleRef.current = nextTitle;
+			});
+
+		return titleSaveRef.current;
 	};
 
-	const flushTitle = async () => {
+	const saveTitleOrNotify = async (id: string) => {
+		try {
+			await saveTitle(id);
+		} catch (error) {
+			toast.error(t("titleFailed"));
+			throw error;
+		}
+	};
+
+	const flushTitle = async (save = saveTitle) => {
 		if (saveTimerRef.current) {
 			clearTimeout(saveTimerRef.current);
 			saveTimerRef.current = null;
@@ -193,7 +209,7 @@ function CreatePageSession({
 		}
 
 		const id = await ensurePage();
-		await saveTitle(id);
+		await save(id);
 		return id;
 	};
 
@@ -258,7 +274,7 @@ function CreatePageSession({
 	const handleClose = () => {
 		onOpenChange(false);
 
-		flushTitle()
+		flushTitle(saveTitleOrNotify)
 			.then((id) => (id ? discardIfEmpty(id) : false))
 			.catch(() => undefined);
 	};
@@ -292,7 +308,7 @@ function CreatePageSession({
 	const handleOpenFullPage = async () => {
 		try {
 			const id = await ensurePage();
-			await saveTitle(id);
+			await saveTitleOrNotify(id);
 			onOpenChange(false);
 			router.push(`/page/${id}`);
 		} catch {

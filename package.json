@@ -22,7 +22,9 @@
 
 		"test:run": "vitest run",
 
-		"test:coverage": "vitest run --coverage"
+		"test:coverage": "vitest run --coverage",
+
+		"test:e2e": "node e2e/run.mjs"
 
 	},
 
@@ -151,6 +153,8 @@
 	},
 
 	"devDependencies": {
+
+		"@playwright/test": "1.63.0",
 
 		"@tailwindcss/postcss": "^4",
 

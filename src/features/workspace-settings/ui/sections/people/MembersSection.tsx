@@ -223,8 +223,9 @@ const MembersSection = ({
 			return;
 		}
 
-		const remainingWorkspaces =
-			queryClient.getQueryData<Workspace[]>(workspaceKeys.all) ?? [];
+		const remainingWorkspaces = (
+			queryClient.getQueryData<Workspace[]>(workspaceKeys.all) ?? []
+		).filter((workspace) => workspace.id !== workspaceId);
 		const nextWorkspace = remainingWorkspaces[0];
 
 		if (nextWorkspace) {
