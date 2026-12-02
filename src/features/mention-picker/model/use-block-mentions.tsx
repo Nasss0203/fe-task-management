@@ -2,7 +2,13 @@
 
 import { useTranslations } from "next-intl";
 import { Database, FileText } from "lucide-react";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import {
+	useId,
+	useLayoutEffect,
+	useRef,
+	useState,
+	type KeyboardEvent,
+} from "react";
 
 import {
 	displayToTokens,
@@ -92,6 +98,7 @@ export function useBlockMentions({
 }: UseBlockMentionsOptions) {
 	const t = useTranslations("mention");
 	const textareaRef = useRef<TextField | null>(null);
+	const pendingCaretRef = useRef<number | null>(null);
 	const [query, setQuery] = useState<MentionQuery | null>(null);
 	const [activeIndex, setActiveIndex] = useState(0);
 	const [picked, setPicked] = useState<{
@@ -106,6 +113,15 @@ export function useBlockMentions({
 		Record<string, DatabaseMentionTitle>
 	>({});
 	const listboxId = useId();
+
+	useLayoutEffect(() => {
+		const caret = pendingCaretRef.current;
+		if (caret === null) return;
+
+		pendingCaretRef.current = null;
+		textareaRef.current?.focus();
+		textareaRef.current?.setSelectionRange(caret, caret);
+	}, [value]);
 
 	const { data: page } = usePage(pageId, enabled);
 	const workspaceId = page?.workspace_id;
@@ -233,7 +249,6 @@ export function useBlockMentions({
 		const inserted = `@${mention.name} `;
 		const next = value.slice(0, query.start) + inserted + value.slice(query.end);
 		const caret = query.start + inserted.length;
-		const textarea = textareaRef.current;
 
 		if (suggestion.kind === "page") {
 			setPickedPages((current) => ({
@@ -262,13 +277,9 @@ export function useBlockMentions({
 				{ mention, ordinal: mentionOrdinalAt(value, query.start, mention.name) },
 			],
 		}));
+		pendingCaretRef.current = caret;
 		setValue(next);
 		setQuery(null);
-
-		requestAnimationFrame(() => {
-			textarea?.focus();
-			textarea?.setSelectionRange(caret, caret);
-		});
 	};
 
 	const handleKeyDown = (event: KeyboardEvent<TextField>) => {
