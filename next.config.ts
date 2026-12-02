@@ -1,5 +1,6 @@
 import createNextIntlPlugin from "next-intl/plugin";
 import type { NextConfig } from "next";
+import { buildApiProxyRewrites } from "./src/shared/lib/api-proxy-rewrites";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -52,6 +53,9 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+	async rewrites() {
+		return buildApiProxyRewrites(process.env.API_PROXY_TARGET);
+	},
 	async headers() {
 		return [
 			{
