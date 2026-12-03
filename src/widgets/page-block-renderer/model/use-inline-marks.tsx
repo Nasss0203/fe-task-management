@@ -10,6 +10,7 @@ import {
 import { ReadOnlyRichText } from "@/entities/page-block/ui/read-only-block-content";
 import type { PageMentionTitles } from "@/entities/page/model/page.types";
 import { cn } from "@/shared/lib/utils";
+import { InlineToolbar } from "@/widgets/page-block-renderer/ui/inline-toolbar";
 
 /**
  * Inline marks for a block textarea: Ctrl/⌘+B/I/E/K and Ctrl/⌘+Shift+S wrap the
@@ -65,7 +66,9 @@ export function useInlineMarks(
 		textareaClassName: showPreview
 			? "pointer-events-none absolute inset-0 opacity-0"
 			: undefined,
-		preview: showPreview ? (
+		preview: focused ? (
+			<InlineToolbar value={value} setValue={setValue} />
+		) : showPreview ? (
 			<div
 				className={cn(
 					"min-h-6 cursor-text whitespace-pre-wrap break-words",

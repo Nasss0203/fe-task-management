@@ -1426,6 +1426,14 @@
 		"addColumn": "Thêm cột",
 		"addRow": "Thêm hàng",
 		"untitled": "Không có tiêu đề",
+		"inlineToolbar": {
+			"label": "Định dạng chữ",
+			"bold": "Đậm",
+			"italic": "Nghiêng",
+			"strike": "Gạch ngang",
+			"code": "Mã",
+			"link": "Liên kết"
+		},
 		"typeSlash": "Gõ '/' để mở lệnh",
 		"todo": "Việc cần làm",
 		"collapseToggle": "Thu gọn toggle",

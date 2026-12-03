@@ -1426,6 +1426,14 @@
 		"addColumn": "Add column",
 		"addRow": "Add row",
 		"untitled": "Untitled",
+		"inlineToolbar": {
+			"label": "Text formatting",
+			"bold": "Bold",
+			"italic": "Italic",
+			"strike": "Strikethrough",
+			"code": "Code",
+			"link": "Link"
+		},
 		"typeSlash": "Type '/' for commands",
 		"todo": "To-do",
 		"collapseToggle": "Collapse toggle",
