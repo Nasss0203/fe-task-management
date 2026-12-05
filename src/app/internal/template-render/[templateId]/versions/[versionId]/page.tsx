@@ -8,6 +8,8 @@ import { TemplateSnapshotRenderer } from "@/features/template-preview";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+const RENDER_READY_MARKER = { "data-template-render": "ready" };
+
 type PageProps = {
 	params: Promise<{
 		templateId: string;
@@ -84,11 +86,13 @@ export default async function InternalTemplateRenderPage({
 	const preview = "data" in payload ? payload.data : payload;
 
 	return (
-		<TemplateSnapshotRenderer
-			template={preview.template}
-			blocks={preview.blocks}
-			databases={preview.databases}
-			mode='readonly'
-		/>
+		<div {...RENDER_READY_MARKER}>
+			<TemplateSnapshotRenderer
+				template={preview.template}
+				blocks={preview.blocks}
+				databases={preview.databases}
+				mode='readonly'
+			/>
+		</div>
 	);
 }
