@@ -3867,7 +3867,7 @@
 		},
 		"legal": {
 			"lastUpdated": "Last updated: {date}",
-			"projectNotice": "Taskmanly is a university course project, not a commercial service. Payments run in Stripe test mode only, and no real money is charged.",
+			"projectNotice": "Taskmanly is a university course project, not a commercial service. Payments go through Stripe in test mode only, and no real money is charged.",
 			"privacy": {
 				"title": "Privacy Policy",
 				"intro": "This policy explains what data Taskmanly collects when you use the app, why we use it and the choices you have.",
