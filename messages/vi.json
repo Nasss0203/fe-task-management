@@ -872,6 +872,14 @@
 		},
 		"checkoutCancel": {
 			"title": "Đã huỷ thanh toán — Taskmanly"
+		},
+		"landingPrivacy": {
+			"title": "Chính sách quyền riêng tư — Taskmanly",
+			"description": "Cách Taskmanly thu thập, sử dụng và bảo vệ dữ liệu của bạn, gồm dữ liệu từ đăng nhập Google và Google Calendar."
+		},
+		"landingTerms": {
+			"title": "Điều khoản sử dụng — Taskmanly",
+			"description": "Các điều khoản áp dụng khi bạn sử dụng Taskmanly."
 		}
 	},
 	"share": {
@@ -3856,6 +3864,102 @@
 			"eyebrow": "Bộ khung khởi đầu chọn lọc",
 			"title": "Template cho mọi <muted>nhóm và quy trình làm việc.</muted>",
 			"description": "Bắt đầu nhanh với các template dùng được ngay cho tài liệu, database, kho kiến thức và quy trình làm việc nhóm."
+		},
+		"legal": {
+			"lastUpdated": "Cập nhật lần cuối: {date}",
+			"projectNotice": "Taskmanly là đồ án môn học, không phải dịch vụ thương mại. Thanh toán chỉ chạy ở chế độ thử của Stripe, không thu tiền thật.",
+			"privacy": {
+				"title": "Chính sách quyền riêng tư",
+				"intro": "Chính sách này giải thích Taskmanly thu thập dữ liệu gì khi bạn dùng ứng dụng, dùng để làm gì và bạn có những lựa chọn nào.",
+				"sections": {
+					"collect": {
+						"title": "Dữ liệu chúng tôi thu thập",
+						"body": "Dữ liệu tài khoản: email, tên và mật khẩu (lưu dạng băm). Nếu bạn đăng nhập bằng Google, chúng tôi nhận email, tên và ảnh đại diện.\nNội dung bạn tạo: workspace, trang, database, bình luận và file bạn tải lên.\nDữ liệu kỹ thuật: cookie đăng nhập để giữ phiên, và log cơ bản cần để vận hành và bảo mật dịch vụ."
+					},
+					"use": {
+						"title": "Chúng tôi dùng dữ liệu để làm gì",
+						"body": "Chúng tôi chỉ dùng dữ liệu để cung cấp Taskmanly: đăng nhập, lưu và hiển thị nội dung, cộng tác với nhóm, gửi thông báo bạn đã bật, và bảo mật dịch vụ. Chúng tôi không bán dữ liệu và không dùng cho quảng cáo."
+					},
+					"googleData": {
+						"title": "Dữ liệu người dùng Google",
+						"body": "Việc Taskmanly sử dụng và chuyển thông tin nhận từ Google API tuân thủ Google API Services User Data Policy (<link>https://developers.google.com/terms/api-services-user-data-policy</link>), gồm cả yêu cầu Limited Use. Chúng tôi chỉ dùng dữ liệu Google để cung cấp chức năng bạn bật, không dùng cho quảng cáo, không bán, và không cho người khác đọc trừ khi bạn cho phép, vì lý do bảo mật hoặc khi pháp luật yêu cầu."
+					},
+					"googleCalendar": {
+						"title": "Google Calendar",
+						"body": "Khi bạn kết nối Google Calendar với một database, Taskmanly chỉ xin quyền calendar.app.created. Quyền này cho phép Taskmanly tạo một lịch phụ riêng và quản lý sự kiện trong lịch đó. Taskmanly không đọc hay sửa được các lịch khác của bạn.\nVới mỗi dòng có ngày, Taskmanly tạo một sự kiện gồm tiêu đề dòng, ngày, giá trị các cột khác và đường dẫn về dòng đó. Token truy cập được mã hoá khi lưu trên server.\nBạn có thể ngắt kết nối Google Calendar trong phần cài đặt database bất cứ lúc nào, và thu hồi quyền tại <link>https://myaccount.google.com/permissions</link>."
+					},
+					"slack": {
+						"title": "Slack",
+						"body": "Nếu bạn kết nối Slack, Taskmanly dùng nó để gửi thông báo vào kênh bạn chọn và hiển thị bản xem trước của link Taskmanly. Bạn có thể ngắt kết nối Slack trong ứng dụng bất cứ lúc nào."
+					},
+					"payments": {
+						"title": "Thanh toán",
+						"body": "Thanh toán được xử lý bởi Stripe Checkout. Thông tin thẻ đi thẳng tới Stripe, không qua server của Taskmanly. Chúng tôi chỉ lưu gói, số tiền và trạng thái thanh toán."
+					},
+					"storage": {
+						"title": "Dữ liệu được lưu ở đâu",
+						"body": "Dữ liệu được lưu trong cơ sở dữ liệu và kho lưu trữ file trên đám mây dùng để vận hành Taskmanly. Kết nối tới Taskmanly dùng HTTPS."
+					},
+					"sharing": {
+						"title": "Chia sẻ dữ liệu",
+						"body": "Chúng tôi chỉ chia sẻ dữ liệu với các dịch vụ cần để vận hành Taskmanly (máy chủ, lưu trữ file, Stripe, và Google hoặc Slack khi bạn kết nối), và chỉ cho mục đích đó. Nội dung bạn xuất bản lên web hoặc chia sẻ với nhóm sẽ hiển thị với những người bạn chọn."
+					},
+					"rights": {
+						"title": "Lựa chọn của bạn",
+						"body": "Bạn có thể xem, sửa và xuất nội dung trong ứng dụng, và ngắt kết nối Google Calendar hoặc Slack bất cứ lúc nào. Để xoá tài khoản và dữ liệu, gửi email tới <mail>{email}</mail>. Yêu cầu được xử lý thủ công."
+					},
+					"contact": {
+						"title": "Liên hệ",
+						"body": "Câu hỏi về chính sách này: <mail>{email}</mail>."
+					}
+				}
+			},
+			"terms": {
+				"title": "Điều khoản sử dụng",
+				"intro": "Khi tạo tài khoản hoặc sử dụng Taskmanly, bạn đồng ý với các điều khoản này.",
+				"sections": {
+					"acceptance": {
+						"title": "Sử dụng Taskmanly",
+						"body": "Taskmanly là workspace cho tài liệu, database và cộng tác nhóm. Bạn cần cung cấp thông tin tài khoản chính xác và được phép sử dụng dịch vụ theo pháp luật áp dụng với bạn."
+					},
+					"account": {
+						"title": "Tài khoản của bạn",
+						"body": "Bạn chịu trách nhiệm giữ an toàn mật khẩu và mọi hoạt động trong tài khoản. Báo cho chúng tôi qua <mail>{email}</mail> nếu nghi tài khoản bị dùng trái phép."
+					},
+					"content": {
+						"title": "Nội dung của bạn",
+						"body": "Bạn giữ quyền sở hữu nội dung bạn tạo. Bạn cho phép Taskmanly lưu, xử lý và hiển thị nội dung đó chỉ trong phạm vi cần để chạy các chức năng bạn dùng. Bạn chịu trách nhiệm về nội dung bạn tạo, chia sẻ hoặc xuất bản."
+					},
+					"acceptableUse": {
+						"title": "Sử dụng hợp lệ",
+						"body": "Không dùng Taskmanly để vi phạm pháp luật, tải lên mã độc, truy cập dữ liệu không phải của bạn, làm quá tải dịch vụ, hoặc xuất bản nội dung xâm phạm quyền của người khác."
+					},
+					"integrations": {
+						"title": "Dịch vụ bên thứ ba",
+						"body": "Các chức năng như đăng nhập Google, Google Calendar, Slack và Stripe do các công ty đó cung cấp và cũng chịu điều khoản riêng của họ. Bạn có thể ngắt kết nối bất cứ lúc nào."
+					},
+					"payments": {
+						"title": "Gói dịch vụ và thanh toán",
+						"body": "Gói trả phí và template trên marketplace được thanh toán qua Stripe. Trong thời gian Taskmanly là đồ án môn học, thanh toán chỉ chạy ở chế độ thử, không thu tiền thật."
+					},
+					"termination": {
+						"title": "Ngừng sử dụng",
+						"body": "Bạn có thể ngừng sử dụng Taskmanly bất cứ lúc nào và yêu cầu xoá tài khoản qua <mail>{email}</mail>. Chúng tôi có thể tạm khoá tài khoản vi phạm các điều khoản này."
+					},
+					"liability": {
+						"title": "Không bảo đảm",
+						"body": "Taskmanly được cung cấp \"nguyên trạng\", không kèm bảo đảm. Là đồ án môn học, dịch vụ có thể thay đổi, tạm ngừng hoặc mất dữ liệu. Hãy tự giữ bản sao nội dung quan trọng; bạn có thể xuất dữ liệu trong ứng dụng."
+					},
+					"changes": {
+						"title": "Thay đổi điều khoản",
+						"body": "Chúng tôi có thể cập nhật các điều khoản này. Ngày ở đầu trang cho biết phiên bản mới nhất."
+					},
+					"contact": {
+						"title": "Liên hệ",
+						"body": "Câu hỏi về các điều khoản: <mail>{email}</mail>."
+					}
+				}
+			}
 		}
 	},
 	"aiChat": {

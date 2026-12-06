@@ -112,8 +112,12 @@ export const Footer = () => {
 						© {new Date().getFullYear()} {t("rights")}
 					</div>
 					<div className='flex items-center gap-6'>
-						<span className='hover:text-foreground cursor-pointer'>{t("privacy")}</span>
-						<span className='hover:text-foreground cursor-pointer'>{t("terms")}</span>
+						<Link href='/privacy' className='hover:text-foreground transition-colors'>
+							{t("privacy")}
+						</Link>
+						<Link href='/terms' className='hover:text-foreground transition-colors'>
+							{t("terms")}
+						</Link>
 						<span className='hover:text-foreground cursor-pointer'>{t("security")}</span>
 					</div>
 				</div>

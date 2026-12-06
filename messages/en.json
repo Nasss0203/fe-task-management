@@ -872,6 +872,14 @@
 		},
 		"checkoutCancel": {
 			"title": "Payment cancelled — Taskmanly"
+		},
+		"landingPrivacy": {
+			"title": "Privacy Policy — Taskmanly",
+			"description": "How Taskmanly collects, uses and protects your data, including data from Google sign-in and Google Calendar."
+		},
+		"landingTerms": {
+			"title": "Terms of Service — Taskmanly",
+			"description": "The terms that apply when you use Taskmanly."
 		}
 	},
 	"share": {
@@ -3856,6 +3864,102 @@
 			"eyebrow": "Curated Starter Frameworks",
 			"title": "Templates for every <muted>team and workflow.</muted>",
 			"description": "Jumpstart your setup with ready-to-use templates for docs, databases, knowledge bases, and team workflows."
+		},
+		"legal": {
+			"lastUpdated": "Last updated: {date}",
+			"projectNotice": "Taskmanly is a university course project, not a commercial service. Payments run in Stripe test mode only, and no real money is charged.",
+			"privacy": {
+				"title": "Privacy Policy",
+				"intro": "This policy explains what data Taskmanly collects when you use the app, why we use it and the choices you have.",
+				"sections": {
+					"collect": {
+						"title": "Data we collect",
+						"body": "Account data: your email address, name and password (stored as a hash). If you sign in with Google, we receive your email address, name and profile picture.\nContent you create: workspaces, pages, databases, comments and files you upload.\nTechnical data: a sign-in cookie that keeps you logged in, and basic logs needed to run and secure the service."
+					},
+					"use": {
+						"title": "How we use your data",
+						"body": "We use your data only to provide Taskmanly: to sign you in, store and show your content, let you collaborate with your team, send notifications you turn on, and keep the service secure. We do not sell your data and do not use it for advertising."
+					},
+					"googleData": {
+						"title": "Google user data",
+						"body": "Taskmanly's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy (<link>https://developers.google.com/terms/api-services-user-data-policy</link>), including the Limited Use requirements. We use Google data only to provide the features you turn on, do not use it for advertising, do not sell it, and do not let people read it except with your permission, for security reasons or when required by law."
+					},
+					"googleCalendar": {
+						"title": "Google Calendar",
+						"body": "When you connect Google Calendar to a database, Taskmanly asks only for the calendar.app.created permission. It lets Taskmanly create one secondary calendar and manage the events in that calendar. Taskmanly cannot read or change your other calendars.\nFor each row with a date, Taskmanly creates an event with the row title, date, the values of the other columns and a link back to the row. Access tokens are stored encrypted on our server.\nYou can disconnect Google Calendar in the database settings at any time, and you can revoke access at <link>https://myaccount.google.com/permissions</link>."
+					},
+					"slack": {
+						"title": "Slack",
+						"body": "If you connect Slack, Taskmanly uses it to send notifications to the channel you choose and to show previews of Taskmanly links. You can disconnect Slack in the app at any time."
+					},
+					"payments": {
+						"title": "Payments",
+						"body": "Payments are handled by Stripe Checkout. Your card details go directly to Stripe and never reach Taskmanly's servers. We keep only the plan, amount and payment status."
+					},
+					"storage": {
+						"title": "Where data is stored",
+						"body": "Your data is stored in our database and cloud file storage used to run Taskmanly. Connections to Taskmanly use HTTPS."
+					},
+					"sharing": {
+						"title": "Sharing",
+						"body": "We share data only with the services needed to run Taskmanly (hosting, file storage, Stripe, and Google or Slack when you connect them), only for that purpose. Content you publish to the web or share with your team is visible to the people you choose."
+					},
+					"rights": {
+						"title": "Your choices",
+						"body": "You can view, edit and export your content in the app, and disconnect Google Calendar or Slack at any time. To delete your account and its data, email <mail>{email}</mail>. Requests are handled manually."
+					},
+					"contact": {
+						"title": "Contact",
+						"body": "Questions about this policy: <mail>{email}</mail>."
+					}
+				}
+			},
+			"terms": {
+				"title": "Terms of Service",
+				"intro": "By creating an account or using Taskmanly, you agree to these terms.",
+				"sections": {
+					"acceptance": {
+						"title": "Using Taskmanly",
+						"body": "Taskmanly is a workspace for documents, databases and team collaboration. You must provide accurate account information and be allowed to use the service under the laws that apply to you."
+					},
+					"account": {
+						"title": "Your account",
+						"body": "You are responsible for keeping your password safe and for activity under your account. Tell us at <mail>{email}</mail> if you think your account has been misused."
+					},
+					"content": {
+						"title": "Your content",
+						"body": "You keep ownership of the content you create. You give Taskmanly permission to store, process and show it only as needed to run the features you use. You are responsible for the content you create, share or publish."
+					},
+					"acceptableUse": {
+						"title": "Acceptable use",
+						"body": "Do not use Taskmanly to break the law, upload malware, access data that is not yours, overload the service, or publish content that infringes others' rights."
+					},
+					"integrations": {
+						"title": "Third-party services",
+						"body": "Features such as Google sign-in, Google Calendar, Slack and Stripe are provided by those companies and are also subject to their own terms. You can disconnect them at any time."
+					},
+					"payments": {
+						"title": "Plans and payments",
+						"body": "Paid plans and marketplace templates are paid through Stripe. While Taskmanly is a course project, payments run in test mode only and no real money is charged."
+					},
+					"termination": {
+						"title": "Ending your use",
+						"body": "You can stop using Taskmanly at any time and ask us to delete your account at <mail>{email}</mail>. We may suspend accounts that break these terms."
+					},
+					"liability": {
+						"title": "No warranty",
+						"body": "Taskmanly is provided \"as is\" without warranties. As a course project, it may change, be unavailable or lose data. Keep your own copies of important content; you can export it in the app."
+					},
+					"changes": {
+						"title": "Changes to these terms",
+						"body": "We may update these terms. The date at the top of the page shows the latest version."
+					},
+					"contact": {
+						"title": "Contact",
+						"body": "Questions about these terms: <mail>{email}</mail>."
+					}
+				}
+			}
 		}
 	},
 	"aiChat": {
