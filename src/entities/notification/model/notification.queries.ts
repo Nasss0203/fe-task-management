@@ -29,10 +29,13 @@ export function useNotifications(filters: NotificationFilters = {}) {
 }
 
 /** Pass `enabled: false` once signed out so polling stops immediately. */
-export function useUnreadNotificationCount(enabled = true) {
+export function useUnreadNotificationCount(
+	enabled = true,
+	workspaceId?: string,
+) {
 	return useQuery({
-		queryKey: notificationKeys.unreadCount(),
-		queryFn: () => notificationApi.getUnreadCount(),
+		queryKey: notificationKeys.unreadCount(workspaceId),
+		queryFn: () => notificationApi.getUnreadCount(workspaceId),
 		enabled,
 
 		// HTTP polling is the realtime fallback. Each observer runs its own

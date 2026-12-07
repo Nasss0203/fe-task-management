@@ -143,11 +143,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
 	const selectWorkspaceMutation = useSelectWorkspace();
 
-	// `user` clears on sign-out, which stops the unread-count polling.
-	const { data: unreadNotificationCount } = useUnreadNotificationCount(
-		Boolean(user),
-	);
-
 	const [view, setView] = useState<SidebarView>(SidebarView.WORKSPACE);
 
 	const { isMobile } = useSidebar();
@@ -183,6 +178,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 	const currentWorkspaceId = hasLastActiveWorkspace
 		? user?.lastActiveWorkspaceId
 		: workspaces[0]?.id;
+
+	// `user` clears on sign-out, which stops the unread-count polling.
+	const { data: unreadNotificationCount } = useUnreadNotificationCount(
+		Boolean(user) && !isLoading,
+		currentWorkspaceId ?? undefined,
+	);
 
 	/**
 	 * Workspace access.
@@ -417,7 +418,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
 				<SidebarContent>
 					{view === SidebarView.INBOX && isMobile ? (
-						<InboxSidebar unreadCount={unreadCount} />
+						<InboxSidebar
+							unreadCount={unreadCount}
+							workspaceId={currentWorkspaceId ?? undefined}
+						/>
 					) : (
 						<>
 							{isAccessLoading ? (
@@ -521,6 +525,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 					<InboxFlyout open={isInboxPanelOpen} onClose={closeInbox}>
 						<InboxSidebar
 							unreadCount={unreadCount}
+							workspaceId={currentWorkspaceId ?? undefined}
 							onClose={() => closeInbox("escape")}
 							onNavigate={() => closeInbox("navigate")}
 						/>

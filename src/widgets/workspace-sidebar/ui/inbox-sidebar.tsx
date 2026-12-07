@@ -72,12 +72,14 @@ const formatUnreadCount = (count: number) => (count > 99 ? "99+" : String(count)
 interface InboxSidebarProps {
 	/** Polled by AppSidebar; passed down so the count is fetched by one observer only. */
 	unreadCount: number;
+	workspaceId?: string;
 	onClose?: () => void;
 	onNavigate?: () => void;
 }
 
 export function InboxSidebar({
 	unreadCount,
+	workspaceId,
 	onClose,
 	onNavigate,
 }: InboxSidebarProps) {
@@ -91,7 +93,7 @@ export function InboxSidebar({
 
 	const markReadMutation = useMarkNotificationRead();
 
-	const markAllReadMutation = useMarkAllNotificationsRead();
+	const markAllReadMutation = useMarkAllNotificationsRead(workspaceId);
 
 	const previousUnreadCount = useRef(unreadCount);
 
@@ -110,8 +112,9 @@ export function InboxSidebar({
 		() => ({
 			...(tab === "unread" && { unreadOnly: true }),
 			...(category && { sourceType: category }),
+			...(workspaceId && { workspaceId }),
 		}),
-		[tab, category],
+		[tab, category, workspaceId],
 	);
 
 	const {

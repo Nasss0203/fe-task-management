@@ -8,5 +8,8 @@ export const notificationKeys = {
 	list: (filters: NotificationFilters = {}) =>
 		[...notificationKeys.lists(), filters] as const,
 
-	unreadCount: () => [...notificationKeys.all, "unread-count"] as const,
+	unreadCounts: () => [...notificationKeys.all, "unread-count"] as const,
+
+	unreadCount: (workspaceId?: string) =>
+		[...notificationKeys.unreadCounts(), workspaceId ?? null] as const,
 };

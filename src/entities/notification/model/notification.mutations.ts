@@ -16,17 +16,17 @@ export function useMarkNotificationRead() {
 			});
 
 			queryClient.invalidateQueries({
-				queryKey: notificationKeys.unreadCount(),
+				queryKey: notificationKeys.unreadCounts(),
 			});
 		},
 	});
 }
 
-export function useMarkAllNotificationsRead() {
+export function useMarkAllNotificationsRead(workspaceId?: string) {
 	const queryClient = useQueryClient();
 
 	return useMutation({
-		mutationFn: () => notificationApi.markAllAsRead(),
+		mutationFn: () => notificationApi.markAllAsRead(workspaceId),
 
 		onSuccess: () => {
 			queryClient.invalidateQueries({
@@ -34,7 +34,7 @@ export function useMarkAllNotificationsRead() {
 			});
 
 			queryClient.invalidateQueries({
-				queryKey: notificationKeys.unreadCount(),
+				queryKey: notificationKeys.unreadCounts(),
 			});
 		},
 	});
