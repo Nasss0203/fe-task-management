@@ -14,6 +14,7 @@ import {
 	useSharedDatabaseView,
 	useSharedDatabaseViews,
 } from "@/entities/database/model/database.queries";
+import { useDatabaseRealtime } from "@/entities/database/model/database.realtime";
 import { DatabaseViewType } from "@/entities/database/model/database.types";
 
 import { filterRows } from "../lib/filter-rows";
@@ -59,6 +60,8 @@ export function DatabaseViewBlock({
 	const { data: database, isLoading: isDatabaseLoading } = shared
 		? sharedDatabaseQuery
 		: databaseQuery;
+
+	useDatabaseRealtime(shared ? undefined : database);
 
 	const viewsQuery = useDatabaseViews(databaseId, !shared);
 	const sharedViewsQuery = useSharedDatabaseViews(databaseId, shareToken, shared);

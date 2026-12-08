@@ -11,6 +11,7 @@ import {
 	useDatabaseRow,
 	useDatabaseRows,
 } from "@/entities/database/model/database.queries";
+import { useDatabaseRealtime } from "@/entities/database/model/database.realtime";
 import type { DatabaseRow } from "@/entities/database/model/database.types";
 import { usePage } from "@/entities/page/model/page.queries";
 import { PageSkeleton } from "@/entities/page/ui/page-surface";
@@ -34,6 +35,7 @@ export function RowPageView({ pageId, rowId }: RowPageViewProps) {
 	const databaseId = rowQuery.data?.databaseId;
 	const { data: database, isLoading: isDatabaseLoading } =
 		useDatabase(databaseId);
+	useDatabaseRealtime(database);
 	// The list query (not the single row) so edits made here refresh like in the views.
 	const { data: rows = [], isLoading: isRowsLoading } =
 		useDatabaseRows(databaseId);
