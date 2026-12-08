@@ -4,6 +4,7 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from "axios";
 import { isPublicSiteHostname } from "@/shared/lib/public-site-host";
+import { getRealtimeSocketId } from "@/shared/realtime";
 
 const baseURL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -91,6 +92,12 @@ instance.interceptors.request.use(
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    const socketId = getRealtimeSocketId();
+
+    if (socketId) {
+      config.headers["X-Socket-Id"] = socketId;
     }
 
     return config;

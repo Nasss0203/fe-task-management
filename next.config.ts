@@ -13,6 +13,8 @@ function getOrigin(url: string | undefined): string {
 }
 
 const apiOrigin = getOrigin(process.env.NEXT_PUBLIC_API_URL);
+const realtimeOrigin = getOrigin(process.env.NEXT_PUBLIC_REALTIME_URL);
+const realtimeSocketOrigin = realtimeOrigin.replace(/^http/, "ws");
 
 /**
  * Nguồn iframe được phép. Giữ khớp với resolve-embed.ts (FE)
@@ -44,7 +46,7 @@ const contentSecurityPolicy = [
 	"img-src 'self' data: blob: https:",
 	"media-src 'self' blob: https:",
 	"font-src 'self' data:",
-	`connect-src 'self' ${apiOrigin}${isDev ? " ws:" : ""}`,
+	`connect-src 'self' ${apiOrigin} ${realtimeSocketOrigin}${isDev ? " ws:" : ""}`,
 	`frame-src 'self' ${FRAME_SOURCES.join(" ")}`,
 	"object-src 'none'",
 	"base-uri 'self'",

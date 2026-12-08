@@ -19,6 +19,7 @@ export type Credentials = {
 
 export type Account = {
 	id: string;
+	email: string;
 	username: string;
 	workspaceId: string;
 	context: BrowserContext;
@@ -90,7 +91,14 @@ async function useAccount(
 		await api.get("workspaces"),
 	);
 
-	await provide({ id, username, workspaceId: workspaces[0].id, context, api });
+	await provide({
+		id,
+		email,
+		username,
+		workspaceId: workspaces[0].id,
+		context,
+		api,
+	});
 	await api.dispose();
 	await context.close();
 }

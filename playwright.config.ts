@@ -42,6 +42,7 @@ export default defineConfig({
 				NODE_ENV: "production",
 				NEXT_TELEMETRY_DISABLED: "1",
 				NEXT_PUBLIC_API_URL: API_URL,
+				NEXT_PUBLIC_REALTIME_URL: new URL(API_URL).origin,
 				NEXT_PUBLIC_APP_DOMAIN: "",
 				NEXT_PUBLIC_AI_EXTERNAL_PROVIDER: "",
 				TEMPLATE_RENDER_INTERNAL_KEY: randomBytes(32).toString("base64"),

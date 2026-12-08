@@ -50,6 +50,8 @@ import {
 import { TeamSwitcher } from "@/widgets/workspace-sidebar/ui/team-switcher";
 
 import { useUnreadNotificationCount } from "@/entities/notification/model/notification.queries";
+import { useNotificationRealtime } from "@/entities/notification/model/notification.realtime";
+import { usePageTreeRealtime } from "@/entities/page/model/page.realtime";
 import { InboxFlyout, type InboxCloseReason } from "./inbox-flyout";
 import { InboxSidebar } from "./inbox-sidebar";
 import { NavSharedPages } from "./nav-shared-pages";
@@ -184,6 +186,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 		Boolean(user) && !isLoading,
 		currentWorkspaceId ?? undefined,
 	);
+	useNotificationRealtime(user?.id);
+	usePageTreeRealtime(currentWorkspaceId ?? undefined);
 
 	/**
 	 * Workspace access.
