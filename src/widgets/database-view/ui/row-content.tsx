@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import { buildPageBlockTree } from "@/entities/page-block/lib/build-page-block-tree";
 import { PageBlockRowProvider } from "@/entities/page-block/model/page-block-row-scope";
 import { useRowPageBlocks } from "@/entities/page-block/model/page-block.queries";
+import { usePageBlocksRealtime } from "@/entities/page-block/model/page-block.realtime";
 
 import { PageBlockList } from "@/widgets/page-block-editor/ui/page-block-list";
 
@@ -27,6 +28,7 @@ export function RowContent({
 		rowId,
 		shareToken,
 	);
+	usePageBlocksRealtime(shareToken ? undefined : pageId, rowId);
 	const blockTree = useMemo(() => buildPageBlockTree(blocks), [blocks]);
 
 	if (isLoading || (readOnly && blocks.length === 0)) return null;

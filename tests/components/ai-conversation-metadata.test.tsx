@@ -48,7 +48,9 @@ describe("conversation metadata foundation", () => {
 		const verification = getAiConversationVerification("user-1", conversationId, result.current);
 		expect(canReuseVerifiedAiConversation(verification, { userId: "user-1", workspaceId }, "WRITING")).toBe(true);
 		expect(canReuseVerifiedAiConversation(verification, { userId: "user-1", workspaceId }, "CREATE_PAGE")).toBe(true);
-		expect(canReuseVerifiedAiConversation(verification, { userId: "user-1", workspaceId }, "MODIFY_PAGE", pageId)).toBe(false);
+		expect(canReuseVerifiedAiConversation(verification, { userId: "user-1", workspaceId }, "MODIFY_PAGE", pageId)).toBe(true);
+		expect(canReuseVerifiedAiConversation(verification, { userId: "user-1", workspaceId: "other-workspace" }, "MODIFY_PAGE", pageId)).toBe(false);
+		expect(canReuseVerifiedAiConversation(verification, { userId: "user-2", workspaceId }, "MODIFY_PAGE", pageId)).toBe(false);
 		expect(get).toHaveBeenCalledTimes(1);
 		expect(create).not.toHaveBeenCalled();
 		expect(aiHistoryKeys.conversation("user-1", conversationId)).not.toEqual(aiHistoryKeys.conversation("user-2", conversationId));

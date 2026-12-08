@@ -209,7 +209,10 @@ export function PageBlockList({
 			orderedBlockIds={orderedBlockIds}
 		>
 			<BlockDragProvider pageId={pageId} blocks={blocks} shareToken={shareToken}>
-				<div className='w-full min-w-0 max-w-full space-y-2'>
+				<div
+					data-page-block-editor=''
+					className='w-full min-w-0 max-w-full space-y-2'
+				>
 					{blocks.map((block) => (
 						<PageBlockEditorRow
 							key={block.id}
