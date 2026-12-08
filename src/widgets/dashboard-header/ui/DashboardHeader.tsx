@@ -2,6 +2,8 @@ import { MoreHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { usePageViewers } from "@/entities/page/model/page-presence";
+import { useUser } from "@/features/auth/model/use-user";
 import { usePage } from "@/entities/page/model/page.queries";
 import { FavoritePageButton } from "@/features/page/favorite-page/ui/favorite-page-button";
 import { PageActionsMenu } from "@/features/page/page-actions/ui/page-actions-menu";
@@ -12,6 +14,8 @@ import { useFormatRelativeTime } from "@/shared/lib/format-relative-time";
 import { Button } from "@/shared/ui/button";
 import { usePageCsvImport } from "@/widgets/database-view/ui/database-view-import-dialog";
 
+import { PageViewerAvatars } from "./page-viewer-avatars";
+
 interface DashboardHeaderProps {
 	pageId?: string;
 }
@@ -20,6 +24,8 @@ function DashboardHeader({ pageId }: DashboardHeaderProps) {
 	const t = useTranslations("sidebar");
 	const formatRelativeTime = useFormatRelativeTime();
 	const { data: page } = usePage(pageId);
+	const { user } = useUser();
+	const viewers = usePageViewers(pageId, user?.id);
 	const [activityOpen, setActivityOpen] = useState(false);
 	const csvImport = usePageCsvImport("current_page");
 
@@ -38,6 +44,7 @@ function DashboardHeader({ pageId }: DashboardHeaderProps) {
 				/>
 			)}
 
+			<PageViewerAvatars viewers={viewers} />
 			<ShareButton pageId={pageId} />
 
 			{page && (

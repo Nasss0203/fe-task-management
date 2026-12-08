@@ -44,6 +44,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("socket.io-client", () => ({ io: mocks.io }));
 
 const PAGE_ROOM = "page:11111111-1111-4111-8111-111111111111";
+const PRESENCE_ROOM = "presence:11111111-1111-4111-8111-111111111111";
 
 async function loadClient() {
 	vi.resetModules();
@@ -93,6 +94,39 @@ describe("realtime client", () => {
 		const auth = vi.fn();
 		options.auth(auth);
 		expect(auth).toHaveBeenCalledWith({ token: "token-a" });
+	});
+
+	it("replays only the latest presence snapshot to a late room listener", async () => {
+		const client = await loadClient();
+		client.setRealtimeAccessToken("token-a");
+		const socket = socketAt(0);
+		socket.serverSends("connect");
+
+		const first = client.subscribeRealtimeRoom(PRESENCE_ROOM, vi.fn());
+		const pageListener = client.subscribeRealtimeRoom(PAGE_ROOM, vi.fn());
+		const older = { room: PRESENCE_ROOM, type: "page.viewers", payload: { viewers: [] } };
+		const event = { room: PRESENCE_ROOM, type: "page.viewers", payload: { viewers: [{ id: "one", username: "One" }] } };
+		socket.serverSends("event", older);
+		socket.serverSends("event", event);
+		socket.serverSends("event", { room: PAGE_ROOM, type: "comment.changed", payload: {} });
+
+		const listener = vi.fn();
+		const second = client.subscribeRealtimeRoom(PRESENCE_ROOM, listener);
+		expect(listener.mock.calls).toEqual([[event]]);
+		const latePageListener = vi.fn();
+		client.subscribeRealtimeRoom(PAGE_ROOM, latePageListener);
+		expect(latePageListener).not.toHaveBeenCalled();
+		expect(socket.emitted).toEqual([
+			["join", { room: PRESENCE_ROOM }],
+			["join", { room: PAGE_ROOM }],
+		]);
+
+		first();
+		second();
+		pageListener();
+		listener.mockClear();
+		client.subscribeRealtimeRoom(PRESENCE_ROOM, listener);
+		expect(listener).not.toHaveBeenCalled();
 	});
 
 	it("joins a room once for several listeners and leaves after the last one", async () => {

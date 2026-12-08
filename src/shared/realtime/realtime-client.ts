@@ -15,6 +15,7 @@ type RoomListener = (event: RealtimeEvent) => void;
 const REALTIME_NAMESPACE = "/realtime";
 
 const roomListeners = new Map<string, Set<RoomListener>>();
+const pageViewersByRoom = new Map<string, RealtimeEvent>();
 let socket: Socket | null = null;
 let accessToken: string | null = null;
 let hasConnectedBefore = false;
@@ -64,7 +65,13 @@ function openSocket(origin: string) {
 	});
 
 	next.on("connect", () => handleConnect(next));
-	next.on("event", (event: RealtimeEvent) => notifyRoom(event));
+	next.on("disconnect", () => pageViewersByRoom.clear());
+	next.on("event", (event: RealtimeEvent) => {
+		if (event.room.startsWith("presence:") && roomListeners.has(event.room)) {
+			pageViewersByRoom.set(event.room, event);
+		}
+		notifyRoom(event);
+	});
 
 	return next;
 }
@@ -117,6 +124,8 @@ export function subscribeRealtimeRoom(room: string, listener: RoomListener) {
 	}
 
 	listeners.add(listener);
+	const viewers = pageViewersByRoom.get(room);
+	if (viewers) listener(viewers);
 
 	return () => {
 		listeners.delete(listener);
@@ -126,6 +135,7 @@ export function subscribeRealtimeRoom(room: string, listener: RoomListener) {
 		}
 
 		roomListeners.delete(room);
+		pageViewersByRoom.delete(room);
 
 		if (socket?.connected && isJoinable(room)) {
 			socket.emit("leave", { room });
