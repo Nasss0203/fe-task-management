@@ -1,5 +1,6 @@
 "use client";
 
+import { useCommentsRealtime } from "@/entities/comment/model/comment.realtime";
 import { isAxiosError } from "axios";
 import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -39,6 +40,7 @@ export default function PageDetail() {
 
 	useRecordPageVisit(page?.id, page?.workspace_id);
 	usePageBlocksRealtime(page?.id);
+	useCommentsRealtime(page?.id);
 
 	const { data: blocks = [], isLoading: isBlocksLoading } = usePageBlocks(
 		params.pageId,

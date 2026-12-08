@@ -1,5 +1,6 @@
 "use client";
 
+import { useCommentsRealtime } from "@/entities/comment/model/comment.realtime";
 import { useTranslations } from "next-intl";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -61,6 +62,7 @@ export function RowDetailBody({
 	const mode = readOnly ? "readonly" : "editable";
 	const deleteRowMutation = useDeleteDatabaseRow(database.id);
 	const shareToken = useDatabaseShareToken();
+	useCommentsRealtime(shareToken ? undefined : database.pageId);
 	const titleProperty = getTitleProperty(database);
 	const values = getRowValueMap(row);
 	const subtaskCount = getChildRows(allRows, row.id).length;
