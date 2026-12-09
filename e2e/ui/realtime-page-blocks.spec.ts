@@ -5,7 +5,6 @@ import { type Account, createPage, expect, readData, test } from "../support/fix
 const JOIN_FRAME = '42/realtime,["join",';
 const JOIN_SETTLE_MS = 2_000;
 const PUSH_DEADLINE_MS = 10_000;
-const DEFER_CHECK_MS = 3_000;
 
 async function createTextBlock(account: Account, pageId: string, text: string) {
 	const { id } = await readData<{ id: string }>(
@@ -57,7 +56,7 @@ test("shows blocks created and edited elsewhere on an open page", async ({ owner
 	await page.close();
 });
 
-test("keeps unsaved typing and refreshes once the editor loses focus", async ({ owner }) => {
+test("refreshes other blocks while the focused block keeps its typing and saves it", async ({ owner }) => {
 	test.setTimeout(120_000);
 	const pageId = await createPage(owner, "Realtime typing");
 	const alphaId = await createTextBlock(owner, pageId, "Alpha");
@@ -73,13 +72,10 @@ test("keeps unsaved typing and refreshes once the editor loses focus", async ({ 
 	await page.keyboard.press("End");
 	await page.keyboard.type(" typing");
 	await setText(owner, bravoId, "Bravo remote");
-	await page.waitForTimeout(DEFER_CHECK_MS);
+	await expect(bravo).toHaveValue("Bravo remote", { timeout: PUSH_DEADLINE_MS });
 	await expect(alpha).toHaveValue("Alpha typing");
 	await expect(alpha).toBeFocused();
 
-	await alpha.blur();
-	await expect(bravo).toHaveValue("Bravo remote", { timeout: PUSH_DEADLINE_MS });
-	await expect(alpha).toHaveValue("Alpha typing");
 	await expect
 		.poll(async () => {
 			const blocks = await readData<Array<{ id: string; content: { text?: string } }>>(
@@ -88,5 +84,34 @@ test("keeps unsaved typing and refreshes once the editor loses focus", async ({ 
 			return blocks.find((block) => block.id === alphaId)?.content.text;
 		})
 		.toBe("Alpha typing");
+	await expect(alpha).toBeFocused();
 	await page.close();
+});
+
+test("shows what another tab is typing before it leaves the block", async ({ owner }) => {
+	test.setTimeout(120_000);
+	const pageId = await createPage(owner, "Realtime drafts");
+	await createTextBlock(owner, pageId, "Alpha");
+	await createTextBlock(owner, pageId, "Bravo");
+
+	const writer = await openJoined(owner, pageId);
+	const reader = await openJoined(owner, pageId);
+	const writerAlpha = writer.locator("[data-page-block-editor] textarea").nth(0);
+	const readerEditors = reader.locator("[data-page-block-editor] textarea");
+
+	await readerEditors.nth(1).click();
+	await reader.keyboard.press("End");
+	await reader.keyboard.type(" mine");
+
+	await writerAlpha.click();
+	await writer.keyboard.press("End");
+	await writer.keyboard.type(" live");
+
+	await expect(readerEditors.nth(0)).toHaveValue("Alpha live", { timeout: PUSH_DEADLINE_MS });
+	await expect(reader.getByRole("status").filter({ hasText: /is typing|đang gõ/ })).toBeVisible();
+	await expect(readerEditors.nth(1)).toHaveValue("Bravo mine");
+	await expect(readerEditors.nth(1)).toBeFocused();
+	await expect(writerAlpha).toBeFocused();
+	await writer.close();
+	await reader.close();
 });

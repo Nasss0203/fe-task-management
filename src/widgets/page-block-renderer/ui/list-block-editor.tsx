@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
+import { useLiveBlockText } from "@/entities/page-block/model/use-live-block-text";
+import { BlockDraftAuthor } from "@/entities/page-block/ui/block-draft-author";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 import {
 	useCreatePageBlock,
@@ -65,9 +67,6 @@ export function ListBlockEditor({ block, shareToken }: ListBlockEditorProps) {
 		element.style.height = `${element.scrollHeight}px`;
 	};
 
-	useEffect(() => {
-		setValue(tokensToDisplay(getString(getContent(block), "text")).text);
-	}, [block]);
 
 	useEffect(() => {
 		resizeTextarea();
@@ -84,15 +83,26 @@ export function ListBlockEditor({ block, shareToken }: ListBlockEditorProps) {
 		requestFocus(block.id);
 	};
 
-	const handleBlur = () => {
-		if (mentions.toStored(value) === getString(getContent(block), "text"))
-			return;
-
+	const saveText = () => {
 		updateBlock.mutate({
 			blockId: block.id,
 			pageId: block.page_id,
 			content: { text: mentions.toStored(value) },
 		});
+	};
+
+	const live = useLiveBlockText({
+		block,
+		enabled: !shareToken,
+		stored: mentions.toStored(value),
+		serverStored: getString(getContent(block), "text"),
+		elementRef: textareaRef,
+		apply: (stored) => setValue(tokensToDisplay(stored).text),
+		save: saveText,
+	});
+
+	const handleBlur = () => {
+		live.onBlur();
 	};
 
 	const handleKeyDown = async (
@@ -159,6 +169,7 @@ export function ListBlockEditor({ block, shareToken }: ListBlockEditorProps) {
 					"text-[15px] leading-6 text-secondary-foreground dark:text-foreground",
 					!inlineMarks.textareaClassName,
 				)}
+				<BlockDraftAuthor name={live.author} />
 				<textarea
 					ref={textareaRef}
 					value={value}

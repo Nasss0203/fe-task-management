@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { REALTIME_RESYNC, useRealtimeRoom } from "@/shared/realtime";
 
 import { pageBlockKeys } from "./page-block.queries";
+import { isLiveBlockField } from "./use-live-block-text";
 
 export const PAGE_BLOCKS_CHANGED = "page.blocks-changed";
 
@@ -21,7 +22,8 @@ const EDITING_SELECTOR = [
 const MUTATION_RETRY_MS = 300;
 
 function isEditingBlocks() {
-	return Boolean(document.activeElement?.closest(EDITING_SELECTOR));
+	const active = document.activeElement;
+	return Boolean(active?.closest(EDITING_SELECTOR)) && !isLiveBlockField(active);
 }
 
 export function usePageBlocksRealtime(pageId?: string, rowId?: string) {

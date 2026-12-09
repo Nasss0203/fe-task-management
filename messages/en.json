@@ -1443,6 +1443,7 @@
 			"link": "Link"
 		},
 		"typeSlash": "Type '/' for commands",
+		"someoneTyping": "{name} is typing…",
 		"todo": "To-do",
 		"collapseToggle": "Collapse toggle",
 		"expandToggle": "Expand toggle",

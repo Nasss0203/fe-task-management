@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { pageBlockKeys } from "@/entities/page-block/model/page-block.queries";
 import { usePageBlocksRealtime } from "@/entities/page-block/model/page-block.realtime";
+import { useLiveBlockText } from "@/entities/page-block/model/use-live-block-text";
 import type { RealtimeEvent } from "@/shared/realtime";
 
 const roomListeners = vi.hoisted(
@@ -104,6 +105,27 @@ describe("usePageBlocksRealtime", () => {
 			textarea.blur();
 			vi.runAllTimers();
 		});
+		expect(keys()).toEqual([pageBlockKeys.byPage("page-1"), detailPrefix]);
+	});
+
+	it("refreshes at once when the focused field keeps its own typing", () => {
+		const { keys } = setup("page-1");
+		const textarea = focusInsideEditor();
+		renderHook(() =>
+			useLiveBlockText({
+				block: { id: "block-1", page_id: "page-1" },
+				enabled: false,
+				stored: "Alpha",
+				serverStored: "Alpha",
+				elementRef: { current: textarea },
+				apply: vi.fn(),
+				save: vi.fn(),
+			}),
+		);
+
+		send("page.blocks-changed", { rowId: null });
+
+		expect(textarea).toHaveFocus();
 		expect(keys()).toEqual([pageBlockKeys.byPage("page-1"), detailPrefix]);
 	});
 

@@ -129,6 +129,19 @@ export function setRealtimeAccessToken(token: string | null) {
 	}
 }
 
+export type BlockDraft = {
+	pageId: string;
+	blockId: string;
+	rowId: string | null;
+	text: string;
+};
+
+export function sendBlockDraft(draft: BlockDraft) {
+	if (accessToken && socket?.connected) {
+		socket.emit("block.draft", draft);
+	}
+}
+
 export function getRealtimeSocketId(): string | undefined {
 	return socket?.connected ? socket.id : undefined;
 }

@@ -101,4 +101,47 @@ describe("DatabaseCell contact values", () => {
 		expect(screen.getByRole("link", { name: "Open +84 912 345 678" })).toHaveAttribute("href", "tel:+84912345678");
 		expect(screen.queryByRole("link", { name: "Open abc" })).toBeNull();
 	});
+
+	it("keeps typing in a focused cell when another user saves it, then saves on blur", async () => {
+		const view = renderCell(PropertyType.TEXT, "Notes", "Old");
+		const input = screen.getByLabelText("Notes");
+
+		await userEvent.click(input);
+		await userEvent.type(input, " mine");
+		view.rerender(
+			<DatabaseCell
+				databaseId='db-1'
+				pageId='page-1'
+				rowId='row-1'
+				property={property(PropertyType.TEXT, "Notes")}
+				value='Remote'
+				mode='editable'
+			/>,
+		);
+		expect(input).toHaveValue("Old mine");
+
+		await userEvent.tab();
+		expect(mutate).toHaveBeenCalledWith({ rowId: "row-1", propertyId: "p-TEXT", value: "Old mine" });
+	});
+
+	it("shows another user's save in a focused cell that has no typing", async () => {
+		const view = renderCell(PropertyType.TEXT, "Notes", "Old");
+		const input = screen.getByLabelText("Notes");
+
+		await userEvent.click(input);
+		view.rerender(
+			<DatabaseCell
+				databaseId='db-1'
+				pageId='page-1'
+				rowId='row-1'
+				property={property(PropertyType.TEXT, "Notes")}
+				value='Remote'
+				mode='editable'
+			/>,
+		);
+		expect(input).toHaveValue("Remote");
+
+		await userEvent.tab();
+		expect(mutate).not.toHaveBeenCalled();
+	});
 });

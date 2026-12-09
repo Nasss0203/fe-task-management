@@ -1443,6 +1443,7 @@
 			"link": "Liên kết"
 		},
 		"typeSlash": "Gõ '/' để mở lệnh",
+		"someoneTyping": "{name} đang gõ…",
 		"todo": "Việc cần làm",
 		"collapseToggle": "Thu gọn toggle",
 		"expandToggle": "Mở rộng toggle",

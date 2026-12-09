@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
+import { useLiveBlockText } from "@/entities/page-block/model/use-live-block-text";
+import { BlockDraftAuthor } from "@/entities/page-block/ui/block-draft-author";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 import {
 	useCreatePageBlock,
@@ -92,9 +94,6 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 		element.style.height = `${element.scrollHeight}px`;
 	};
 
-	useEffect(() => {
-		setValue(tokensToDisplay(getText(block)).text);
-	}, [block]);
 
 	useEffect(() => {
 		resizeTextarea();
@@ -245,17 +244,7 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 		}
 	};
 
-	const handleBlur = () => {
-		if (commandOpen) {
-			return;
-		}
-
-		const oldValue = getText(block);
-
-		if (mentions.toStored(value) === oldValue) {
-			return;
-		}
-
+	const saveText = () => {
 		updateBlock.mutate({
 			blockId: block.id,
 			pageId: block.page_id,
@@ -264,6 +253,24 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 				text: mentions.toStored(value),
 			},
 		});
+	};
+
+	const live = useLiveBlockText({
+		block,
+		enabled: !shareToken,
+		stored: mentions.toStored(value),
+		serverStored: getText(block),
+		elementRef: textareaRef,
+		apply: (stored) => setValue(tokensToDisplay(stored).text),
+		save: saveText,
+	});
+
+	const handleBlur = () => {
+		if (commandOpen) {
+			return;
+		}
+
+		live.onBlur();
 	};
 
 	const handleKeyDown = async (
@@ -376,6 +383,7 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 						"text-[15px] leading-6 text-secondary-foreground dark:text-foreground",
 						!inlineMarks.textareaClassName,
 					)}
+					<BlockDraftAuthor name={live.author} />
 					<textarea
 						ref={textareaRef}
 						value={value}
