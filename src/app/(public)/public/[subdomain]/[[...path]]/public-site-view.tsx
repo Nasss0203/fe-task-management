@@ -4,6 +4,7 @@ import { isAxiosError } from "axios";
 import { useTranslations } from "next-intl";
 
 import { usePublicPage } from "@/entities/public-site/model/public-site.queries";
+import { usePublicPageRealtime } from "@/entities/public-site/model/public-site.realtime";
 import { Button } from "@/shared/ui/button";
 import {
 	PublicPage,
@@ -34,6 +35,7 @@ export function PublicSiteView({
 }) {
 	const t = useTranslations("publicSite");
 	const publicPageQuery = usePublicPage(subdomain, path);
+	usePublicPageRealtime(subdomain, path, publicPageQuery.isSuccess ? publicPageQuery.data.page.id : undefined);
 
 	if (publicPageQuery.isPending) {
 		return <PublicPageSkeleton />;

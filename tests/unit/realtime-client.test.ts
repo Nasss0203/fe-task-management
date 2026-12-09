@@ -69,6 +69,42 @@ describe("realtime client", () => {
 
 	const socketAt = (index: number) => mocks.sockets[index] as FakeSocket;
 
+	it("opens a guest socket only for public rooms and switches authentication", async () => {
+		const client = await loadClient();
+		const publicRoom = "public-" + PAGE_ROOM;
+		const privateListener = vi.fn();
+		client.subscribeRealtimeRoom(PAGE_ROOM, privateListener);
+		expect(mocks.io).not.toHaveBeenCalled();
+
+		const leave = client.subscribeRealtimeRoom(publicRoom, vi.fn());
+		const guest = socketAt(0);
+		guest.serverSends("connect");
+		const guestAuth = vi.fn();
+		const options = mocks.io.mock.calls[0][1] as { auth: (cb: (data: unknown) => void) => void };
+		options.auth(guestAuth);
+		expect(guestAuth).toHaveBeenCalledWith({});
+		expect(guest.emitted).toEqual([["join", { room: publicRoom }]]);
+
+		client.setRealtimeAccessToken("token-a");
+		expect(guest.connected).toBe(false);
+		const member = socketAt(1);
+		member.serverSends("connect");
+		const memberAuth = vi.fn();
+		(mocks.io.mock.calls[1][1] as typeof options).auth(memberAuth);
+		expect(memberAuth).toHaveBeenCalledWith({ token: "token-a" });
+		expect(member.emitted).toContainEqual(["join", { room: PAGE_ROOM }]);
+		expect(member.emitted).toContainEqual(["join", { room: publicRoom }]);
+
+		client.setRealtimeAccessToken(null);
+		expect(member.connected).toBe(false);
+		const loggedOut = socketAt(2);
+		loggedOut.serverSends("connect");
+		expect(loggedOut.emitted).toEqual([["join", { room: publicRoom }]]);
+
+		leave();
+		expect(loggedOut.connected).toBe(false);
+	});
+
 	it("does not open a socket without NEXT_PUBLIC_REALTIME_URL", async () => {
 		vi.stubEnv("NEXT_PUBLIC_REALTIME_URL", "");
 		const client = await loadClient();

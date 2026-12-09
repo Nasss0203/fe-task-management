@@ -34,8 +34,22 @@ function realtimeOrigin(): string | null {
 	}
 }
 
+function isPublicRoom(room: string) {
+	return room.startsWith("public-page:");
+}
+
 function isJoinable(room: string) {
-	return !room.startsWith("user:");
+	return isPublicRoom(room) || (accessToken !== null && !room.startsWith("user:"));
+}
+
+function hasPublicListeners() {
+	return Array.from(roomListeners.keys()).some(isPublicRoom);
+}
+
+function closeSocket() {
+	socket?.disconnect();
+	socket = null;
+	pageViewersByRoom.clear();
 }
 
 function notifyRoom(event: RealtimeEvent) {
@@ -51,7 +65,11 @@ function handleConnect(current: Socket) {
 
 	if (hasConnectedBefore) {
 		roomListeners.forEach((_listeners, room) =>
-			notifyRoom({ room, type: REALTIME_RESYNC, payload: {} }),
+			{
+				if (accessToken || isPublicRoom(room)) {
+					notifyRoom({ room, type: REALTIME_RESYNC, payload: {} });
+				}
+			},
 		);
 	}
 
@@ -61,7 +79,7 @@ function handleConnect(current: Socket) {
 function openSocket(origin: string) {
 	const next = io(`${origin}${REALTIME_NAMESPACE}`, {
 		transports: ["websocket"],
-		auth: (callback) => callback({ token: accessToken }),
+		auth: (callback) => callback(accessToken ? { token: accessToken } : {}),
 	});
 
 	next.on("connect", () => handleConnect(next));
@@ -83,13 +101,17 @@ export function setRealtimeAccessToken(token: string | null) {
 		return;
 	}
 
+	const switchedIdentity = Boolean(accessToken) !== Boolean(token);
 	accessToken = token;
 
-	if (!token) {
-		socket?.disconnect();
-		socket = null;
+	if (!token && !hasPublicListeners()) {
+		closeSocket();
 		hasConnectedBefore = false;
 		return;
+	}
+
+	if (socket && switchedIdentity && hasPublicListeners()) {
+		closeSocket();
 	}
 
 	if (!socket) {
@@ -124,6 +146,10 @@ export function subscribeRealtimeRoom(room: string, listener: RoomListener) {
 	}
 
 	listeners.add(listener);
+	if (!socket && isPublicRoom(room)) {
+		const origin = realtimeOrigin();
+		if (origin) socket = openSocket(origin);
+	}
 	const viewers = pageViewersByRoom.get(room);
 	if (viewers) listener(viewers);
 
@@ -139,6 +165,10 @@ export function subscribeRealtimeRoom(room: string, listener: RoomListener) {
 
 		if (socket?.connected && isJoinable(room)) {
 			socket.emit("leave", { room });
+		}
+		if (!accessToken && !hasPublicListeners()) {
+			closeSocket();
+			hasConnectedBefore = false;
 		}
 	};
 }

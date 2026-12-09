@@ -5,6 +5,7 @@ import PublicSiteRoute from "@/app/(public)/public/[subdomain]/[[...path]]/page"
 import { usePublicPage } from "@/entities/public-site/model/public-site.queries";
 
 vi.mock("@/entities/public-site/model/public-site.queries", () => ({ usePublicPage: vi.fn() }));
+vi.mock("@/entities/public-site/model/public-site.realtime", () => ({ usePublicPageRealtime: vi.fn() }));
 vi.mock("@/widgets/public-page/ui/PublicPage", () => ({ PublicPage: ({ publicSite }: { publicSite: { page: { title: string } } }) => <h1>{publicSite.page.title}</h1>, PublicPageSkeleton: () => <div>Loading</div> }));
 
 describe("public route", () => {

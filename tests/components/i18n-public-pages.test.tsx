@@ -49,6 +49,7 @@ vi.mock("@/entities/public-site/model/public-site.queries", () => ({
 	usePublicPage: mocks.publicPage,
 	usePublicSiteNavigation: mocks.navigation,
 }));
+vi.mock("@/entities/public-site/model/public-site.realtime", () => ({ usePublicPageRealtime: vi.fn() }));
 vi.mock("@/shared/hooks/use-mobile", () => ({ useIsMobile: mocks.isMobile }));
 vi.mock("@/widgets/page-block/ui/read-only-page-block-renderer", () => ({
 	ReadOnlyPageBlockRenderer: () => null,
