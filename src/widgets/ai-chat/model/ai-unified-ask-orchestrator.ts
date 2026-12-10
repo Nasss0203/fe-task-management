@@ -120,7 +120,7 @@ export function createUnifiedAskOrchestrator(deps: Dependencies) {
 			let joined = false;
 			try {
 				const verified = await verify(conversationId, operation);
-				joined = operation.isCurrent() && canReuseVerifiedAiConversation(verified, context(operation), "MODIFY_PAGE", mapped.page.pageId) &&
+				joined = operation.isCurrent() && canReuseVerifiedAiConversation(verified, context(operation), "MODIFY_PAGE", mapped.page?.pageId) &&
 					(mapped.conversationSwitched ? operation.switchConversation(conversationId, turnId) : operation.bindConversation(conversationId));
 			} catch { joined = false; }
 			const shown = put(operation, turnId, mapped.feedback, "other", {}, replaceId);

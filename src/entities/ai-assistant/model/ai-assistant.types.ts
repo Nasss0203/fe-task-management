@@ -443,6 +443,7 @@ export type AiAskIntent =
   | "CREATE_PAGE"
   | "MODIFY_PAGE"
   | "WRITING"
+  | "GENERAL_QUESTION"
   | "OTHER"
   | "UNCLEAR"
   | "PAGE_QUESTION";
@@ -498,6 +499,12 @@ export type AiAskResponse = AiAskResponseBase & (
       reason: string;
       conversationId: string;
       page: { pageId: string; title: string };
+      usedModel: boolean;
+    } & AiAskConversationSwitch)
+  | ({
+      status: "ANSWERED";
+      capability: "GENERAL_QUESTION";
+      conversationId: string;
       usedModel: boolean;
     } & AiAskConversationSwitch)
   | {
