@@ -59,7 +59,8 @@ test("refreshes the workspace of a member whose role was changed elsewhere", asy
 }) => {
 	test.setTimeout(120_000);
 	await addMember(owner, viewer);
-	const { page, frames } = await openDashboard(viewer, viewer.workspaceId);
+	await readData(await viewer.api.patch(`workspaces/${viewer.workspaceId}/select`));
+	const { page, frames } = await openDashboard(viewer, `workspace:${viewer.workspaceId}`);
 
 	const refetched = page.waitForRequest(
 		(request) =>
@@ -167,4 +168,85 @@ test("shows a share made in another tab in the open share dialog", async ({
 		timeout: PUSH_DEADLINE_MS,
 	});
 	await page.close();
+});
+
+async function openPageWithFrames(account: Account, pageId: string) {
+	const page = await account.context.newPage();
+	const frames: Frames = { received: [] };
+	const joined = new Promise<void>((resolve) => {
+		page.on("websocket", (socket: WebSocket) => {
+			socket.on("framesent", ({ payload }) => {
+				const frame = String(payload);
+				if (frame.startsWith(JOIN_FRAME) && frame.includes(`presence:${pageId}`)) resolve();
+			});
+			socket.on("framereceived", ({ payload }) => {
+				frames.received.push(String(payload));
+			});
+		});
+	});
+	await page.goto(`/page/${pageId}`);
+	await joined;
+	await page.waitForTimeout(JOIN_SETTLE_MS);
+	return { page, frames };
+}
+
+function draftFramesWith(frames: Frames, text: string) {
+	return frames.received.filter(
+		(frame) => frame.includes('"page.block-draft"') && frame.includes(text),
+	);
+}
+
+test("stops relaying typed text to a member removed while the page is open", async ({
+	owner,
+	viewer,
+}) => {
+	test.setTimeout(120_000);
+	await addMember(owner, viewer);
+	await readData(await viewer.api.patch(`workspaces/${owner.workspaceId}/select`));
+	const pageId = await createPage(owner, `Realtime removal ${Date.now()}`);
+	await readData(
+		await owner.api.post("pageBlock", {
+			data: {
+				page_id: pageId,
+				type: "TEXT",
+				content: { text: "Alpha" },
+				style_config: {},
+				data_config: {},
+			},
+		}),
+	);
+
+	const { page: writer } = await openPageWithFrames(owner, pageId);
+	const { page: reader, frames } = await openPageWithFrames(viewer, pageId);
+	const editor = writer.locator("[data-page-block-editor] textarea").first();
+	await editor.click();
+	await writer.keyboard.press("End");
+	await writer.keyboard.type(" visible");
+	await expect
+		.poll(() => draftFramesWith(frames, "visible").length, { timeout: PUSH_DEADLINE_MS })
+		.toBeGreaterThan(0);
+
+	await removeMember(owner, viewer);
+	await expect
+		.poll(
+			() =>
+				frames.received.some(
+					(frame) =>
+						frame.includes('"workspace.changed"') &&
+						frame.includes(`"room":"user:${viewer.id}"`),
+				),
+			{ timeout: PUSH_DEADLINE_MS },
+		)
+		.toBe(true);
+	await reader.waitForTimeout(JOIN_SETTLE_MS);
+
+	await editor.click();
+	await writer.keyboard.press("End");
+	await writer.keyboard.type(" secret");
+	await writer.waitForTimeout(SILENCE_MS);
+
+	expect(draftFramesWith(frames, "secret")).toHaveLength(0);
+	await readData(await viewer.api.patch(`workspaces/${viewer.workspaceId}/select`));
+	await writer.close();
+	await reader.close();
 });
