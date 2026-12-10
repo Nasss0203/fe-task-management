@@ -44,6 +44,10 @@ export interface AiChatMessage {
 		candidates: AiPageResolutionCandidate[];
 		turnId: string;
 	};
+	pageQuestion?: {
+		request: AskAiRequest;
+		binding: AiThreadBinding;
+	};
 	previewRecovery?: {
 		request: AskAiRequest;
 		binding: AiThreadBinding;
@@ -135,6 +139,7 @@ export interface UnifiedAskInput {
 	instruction: string;
 	selectedText?: string | null;
 	selectedPageId?: string | null;
+	pageReply?: string;
 }
 
 export type AiChatTranslator = (key: string, values?: Record<string, string | number>) => string;

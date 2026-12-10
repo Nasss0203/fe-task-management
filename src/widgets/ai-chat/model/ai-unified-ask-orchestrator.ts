@@ -8,6 +8,7 @@ import { acquireAiChatOperation, operationBinding, type AiChatOperation, type Ai
 import { sameAiThreadBinding } from "./ai-history-reconciliation";
 import { getAiSelectionRevision, aiHistorySelectionKey, getSelectedAiConversation } from "./ai-history-selection";
 import { useAiChatStore } from "./use-ai-chat-store";
+import { isPageNameReply, PAGE_QUESTION_REASONS } from "./ai-page-reply";
 import type { AiAccessDenial, AiChatMessage, AiChatTranslator, AiLocalFeedbackKind, AiOperationToken, UnifiedAskInput } from "./types";
 
 type PlanResult = Extract<MappedAiAskResponse, { kind: "plan" | "needs-context" }>;
@@ -114,7 +115,9 @@ export function createUnifiedAskOrchestrator(deps: Dependencies) {
 		if (mapped.kind === "invalid" || mapped.kind === "unknown-capability") return put(operation, turnId,
 			t("feedback.unverifiedResponse"), "error", {}, replaceId);
 		if (mapped.kind === "feedback") return put(operation, turnId, mapped.feedback,
-			mapped.status === "NEEDS_CLARIFICATION" ? "clarification" : mapped.status.startsWith("UNSUPPORTED") ? "unsupported" : "other", {}, replaceId);
+			mapped.status === "NEEDS_CLARIFICATION" ? "clarification" : mapped.status.startsWith("UNSUPPORTED") ? "unsupported" : "other",
+			mapped.status === "NEEDS_CLARIFICATION" && PAGE_QUESTION_REASONS.includes(String(mapped.reason)) && !request.currentPageId
+				? { pageQuestion: { request, binding: operationBinding(operation.token) } } : {}, replaceId);
 		if (mapped.kind === "answer") {
 			const conversationId = mapped.conversationId!;
 			let joined = false;
@@ -171,7 +174,14 @@ export function createUnifiedAskOrchestrator(deps: Dependencies) {
 			(input.selectedText != null && (typeof input.selectedText !== "string" || !input.selectedText.trim() || input.selectedText.length > 8000)) ||
 			!deps.view.userId || !deps.view.workspaceId ||
 			(deps.view.shareToken && input.selectedPageId && input.selectedPageId !== deps.view.pageId)) return false;
-		const inputRevision = store().threads[deps.view.chatScope]?.inputRevision ?? 0;
+		const thread = store().threads[deps.view.chatScope];
+		const inputRevision = thread?.inputRevision ?? 0;
+		const last = thread?.messages.at(-1);
+		const asked = !continuation && !input.selectedPageId && !input.pageReply && last?.role === "assistant" && last.pageQuestion &&
+			sameAiThreadBinding(last.pageQuestion.binding, { userId: deps.view.userId, workspaceId: deps.view.workspaceId,
+				pageId: deps.view.pageId, chatScope: deps.view.chatScope, accessId: deps.view.accessId, epoch: thread.epoch }) &&
+			isPageNameReply(input.instruction) ? last.pageQuestion.request : null;
+		const pageReply = asked ? input.instruction.trim() : input.pageReply;
 		const operation = acquireAiChatOperation(deps.view, deps.liveView, { type: "ask", requestId: crypto.randomUUID() });
 		if (!operation) return false;
 		const turnId = continuation?.turnId ?? crypto.randomUUID();
@@ -180,12 +190,14 @@ export function createUnifiedAskOrchestrator(deps: Dependencies) {
 				await verify(operation.initialConversationId, operation);
 				if (!operation.isCurrent() || !operation.bindConversation(operation.initialConversationId)) return false;
 			}
-			const request: AskAiRequest = { workspaceId: operation.token.workspaceId, instruction: input.instruction,
+			const request: AskAiRequest = { workspaceId: operation.token.workspaceId, instruction: asked ? asked.instruction : input.instruction,
 				requestId: operation.token.requestId,
 				...(operation.token.pageId ? { currentPageId: operation.token.pageId } : {}),
 				...(operation.initialConversationId ? { conversationId: operation.initialConversationId } : {}),
-				...(input.selectedText !== undefined ? { selectedText: input.selectedText } : {}),
+				...(asked ? asked.selectedText !== undefined ? { selectedText: asked.selectedText } : {}
+					: input.selectedText !== undefined ? { selectedText: input.selectedText } : {}),
 				...(input.selectedPageId !== undefined ? { selectedPageId: input.selectedPageId } : {}),
+				...(pageReply ? { pageReply } : {}),
 			};
 			if (!operation.isCurrent()) return false;
 			if (continuation) store().correlateOperationTurn(operation.token, turnId);
@@ -217,6 +229,7 @@ export function createUnifiedAskOrchestrator(deps: Dependencies) {
 			!selection.candidates.some((candidate) => candidate.pageId === selectedPageId && candidate.workspaceId === deps.view.workspaceId)) return Promise.resolve(false);
 		return send({ instruction: selection.request.instruction, selectedPageId,
 			...(selection.request.selectedText !== undefined ? { selectedText: selection.request.selectedText } : {}),
+			...(selection.request.pageReply ? { pageReply: selection.request.pageReply } : {}),
 		}, { messageId, turnId: selection.turnId });
 	};
 	const retryPreview = async (messageId: string) => {

@@ -108,6 +108,23 @@ export interface AiCreateDatabaseRowsOperation {
   }>;
 }
 
+export interface AiNewDatabaseProperty {
+  name: string;
+  type: "TITLE" | "TEXT" | "NUMBER" | "SELECT" | "DATE";
+  options?: string[];
+}
+
+export interface AiCreateDatabaseOperation {
+  type: "CREATE_DATABASE";
+
+  parentBlockId: string | null;
+  afterBlockId: string | null;
+
+  name: string;
+
+  properties: AiNewDatabaseProperty[];
+}
+
 /** Kế hoạch tích to-do: only the checkbox of an existing to-do changes. */
 export interface AiSetTodoCheckedOperation {
   type: "SET_TODO_CHECKED";
@@ -148,6 +165,7 @@ export interface AiDeleteBlockOperation {
 export type AiModificationOperation =
   | AiInsertBlocksOperation
   | AiCreateDatabaseRowsOperation
+  | AiCreateDatabaseOperation
   | AiSetTodoCheckedOperation
   | AiSetBlockTextOperation
   | AiDeleteBlockOperation;
@@ -323,6 +341,7 @@ export interface AiModificationPlanPreview {
     blockEdits?: number;
     /** DELETE_BLOCK operations. */
     blockDeletes?: number;
+    databases?: number;
   };
 
   operations: AiModificationOperation[];
@@ -402,6 +421,7 @@ export interface AiModificationPlanExecutionResult {
   createdRowIds: string[];
   updatedBlockIds?: string[];
   deletedBlockIds?: string[];
+  createdDatabaseIds?: string[];
 }
 
 export interface UndoAiModificationPlanResponse {
@@ -435,6 +455,7 @@ export interface AskAiRequest {
   selectedPageId?: string | null;
   conversationId?: string | null;
   requestId?: string | null;
+  pageReply?: string | null;
   /** M2: the browser's IANA zone, so "hôm qua" is the user's yesterday. */
   timeZone?: string | null;
 }
