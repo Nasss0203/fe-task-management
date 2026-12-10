@@ -3,6 +3,7 @@ import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { activityKeys } from "@/entities/activity/model/activity.keys";
 import { pageBlockKeys } from "@/entities/page-block/model/page-block.queries";
 import { usePageBlocksRealtime } from "@/entities/page-block/model/page-block.realtime";
 import { useLiveBlockText } from "@/entities/page-block/model/use-live-block-text";
@@ -21,6 +22,7 @@ vi.mock("@/shared/realtime", () => ({
 
 const room = "page:page-1";
 const detailPrefix = [...pageBlockKeys.all, "detail"];
+const pageActivity = activityKeys.page("page-1");
 
 function setup(pageId?: string, rowId?: string) {
 	const queryClient = new QueryClient();
@@ -65,6 +67,7 @@ describe("usePageBlocksRealtime", () => {
 		send("realtime.resync");
 
 		expect(keys()).toEqual([
+			pageActivity,
 			pageBlockKeys.byPage("page-1"),
 			detailPrefix,
 			pageBlockKeys.byPage("page-1"),
@@ -99,13 +102,18 @@ describe("usePageBlocksRealtime", () => {
 		send("page.blocks-changed", { rowId: null });
 		send("page.blocks-changed", { rowId: null });
 		act(() => vi.runAllTimers());
-		expect(keys()).toEqual([]);
+		expect(keys()).toEqual([pageActivity, pageActivity]);
 
 		act(() => {
 			textarea.blur();
 			vi.runAllTimers();
 		});
-		expect(keys()).toEqual([pageBlockKeys.byPage("page-1"), detailPrefix]);
+		expect(keys()).toEqual([
+			pageActivity,
+			pageActivity,
+			pageBlockKeys.byPage("page-1"),
+			detailPrefix,
+		]);
 	});
 
 	it("refreshes at once when the focused field keeps its own typing", () => {
@@ -126,7 +134,11 @@ describe("usePageBlocksRealtime", () => {
 		send("page.blocks-changed", { rowId: null });
 
 		expect(textarea).toHaveFocus();
-		expect(keys()).toEqual([pageBlockKeys.byPage("page-1"), detailPrefix]);
+		expect(keys()).toEqual([
+			pageActivity,
+			pageBlockKeys.byPage("page-1"),
+			detailPrefix,
+		]);
 	});
 
 	it("waits for a running save before refreshing", () => {
@@ -134,10 +146,14 @@ describe("usePageBlocksRealtime", () => {
 		const isMutating = vi.spyOn(queryClient, "isMutating").mockReturnValue(1);
 
 		send("page.blocks-changed", { rowId: null });
-		expect(keys()).toEqual([]);
+		expect(keys()).toEqual([pageActivity]);
 
 		isMutating.mockReturnValue(0);
 		act(() => vi.advanceTimersByTime(300));
-		expect(keys()).toEqual([pageBlockKeys.byPage("page-1"), detailPrefix]);
+		expect(keys()).toEqual([
+			pageActivity,
+			pageBlockKeys.byPage("page-1"),
+			detailPrefix,
+		]);
 	});
 });

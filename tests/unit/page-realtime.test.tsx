@@ -21,13 +21,13 @@ vi.mock("@/shared/realtime", () => ({
 	},
 }));
 
-function renderWithClient(workspaceId?: string) {
+function renderWithClient(workspaceId?: string, userId?: string) {
 	const queryClient = new QueryClient();
 	const invalidate = vi.spyOn(queryClient, "invalidateQueries");
 	const wrapper = ({ children }: { children: ReactNode }) => (
 		<QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 	);
-	renderHook(() => usePageTreeRealtime(workspaceId), { wrapper });
+	renderHook(() => usePageTreeRealtime(workspaceId, userId), { wrapper });
 	return invalidate;
 }
 
@@ -55,6 +55,18 @@ describe("usePageTreeRealtime", () => {
 			]);
 		},
 	);
+
+	it("refreshes the page tree when a favorite changes in another tab", () => {
+		const invalidate = renderWithClient("ws-1", "user-1");
+
+		send("user:user-1", "page.tree-changed");
+		send("user:user-1", "realtime.resync");
+
+		expect(invalidate).toHaveBeenCalledWith({
+			queryKey: pageKeys.favorites("ws-1"),
+		});
+		expect(invalidate).toHaveBeenCalledTimes(5);
+	});
 
 	it("ignores other events in the workspace room", () => {
 		const invalidate = renderWithClient("ws-1");

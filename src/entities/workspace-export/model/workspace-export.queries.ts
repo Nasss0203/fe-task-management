@@ -5,9 +5,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { workspaceExportApi } from "../api/workspace-export.api";
 import type { WorkspaceExport } from "./workspace-export.types";
 
-export const WORKSPACE_EXPORT_POLL_MS = 5000;
+export const WORKSPACE_EXPORT_POLL_MS = 30_000;
 
 export const workspaceExportKeys = {
+	all: ["workspace-exports"] as const,
 	list: (workspaceId: string) => ["workspace-exports", workspaceId] as const,
 };
 

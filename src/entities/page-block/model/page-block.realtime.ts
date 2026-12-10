@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
+import { activityKeys } from "@/entities/activity/model/activity.keys";
 import { REALTIME_RESYNC, useRealtimeRoom } from "@/shared/realtime";
 
 import { pageBlockKeys } from "./page-block.queries";
@@ -84,6 +85,12 @@ export function usePageBlocksRealtime(pageId?: string, rowId?: string) {
 			(event.payload.rowId ?? null) !== (rowId ?? null)
 		) {
 			return;
+		}
+
+		if (pageId && !rowId) {
+			void queryClient.invalidateQueries({
+				queryKey: activityKeys.page(pageId),
+			});
 		}
 
 		requestRefreshRef.current();

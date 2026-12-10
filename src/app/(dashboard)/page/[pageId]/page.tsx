@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { buildPageBlockTree } from "@/entities/page-block/lib/build-page-block-tree";
 import { usePageBlocks } from "@/entities/page-block/model/page-block.queries";
 import { usePageBlocksRealtime } from "@/entities/page-block/model/page-block.realtime";
+import { usePageAccessRealtime } from "@/entities/page-share/model/page-share.realtime";
 import { useMyPageEditRequests } from "@/entities/page-edit-request/model/page-edit-request.queries";
 import {
 	usePage,
@@ -41,6 +42,7 @@ export default function PageDetail() {
 	useRecordPageVisit(page?.id, page?.workspace_id);
 	usePageBlocksRealtime(page?.id);
 	useCommentsRealtime(page?.id);
+	usePageAccessRealtime(page?.id);
 
 	const { data: blocks = [], isLoading: isBlocksLoading } = usePageBlocks(
 		params.pageId,

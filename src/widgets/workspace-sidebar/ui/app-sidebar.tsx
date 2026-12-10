@@ -51,7 +51,14 @@ import { TeamSwitcher } from "@/widgets/workspace-sidebar/ui/team-switcher";
 
 import { useUnreadNotificationCount } from "@/entities/notification/model/notification.queries";
 import { useNotificationRealtime } from "@/entities/notification/model/notification.realtime";
+import { useBillingRealtime } from "@/entities/billing/model/billing.realtime";
+import { useGoogleCalendarSyncRealtime } from "@/entities/database/model/google-calendar-sync.realtime";
+import { usePageShareInboxRealtime } from "@/entities/page-share/model/page-share.realtime";
 import { usePageTreeRealtime } from "@/entities/page/model/page.realtime";
+import { useTeamspaceRealtime } from "@/entities/teamspace/model/teamspace.realtime";
+import { useTemplatePurchaseRealtime } from "@/entities/template/model/template.realtime";
+import { useWorkspaceExportRealtime } from "@/entities/workspace-export/model/workspace-export.realtime";
+import { useWorkspaceRealtime } from "@/entities/workspace/model/workspace.realtime";
 import { InboxFlyout, type InboxCloseReason } from "./inbox-flyout";
 import { InboxSidebar } from "./inbox-sidebar";
 import { NavSharedPages } from "./nav-shared-pages";
@@ -187,7 +194,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 		currentWorkspaceId ?? undefined,
 	);
 	useNotificationRealtime(user?.id);
-	usePageTreeRealtime(currentWorkspaceId ?? undefined);
+	usePageTreeRealtime(currentWorkspaceId ?? undefined, user?.id);
+	useWorkspaceRealtime(currentWorkspaceId ?? undefined, user?.id);
+	useTeamspaceRealtime(currentWorkspaceId ?? undefined, user?.id);
+	useBillingRealtime(currentWorkspaceId ?? undefined);
+	usePageShareInboxRealtime(user?.id);
+	useWorkspaceExportRealtime(user?.id);
+	useGoogleCalendarSyncRealtime(user?.id);
+	useTemplatePurchaseRealtime(user?.id);
 
 	/**
 	 * Workspace access.
