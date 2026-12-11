@@ -48,7 +48,7 @@ const conversation = (overrides: Partial<AiConversation> = {}): AiConversation =
 const operations = [
 	{ type: "INSERT_BLOCKS", parentBlockId: "b1", afterBlockId: null, blocks: [
 		{ type: "QUOTE", content: { text: "Empty" } },
-		{ type: "CALLOUT", content: { text: "Select" } },
+		{ type: "CODE", content: { text: "Select" } },
 	] },
 	{ type: "CREATE_DATABASE_ROWS", databaseId: "db", rows: [{ values: {} }] },
 	{ type: "DELETE_BLOCK", blockId: "b1", text: "Old text", childCount: 2 },
@@ -178,7 +178,7 @@ describe("Ask AI in Vietnamese", () => {
 		expect(container).toHaveTextContent("Ở cuối “Launch plan”");
 		expect(screen.getByRole("img", { name: "Chưa xong → Đã xong" })).toBeInTheDocument();
 		expect(screen.getByRole("button", { name: "Áp dụng thay đổi" })).toBeEnabled();
-		for (const text of ["Awaiting review", "Empty", "Select", "CALLOUT", "Old text", "After", "Ship it"]) {
+		for (const text of ["Awaiting review", "Empty", "Select", "CODE", "Old text", "After", "Ship it"]) {
 			expect(screen.getByText(text)).toBeInTheDocument();
 		}
 	});

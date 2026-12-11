@@ -35,7 +35,10 @@ import { usePageBlocks } from "@/entities/page-block/model/page-block.queries";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
+import type { PageCompositionDatabase } from "@/entities/ai-assistant/model/page-composition.types";
+
 import { AiDraftStatusBadge, type AiDraftStatus } from "./AiDraftStatusBadge";
+import { CompositionDatabaseTable } from "./AiPageCompositionPreview";
 import { getAiChatErrorMessage } from "../model/ai-chat-error";
 import { formatPlanCounts } from "../model/ai-plan-counts";
 import type { AiChatTranslator } from "../model/types";
@@ -251,6 +254,15 @@ export function BlockContentPreview({ block }: { block: AiModificationBlockInput
 	const t = useTranslations("aiChat.plan");
 	const text = textOf(block.content);
 
+	if (block.type === "DIVIDER") {
+		return (
+			<hr
+				className='my-1 border-border'
+				aria-label={t("blockTypes.DIVIDER")}
+			/>
+		);
+	}
+
 	if (text === null) {
 		return (
 			<PlanDataFields
@@ -326,6 +338,28 @@ export function BlockContentPreview({ block }: { block: AiModificationBlockInput
 						className='mt-0.5 size-4 shrink-0 text-muted-foreground'
 						aria-hidden='true'
 					/>
+					<span className='min-w-0 leading-relaxed'>{body}</span>
+				</div>
+			);
+
+		case "CALLOUT":
+			return (
+				<div className='flex items-start gap-2 rounded-md bg-muted px-3 py-2 text-sm text-foreground'>
+					<span aria-hidden='true'>💡</span>
+					<span className='min-w-0 leading-relaxed'>{body}</span>
+				</div>
+			);
+
+		case "BULLETED_LIST":
+		case "NUMBERED_LIST":
+			return (
+				<div className='flex items-start gap-2 text-sm text-foreground'>
+					<span
+						className='shrink-0 text-muted-foreground'
+						aria-hidden='true'
+					>
+						{block.type === "NUMBERED_LIST" ? "1." : "•"}
+					</span>
 					<span className='min-w-0 leading-relaxed'>{body}</span>
 				</div>
 			);
@@ -437,6 +471,48 @@ function InsertBlocksPreview({
 					</li>
 				))}
 			</ul>
+		</OperationSection>
+	);
+}
+
+function CreateDatabasePreview({
+	operation,
+	defaultOpen,
+}: {
+	operation: Extract<AiModificationOperation, { type: "CREATE_DATABASE" }>;
+	defaultOpen: boolean;
+}) {
+	const t = useTranslations("aiChat.plan");
+	const database: PageCompositionDatabase = {
+		ref: "database",
+		name: operation.name,
+		properties: operation.properties.map((property, index) =>
+			property.type === "SELECT"
+				? {
+						ref: `property-${index}`,
+						name: property.name,
+						type: "SELECT",
+						options: (property.options ?? []).map((name, optionIndex) => ({
+							ref: `option-${optionIndex}`,
+							name,
+						})),
+					}
+				: { ref: `property-${index}`, name: property.name, type: property.type },
+		),
+		views: [],
+		rows: [],
+	};
+
+	return (
+		<OperationSection
+			icon={<DatabaseIcon className='size-3.5' />}
+			title={t("addDatabase")}
+			subtitle={operation.name}
+			defaultOpen={defaultOpen}
+		>
+			<div className='px-3 py-2.5'>
+				<CompositionDatabaseTable database={database} />
+			</div>
 		</OperationSection>
 	);
 }
@@ -935,6 +1011,12 @@ export function AiModificationPlanPreview({
 							/>
 						) : operation.type === "CREATE_DATABASE_ROWS" ? (
 							<CreateDatabaseRowsPreview
+								key={index}
+								operation={operation}
+								defaultOpen={expandOperations}
+							/>
+						) : operation.type === "CREATE_DATABASE" ? (
+							<CreateDatabasePreview
 								key={index}
 								operation={operation}
 								defaultOpen={expandOperations}

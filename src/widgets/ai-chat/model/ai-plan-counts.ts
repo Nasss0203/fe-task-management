@@ -10,9 +10,11 @@ export function formatPlanCounts(t: AiChatTranslator, operations: readonly AiMod
 	const todos = sum((operation) => (operation.type === "SET_TODO_CHECKED" ? 1 : 0));
 	const edits = sum((operation) => (operation.type === "SET_BLOCK_TEXT" ? 1 : 0));
 	const deletions = sum((operation) => (operation.type === "DELETE_BLOCK" ? 1 : 0));
+	const databases = sum((operation) => (operation.type === "CREATE_DATABASE" ? 1 : 0));
 	return [
 		t("counts.operations", { count: operations.length }),
 		blocks > 0 && t("counts.blocks", { count: blocks }),
+		databases > 0 && t("counts.databases", { count: databases }),
 		rows > 0 && t("counts.rows", { count: rows }),
 		todos > 0 && t("counts.todos", { count: todos }),
 		edits > 0 && t("counts.edits", { count: edits }),

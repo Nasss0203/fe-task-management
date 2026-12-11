@@ -4115,7 +4115,11 @@
 				"HEADER": "Heading",
 				"QUOTE": "Quote",
 				"TODO": "To-do",
-				"TOGGLE": "Toggle"
+				"TOGGLE": "Toggle",
+				"CALLOUT": "Callout",
+				"BULLETED_LIST": "Bulleted list",
+				"NUMBERED_LIST": "Numbered list",
+				"DIVIDER": "Divider"
 			},
 			"existingBlock": "an existing block",
 			"insideAfter": "Inside <parent></parent>, after <after></after>",
@@ -4128,6 +4132,7 @@
 			"notChecked": "Not checked:",
 			"addBlocks": "Add {count, plural, one {# block} other {# blocks}}",
 			"addRows": "Add {count, plural, one {# row} other {# rows}}",
+			"addDatabase": "Add a database",
 			"deleteBlocks": "Delete {count, plural, one {# block} other {# blocks}}",
 			"editBlocks": "Edit {count, plural, one {# block} other {# blocks}}",
 			"updateTodos": "Update {count, plural, one {# to-do} other {# to-dos}}",

@@ -5,6 +5,10 @@ const CAPABILITIES: readonly AiCapability[] = [
 	"writing.summarize", "writing.continue", "writing.draft", "GENERATE_PAGE_COMPOSITION", "GENERATE_PAGE_MODIFICATION_PLAN",
 ];
 
+const MODIFICATION_BLOCK_TYPES: readonly string[] = [
+	"TEXT", "HEADER", "QUOTE", "TODO", "TOGGLE", "CALLOUT", "BULLETED_LIST", "NUMBERED_LIST", "DIVIDER",
+];
+
 export function isAiCapability(value: unknown): value is AiCapability {
 	return typeof value === "string" && CAPABILITIES.some((capability) => capability === value);
 }
@@ -34,7 +38,14 @@ export function isAiModificationPlan(value: unknown): value is AiModificationPla
 		if (operation.type === "INSERT_BLOCKS") {
 			return nullableId(operation.parentBlockId) && nullableId(operation.afterBlockId) &&
 				Array.isArray(operation.blocks) && operation.blocks.length > 0 && operation.blocks.every((block) =>
-					isRecord(block) && ["TEXT", "HEADER", "QUOTE", "TODO", "TOGGLE"].includes(String(block.type)) && isRecord(block.content));
+					isRecord(block) && MODIFICATION_BLOCK_TYPES.includes(String(block.type)) && isRecord(block.content));
+		}
+		if (operation.type === "CREATE_DATABASE") {
+			return nullableId(operation.parentBlockId) && nullableId(operation.afterBlockId) &&
+				isNonemptyString(operation.name) && Array.isArray(operation.properties) && operation.properties.length > 0 &&
+				operation.properties.every((property, index) => isRecord(property) && isNonemptyString(property.name) &&
+					(index === 0 ? property.type === "TITLE" : ["TEXT", "NUMBER", "SELECT", "DATE"].includes(String(property.type))) &&
+					(property.options === undefined || Array.isArray(property.options) && property.options.every(isNonemptyString)));
 		}
 		if (operation.type === "DELETE_BLOCK") {
 			return isNonemptyString(operation.blockId) && isNonemptyString(operation.text) &&

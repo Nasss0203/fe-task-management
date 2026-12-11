@@ -52,7 +52,7 @@ function formatRowValue(
   return value.end ? `${value.start} → ${value.end}` : value.start;
 }
 
-function CompositionDatabaseTable({ database }: { database: PageCompositionDatabase }) {
+export function CompositionDatabaseTable({ database }: { database: PageCompositionDatabase }) {
   const t = useTranslations("aiChat.composition");
   return (
     <div className="space-y-1.5">

@@ -167,9 +167,11 @@ function validPlanPreview(value: unknown, plan: AiModificationPlan): value is Ai
 	const ticks = plan.operations.filter((operation) => operation.type === "SET_TODO_CHECKED").length;
 	const edits = plan.operations.filter((operation) => operation.type === "SET_BLOCK_TEXT").length;
 	const deletes = plan.operations.filter((operation) => operation.type === "DELETE_BLOCK").length;
+	const databases = plan.operations.filter((operation) => operation.type === "CREATE_DATABASE").length;
 	return value.counts.operations === plan.operations.length && value.counts.blocks === blocks &&
 		value.counts.databaseRows === rows && (value.counts.todoUpdates ?? 0) === ticks &&
-		(value.counts.blockEdits ?? 0) === edits && (value.counts.blockDeletes ?? 0) === deletes && (plan.status !== "NEED_MORE_CONTEXT" || sameAiPayload(value.contextRequests, plan.contextRequests));
+		(value.counts.blockEdits ?? 0) === edits && (value.counts.blockDeletes ?? 0) === deletes &&
+		(value.counts.databases ?? 0) === databases && (plan.status !== "NEED_MORE_CONTEXT" || sameAiPayload(value.contextRequests, plan.contextRequests));
 }
 
 export function isValidAiCompositionGeneration(generation: AiGeneration): boolean {

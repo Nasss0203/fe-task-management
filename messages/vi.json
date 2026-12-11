@@ -4115,7 +4115,11 @@
 				"HEADER": "Tiêu đề",
 				"QUOTE": "Trích dẫn",
 				"TODO": "Việc cần làm",
-				"TOGGLE": "Toggle"
+				"TOGGLE": "Toggle",
+				"CALLOUT": "Callout",
+				"BULLETED_LIST": "Danh sách dấu chấm",
+				"NUMBERED_LIST": "Danh sách đánh số",
+				"DIVIDER": "Đường kẻ"
 			},
 			"existingBlock": "một block có sẵn",
 			"insideAfter": "Trong <parent></parent>, sau <after></after>",
@@ -4128,6 +4132,7 @@
 			"notChecked": "Chưa đánh dấu:",
 			"addBlocks": "Thêm {count, number} block",
 			"addRows": "Thêm {count, number} dòng",
+			"addDatabase": "Thêm database",
 			"deleteBlocks": "Xoá {count, number} block",
 			"editBlocks": "Sửa {count, number} block",
 			"updateTodos": "Cập nhật {count, number} việc cần làm",

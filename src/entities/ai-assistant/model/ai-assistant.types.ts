@@ -85,7 +85,16 @@ export interface AiModificationContextRequest {
 }
 
 export interface AiModificationBlockInput {
-  type: "TEXT" | "HEADER" | "QUOTE" | "TODO" | "TOGGLE";
+  type:
+    | "TEXT"
+    | "HEADER"
+    | "QUOTE"
+    | "TODO"
+    | "TOGGLE"
+    | "CALLOUT"
+    | "BULLETED_LIST"
+    | "NUMBERED_LIST"
+    | "DIVIDER";
   content: Record<string, unknown>;
 }
 
