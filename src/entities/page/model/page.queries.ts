@@ -8,6 +8,7 @@ import { useEffect } from "react";
 
 import { pageApi } from "../api/page.api";
 import type { PageSearchFilters } from "./page.types";
+import { compareCodeUnits } from "@/shared/lib/compare-code-units";
 
 export const pageKeys = {
 	all: ["pages"] as const,
@@ -71,7 +72,7 @@ export function usePageMentionTitles(
 	pageIds: string[],
 	enabled = true,
 ) {
-	const ids = [...pageIds].sort();
+	const ids = [...pageIds].sort(compareCodeUnits);
 
 	return useQuery({
 		queryKey: pageKeys.mentionTitles(workspaceId ?? "", ids),
@@ -86,7 +87,7 @@ export function useDatabaseMentionTitles(
 	databaseIds: string[],
 	enabled = true,
 ) {
-	const ids = [...databaseIds].sort();
+	const ids = [...databaseIds].sort(compareCodeUnits);
 
 	return useQuery({
 		queryKey: pageKeys.databaseMentionTitles(workspaceId ?? "", ids),

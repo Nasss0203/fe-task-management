@@ -25,6 +25,7 @@ import { pageBlockKeys } from "@/entities/page-block/model/page-block.queries";
 import { PageBlockType } from "@/entities/page-block/model/page-block.types";
 import { downloadTextFile } from "@/shared/lib/download-text-file";
 import { DropdownMenuItem } from "@/shared/ui/dropdown-menu";
+import { compareCodeUnits } from "@/shared/lib/compare-code-units";
 
 const MENTION_TITLES_LIMIT = 50;
 
@@ -60,7 +61,7 @@ export function ExportPageMarkdownMenuItem({
 
 	const loadPageTitles = async (pageIds: string[]) => {
 		const titles = new Map<string, string>();
-		const ids = [...pageIds].sort();
+		const ids = [...pageIds].sort(compareCodeUnits);
 
 		for (let start = 0; start < ids.length; start += MENTION_TITLES_LIMIT) {
 			const chunk = ids.slice(start, start + MENTION_TITLES_LIMIT);
