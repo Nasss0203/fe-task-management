@@ -62,13 +62,14 @@ export default function PublicTemplatePreviewPage() {
 	}
 
 	if (isError || !ready) {
+		const status = axios.isAxiosError(error) ? error.response?.status : undefined;
 		return (
 			<div
 				role='alert'
 				className='flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center'
 			>
 				<p className='text-sm text-muted-foreground'>
-					{axios.isAxiosError(error) && error.response?.status === 404
+					{status === 400 || status === 404
 						? t("notFound")
 						: t("loadFailed")}
 				</p>

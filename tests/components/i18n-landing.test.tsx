@@ -126,6 +126,11 @@ describe.each(locales)("landing content in %s", (locale) => {
 			const item = t.homeTemplates.items[template.id as keyof typeof t.homeTemplates.items];
 			expect(screen.getByRole("heading", { name: item.name })).toBeInTheDocument();
 		}
+		const previews = screen.getAllByRole("link", { name: t.homeTemplates.preview });
+		expect(previews).toHaveLength(3);
+		for (const preview of previews) {
+			expect(preview).toHaveAttribute("href", "/templates");
+		}
 		expect(screen.getByDisplayValue(t.homeAi.composer)).toBeInTheDocument();
 		expect(container.textContent).not.toContain("landing.");
 	});
@@ -191,6 +196,9 @@ describe.each(locales)("landing content in %s", (locale) => {
 		expect(
 			screen.getByRole("columnheader", { name: t.features.database.mock.owner }),
 		).toBeInTheDocument();
+		expect(
+			screen.getByRole("link", { name: t.features.templates.mock.preview }),
+		).toHaveAttribute("href", "/templates");
 		expect(screen.getByRole("heading", { name: t.publish.steps.title })).toBeInTheDocument();
 		expect(container.textContent).not.toContain("landing.");
 	});

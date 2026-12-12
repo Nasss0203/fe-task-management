@@ -82,7 +82,7 @@ export function HomeTemplatesShowcase() {
 
 								{/* Action Buttons */}
 								<div className='mt-5 pt-3 border-t border-border/50 flex items-center justify-between gap-2'>
-									<Link href={`/templates/${template.slug || template.id}`} className='flex-1'>
+									<Link href='/templates' className='flex-1'>
 										<Button
 											variant='outline'
 											size='sm'

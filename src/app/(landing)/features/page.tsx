@@ -371,7 +371,7 @@ export default function FeaturesPage() {
 									<div className='text-xs font-bold text-foreground'>{t("templates.mock.title")}</div>
 									<div className='text-[11px] text-muted-foreground mt-0.5'>{t("templates.mock.description")}</div>
 								</div>
-								<Link href='/templates/tpl-company-wiki'>
+								<Link href='/templates'>
 									<Button size='sm' variant='outline' className='h-8 text-xs font-medium shrink-0'>
 										{t("templates.mock.preview")}
 									</Button>

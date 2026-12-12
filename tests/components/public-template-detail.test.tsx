@@ -48,15 +48,15 @@ function setup() {
 	);
 	return { client, wrapper };
 }
-function notFound() {
+function httpError(status: number) {
 	return new AxiosError(
 		"Request failed",
 		"ERR_BAD_REQUEST",
 		undefined,
 		undefined,
 		{
-			status: 404,
-			statusText: "Not Found",
+			status,
+			statusText: "",
 			data: { message: "Private template" },
 			headers: {},
 			config: { headers: new AxiosHeaders() },
@@ -274,8 +274,8 @@ describe("public detail UI", () => {
 		).not.toBeInTheDocument();
 		expect(templateApi.listPublic).not.toHaveBeenCalled();
 	});
-	it("shows generic not-found UI for 404 without leaking backend reason", async () => {
-		vi.mocked(templateApi.getPublicById).mockRejectedValue(notFound());
+	it.each([400, 404])("shows generic not-found UI for %i without leaking backend reason", async (status) => {
+		vi.mocked(templateApi.getPublicById).mockRejectedValue(httpError(status));
 		const { wrapper } = setup();
 		render(<PublicTemplateDetailPage templateId='unknown' />, { wrapper });
 		expect(
@@ -314,7 +314,7 @@ describe("public detail UI", () => {
 		).toBeInTheDocument();
 	});
 	it("404 replaces stale cached detail after refetch", async () => {
-		vi.mocked(templateApi.getPublicById).mockRejectedValue(notFound());
+		vi.mocked(templateApi.getPublicById).mockRejectedValue(httpError(404));
 		const { client, wrapper } = setup();
 		client.setQueryData(
 			templateKeys.publicDetail(publicTemplate.id),
@@ -330,9 +330,12 @@ describe("public detail UI", () => {
 			screen.queryByRole("heading", { name: publicTemplate.name }),
 		).not.toBeInTheDocument();
 	});
-	it("preserves retry UI for other errors and refetches only Detail", async () => {
+	it.each([
+		["network failure", new Error("offline")],
+		["500", httpError(500)],
+	])("preserves retry UI for %s and refetches only Detail", async (_name, failure) => {
 		vi.mocked(templateApi.getPublicById)
-			.mockRejectedValueOnce(new Error("offline"))
+			.mockRejectedValueOnce(failure)
 			.mockResolvedValue(publicTemplate);
 		const { wrapper } = setup();
 		render(<PublicTemplateDetailPage templateId={publicTemplate.id} />, {

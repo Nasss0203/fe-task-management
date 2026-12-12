@@ -50,7 +50,8 @@ export function PublicTemplateDetailPage({
 		return <TemplateDetailSkeleton />;
 	}
 
-	const isNotFound = axios.isAxiosError(error) && error.response?.status === 404;
+	const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+	const isNotFound = status === 400 || status === 404;
 	if (isError && !isNotFound) {
 		return (
 			<div className='mx-auto w-full max-w-[600px] px-4 py-16 sm:px-6 lg:px-8'>

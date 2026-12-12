@@ -172,8 +172,10 @@ describe("template demo", () => {
 	});
 
 	it.each([
+		["en", 400, "Template preview not found."],
 		["en", 404, "Template preview not found."],
 		["en", 500, "Unable to load template preview."],
+		["vi", 400, "Không tìm thấy bản xem thử của template."],
 		["vi", 404, "Không tìm thấy bản xem thử của template."],
 		["vi", 500, "Không tải được bản xem thử của template."],
 	] as const)("explains in %s that loading failed with %i", (locale, status, text) => {
