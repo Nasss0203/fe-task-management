@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { FileText, Plus } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import {
 	PropertyType,
@@ -10,6 +10,7 @@ import {
 	type DatabaseRow,
 } from "@/entities/database/model/database.types";
 import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/ui/button";
 
 import {
 	getChildRows,
@@ -41,18 +42,25 @@ export function RowSubtasks({
 	const t = useTranslations("db.row");
 	const { addRow } = useQuickAddRow(database);
 	const [draft, setDraft] = useState("");
+	const inputRef = useRef<HTMLInputElement>(null);
 	const titleProperty = getTitleProperty(database);
 	const done = getDoneProperty(database);
 	const subtasks = getChildRows(allRows, row.id);
 
 	if (readOnly && subtasks.length === 0) return null;
 
-	const submit = async () => {
+	const submit = async (event: FormEvent) => {
+		event.preventDefault();
 		const name = draft.trim();
 		if (!name || !titleProperty) return;
 		setDraft("");
 		// Enter keeps the box focused, so several sub-tasks go in one after another.
-		await addRow([{ propertyId: titleProperty.id, value: name }], row.id);
+		inputRef.current?.focus();
+		const rowId = await addRow(
+			[{ propertyId: titleProperty.id, value: name }],
+			row.id,
+		);
+		if (!rowId) setDraft((current) => current || name);
 	};
 
 	return (
@@ -131,24 +139,39 @@ export function RowSubtasks({
 			</ul>
 
 			{!readOnly && titleProperty && (
-				<label className='-mx-2 flex min-h-9 items-center gap-2 rounded-md px-2 text-sm text-muted-foreground focus-within:bg-muted/60'>
-					<Plus className='size-4 shrink-0' />
-					<input
-						value={draft}
-						placeholder={t("addSubtask")}
-						onChange={(event) => setDraft(event.target.value)}
-						onKeyDown={(event) => {
-							if (
-								event.key === "Enter" &&
-								!event.nativeEvent.isComposing
-							) {
-								event.preventDefault();
-								void submit();
-							}
-						}}
-						className='min-w-0 flex-1 bg-transparent py-1.5 text-foreground outline-none placeholder:text-muted-foreground'
-					/>
-				</label>
+				<form
+					onSubmit={submit}
+					className='-mx-2 flex min-h-9 items-center gap-2 rounded-md px-2 text-sm text-muted-foreground focus-within:bg-muted/60'
+				>
+					<label className='flex min-w-0 flex-1 items-center gap-2'>
+						<Plus className='size-4 shrink-0' />
+						<input
+							ref={inputRef}
+							value={draft}
+							placeholder={t("addSubtask")}
+							enterKeyHint='done'
+							onChange={(event) => setDraft(event.target.value)}
+							onKeyDown={(event) => {
+								if (
+									event.key === "Enter" &&
+									event.nativeEvent.isComposing
+								) {
+									event.preventDefault();
+								}
+							}}
+							className='min-w-0 flex-1 bg-transparent py-1.5 text-foreground outline-none placeholder:text-muted-foreground'
+						/>
+					</label>
+					{draft.trim() && (
+						<Button
+							type='submit'
+							size='icon-lg'
+							aria-label={t("addSubtask")}
+						>
+							<Plus />
+						</Button>
+					)}
+				</form>
 			)}
 		</section>
 	);
