@@ -4,8 +4,8 @@ const INTERNAL_ORIGIN = "http://internal.invalid";
 /**
  * Internal routes a notification may open. Anything else would 404 or leave the app.
  *
- * shortcut: actionUrls whose page does not exist yet are not listed, so clicking
- * only marks them read: /invite/workspace. Add it here once that page ships.
+ * /invite/workspace is left out on purpose: the notification already has its own
+ * accept and decline buttons, so clicking it only marks it read.
  */
 const NAVIGABLE_PATHS = [
 	/^\/dashboard(\/.*)?$/,

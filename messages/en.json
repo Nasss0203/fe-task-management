@@ -808,6 +808,9 @@
 			"title": "Templates — Taskmanly",
 			"description": "Browse marketplace templates and add them to your workspace."
 		},
+		"workspaceInvitation": {
+			"title": "Workspace invitation — Taskmanly"
+		},
 		"joinTeamspace": {
 			"title": "Join teamspace — Taskmanly"
 		},
@@ -941,6 +944,26 @@
 		"preview": "Preview",
 		"previewPages": "Preview pages",
 		"emptyPage": "An empty page, ready for anything."
+	},
+	"workspaceInvitation": {
+		"title": "You have been invited to a workspace",
+		"description": "Accept to join the workspace and work with its members.",
+		"accept": "Accept",
+		"accepting": "Accepting...",
+		"decline": "Decline",
+		"declining": "Declining...",
+		"acceptedTitle": "You joined the workspace",
+		"acceptedDescription": "It is now in the workspace menu in your sidebar.",
+		"declinedTitle": "Invitation declined",
+		"declinedDescription": "You will not join this workspace.",
+		"invalidTitle": "This invite link is not valid",
+		"invalidDescription": "Check that you opened the link from your email, or ask for a new invitation.",
+		"unavailableTitle": "This invitation cannot be used",
+		"wrongAccount": "This invitation was sent to another email. Sign in with the account that was invited.",
+		"notFound": "This invitation does not exist.",
+		"noLongerValid": "This invitation has expired, was revoked or was already answered, or you are already a member.",
+		"failed": "Unable to send your answer. Please try again.",
+		"goToDashboard": "Go to dashboard"
 	},
 	"workspaceInvite": {
 		"title": "Add members",

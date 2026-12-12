@@ -808,6 +808,9 @@
 			"title": "Template — Taskmanly",
 			"description": "Duyệt template trên marketplace và thêm vào workspace của bạn."
 		},
+		"workspaceInvitation": {
+			"title": "Lời mời workspace — Taskmanly"
+		},
 		"joinTeamspace": {
 			"title": "Tham gia teamspace — Taskmanly"
 		},
@@ -941,6 +944,26 @@
 		"preview": "Xem trước",
 		"previewPages": "Các page xem trước",
 		"emptyPage": "Một page trống, sẵn sàng cho mọi thứ."
+	},
+	"workspaceInvitation": {
+		"title": "Bạn được mời vào workspace",
+		"description": "Chấp nhận để tham gia workspace và cộng tác cùng mọi người.",
+		"accept": "Chấp nhận",
+		"accepting": "Đang chấp nhận...",
+		"decline": "Từ chối",
+		"declining": "Đang từ chối...",
+		"acceptedTitle": "Bạn đã tham gia workspace",
+		"acceptedDescription": "Workspace giờ đã có trong menu workspace ở sidebar.",
+		"declinedTitle": "Đã từ chối lời mời",
+		"declinedDescription": "Bạn sẽ không tham gia workspace này.",
+		"invalidTitle": "Link mời này không hợp lệ",
+		"invalidDescription": "Kiểm tra bạn đã mở đúng link trong email, hoặc xin lời mời mới.",
+		"unavailableTitle": "Không dùng được lời mời này",
+		"wrongAccount": "Lời mời này được gửi cho email khác. Hãy đăng nhập bằng đúng tài khoản được mời.",
+		"notFound": "Lời mời này không tồn tại.",
+		"noLongerValid": "Lời mời đã hết hạn, đã bị thu hồi hoặc đã được trả lời, hoặc bạn đã là thành viên.",
+		"failed": "Không gửi được câu trả lời. Vui lòng thử lại.",
+		"goToDashboard": "Về trang chủ"
 	},
 	"workspaceInvite": {
 		"title": "Thêm thành viên",
