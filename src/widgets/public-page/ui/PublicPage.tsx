@@ -286,7 +286,7 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 							</div>
 						) : null}
 
-						<div className='mx-auto w-full min-w-0 max-w-[1440px] px-12 py-12 md:px-16 lg:px-24'>
+						<div className='mx-auto w-full min-w-0 max-w-[1440px] px-4 py-12 md:px-16 lg:px-24'>
 							<header className='space-y-4'>
 								{page.icon ? (
 									<div
@@ -354,7 +354,7 @@ export function PublicPageSkeleton() {
 
 	return (
 		<div
-			className='mx-auto w-full min-w-0 max-w-[1440px] space-y-10 px-12 py-12 md:px-16 lg:px-24'
+			className='mx-auto w-full min-w-0 max-w-[1440px] space-y-10 px-4 py-12 md:px-16 lg:px-24'
 			role='status'
 			aria-label={t("loadingPage")}
 		>

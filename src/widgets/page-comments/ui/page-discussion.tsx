@@ -12,7 +12,7 @@ import { CommentThreads, useCanComment } from "./comment-threads";
 
 // Cùng lề với PageContent, cộng 60px của cột "+ ⋮⋮" để thẳng hàng với chữ của block
 const DISCUSSION_COLUMN =
-	"mx-auto max-w-[1440px] px-12 md:px-16 lg:px-24 [&>*]:ml-[60px]";
+	"mx-auto max-w-[1440px] px-4 md:px-16 lg:px-24 [&>*]:ml-[60px]";
 
 interface PageDiscussionProps {
 	pageId: string;

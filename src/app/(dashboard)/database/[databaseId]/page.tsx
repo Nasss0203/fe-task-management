@@ -30,7 +30,7 @@ export default function DatabaseDetail() {
 			/>
 
 			{page && (
-				<div className='truncate px-12 text-sm text-muted-foreground md:px-16 lg:px-24'>
+				<div className='truncate px-4 text-sm text-muted-foreground md:px-16 lg:px-24'>
 					{t("in")}{" "}
 					<NextLink
 						href={`/page/${page.id}`}
