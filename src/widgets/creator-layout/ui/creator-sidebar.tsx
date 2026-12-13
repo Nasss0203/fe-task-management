@@ -118,18 +118,6 @@ export function CreatorSidebar() {
 					<SidebarMenuItem>
 						<SidebarMenuButton
 							asChild
-							tooltip={t("publicMarketplace")}
-							className='text-[13.5px] text-muted-foreground hover:text-foreground'
-						>
-							<Link href='/templates' onClick={handleNavigate}>
-								<ChevronLeft className='text-muted-foreground' />
-								<span>{t("publicMarketplace")}</span>
-							</Link>
-						</SidebarMenuButton>
-					</SidebarMenuItem>
-					<SidebarMenuItem>
-						<SidebarMenuButton
-							asChild
 							tooltip={t("backToWorkspace")}
 							className='text-[13.5px] text-muted-foreground hover:text-foreground'
 						>
