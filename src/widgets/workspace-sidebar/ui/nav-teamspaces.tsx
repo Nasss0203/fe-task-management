@@ -183,7 +183,10 @@ export function NavTeamspaces({
 	return (
 		<SidebarGroup>
 			{/* Teamspaces header */}
-			<div className='group/teamspaces flex items-center justify-between'>
+			<div
+				data-tour='teamspace-header'
+				className='group/teamspaces flex items-center justify-between'
+			>
 				<SidebarGroupLabel>{t("title")}</SidebarGroupLabel>
 
 				<div className='flex items-center gap-0.5'>
@@ -442,6 +445,7 @@ function TeamspaceItem({
 		<div>
 			{/* Teamspace row */}
 			<div
+				data-tour={isOwner ? "teamspace-row" : undefined}
 				className={[
 					"group/teamspace flex h-7 items-center rounded-md",
 					"hover:bg-sidebar-accent",
@@ -549,7 +553,10 @@ function TeamspaceItem({
 							</DropdownMenuTrigger>
 
 							<DropdownMenuContent align='start' className='w-52'>
-								<DropdownMenuItem onSelect={() => onOpenSettings("members")}>
+								<DropdownMenuItem
+									data-tour='teamspace-members'
+									onSelect={() => onOpenSettings("members")}
+								>
 									<Users className='size-4' />
 									{t("members")}
 								</DropdownMenuItem>

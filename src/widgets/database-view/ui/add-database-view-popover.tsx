@@ -90,6 +90,7 @@ export function AddDatabaseViewPopover({
 			<PopoverTrigger asChild>
 				<button
 					type='button'
+					data-tour='database-add-view'
 					aria-label={t("title")}
 					title={t("title")}
 					className='flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground data-[state=open]:bg-muted'

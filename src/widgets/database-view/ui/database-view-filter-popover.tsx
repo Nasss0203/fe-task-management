@@ -278,6 +278,7 @@ export function DatabaseViewFilterPopover({
 			<PopoverTrigger asChild>
 				<button
 					type='button'
+					data-tour='database-filter'
 					aria-label={
 						activeFilters.length > 0
 							? t("activeCount", { count: activeFilters.length })

@@ -181,7 +181,10 @@ export function InviteWorkspaceMembersDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
-			<DialogContent className='max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-xl border-border/80 bg-popover p-5 shadow-elevated sm:max-w-[460px] sm:p-6 [&_[data-slot=dialog-close]]:right-4 [&_[data-slot=dialog-close]]:top-4'>
+			<DialogContent
+				data-tour='workspace-invite-dialog'
+				className='max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-xl border-border/80 bg-popover p-5 shadow-elevated sm:max-w-[460px] sm:p-6 [&_[data-slot=dialog-close]]:right-4 [&_[data-slot=dialog-close]]:top-4'
+			>
 				<DialogHeader className='items-center gap-0 text-center'>
 					<div className='mb-2 flex size-8 items-center justify-center text-muted-foreground'>
 						<UserPlus className='size-5 stroke-[1.7]' />

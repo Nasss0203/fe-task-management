@@ -143,7 +143,10 @@ export function DatabaseViewBlock({
 				<DatabaseTitle databaseId={database.id} name={database.name} />
 			)}
 			<div className='mb-3 flex items-center justify-between gap-2 border-b border-border pb-2'>
-				<div className='flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:thin]'>
+				<div
+					data-tour={readOnly ? undefined : "database-views"}
+					className='flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:thin]'
+				>
 					{views.map((view) => (
 						<DatabaseViewTab
 							key={view.id}

@@ -93,6 +93,7 @@ export function CreateTeamspaceDialog({
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
 			<DialogContent
+				data-tour='teamspace-create-dialog'
 				aria-describedby={undefined}
 				className='gap-0 overflow-hidden rounded-[12px] p-0 shadow-[0_24px_56px_-12px_rgba(0,0,0,0.28)] sm:max-w-[480px]'
 			>

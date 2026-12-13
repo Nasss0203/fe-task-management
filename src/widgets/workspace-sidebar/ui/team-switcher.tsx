@@ -105,7 +105,10 @@ export function TeamSwitcher({
 			<SidebarMenuItem>
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
-						<SidebarMenuButton className='flex w-full items-center justify-between px-1.5'>
+						<SidebarMenuButton
+							data-tour='workspace-menu'
+							className='flex w-full items-center justify-between px-1.5'
+						>
 							<div className='flex min-w-0 items-center gap-2'>
 								<WorkspaceIcon
 									name={activeWorkspace.name}
@@ -197,6 +200,7 @@ export function TeamSwitcher({
 
 											{canInviteMembers && (
 												<DropdownMenuItem
+													data-tour='workspace-invite'
 													className='gap-2 p-2'
 													onSelect={() =>
 														setInviteDialogOpen(true)

@@ -568,7 +568,7 @@
 			"inbox": "Hộp thư",
 			"templates": "Template",
 			"trash": "Thùng rác",
-			"help": "Trợ giúp"
+			"guide": "Hướng dẫn"
 		},
 		"openWorkspaceFailed": "Không mở được workspace này.",
 		"loadingWorkspace": "Đang tải workspace",
@@ -2693,8 +2693,7 @@
 			"template": "Template",
 			"listing": "Niêm yết",
 			"subtitle": "Template & marketplace",
-			"soon": "Sắp có",
-			"publicMarketplace": "Marketplace công khai"
+			"soon": "Sắp có"
 		},
 		"overview": {
 			"welcomeName": "Chào mừng trở lại, {name}",
@@ -4326,6 +4325,295 @@
 			"requesting": "Đang gửi...",
 			"close": "Đóng",
 			"cancel": "Huỷ"
+		}
+	},
+	"userGuide": {
+		"title": "Hướng dẫn",
+		"description": "Chọn một chủ đề để xem từng bước thực hiện.",
+		"search": "Tìm chủ đề...",
+		"empty": "Không có chủ đề nào khớp.",
+		"back": "Quay lại danh sách",
+		"showMe": "Chỉ cho tôi",
+		"hasTour": "Có chỉ dẫn trực tiếp",
+		"stepCount": "{count} bước",
+		"tourHint": "Chỉ dẫn sẽ khoanh từng nút trên màn hình, bạn tự bấm theo.",
+		"related": "Chủ đề cùng nhóm",
+		"groups": {
+			"start": "Bắt đầu",
+			"ai": "AI",
+			"collaborate": "Cộng tác",
+			"database": "Database",
+			"pages": "Quản lý page",
+			"creator": "Creator"
+		},
+		"topics": {
+			"createPage": {
+				"title": "Tạo page và việc cần làm",
+				"steps": {
+					"step1": "Ở Trang chủ, bấm \"Page mới\".",
+					"step2": "Nhập tiêu đề rồi bấm vào phần nội dung để bắt đầu viết.",
+					"step3": "Gõ \"/\" và chọn \"Việc cần làm\" để tạo danh sách có ô tích.",
+					"step4": "Gõ \"@\" để nhắc tên một người, page hoặc database."
+				}
+			},
+			"createDatabase": {
+				"title": "Tạo database và thêm cột",
+				"steps": {
+					"step1": "Trong một page, gõ \"/\" và chọn \"View bảng\".",
+					"step2": "Bấm vào tên database để đặt tên.",
+					"step3": "Bấm \"Thêm property\" ở cuối hàng tiêu đề, chọn \"Người\" để giao việc hoặc \"Ngày\" để đặt hạn.",
+					"step4": "Bấm \"Hàng mới\" để thêm dữ liệu."
+				}
+			},
+			"inviteWorkspace": {
+				"title": "Mời thành viên vào workspace",
+				"steps": {
+					"step1": "Bấm tên workspace ở đầu sidebar.",
+					"step2": "Chọn \"Mời thành viên\". Không thấy mục này nghĩa là bạn chưa có quyền mời.",
+					"step3": "Tìm theo tên hoặc email rồi chọn người cần mời.",
+					"step4": "Chọn vai trò và bấm \"Gửi lời mời\"."
+				}
+			},
+			"teamspace": {
+				"title": "Tạo teamspace và mời thành viên",
+				"steps": {
+					"step1": "Di chuột vào dòng \"Teamspace\" ở sidebar và bấm dấu +.",
+					"step2": "Đặt tên, chọn mục \"Hiển thị\" rồi bấm \"Tạo teamspace\".",
+					"step3": "Di chuột vào teamspace, bấm dấu … và chọn \"Thành viên\".",
+					"step4": "Bấm \"Mời thành viên workspace...\" và chọn người cần mời."
+				}
+			},
+			"sharePage": {
+				"title": "Chia sẻ page",
+				"steps": {
+					"step1": "Mở page rồi bấm \"Chia sẻ\" ở góc trên bên phải.",
+					"step2": "Tìm người theo tên hoặc email, chọn mức quyền và bấm \"Chia sẻ\".",
+					"step3": "Ở \"Quyền truy cập chung\", chọn ai mở được page khi có link.",
+					"step4": "Bấm \"Sao chép link\" để gửi cho người khác."
+				}
+			},
+			"comment": {
+				"title": "Bình luận và nhắc tên",
+				"steps": {
+					"step1": "Di chuột vào một block và bấm biểu tượng bình luận ở bên phải.",
+					"step2": "Viết nội dung, gõ \"@\" để nhắc tên người cần xem.",
+					"step3": "Bấm \"Bình luận\" để gửi. Người được nhắc sẽ nhận thông báo trong Hộp thư."
+				}
+			},
+			"inbox": {
+				"title": "Xem thông báo trong Hộp thư",
+				"steps": {
+					"step1": "Bấm \"Hộp thư\" ở sidebar. Con số bên cạnh là số thông báo chưa đọc.",
+					"step2": "Chọn \"Tất cả\" hoặc \"Chưa đọc\" để lọc danh sách.",
+					"step3": "Bấm vào một thông báo để mở nội dung liên quan."
+				}
+			},
+			"activity": {
+				"title": "Xem lịch sử hoạt động của page",
+				"steps": {
+					"step1": "Mở page, bấm dấu … ở góc trên bên phải và chọn \"Hoạt động\".",
+					"step2": "Xem ai đã thay đổi gì và vào lúc nào, xếp theo ngày."
+				}
+			},
+			"databaseViews": {
+				"title": "Đổi view, lọc và sắp xếp",
+				"steps": {
+					"step1": "Bấm dấu + cạnh tên view để thêm view \"Board\" hoặc \"Lịch\".",
+					"step2": "Bấm vào tên view để chuyển qua lại. Dữ liệu giữ nguyên, chỉ đổi cách hiển thị.",
+					"step3": "Bấm biểu tượng \"Lọc\" để chỉ hiện những hàng thoả điều kiện.",
+					"step4": "Bấm biểu tượng \"Sắp xếp\" để đổi thứ tự các hàng."
+				}
+			},
+			"subtasks": {
+				"title": "Chia nhỏ việc bằng việc con",
+				"steps": {
+					"step1": "Di chuột vào một hàng trong database và bấm \"Mở\".",
+					"step2": "Ở mục \"Việc con\", bấm \"Thêm việc con\" và nhập tên.",
+					"step3": "Trong bảng, bấm mũi tên cạnh hàng cha để hiện hoặc ẩn việc con."
+				}
+			},
+			"importExport": {
+				"title": "Nhập và xuất dữ liệu",
+				"steps": {
+					"step1": "Nhập vào database: mở \"Cài đặt view\", chọn \"Nhập / Xuất\" rồi \"Nhập CSV\".",
+					"step2": "Xuất database: cũng ở \"Nhập / Xuất\", chọn \"Xuất CSV\" hoặc \"Xuất Excel\".",
+					"step3": "Với page: bấm dấu … ở góc trên, chọn \"Nhập / Xuất\" để nhập hoặc xuất Markdown."
+				}
+			},
+			"template": {
+				"title": "Tạo page từ template",
+				"steps": {
+					"step1": "Bấm \"Template\" ở sidebar và tìm mẫu phù hợp.",
+					"step2": "Mở template để xem chi tiết rồi bấm \"Dùng template\".",
+					"step3": "Chọn workspace đích và xác nhận. Nội dung được sao chép thành page mới."
+				}
+			},
+			"favorites": {
+				"title": "Đánh dấu page yêu thích",
+				"steps": {
+					"step1": "Mở page và bấm ngôi sao ở góc trên bên phải.",
+					"step2": "Page hiện ở mục \"Yêu thích\" trên sidebar. Bấm ngôi sao lần nữa để bỏ."
+				}
+			},
+			"trash": {
+				"title": "Xoá và khôi phục page",
+				"steps": {
+					"step1": "Bấm dấu … của page và chọn \"Chuyển vào thùng rác\".",
+					"step2": "Bấm \"Thùng rác\" ở sidebar và tìm page cần lấy lại.",
+					"step3": "Bấm \"Khôi phục\" ở page đó."
+				}
+			},
+			"lockPage": {
+				"title": "Khoá page để tránh sửa nhầm",
+				"steps": {
+					"step1": "Mở page và bấm dấu … ở góc trên bên phải.",
+					"step2": "Chọn \"Khoá page\". Không thấy mục này nghĩa là bạn chưa có quyền khoá.",
+					"step3": "Muốn sửa tiếp, chọn \"Mở khoá page\" ở cùng menu."
+				}
+			},
+			"publishSite": {
+				"title": "Xuất bản page thành site",
+				"steps": {
+					"step1": "Mở page, bấm \"Chia sẻ\" và chuyển sang tab \"Xuất bản\".",
+					"step2": "Bấm nút \"Xuất bản\". Ai có link đều xem được page.",
+					"step3": "Bấm \"Xem site\" để kiểm tra, hoặc \"Gỡ xuất bản\" để dừng công khai."
+				}
+			},
+			"askAi": {
+				"title": "Nhờ AI tạo page",
+				"steps": {
+					"step1": "Bấm \"Hỏi AI\" ở sidebar.",
+					"step2": "Mô tả page bạn muốn, ví dụ \"Tạo page kế hoạch tuần có danh sách việc cần làm\", rồi nhấn Enter.",
+					"step3": "Đọc kỹ \"Bản nháp page mới\". Lúc này page chưa được tạo.",
+					"step4": "Tích ô xác nhận đã xem lại rồi bấm \"Xác nhận\"."
+				}
+			},
+			"createTemplate": {
+				"title": "Tạo template từ page",
+				"steps": {
+					"step1": "Mở page muốn làm mẫu, bấm dấu … ở góc trên bên phải và chọn \"Lưu thành template\".",
+					"step2": "Đặt tên, viết mô tả và chọn \"Phạm vi hiển thị\", rồi bấm \"Lưu template\".",
+					"step3": "Bấm tên workspace ở đầu sidebar, chọn \"Creator Studio\" rồi mở \"Template của tôi\" để xem lại.",
+					"step4": "Sau này sửa page gốc, vào tab \"Phiên bản\" của template và bấm \"Tạo phiên bản mới\" để cập nhật."
+				}
+			},
+			"publishTemplate": {
+				"title": "Đưa template lên marketplace",
+				"steps": {
+					"step1": "Trong \"Creator Studio\", mở template, vào tab \"Phiên bản\" và bấm \"Xuất bản\" ở phiên bản muốn phát hành.",
+					"step2": "Sang tab \"Marketplace\" và bấm \"Thiết lập niêm yết\".",
+					"step3": "Điền thông tin, chọn cách xem trước và giá bán, rồi bấm \"Lưu thay đổi\".",
+					"step4": "Ở \"Phát hành lên marketplace\", chọn phiên bản và danh mục, rồi bấm nút \"Phát hành\".",
+					"step5": "Kiểm tra lại và xác nhận. Từ lúc này template hiện công khai, muốn dừng thì bấm \"Gỡ xuất bản\"."
+				}
+			},
+			"creatorProfile": {
+				"title": "Hồ sơ và số liệu creator",
+				"steps": {
+					"step1": "Trong \"Creator Studio\", mở \"Hồ sơ\", điền \"Tên định danh\" và \"Tên hiển thị\", rồi bấm \"Tạo hồ sơ\".",
+					"step2": "Tải ảnh đại diện và ảnh bìa lên. Hai mục này chỉ dùng được sau khi đã tạo hồ sơ.",
+					"step3": "Bấm \"Xem hồ sơ công khai\" để thấy trang mà người khác nhìn thấy.",
+					"step4": "Mở \"Phân tích\" để xem lượt xem, lượt dùng, lượt mua và thu nhập của từng template."
+				}
+			}
+		},
+		"tour": {
+			"next": "Tiếp",
+			"previous": "Quay lại",
+			"done": "Xong",
+			"close": "Đóng",
+			"cancel": "Huỷ",
+			"progress": "Bước '{{current}}'/'{{total}}'"
+		},
+		"tours": {
+			"inviteWorkspace": {
+				"missing": "Không tìm thấy menu workspace. Hãy mở sidebar rồi thử lại.",
+				"steps": {
+					"menu": {
+						"title": "Menu workspace",
+						"description": "Mọi thao tác với workspace nằm ở đây.",
+						"instruction": "Bấm vào tên workspace."
+					},
+					"invite": {
+						"title": "Mời thành viên",
+						"description": "Mục này mở hộp thoại mời người vào workspace.",
+						"instruction": "Bấm \"Mời thành viên\"."
+					},
+					"form": {
+						"title": "Chọn người và vai trò",
+						"description": "Tìm theo tên hoặc email, chọn vai trò rồi bấm \"Gửi lời mời\". Tour không gửi thay bạn."
+					}
+				}
+			},
+			"teamspace": {
+				"missing": "Không tìm thấy mục Teamspace. Hãy mở sidebar rồi thử lại.",
+				"steps": {
+					"create": {
+						"title": "Tạo teamspace",
+						"description": "Di chuột vào đây và bấm dấu + để tạo. Đã có teamspace thì bấm Tiếp."
+					},
+					"form": {
+						"title": "Đặt tên teamspace",
+						"description": "\"Công khai\" thì thành viên workspace tự tham gia được, \"Riêng tư\" thì phải được mời.",
+						"instruction": "Nhập tên và bấm \"Tạo teamspace\"."
+					},
+					"options": {
+						"title": "Tuỳ chọn teamspace",
+						"description": "Các nút hiện ra khi bạn di chuột vào dòng này.",
+						"instruction": "Di chuột vào đây và bấm dấu …"
+					},
+					"members": {
+						"title": "Thành viên",
+						"description": "Mục này mở danh sách thành viên của teamspace.",
+						"instruction": "Bấm \"Thành viên\"."
+					},
+					"invite": {
+						"title": "Mời vào teamspace",
+						"description": "Bấm \"Mời thành viên workspace...\" và chọn người cần mời."
+					}
+				}
+			},
+			"databaseViews": {
+				"waiting": "Hãy mở một page có database. Chỉ dẫn sẽ tự chạy ở page đó.",
+				"missing": "Page này không có database mà bạn sửa được. Hãy vào lại Hướng dẫn và thử với page khác.",
+				"steps": {
+					"views": {
+						"title": "Các view",
+						"description": "Mỗi tab là một cách xem cùng một dữ liệu. Bấm vào tab để chuyển."
+					},
+					"add": {
+						"title": "Thêm view",
+						"description": "Bấm dấu + để thêm view Board, Lịch hoặc Danh sách."
+					},
+					"filter": {
+						"title": "Lọc",
+						"description": "Chỉ hiện những hàng thoả điều kiện, ví dụ việc của riêng bạn."
+					},
+					"sort": {
+						"title": "Sắp xếp",
+						"description": "Đổi thứ tự các hàng, ví dụ hạn gần nhất lên trước."
+					}
+				}
+			},
+			"sharePage": {
+				"waiting": "Hãy mở page bạn muốn chia sẻ. Chỉ dẫn sẽ tự chạy ở page đó.",
+				"missing": "Bạn không có quyền chia sẻ page này. Hãy vào lại Hướng dẫn và thử với page khác.",
+				"steps": {
+					"open": {
+						"title": "Chia sẻ page",
+						"description": "Mời người khác hoặc lấy link của page ở đây.",
+						"instruction": "Bấm \"Chia sẻ\"."
+					},
+					"access": {
+						"title": "Quyền truy cập chung",
+						"description": "Chọn ai mở được page khi có link: chỉ người được mời, cả workspace, hoặc bất kỳ ai."
+					},
+					"link": {
+						"title": "Sao chép link",
+						"description": "Bấm nút này để lấy link rồi gửi cho người khác."
+					}
+				}
+			}
 		}
 	}
 }

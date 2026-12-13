@@ -52,6 +52,7 @@ export function SharePopoverFooter({ pageId }: SharePopoverFooterProps) {
 
 			<Button
 				type='button'
+				data-tour='page-share-link'
 				variant='outline'
 				onClick={handleCopyLink}
 				disabled={isCopying}

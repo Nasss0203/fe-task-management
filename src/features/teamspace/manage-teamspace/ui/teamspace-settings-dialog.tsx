@@ -45,7 +45,10 @@ export function TeamspaceSettingsDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className='flex max-h-[min(85vh,720px)] flex-col gap-0 overflow-hidden rounded-[12px] p-0 shadow-[0_24px_56px_-12px_rgba(0,0,0,0.28)] sm:max-w-[600px]'>
+			<DialogContent
+				data-tour='teamspace-settings-dialog'
+				className='flex max-h-[min(85vh,720px)] flex-col gap-0 overflow-hidden rounded-[12px] p-0 shadow-[0_24px_56px_-12px_rgba(0,0,0,0.28)] sm:max-w-[600px]'
+			>
 				<DialogHeader className='gap-1 px-6 pb-2 pr-12 pt-5'>
 					<DialogTitle className='flex items-center gap-2 text-[17px] leading-[26px]'>
 						<span aria-hidden='true' className='text-base'>{teamspace.icon || "🏠"}</span>

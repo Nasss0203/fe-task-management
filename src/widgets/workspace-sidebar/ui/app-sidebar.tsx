@@ -30,6 +30,7 @@ import { getApiErrorMessage } from "@/shared/lib/api-error-message";
 
 import { useUser } from "@/features/auth";
 import { PageSearchDialog, usePageSearchDialog } from "@/features/page-search";
+import { GuideTourRunner, isUserGuideEnabled } from "@/features/user-guide";
 
 import { Skeleton } from "@/shared/ui/skeleton";
 import { NavFavorites } from "@/widgets/workspace-sidebar/ui/nav-favorites";
@@ -127,8 +128,8 @@ const data = {
 			action: "trash" as const,
 		},
 		{
-			title: "help",
-			url: "#",
+			title: "guide",
+			url: "/dashboard/guide",
 			icon: MessageCircleQuestion,
 		},
 	],
@@ -154,7 +155,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
 	const [view, setView] = useState<SidebarView>(SidebarView.WORKSPACE);
 
-	const { isMobile } = useSidebar();
+	const { isMobile, setOpen, setOpenMobile } = useSidebar();
 
 	const isInboxPanelOpen = view === SidebarView.INBOX && !isMobile;
 
@@ -342,8 +343,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 		}
 	};
 
-	const activeMainAction: NavMainAction =
-		view === SidebarView.INBOX ? "inbox" : isAiRoute ? "ai" : "home";
+	const isGuideRoute = pathname.startsWith("/dashboard/guide");
+
+	const activeMainAction: NavMainAction | undefined =
+		view === SidebarView.INBOX
+			? "inbox"
+			: isAiRoute
+				? "ai"
+				: isGuideRoute
+					? undefined
+					: "home";
 
 	/**
 	 * Inbox unread badge.
@@ -363,10 +372,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 		};
 	});
 
-	const navSecondaryItems = data.navSecondary.map((item) => ({
-		...item,
-		title: t(`nav.${item.title}`),
-	}));
+	const guideEnabled = isUserGuideEnabled();
+
+	const navSecondaryItems = data.navSecondary
+		.filter((item) => item.title !== "guide" || guideEnabled)
+		.map((item) => ({
+			...item,
+			title: t(`nav.${item.title}`),
+		}));
 
 	/**
 	 * Guest chỉ được thấy Inbox trong
@@ -378,6 +391,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
 	return (
 		<>
+			{isMember && guideEnabled && (
+				<GuideTourRunner
+					isMobile={isMobile}
+					setOpen={setOpen}
+					setOpenMobile={setOpenMobile}
+				/>
+			)}
+
 			<Sidebar
 				className='border-sidebar-border has-[[data-inbox-flyout]]:z-30'
 				{...props}

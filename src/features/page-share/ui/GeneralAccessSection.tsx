@@ -137,7 +137,7 @@ export function GeneralAccessSection({
 		);
 
 	return (
-		<section className='space-y-2'>
+		<section data-tour='page-share-access' className='space-y-2'>
 			<h2 className='text-xs font-medium text-muted-foreground'>
 				{t("generalAccess")}
 			</h2>

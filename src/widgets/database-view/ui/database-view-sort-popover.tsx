@@ -175,6 +175,7 @@ export function DatabaseViewSortPopover({
 			<PopoverTrigger asChild>
 				<button
 					type='button'
+					data-tour='database-sort'
 					aria-label={
 						activeSorts.length > 0 ? t("activeCount", { count: activeSorts.length }) : t("title")
 					}

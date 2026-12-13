@@ -15,6 +15,7 @@ import {
 	useWorkspaces,
 } from "@/entities/workspace/model/workspace.queries";
 import { useUser } from "@/features/auth";
+import { GUIDE_TOPICS } from "@/features/user-guide";
 import { Button } from "@/shared/ui/button";
 
 import {
@@ -32,6 +33,7 @@ import { HeaderWorkspace } from "./header-workspace";
 export function HeaderWorkspaceContainer() {
 	const t = useTranslations("sidebar.header");
 	const tCommon = useTranslations("common");
+	const tGuide = useTranslations("userGuide");
 	const pathname = usePathname();
 	const router = useRouter();
 
@@ -54,6 +56,11 @@ export function HeaderWorkspaceContainer() {
 		pathname === "/dashboard/templates/library";
 	const isTemplateDetailRoute =
 		pathname.startsWith("/dashboard/templates/") && !isTemplatesGalleryRoute;
+
+	const isGuideRoute = pathname === "/dashboard/guide";
+	const guideTopic = GUIDE_TOPICS.find(
+		(topic) => pathname === `/dashboard/guide/${topic.id}`,
+	);
 
 	const pageId = isPageRoute ? params.pageId : undefined;
 
@@ -115,7 +122,9 @@ export function HeaderWorkspaceContainer() {
 				? t("templates")
 				: isDashboardRoute
 					? t("home")
-					: undefined;
+					: isGuideRoute
+						? tGuide("title")
+						: undefined;
 
 	const customBreadcrumbs = isPageRoute && page
 		? buildPageBreadcrumbs(page, workspacePages, {
@@ -142,7 +151,13 @@ export function HeaderWorkspaceContainer() {
 					{ label: t("askAi"), href: "/dashboard/ai" },
 					{ label: chatTitle || t("newChat") },
 				]
-			: undefined;
+			: guideTopic
+				? [
+						...(workspace?.name ? [{ label: workspace.name }] : []),
+						{ label: tGuide("title"), href: "/dashboard/guide" },
+						{ label: tGuide(`topics.${guideTopic.id}.title`) },
+					]
+				: undefined;
 
 	/**
 	 * Read only the Global AI Chat thread.
