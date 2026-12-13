@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { AxiosError, AxiosHeaders } from "axios";
+import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { templateApi } from "@/entities/template/api/template.api";
@@ -483,5 +485,78 @@ describe("CreatorListingEditorPage leave guard", () => {
 		await user.click(backLink());
 
 		expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+	});
+});
+
+describe("CreatorListingEditorPage for a template without a listing", () => {
+	const notFound = () =>
+		new AxiosError("Not found", "404", undefined, undefined, {
+			status: 404,
+			statusText: "Not Found",
+			headers: {},
+			config: { headers: new AxiosHeaders() },
+			data: {},
+		});
+
+	const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+	beforeEach(() => {
+		vi.spyOn(templateApi, "listVersions").mockResolvedValue([versions[1]]);
+		vi.spyOn(templateApi, "getListing").mockImplementation(async () => {
+			await wait(20);
+			throw notFound();
+		});
+		vi.spyOn(templateApi, "getVersionThumbnail").mockRejectedValue(notFound());
+	});
+
+	it("keeps the editor mounted with the saved description after saving", async () => {
+		let saved: PageTemplate = { ...template, description: null };
+		vi.spyOn(templateApi, "getById").mockImplementation(async () => {
+			const current = saved;
+			await wait(100);
+			return current;
+		});
+		vi.spyOn(templateApi, "update").mockImplementation(async (_, payload) => {
+			saved = { ...saved, ...payload };
+			return saved;
+		});
+		const success = vi.spyOn(toast, "success");
+		const user = userEvent.setup();
+
+		renderEditor();
+
+		const description = await screen.findByLabelText("Description");
+		await user.type(description, "Saved text");
+		await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+		await waitFor(() => expect(success).toHaveBeenCalledWith("Listing saved"));
+		expect(templateApi.getById).toHaveBeenCalledTimes(2);
+		expect(screen.getByLabelText("Description")).toHaveValue("Saved text");
+		expect(description).toBeInTheDocument();
+	});
+
+	it("confirms a release while the thumbnail is still missing", async () => {
+		const getListing = vi.spyOn(templateApi, "getListing");
+		vi.spyOn(templateApi, "publishToMarketplace").mockImplementation(async () => {
+			const released = { ...listing, published_version_id: "ver-1" };
+			getListing.mockResolvedValue(released);
+			return { template, version: versions[1], listing: released } as never;
+		});
+		const success = vi.spyOn(toast, "success");
+		const user = userEvent.setup();
+
+		renderEditor();
+
+		await user.click(await screen.findByRole("button", { name: /Release v1/ }));
+		await user.click(
+			within(await screen.findByRole("alertdialog")).getByRole("button", {
+				name: "Release",
+			}),
+		);
+
+		expect(await screen.findByText("Live")).toBeInTheDocument();
+		await waitFor(() =>
+			expect(success).toHaveBeenCalledWith("v1 is live on the marketplace"),
+		);
 	});
 });

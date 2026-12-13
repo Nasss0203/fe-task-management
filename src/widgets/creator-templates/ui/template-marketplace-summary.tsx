@@ -1,6 +1,5 @@
 "use client";
 
-import axios from "axios";
 import { ExternalLink, Plus, RotateCw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
@@ -37,13 +36,12 @@ export function TemplateMarketplaceSummary({
 	const { data: listing, isPending, error, refetch } = useTemplateListing(
 		template.id,
 	);
-	const notListed = axios.isAxiosError(error) && error.response?.status === 404;
 
-	if (isPending && !notListed) {
+	if (isPending) {
 		return <Skeleton className='h-56 w-full rounded-xl' />;
 	}
 
-	if (error && !notListed) {
+	if (error) {
 		return (
 			<div className='flex flex-col items-center gap-3 rounded-xl border px-6 py-10 text-center'>
 				<p className='text-sm text-muted-foreground'>
@@ -57,10 +55,9 @@ export function TemplateMarketplaceSummary({
 		);
 	}
 
-	const currentListing = notListed ? null : listing;
-	const state = getListingState(template, currentListing);
+	const state = getListingState(template, listing);
 	const releasedVersion = versions.find(
-		(version) => version.id === currentListing?.published_version_id,
+		(version) => version.id === listing?.published_version_id,
 	);
 	const isArchived = template.status === "ARCHIVED";
 
@@ -84,22 +81,22 @@ export function TemplateMarketplaceSummary({
 					)}
 					{isArchived ? (
 						<Button
-							variant={currentListing ? "outline" : "default"}
+							variant={listing ? "outline" : "default"}
 							size='sm'
 							disabled
 						>
-							{!currentListing && <Plus className='size-3.5' />}
-							{currentListing ? t("edit") : t("setUp")}
+							{!listing && <Plus className='size-3.5' />}
+							{listing ? t("edit") : t("setUp")}
 						</Button>
 					) : (
 						<Button
 							asChild
-							variant={currentListing ? "outline" : "default"}
+							variant={listing ? "outline" : "default"}
 							size='sm'
 						>
 							<Link href={`/creator/templates/${template.id}/listing`}>
-								{!currentListing && <Plus className='size-3.5' />}
-								{currentListing ? t("edit") : t("setUp")}
+								{!listing && <Plus className='size-3.5' />}
+								{listing ? t("edit") : t("setUp")}
 							</Link>
 						</Button>
 					)}
@@ -111,24 +108,24 @@ export function TemplateMarketplaceSummary({
 					{releasedVersion ? `v${releasedVersion.version_number}` : "—"}
 				</Fact>
 				<Fact label={t("price")}>
-					{!currentListing
+					{!listing
 						? "—"
-						: currentListing.offer_type === "PAID"
-							? formatVnd(currentListing.price_amount ?? 0, locale)
+						: listing.offer_type === "PAID"
+							? formatVnd(listing.price_amount ?? 0, locale)
 							: t("free")}
 				</Fact>
 				<Fact label={t("preview")}>
-					{currentListing?.preview_mode === "IMAGE"
+					{listing?.preview_mode === "IMAGE"
 						? t("screenshot")
-						: currentListing?.preview_mode === "INTERACTIVE"
-							? isLimitedDemoConfig(currentListing.demo_config)
+						: listing?.preview_mode === "INTERACTIVE"
+							? isLimitedDemoConfig(listing.demo_config)
 								? t("limitedDemo")
 								: t("liveDemo")
 							: "—"}
 				</Fact>
 				<Fact label={t("listedOn")}>
-					{currentListing?.published_at
-						? formatDate(currentListing.published_at, locale)
+					{listing?.published_at
+						? formatDate(listing.published_at, locale)
 						: "—"}
 				</Fact>
 			</dl>

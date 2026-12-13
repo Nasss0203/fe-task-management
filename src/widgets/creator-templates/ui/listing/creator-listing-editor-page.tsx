@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import axios from "axios";
 import { AlertCircle, ArrowLeft, ExternalLink, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -55,19 +54,16 @@ export function CreatorListingEditorPage({ templateId }: { templateId: string })
 	const templateQuery = useTemplateDetail(templateId);
 	const versionsQuery = useTemplateVersions(templateId);
 	const listingQuery = useTemplateListing(templateId);
-	const notListed =
-		axios.isAxiosError(listingQuery.error) &&
-		listingQuery.error.response?.status === 404;
 
 	const isLoading =
 		templateQuery.isPending ||
 		versionsQuery.isPending ||
-		(listingQuery.isPending && !notListed);
+		listingQuery.isPending;
 
 	if (isLoading) return <EditorSkeleton />;
 
 	const failed =
-		!templateQuery.data || versionsQuery.isError || (listingQuery.isError && !notListed);
+		!templateQuery.data || versionsQuery.isError || listingQuery.isError;
 
 	if (failed) {
 		return (
@@ -99,7 +95,7 @@ export function CreatorListingEditorPage({ templateId }: { templateId: string })
 	return (
 		<ListingEditor
 			template={templateQuery.data}
-			listing={notListed ? null : listingQuery.data}
+			listing={listingQuery.data}
 			versions={versionsQuery.data}
 		/>
 	);
