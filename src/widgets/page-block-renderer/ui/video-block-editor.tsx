@@ -387,6 +387,7 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 					<video
 						src={signedVideoUrl}
 						controls
+						preload='metadata'
 						className='max-h-[520px] w-full rounded-md bg-black'
 					/>
 				) : (
@@ -400,6 +401,7 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 						src={youtubeEmbedUrl}
 						title={content.caption || t("youtubeVideo")}
 						className='size-full border-0'
+						loading='lazy'
 						allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
 						allowFullScreen
 					/>
@@ -408,6 +410,7 @@ export function VideoBlockEditor({ block, shareToken }: VideoBlockEditorProps) {
 				<video
 					src={content.url}
 					controls
+					preload='metadata'
 					className='max-h-[520px] w-full rounded-md bg-black'
 				/>
 			) : (

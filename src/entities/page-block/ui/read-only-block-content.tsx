@@ -367,6 +367,8 @@ export function ReadOnlyImageBlock({ block }: BlockContentProps) {
 			<img
 				src={url}
 				alt={caption}
+				loading='lazy'
+				decoding='async'
 				className='mx-auto block max-h-[520px] max-w-full rounded-md object-contain'
 			/>
 			{caption && (
@@ -450,6 +452,7 @@ export function ReadOnlyVideoBlock({ block }: BlockContentProps) {
 						src={youtubeEmbedUrl}
 						title={caption || t("youtubeVideo")}
 						className='size-full border-0'
+						loading='lazy'
 						allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
 						allowFullScreen
 					/>
@@ -458,6 +461,7 @@ export function ReadOnlyVideoBlock({ block }: BlockContentProps) {
 				<video
 					src={url}
 					controls
+					preload='metadata'
 					className='max-h-[520px] w-full rounded-md bg-black'
 				/>
 			) : attachmentId ? (

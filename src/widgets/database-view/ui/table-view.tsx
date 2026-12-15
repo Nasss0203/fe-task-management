@@ -46,10 +46,12 @@ import { SubtaskProgress, SubtaskToggle } from "./subtask-toggle";
 import { moveViewProperty } from "../lib/reorder-properties";
 import { flattenRowTree, getSubtaskProgress } from "../lib/row-tree";
 import { getRowValueMap, getVisibleProperties } from "../lib/view-properties";
+import { useIncrementalRows } from "../model/use-incremental-rows";
 import { useQuickAddRow } from "../model/use-quick-add-row";
 import type { OpenRowHandler } from "./database-view-renderer";
 import { DatabaseCell } from "./database-cell";
 import { DatabasePropertyHeader } from "./database-property-header";
+import { LoadMoreRows } from "./load-more-rows";
 import { SortableHeaderCell } from "./sortable-header-cell";
 
 type DatabaseValueChangeInput = {
@@ -101,6 +103,15 @@ export function TableView({
 			return next;
 		});
 	const treeRows = flattenRowTree(rows, allRows, collapsedIds);
+	const {
+		visibleItems: visibleTreeRows,
+		hasMore,
+		showMore,
+	} = useIncrementalRows(
+		treeRows,
+		viewDetail.id,
+		treeRows.findIndex((item) => item.row.id === focusRowId),
+	);
 	const [draftWidths, setDraftWidths] = useState<
 		Record<string, number | null>
 	>({});
@@ -258,7 +269,7 @@ export function TableView({
 				</thead>
 
 				<tbody>
-					{treeRows.map((item) => {
+					{visibleTreeRows.map((item) => {
 						const { row } = item;
 						const valueMap = getRowValueMap(row);
 
@@ -355,6 +366,7 @@ export function TableView({
 				</tbody>
 			</DatabaseTableSurface>
 			</DndContext>
+			{hasMore && <LoadMoreRows onLoadMore={showMore} />}
 			{editable && (
 				<button
 					type='button'

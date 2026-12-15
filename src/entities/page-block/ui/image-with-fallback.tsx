@@ -24,6 +24,8 @@ export function ImageWithFallback({
 		<img
 			src={src}
 			alt=''
+			loading='lazy'
+			decoding='async'
 			className={className}
 			onError={() => setFailedSrc(src)}
 		/>

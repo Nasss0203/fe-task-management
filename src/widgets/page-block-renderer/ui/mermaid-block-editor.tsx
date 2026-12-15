@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
 import { useState } from "react";
 
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
@@ -9,8 +10,16 @@ import {
 	getString,
 } from "@/entities/page-block/ui/read-only-block-content";
 import { MermaidDiagram } from "@/shared/ui/mermaid-diagram";
+import { Skeleton } from "@/shared/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
-import { CodeBlockEditor } from "@/widgets/page-block-renderer/ui/code-block-editor";
+
+const CodeBlockEditor = dynamic(
+	() =>
+		import("@/widgets/page-block-renderer/ui/code-block-editor").then(
+			(module) => module.CodeBlockEditor,
+		),
+	{ loading: () => <Skeleton className='h-24 w-full' /> },
+);
 
 interface MermaidBlockEditorProps {
 	block: PageBlockNode;

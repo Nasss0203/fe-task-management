@@ -36,6 +36,7 @@ describe("MermaidBlockEditor", () => {
 		renderMermaid("graph TD; A-->B");
 
 		expect(screen.getByTestId("diagram")).toHaveTextContent("graph TD; A-->B");
+		await screen.findByRole("textbox", { name: "Code", hidden: true });
 		// Editor vẫn trong DOM nhưng panel đang ẩn (Tailwind ẩn theo data-state, jsdom không chạy CSS)
 		const codePanel = () => screen.getByRole("textbox", { name: "Code", hidden: true }).closest("[role=tabpanel]");
 		expect(codePanel()).toHaveAttribute("data-state", "inactive");
@@ -46,11 +47,11 @@ describe("MermaidBlockEditor", () => {
 		expect(screen.queryByTestId("diagram")).not.toBeInTheDocument();
 	});
 
-	it("opens the code tab for a new empty diagram", () => {
+	it("opens the code tab for a new empty diagram", async () => {
 		renderMermaid("");
 
 		expect(screen.getByRole("tab", { name: "Code" })).toHaveAttribute("aria-selected", "true");
-		expect(screen.getByRole("textbox", { name: "Code", hidden: true }).closest("[role=tabpanel]")).toHaveAttribute(
+		expect((await screen.findByRole("textbox", { name: "Code", hidden: true })).closest("[role=tabpanel]")).toHaveAttribute(
 			"data-state",
 			"active",
 		);

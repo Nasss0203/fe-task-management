@@ -244,6 +244,8 @@ export function ImageBlockEditor({ block, shareToken }: ImageBlockEditorProps) {
 			<img
 				src={content.url}
 				alt={content.caption || t("image")}
+				loading='lazy'
+				decoding='async'
 				className='mx-auto block max-h-[520px] max-w-full rounded-md object-contain'
 			/>
 
