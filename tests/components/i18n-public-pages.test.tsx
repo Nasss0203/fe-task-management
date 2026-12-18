@@ -26,13 +26,23 @@ const mocks = vi.hoisted(() => ({
 vi.mock("next/navigation", () => ({
 	useParams: () => ({ templateId: "t1", versionId: "v1" }),
 	useSearchParams: () => new URLSearchParams(),
+	usePathname: () => "/templates/t1/versions/v1/preview",
 }));
 vi.mock("sonner", () => ({
 	toast: { success: mocks.toastSuccess, error: mocks.toastError },
 }));
 vi.mock("@/features/auth", () => ({ useUser: () => ({ user: undefined }) }));
+vi.mock("@/features/template-purchase/model/use-buy-template", () => ({
+	PurchaseUnderReviewError: class extends Error {},
+	useBuyTemplate: () => ({ buy: vi.fn(), isPending: false, error: null }),
+}));
 vi.mock("@/entities/template/model/template.queries", () => ({
 	usePublicTemplatePreview: mocks.preview,
+	usePublicTemplate: () => ({
+		isPending: false,
+		data: { offer_type: "FREE", price_amount: null },
+	}),
+	useUsableTemplateVersions: () => ({ isPending: false, data: undefined }),
 }));
 vi.mock("@/features/template-preview/model/sandbox/template-sandbox.store", () => ({
 	useTemplateSandboxStore: (select: (state: object) => unknown) =>
@@ -140,7 +150,7 @@ describe("template demo", () => {
 		renderWithIntl(<PublicTemplatePreviewPage />, { locale });
 		expect(screen.getByRole("link", { name: back })).toHaveAttribute("href", "/templates/t1");
 		expect(screen.getByRole("button", { name: reset })).toBeInTheDocument();
-		expect(screen.getByRole("button", { name: get })).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: get })).toHaveAttribute("href", "/sign-up");
 		expect(screen.getByRole("note")).toHaveTextContent(note);
 	});
 

@@ -11,6 +11,7 @@ import { usePublicTemplatePreview } from "@/entities/template/model/template.que
 import { useUser } from "@/features/auth";
 import { useTemplateSandboxStore } from "@/features/template-preview/model/sandbox/template-sandbox.store";
 import { Button } from "@/shared/ui/button";
+import { TemplateDemoGetAction } from "@/widgets/landing/templates/ui/template-demo-get-action";
 import {
 	TemplateDemoEditor,
 	useResetTemplateDemo,
@@ -30,8 +31,6 @@ export default function PublicTemplatePreviewPage() {
 		back && /^\/(dashboard\/)?templates\/[\w-]+$/.test(back)
 			? back
 			: `/templates/${params.templateId}`;
-	// Claim, purchase and use all happen on the detail page.
-	const ctaHref = user ? backHref : "/sign-up";
 
 	const {
 		data: snapshot,
@@ -103,11 +102,11 @@ export default function PublicTemplatePreviewPage() {
 							<RotateCcw className='size-4' />
 							{t("reset")}
 						</Button>
-						<Link href={ctaHref}>
-							<Button size='sm' className='h-9 rounded-lg px-4 font-medium shadow-xs'>
-								{t("get")}
-							</Button>
-						</Link>
+						<TemplateDemoGetAction
+							templateId={params.templateId}
+							userId={user?.id}
+							detailHref={backHref}
+						/>
 					</div>
 				</div>
 			</header>
