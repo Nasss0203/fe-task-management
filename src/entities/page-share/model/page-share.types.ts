@@ -42,6 +42,8 @@ export interface SharedPage {
 	cover_url: string | null;
 
 	accessLevel: PageShareAccessLevel;
+
+	shareId?: string | null;
 }
 
 /**

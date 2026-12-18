@@ -49,6 +49,8 @@ interface PeopleWithAccessProps {
 		shareId: string,
 		accessLevel: PageShareAccessLevel,
 	) => void;
+
+	onRemove: (shareId: string) => void;
 }
 
 export function PeopleWithAccess({
@@ -60,6 +62,7 @@ export function PeopleWithAccess({
 	isUpdating,
 	isUpdateError,
 	onChangeAccess,
+	onRemove,
 }: PeopleWithAccessProps) {
 	const t = useTranslations("share");
 	const { user: currentUser } = useUser();
@@ -189,6 +192,7 @@ export function PeopleWithAccess({
 												apiLevel[level],
 											);
 										}}
+										onRemove={() => onRemove(share.id)}
 									/>
 								) : (
 									<span className='shrink-0 px-2 text-[12.5px] text-muted-foreground'>

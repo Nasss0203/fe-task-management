@@ -90,6 +90,26 @@ export function getNotificationPresentation(
 				tone: "success",
 			};
 
+		case "page.share.added":
+			return {
+				icon: UserPlus,
+				title: notification.title,
+				description:
+					notification.message ?? "A page was shared with you.",
+				category: "page",
+				tone: "success",
+			};
+
+		case "page.share.removed":
+			return {
+				icon: UserMinus,
+				title: notification.title,
+				description:
+					notification.message ?? "Your page access was removed.",
+				category: "page",
+				tone: "danger",
+			};
+
 		case "page.access.rejected":
 			return {
 				icon: XCircle,

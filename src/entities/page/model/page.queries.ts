@@ -4,6 +4,7 @@ import {
 	useQuery,
 	useQueryClient,
 } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 import { useEffect } from "react";
 
 import { pageApi } from "../api/page.api";
@@ -179,7 +180,17 @@ export function usePage(pageId?: string, enabled = true) {
 		queryFn: ({ signal }) => pageApi.getById(pageId!, signal),
 
 		enabled: Boolean(pageId) && enabled,
+
+		retry: retryUnlessAccessDenied,
 	});
+}
+
+const ACCESS_DENIED_STATUSES = new Set([403, 404]);
+
+function retryUnlessAccessDenied(failureCount: number, error: unknown) {
+	const status = isAxiosError(error) ? error.response?.status : undefined;
+	if (status !== undefined && ACCESS_DENIED_STATUSES.has(status)) return false;
+	return failureCount < 3;
 }
 
 export function useSharedPage(

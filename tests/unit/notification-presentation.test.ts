@@ -1,4 +1,4 @@
-import { Crown, Download, XCircle } from "lucide-react";
+import { Crown, Download, UserMinus, UserPlus, XCircle } from "lucide-react";
 import { describe, expect, it } from "vitest";
 
 import { getNotificationPresentation } from "@/entities/notification/lib/notification-presentation";
@@ -51,6 +51,27 @@ describe("getNotificationPresentation", () => {
 			description: "Acme is back to 15 teamspaces. Reason: Granted by mistake",
 			category: "workspace",
 			tone: "danger",
+		});
+	});
+
+	it.each([
+		["page.share.added", UserPlus, "success"],
+		["page.share.removed", UserMinus, "danger"],
+	] as const)("shows %s as a page notification", (type, icon, tone) => {
+		expect(
+			getNotificationPresentation({
+				...ownershipTransferred,
+				sourceType: "page",
+				type,
+				title: "Page sharing changed",
+				message: "Roadmap",
+			}),
+		).toEqual({
+			icon,
+			title: "Page sharing changed",
+			description: "Roadmap",
+			category: "page",
+			tone,
 		});
 	});
 

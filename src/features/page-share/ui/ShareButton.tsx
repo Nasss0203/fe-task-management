@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { SquareArrowOutUpRight } from "lucide-react";
 
 import {
+	useRemovePageShare,
 	useUpdatePageShareAccess,
 	useUpdatePageShareSetting,
 } from "@/entities/page-share/model/page-share.mutations";
@@ -64,6 +65,8 @@ export default function ShareButton({ pageId }: ShareButtonProps) {
 	} = usePageShareSetting(pageId, canReadShares);
 
 	const updateShareAccess = useUpdatePageShareAccess(pageId);
+
+	const removeShare = useRemovePageShare();
 
 	const updateSetting = useUpdatePageShareSetting(pageId);
 
@@ -129,13 +132,20 @@ export default function ShareButton({ pageId }: ShareButtonProps) {
 								canManage={canManageShares}
 								isPending={isSharesPending}
 								isError={isSharesError}
-								isUpdating={updateShareAccess.isPending}
-								isUpdateError={updateShareAccess.isError}
+								isUpdating={
+									updateShareAccess.isPending || removeShare.isPending
+								}
+								isUpdateError={
+									updateShareAccess.isError || removeShare.isError
+								}
 								onChangeAccess={(shareId, accessLevel) => {
 									updateShareAccess.mutate({
 										shareId,
 										accessLevel,
 									});
+								}}
+								onRemove={(shareId) => {
+									removeShare.mutate({ shareId, pageId });
 								}}
 							/>
 							{/* General Access */}

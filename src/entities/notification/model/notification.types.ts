@@ -32,6 +32,8 @@ export type NotificationType =
 	| "page.edit.requested"
 	| "page.edit.approved"
 	| "page.edit.rejected"
+	| "page.share.added"
+	| "page.share.removed"
 	| "comment.mentioned"
 	| "page.mentioned"
 	| "comment.replied";
