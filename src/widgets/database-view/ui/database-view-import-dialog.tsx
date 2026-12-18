@@ -362,7 +362,7 @@ function CsvImportDialog<Result extends ImportDatabaseRowsResult>({
 							{isPending ? t("reading") : t("choose")}
 							<input
 								type='file'
-								accept='.csv,text/csv'
+								accept='.csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 								className='sr-only'
 								aria-label={t("file")}
 								disabled={isPending}
@@ -759,7 +759,7 @@ export function PageCsvImportDialog({
 			}
 			getTarget={(mapping, result) =>
 				newDatabaseTarget(
-					fileName.replace(/\.csv$/i, "").trim() || t("untitled"),
+					fileName.replace(/\.(csv|xlsx)$/i, "").trim() || t("untitled"),
 					mapping,
 					result,
 				)

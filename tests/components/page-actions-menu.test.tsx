@@ -120,7 +120,7 @@ describe("PageActionsMenu", () => {
 		await userEvent.click(within(menu).getByRole("menuitem", { name: "Import / Export" }));
 		const submenu = (await screen.findAllByRole("menu")).find((item) => item !== menu);
 		await userEvent.click(
-			within(submenu as HTMLElement).getByRole("menuitem", { name: "Import CSV" }),
+			within(submenu as HTMLElement).getByRole("menuitem", { name: "Import CSV / Excel" }),
 		);
 
 		expect(onImportCsv).toHaveBeenCalledWith(page);

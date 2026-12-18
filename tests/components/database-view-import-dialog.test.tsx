@@ -100,7 +100,7 @@ const renderDialog = () => {
 };
 
 const chooseFile = (file = new File(["Task,Status\n"], "tasks.csv", { type: "text/csv" })) => {
-	fireEvent.change(screen.getByLabelText("CSV file"), { target: { files: [file] } });
+	fireEvent.change(screen.getByLabelText("CSV or Excel file"), { target: { files: [file] } });
 	return file;
 };
 
@@ -331,7 +331,7 @@ describe("DatabaseViewImportDialog", () => {
 		chooseFile();
 
 		expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't read this file");
-		expect(screen.getByLabelText("CSV file")).toBeInTheDocument();
+		expect(screen.getByLabelText("CSV or Excel file")).toBeInTheDocument();
 	});
 
 	it("rejects files over 5 MB without uploading", async () => {
@@ -402,6 +402,24 @@ describe("PageCsvImportDialog", () => {
 			target: "child_page",
 		});
 		expect(invalidate).toHaveBeenCalled();
+	});
+
+	it("accepts an Excel file and names the new database without .xlsx", async () => {
+		importCsvAsDatabase.mockResolvedValueOnce(newDatabase());
+		renderPageDialog("child_page");
+
+		expect(screen.getByLabelText("CSV or Excel file")).toHaveAttribute(
+			"accept",
+			expect.stringContaining(".xlsx"),
+		);
+		const file = chooseFile(new File(["xlsx"], "Q4 plan.xlsx"));
+
+		expect(await screen.findByRole("heading", { name: "Q4 plan" })).toBeTruthy();
+		expect(importCsvAsDatabase).toHaveBeenCalledWith("page-1", file, {
+			mapping: null,
+			dryRun: true,
+			target: "child_page",
+		});
 	});
 
 	it("stays on the current page when the database is added to it", async () => {
