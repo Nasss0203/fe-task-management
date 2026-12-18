@@ -34,7 +34,8 @@
 		}
 	},
 	"errors": {
-		"AUTH_INVALID_CREDENTIALS": "Invalid email or password."
+		"AUTH_INVALID_CREDENTIALS": "Invalid email or password.",
+		"USER_INACTIVE": "Your account has been locked. Contact an administrator for help."
 	},
 	"auth": {
 		"signIn": "Sign in",
@@ -106,10 +107,11 @@
 		"activateFallback": "Could not activate your account. Please try again.",
 		"activateInvalid": "This admin activation link is invalid or has expired (48 hours). Please contact your Super Admin for a new invitation.",
 		"activateSuccess": "Activation successful!",
-		"activateSuccessDescription": "Your account has been activated successfully. Signing you in and redirecting...",
+		"activateSuccessDescription": "Your administrator account is ready. Sign in to the admin console with your email and the password you just set.",
+		"openAdmin": "Open admin console",
 		"activateTitle": "Activate account",
 		"passwordRequirements": "Requirements: At least 8 characters, including uppercase and lowercase letters, numbers and special characters.",
-		"activateSubmit": "Activate and sign in",
+		"activateSubmit": "Activate account",
 		"verifyFallback": "Could not verify your email. The link may have expired.",
 		"verifyTitle": "Verify email",
 		"verifyInbox": "Please check your email inbox.",
@@ -118,6 +120,8 @@
 		"pleaseWait": "Please wait a moment.",
 		"verifySuccess": "Verification successful!",
 		"verifySuccessDescription": "Your account has been activated successfully. You can sign in now.",
+		"verifySuccessSignedInDescription": "Your account is activated and you are signed in.",
+		"openApp": "Open Taskmanly",
 		"verifyFailed": "Verification failed",
 		"orContinue": "Or continue with",
 		"signingIn": "Signing in...",
@@ -199,7 +203,6 @@
 			"connectFailed": "Couldn't connect Slack"
 		},
 		"common": {
-			"dangerZone": "Danger zone",
 			"retry": "Retry"
 		},
 		"workspace": {
@@ -233,7 +236,17 @@
 			"confirmTitle": "Move “{name}” to trash?",
 			"confirmDescription": "All members lose access until it is restored. Type the workspace name to confirm.",
 			"confirmLabel": "Type the workspace name to confirm",
-			"moving": "Moving..."
+			"moving": "Moving...",
+			"deletedWorkspaces": "Deleted workspaces",
+			"deletedOn": "Deleted {date}",
+			"restore": "Restore",
+			"restored": "Restored {name}",
+			"restoreFailed": "Couldn't restore the workspace.",
+			"removeFromTrash": "Remove from Trash",
+			"removeTitle": "Remove \"{name}\" from Trash?",
+			"removeDescription": "The workspace only disappears from your list and you can no longer restore it. Its data is not deleted.",
+			"removed": "Removed {name} from Trash",
+			"removeFailed": "Couldn't remove the workspace from Trash."
 		},
 		"connections": {
 			"openSignInFailed": "Couldn't open Slack sign-in",
@@ -590,7 +603,13 @@
 		"resizeHint": "Drag to resize sidebar, double-click to reset",
 		"mobileTitle": "Sidebar",
 		"mobileDescription": "Displays the mobile sidebar.",
-		"toggle": "Toggle Sidebar"
+		"toggle": "Toggle Sidebar",
+		"leaveSharedPage": "Leave page",
+		"leaveSharedPageTitle": "Leave \"{title}\"?",
+		"leaveSharedPageDescription": "You will lose access to this page and its sub-pages until someone shares it with you again.",
+		"leaveSharedPageFailed": "Could not leave this page.",
+		"untitledPage": "Untitled",
+		"cancel": "Cancel"
 	},
 	"notifications": {
 		"unread": "Unread",
@@ -617,14 +636,15 @@
 		"declining": "Declining...",
 		"decline": "Decline",
 		"joinedWorkspace": "Joined workspace",
-		"invitationDeclined": "Invitation declined"
+		"invitationDeclined": "Invitation declined",
+		"open": "Open"
 	},
 	"pageActions": {
 		"copyLink": "Copy link",
 		"openInNewTab": "Open in new tab",
 		"activity": "Activity",
 		"importExport": "Import / Export",
-		"importCsv": "Import CSV",
+		"importCsv": "Import CSV / Excel",
 		"moveToTrash": "Move to Trash",
 		"addToFavorites": "Add to Favorites",
 		"removeFromFavorites": "Remove from Favorites",
@@ -1217,7 +1237,10 @@
 		"private": "Private",
 		"restoreFailed": "Could not restore the teamspace.",
 		"search": "Search pages and databases in Trash",
-		"lastEditedBy": "Last edited by",
+		"deletedBy": "Deleted by",
+		"all": "All",
+		"inPage": "Inside another page",
+		"otherPerson": "Someone else",
 		"in": "In",
 		"teamspaces": "Teamspaces",
 		"loading": "Loading Trash...",
@@ -1929,7 +1952,7 @@
 			"notFound": "Database not found",
 			"noViews": "No database views",
 			"untitledDatabase": "Untitled database",
-			"importCsv": "Import CSV",
+			"importCsv": "Import CSV / Excel",
 			"loadingView": "Loading view..."
 		},
 		"export": {
@@ -1983,12 +2006,12 @@
 			"readFailed": "Couldn't read this file",
 			"tooLarge": "The file is larger than 5 MB",
 			"checkFailed": "Couldn't check this mapping",
-			"title": "Import CSV",
+			"title": "Import CSV / Excel",
 			"reading": "Reading file...",
-			"choose": "Choose a .csv file",
-			"file": "CSV file",
+			"choose": "Choose a .csv or .xlsx file",
+			"file": "CSV or Excel file",
 			"setup": "Set up columns",
-			"csvColumn": "CSV column",
+			"csvColumn": "File column",
 			"property": "Property",
 			"skip": "Don't import",
 			"newProperty": "+ New property",
@@ -2012,10 +2035,10 @@
 			"ready": "{valid} of {total} rows are ready to import",
 			"willSkip": ", {count} will be skipped",
 			"more": "+{count} more",
-			"addRows": "Add rows to {name} from a .csv file",
-			"createChild": "Create a page with a database inside {title} from a .csv file",
+			"addRows": "Add rows to {name} from a .csv or .xlsx file (Excel: first sheet only)",
+			"createChild": "Create a page with a database inside {title} from a .csv or .xlsx file (Excel: first sheet only)",
 			"thisPage": "this page",
-			"appendDatabase": "Add a database to the end of this page from a .csv file"
+			"appendDatabase": "Add a database to the end of this page from a .csv or .xlsx file (Excel: first sheet only)"
 		},
 		"settings": {
 			"visibilityFailed": "Couldn't update visibility",
@@ -4435,7 +4458,7 @@
 			"importExport": {
 				"title": "Import and export data",
 				"steps": {
-					"step1": "Import into a database: open \"View settings\", choose \"Import / Export\", then \"Import CSV\".",
+					"step1": "Import into a database: open \"View settings\", choose \"Import / Export\", then \"Import CSV / Excel\".",
 					"step2": "Export a database: in the same \"Import / Export\" menu, choose \"Export CSV\" or \"Export Excel\".",
 					"step3": "For a page: click … in the top corner and choose \"Import / Export\" to import or export Markdown."
 				}

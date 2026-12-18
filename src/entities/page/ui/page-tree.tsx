@@ -249,9 +249,9 @@ function PageTreeItem<T extends PageTreeBase>({
 				<div
 					className={[
 						"mr-1 flex shrink-0 items-center gap-0.5",
-						"pointer-events-none opacity-0",
-						"group-hover/page:pointer-events-auto",
-						"group-hover/page:opacity-100",
+						"md:pointer-events-none md:opacity-0",
+						"md:group-hover/page:pointer-events-auto",
+						"md:group-hover/page:opacity-100",
 						"transition-opacity duration-100",
 					].join(" ")}
 				>

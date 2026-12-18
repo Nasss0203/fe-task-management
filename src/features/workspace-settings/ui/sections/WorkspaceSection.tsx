@@ -36,12 +36,12 @@ import { Skeleton } from "@/shared/ui/skeleton";
 
 import { useSettingsDialog } from "../../model/use-settings-dialog";
 import {
-	DangerZone,
 	SettingsGroup,
 	SettingsHeader,
 	SettingsRow,
 	formatSettingsDate,
 } from "./settings-layout";
+import DeletedWorkspacesGroup from "./DeletedWorkspacesGroup";
 import WorkspaceExportGroup from "./WorkspaceExportGroup";
 
 const DEFAULT_WORKSPACE_ICON = "🏠";
@@ -287,7 +287,7 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 			)}
 
 			{canDelete && (
-				<DangerZone>
+				<SettingsGroup>
 					<SettingsRow
 						label={t("trashLabel")}
 						description={t("trashDescription")}
@@ -302,8 +302,10 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 							{t("moveToTrash")}
 						</Button>
 					</SettingsRow>
-				</DangerZone>
+				</SettingsGroup>
 			)}
+
+			<DeletedWorkspacesGroup />
 
 			<AlertDialog
 				open={confirmOpen}

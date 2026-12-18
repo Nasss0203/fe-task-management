@@ -1,5 +1,5 @@
 import type { DragEndEvent } from "@dnd-kit/core";
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -468,5 +468,39 @@ describe("adding cards and groups", () => {
 		await user.click(screen.getByRole("button", { name: "New group" }));
 		expect(screen.getByRole("textbox", { name: "New Status option" })).toHaveValue("");
 		expect(mocks.api.addPropertyOption).toHaveBeenCalledTimes(attempts);
+	});
+});
+
+describe("adding a group", () => {
+	it("sends one request when Enter also blurs the input, then clears it", async () => {
+		const user = await renderBoard();
+		let finish: (value: unknown) => void = () => {};
+		mocks.api.addPropertyOption.mockReturnValue(
+			new Promise((resolve) => {
+				finish = resolve;
+			}),
+		);
+		await user.click(screen.getByRole("button", { name: "New group" }));
+		const input = screen.getByRole("textbox", { name: "New Status option" });
+		await user.type(input, "Review{Enter}");
+		fireEvent.blur(input);
+		await act(async () => finish({}));
+		await waitFor(() =>
+			expect(
+				screen.queryByRole("textbox", { name: "New Status option" }),
+			).not.toBeInTheDocument(),
+		);
+		expect(mocks.api.addPropertyOption).toHaveBeenCalledTimes(1);
+		expect(mocks.toastError).not.toHaveBeenCalled();
+	});
+
+	it("keeps the name when it is already used", async () => {
+		const user = await renderBoard();
+		await user.click(screen.getByRole("button", { name: "New group" }));
+		const input = screen.getByRole("textbox", { name: "New Status option" });
+		await user.type(input, "to do{Enter}");
+		expect(mocks.toastError).toHaveBeenCalledWith('"to do" already exists');
+		expect(input).toHaveValue("to do");
+		expect(mocks.api.addPropertyOption).not.toHaveBeenCalled();
 	});
 });

@@ -293,9 +293,9 @@ const StorageSection = ({ workspaceId }: StorageSectionProps) => {
 			) : files.length === 0 ? (
 				<p className='rounded-xl border py-12 text-center text-sm text-muted-foreground'>{t("empty")}</p>
 			) : (
-				<div className='overflow-x-auto rounded-xl border'>
+				<div className='max-h-[min(28rem,60vh)] overflow-auto rounded-xl border'>
 					<table className='w-full text-left text-[13px]'>
-						<thead className='border-b text-[12px] text-muted-foreground'>
+						<thead className='sticky top-0 z-10 border-b bg-background text-[12px] text-muted-foreground'>
 							<tr>
 								<th className='w-9 px-3 py-2'>
 									<NativeCheckbox aria-label={t("selectAll")} checked={allSelected} onChange={toggleAll} />

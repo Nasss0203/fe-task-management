@@ -104,4 +104,21 @@ export const workspaceApi = {
 	moveToTrash: async (workspaceId: string): Promise<void> => {
 		await instance.delete(`${WORKSPACE_API}/${workspaceId}`);
 	},
+
+	getTrash: async (signal?: AbortSignal): Promise<Workspace[]> => {
+		const response = await instance.get<ApiResponse<Workspace[]>>(
+			`${WORKSPACE_API}/trash`,
+			{ signal },
+		);
+
+		return response.data.data;
+	},
+
+	restore: async (workspaceId: string): Promise<void> => {
+		await instance.patch(`${WORKSPACE_API}/${workspaceId}/restore`);
+	},
+
+	removeFromTrash: async (workspaceId: string): Promise<void> => {
+		await instance.delete(`${WORKSPACE_API}/trash/${workspaceId}`);
+	},
 };

@@ -24,7 +24,13 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { KanbanSquare, MoreHorizontal, Plus } from "lucide-react";
-import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
+import {
+	Fragment,
+	useRef,
+	useState,
+	type CSSProperties,
+	type ReactNode,
+} from "react";
 import { toast } from "sonner";
 
 import {
@@ -713,8 +719,10 @@ function NewGroupColumn({
 	const [adding, setAdding] = useState(false);
 	const [name, setName] = useState("");
 	const addOptionMutation = useAddPropertyOption(databaseId, property.id);
+	const savingRef = useRef(false);
 
 	const save = () => {
+		if (savingRef.current) return;
 		const trimmed = name.trim();
 		if (!trimmed) {
 			setAdding(false);
@@ -728,6 +736,7 @@ function NewGroupColumn({
 			toast.error(t("exists", { name: trimmed }));
 			return;
 		}
+		savingRef.current = true;
 		addOptionMutation.mutate(
 			{ name: trimmed },
 			{
@@ -736,6 +745,9 @@ function NewGroupColumn({
 					setAdding(false);
 				},
 				onError: () => toast.error(t("addGroupFailed")),
+				onSettled: () => {
+					savingRef.current = false;
+				},
 			},
 		);
 	};

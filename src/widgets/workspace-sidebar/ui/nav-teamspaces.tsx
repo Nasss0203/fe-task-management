@@ -195,7 +195,7 @@ export function NavTeamspaces({
 						variant='ghost'
 						size='icon'
 						disabled={createTeamspaceMutation.isPending}
-						className='hidden h-6 w-6 group-hover/teamspaces:flex'
+						className='flex h-6 w-6 md:hidden md:group-hover/teamspaces:flex'
 						onClick={() => {
 							setCreateTeamspaceDialogOpen(true);
 						}}
@@ -210,7 +210,7 @@ export function NavTeamspaces({
 								variant='ghost'
 								size='icon'
 								aria-label={t("options")}
-								className='hidden h-6 w-6 group-hover/teamspaces:flex data-[state=open]:flex'
+								className='flex h-6 w-6 md:hidden md:group-hover/teamspaces:flex md:data-[state=open]:flex'
 							>
 								<Ellipsis size={13} />
 							</Button>
@@ -510,7 +510,7 @@ function TeamspaceItem({
 					<button
 						type='button'
 						disabled={joinMutation.isPending}
-						className='mr-1 hidden h-6 shrink-0 items-center rounded-sm px-2 text-xs font-medium text-muted-foreground group-hover/teamspace:flex hover:bg-sidebar-accent-foreground/10 hover:text-sidebar-foreground focus-visible:flex disabled:flex disabled:opacity-50'
+						className='mr-1 flex h-6 shrink-0 items-center rounded-sm px-2 text-xs font-medium text-muted-foreground md:hidden md:group-hover/teamspace:flex hover:bg-sidebar-accent-foreground/10 hover:text-sidebar-foreground md:focus-visible:flex md:disabled:flex disabled:opacity-50'
 						onClick={(event) => {
 							event.stopPropagation();
 
@@ -522,7 +522,7 @@ function TeamspaceItem({
 				)}
 
 				{isMember && (
-					<div className='mr-1 hidden shrink-0 items-center gap-0.5 group-hover/teamspace:flex has-[[data-state=open]]:flex'>
+					<div className='mr-1 flex shrink-0 items-center gap-0.5 md:hidden md:group-hover/teamspace:flex md:has-[[data-state=open]]:flex'>
 						{/* Create root Page */}
 						<button
 							type='button'

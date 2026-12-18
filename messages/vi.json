@@ -34,7 +34,8 @@
 		}
 	},
 	"errors": {
-		"AUTH_INVALID_CREDENTIALS": "Sai email hoặc mật khẩu."
+		"AUTH_INVALID_CREDENTIALS": "Sai email hoặc mật khẩu.",
+		"USER_INACTIVE": "Tài khoản của bạn đã bị khoá. Liên hệ quản trị viên để được hỗ trợ."
 	},
 	"auth": {
 		"signIn": "Đăng nhập",
@@ -106,10 +107,11 @@
 		"activateFallback": "Không thể kích hoạt tài khoản. Vui lòng thử lại.",
 		"activateInvalid": "Liên kết kích hoạt tài khoản admin này không chính xác hoặc đã hết hạn (48 giờ). Vui lòng liên hệ với Super Admin của bạn để gửi lại lời mời mới.",
 		"activateSuccess": "Kích hoạt thành công!",
-		"activateSuccessDescription": "Tài khoản của bạn đã được kích hoạt thành công. Đang tự động đăng nhập và chuyển hướng...",
+		"activateSuccessDescription": "Tài khoản quản trị đã sẵn sàng. Đăng nhập trang quản trị bằng email và mật khẩu vừa đặt.",
+		"openAdmin": "Mở trang quản trị",
 		"activateTitle": "Kích hoạt tài khoản",
 		"passwordRequirements": "Yêu cầu: Tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.",
-		"activateSubmit": "Kích hoạt và đăng nhập",
+		"activateSubmit": "Kích hoạt tài khoản",
 		"verifyFallback": "Không thể xác nhận email. Liên kết có thể đã hết hạn.",
 		"verifyTitle": "Xác nhận Email",
 		"verifyInbox": "Vui lòng kiểm tra hộp thư email của bạn.",
@@ -118,6 +120,8 @@
 		"pleaseWait": "Vui lòng chờ trong giây lát.",
 		"verifySuccess": "Xác nhận thành công!",
 		"verifySuccessDescription": "Tài khoản của bạn đã được kích hoạt thành công. Bạn có thể đăng nhập ngay bây giờ.",
+		"verifySuccessSignedInDescription": "Tài khoản của bạn đã được kích hoạt và bạn đã được đăng nhập.",
+		"openApp": "Vào Taskmanly",
 		"verifyFailed": "Xác nhận thất bại",
 		"orContinue": "Hoặc tiếp tục với",
 		"signingIn": "Đang đăng nhập...",
@@ -199,7 +203,6 @@
 			"connectFailed": "Không kết nối được Slack"
 		},
 		"common": {
-			"dangerZone": "Vùng nguy hiểm",
 			"retry": "Thử lại"
 		},
 		"workspace": {
@@ -233,7 +236,17 @@
 			"confirmTitle": "Chuyển “{name}” vào thùng rác?",
 			"confirmDescription": "Mọi thành viên mất quyền truy cập cho tới khi khôi phục. Gõ tên workspace để xác nhận.",
 			"confirmLabel": "Gõ tên workspace để xác nhận",
-			"moving": "Đang chuyển..."
+			"moving": "Đang chuyển...",
+			"deletedWorkspaces": "Workspace đã xoá",
+			"deletedOn": "Xoá ngày {date}",
+			"restore": "Khôi phục",
+			"restored": "Đã khôi phục {name}",
+			"restoreFailed": "Không khôi phục được workspace.",
+			"removeFromTrash": "Gỡ khỏi thùng rác",
+			"removeTitle": "Gỡ \"{name}\" khỏi thùng rác?",
+			"removeDescription": "Workspace chỉ biến mất khỏi danh sách của bạn và bạn không khôi phục được nữa. Dữ liệu của workspace không bị xoá.",
+			"removed": "Đã gỡ {name} khỏi thùng rác",
+			"removeFailed": "Không gỡ được workspace khỏi thùng rác."
 		},
 		"connections": {
 			"openSignInFailed": "Không mở được trang đăng nhập Slack",
@@ -590,7 +603,13 @@
 		"resizeHint": "Kéo để đổi độ rộng sidebar, nhấp đúp để đặt lại",
 		"mobileTitle": "Sidebar",
 		"mobileDescription": "Hiện sidebar trên di động.",
-		"toggle": "Ẩn/hiện sidebar"
+		"toggle": "Ẩn/hiện sidebar",
+		"leaveSharedPage": "Rời page",
+		"leaveSharedPageTitle": "Rời \"{title}\"?",
+		"leaveSharedPageDescription": "Bạn sẽ mất quyền truy cập page này và các page con cho tới khi có người chia sẻ lại.",
+		"leaveSharedPageFailed": "Không rời được page này.",
+		"untitledPage": "Không có tiêu đề",
+		"cancel": "Huỷ"
 	},
 	"notifications": {
 		"unread": "Chưa đọc",
@@ -617,14 +636,15 @@
 		"declining": "Đang từ chối...",
 		"decline": "Từ chối",
 		"joinedWorkspace": "Đã tham gia workspace",
-		"invitationDeclined": "Đã từ chối lời mời"
+		"invitationDeclined": "Đã từ chối lời mời",
+		"open": "Mở"
 	},
 	"pageActions": {
 		"copyLink": "Sao chép link",
 		"openInNewTab": "Mở trong tab mới",
 		"activity": "Hoạt động",
 		"importExport": "Nhập / Xuất",
-		"importCsv": "Nhập CSV",
+		"importCsv": "Nhập CSV / Excel",
 		"moveToTrash": "Chuyển vào thùng rác",
 		"addToFavorites": "Thêm vào Yêu thích",
 		"removeFromFavorites": "Bỏ khỏi Yêu thích",
@@ -1217,7 +1237,10 @@
 		"private": "Riêng tư",
 		"restoreFailed": "Không khôi phục được.",
 		"search": "Tìm page và database trong Thùng rác",
-		"lastEditedBy": "Sửa lần cuối bởi",
+		"deletedBy": "Người xoá",
+		"all": "Tất cả",
+		"inPage": "Trong page khác",
+		"otherPerson": "Người khác",
 		"in": "Trong",
 		"teamspaces": "Teamspace",
 		"loading": "Đang tải Thùng rác...",
@@ -1929,7 +1952,7 @@
 			"notFound": "Không tìm thấy database",
 			"noViews": "Database chưa có view",
 			"untitledDatabase": "Database chưa đặt tên",
-			"importCsv": "Nhập CSV",
+			"importCsv": "Nhập CSV / Excel",
 			"loadingView": "Đang tải view..."
 		},
 		"export": {
@@ -1983,12 +2006,12 @@
 			"readFailed": "Không đọc được file này",
 			"tooLarge": "File lớn hơn 5 MB",
 			"checkFailed": "Không kiểm tra được cách ghép này",
-			"title": "Nhập CSV",
+			"title": "Nhập CSV / Excel",
 			"reading": "Đang đọc file...",
-			"choose": "Chọn file .csv",
-			"file": "File CSV",
+			"choose": "Chọn file .csv hoặc .xlsx",
+			"file": "File CSV hoặc Excel",
 			"setup": "Thiết lập cột",
-			"csvColumn": "Cột CSV",
+			"csvColumn": "Cột trong file",
 			"property": "Property",
 			"skip": "Không nhập",
 			"newProperty": "+ Property mới",
@@ -2012,10 +2035,10 @@
 			"ready": "{valid}/{total} hàng sẵn sàng để nhập",
 			"willSkip": ", {count} hàng sẽ bị bỏ qua",
 			"more": "+{count} mục nữa",
-			"addRows": "Thêm hàng vào {name} từ file .csv",
-			"createChild": "Tạo page con có database trong {title} từ file .csv",
+			"addRows": "Thêm hàng vào {name} từ file .csv hoặc .xlsx (Excel: chỉ lấy sheet đầu tiên)",
+			"createChild": "Tạo page con có database trong {title} từ file .csv hoặc .xlsx (Excel: chỉ lấy sheet đầu tiên)",
 			"thisPage": "page này",
-			"appendDatabase": "Thêm database vào cuối page này từ file .csv"
+			"appendDatabase": "Thêm database vào cuối page này từ file .csv hoặc .xlsx (Excel: chỉ lấy sheet đầu tiên)"
 		},
 		"settings": {
 			"visibilityFailed": "Không cập nhật được ẩn/hiện",
@@ -4435,7 +4458,7 @@
 			"importExport": {
 				"title": "Nhập và xuất dữ liệu",
 				"steps": {
-					"step1": "Nhập vào database: mở \"Cài đặt view\", chọn \"Nhập / Xuất\" rồi \"Nhập CSV\".",
+					"step1": "Nhập vào database: mở \"Cài đặt view\", chọn \"Nhập / Xuất\" rồi \"Nhập CSV / Excel\".",
 					"step2": "Xuất database: cũng ở \"Nhập / Xuất\", chọn \"Xuất CSV\" hoặc \"Xuất Excel\".",
 					"step3": "Với page: bấm dấu … ở góc trên, chọn \"Nhập / Xuất\" để nhập hoặc xuất Markdown."
 				}

@@ -1,4 +1,3 @@
-import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { cn } from "@/shared/lib/utils";
@@ -61,16 +60,6 @@ export function SettingsRow({
 			</div>
 			{children && <div className='min-w-0 shrink-0 sm:max-w-[55%]'>{children}</div>}
 		</div>
-	);
-}
-
-export function DangerZone({ children }: { children: ReactNode }) {
-	const t = useTranslations("settings.common");
-	return (
-		<section className='rounded-xl border border-destructive/30 bg-destructive/5 px-5 pb-1.5'>
-			<h3 className='pt-3.5 text-[13.5px] font-medium leading-5 text-destructive'>{t("dangerZone")}</h3>
-			<div className='divide-y divide-destructive/15'>{children}</div>
-		</section>
 	);
 }
 

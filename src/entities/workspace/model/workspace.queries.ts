@@ -7,6 +7,8 @@ export const workspaceKeys = {
 
 	starters: ["workspace-starters"] as const,
 
+	trash: ["workspaces", "trash"] as const,
+
 	detail: (workspaceId: string) => ["workspaces", workspaceId] as const,
 
 	access: (workspaceId: string) =>
@@ -20,6 +22,14 @@ export function useWorkspaces() {
 	return useQuery({
 		queryKey: workspaceKeys.all,
 		queryFn: ({ signal }) => workspaceApi.getAll(signal),
+	});
+}
+
+export function useDeletedWorkspaces(enabled = true) {
+	return useQuery({
+		queryKey: workspaceKeys.trash,
+		queryFn: ({ signal }) => workspaceApi.getTrash(signal),
+		enabled,
 	});
 }
 

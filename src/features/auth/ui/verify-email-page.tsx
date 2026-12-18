@@ -10,13 +10,12 @@ import { useVerifyEmail } from "../model/use-auth";
 import { getTranslatedApiErrorMessage } from "@/shared/lib/api-error-message";
 import { ArrowLeft, CheckCircle2, Mail, XCircle } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 
 function VerifyEmailContent() {
 	const t = useTranslations("auth");
 	const errors = useTranslations("errors");
-	const router = useRouter();
 	const searchParams = useSearchParams();
 	const token = searchParams.get("token");
 	const { mutate } = useVerifyEmail();
@@ -24,6 +23,7 @@ function VerifyEmailContent() {
 		"loading",
 	);
 	const [errorMsg, setErrorMsg] = useState("");
+	const [signedIn, setSignedIn] = useState(false);
 	const hasFetched = useRef(false);
 	const currentStatus = token ? status : "check-email";
 
@@ -35,11 +35,7 @@ function VerifyEmailContent() {
 			{ token },
 			{
 				onSuccess: (userData) => {
-					if (userData) {
-						router.replace("/");
-						return;
-					}
-
+					setSignedIn(Boolean(userData));
 					setStatus("success");
 				},
 				onError: (err: unknown) => {
@@ -54,7 +50,7 @@ function VerifyEmailContent() {
 				},
 			},
 		);
-	}, [token, mutate, router, t, errors]);
+	}, [token, mutate, t, errors]);
 
 	if (currentStatus === "check-email") {
 		return (
@@ -112,11 +108,19 @@ function VerifyEmailContent() {
 					</div>
 				}
 				title={t("verifySuccess")}
-				description={t("verifySuccessDescription")}
+				description={
+					signedIn
+						? t("verifySuccessSignedInDescription")
+						: t("verifySuccessDescription")
+				}
 			>
 				<div className='pt-2'>
 					<Button asChild className={authSubmitButtonClassName}>
-						<Link href='/sign-in'>{t("signInNow")}</Link>
+						{signedIn ? (
+							<Link href='/'>{t("openApp")}</Link>
+						) : (
+							<Link href='/sign-in'>{t("signInNow")}</Link>
+						)}
 					</Button>
 				</div>
 			</AuthCard>

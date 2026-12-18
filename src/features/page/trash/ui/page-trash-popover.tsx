@@ -26,17 +26,86 @@ import {
 	useTrashPages,
 } from "@/entities/page/model/page.queries";
 import { useRestoreTeamspace } from "@/entities/teamspace/model/teamspace.mutations";
-import { useArchivedTeamspaces } from "@/entities/teamspace/model/teamspace.queries";
+import {
+	useArchivedTeamspaces,
+	useTeamspaces,
+} from "@/entities/teamspace/model/teamspace.queries";
+import { useWorkspacePeople } from "@/entities/workspace-member/model/workspace-member.queries";
 import { useWorkspaceAccess } from "@/entities/workspace/model/workspace.queries";
 import { getApiErrorMessage } from "@/shared/lib/api-error-message";
 
 import { Button } from "@/shared/ui/button";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuRadioGroup,
+	DropdownMenuRadioItem,
+	DropdownMenuTrigger,
+} from "@/shared/ui/dropdown-menu";
 import { Input } from "@/shared/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { DeletePagePermanentlyDialog } from "./delete-page-permanently-dialog";
 
 const TRASH_FILTER_CLASS =
 	"rounded-full px-2 text-xs font-normal text-muted-foreground has-[>svg]:px-2";
+
+type TrashPlace = "private" | "teamspace" | "page";
+
+interface TrashFilterOption {
+	value: string;
+	label: string;
+}
+
+function TrashFilterMenu({
+	label,
+	anyLabel,
+	value,
+	options,
+	onChange,
+}: {
+	label: string;
+	anyLabel: string;
+	value: string | undefined;
+	options: TrashFilterOption[];
+	onChange: (value: string | undefined) => void;
+}) {
+	const selected = options.find((option) => option.value === value);
+
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger asChild>
+				<Button
+					type='button'
+					variant='outline'
+					size='xs'
+					className={[
+						TRASH_FILTER_CLASS,
+						"max-w-[150px]",
+						selected ? "border-primary/40 bg-primary/5 text-foreground" : "",
+					].join(" ")}
+				>
+					<span className='truncate'>
+						{selected ? `${label}: ${selected.label}` : label}
+					</span>
+					<ChevronDown className='size-3 shrink-0' />
+				</Button>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align='start' className='max-h-64 w-52 overflow-y-auto'>
+				<DropdownMenuRadioGroup
+					value={value ?? ""}
+					onValueChange={(next) => onChange(next || undefined)}
+				>
+					<DropdownMenuRadioItem value=''>{anyLabel}</DropdownMenuRadioItem>
+					{options.map((option) => (
+						<DropdownMenuRadioItem key={option.value} value={option.value}>
+							<span className='truncate'>{option.label}</span>
+						</DropdownMenuRadioItem>
+					))}
+				</DropdownMenuRadioGroup>
+			</DropdownMenuContent>
+		</DropdownMenu>
+	);
+}
 
 interface PageTrashPopoverProps {
 	workspaceId: string;
@@ -52,6 +121,9 @@ interface TrashItem {
 	icon: string | null;
 	location: string;
 	deletedAt: string | null;
+	deletedBy: string | null;
+	place: TrashPlace;
+	teamspaceId: string | null;
 }
 
 export function PageTrashPopover({
@@ -64,6 +136,9 @@ export function PageTrashPopover({
 	const [open, setOpen] = useState(false);
 
 	const [search, setSearch] = useState("");
+	const [deletedByFilter, setDeletedByFilter] = useState<string>();
+	const [placeFilter, setPlaceFilter] = useState<string>();
+	const [teamspaceFilter, setTeamspaceFilter] = useState<string>();
 	const [itemPendingDelete, setItemPendingDelete] = useState<
 		(TrashItem & { kind: "page" | "database" }) | null
 	>(null);
@@ -83,6 +158,10 @@ export function PageTrashPopover({
 	const { data: archivedTeamspaces = [], isLoading: isTeamspacesLoading } =
 		useArchivedTeamspaces(workspaceId, open);
 
+	const { data: activeTeamspaces = [] } = useTeamspaces(workspaceId, open);
+
+	const { data: people = [] } = useWorkspacePeople(workspaceId, open);
+
 	const { data: access } = useWorkspaceAccess(workspaceId);
 	const canDeletePermanently =
 		access?.permissions.includes("page.permanent_delete") ?? false;
@@ -100,7 +179,7 @@ export function PageTrashPopover({
 
 	const restoreTeamspaceMutation = useRestoreTeamspace();
 
-	const filteredItems = useMemo(() => {
+	const allItems = useMemo(() => {
 		const trashPageMap = new Map(pages.map((page) => [page.id, page]));
 
 		const workspacePageMap = new Map(
@@ -124,6 +203,13 @@ export function PageTrashPopover({
 						? t("teamspace")
 						: t("private"),
 				deletedAt: page.deletedAt,
+				deletedBy: page.deletedBy,
+				place: page.parent_page_id
+					? "page"
+					: page.teamspace_id
+						? "teamspace"
+						: "private",
+				teamspaceId: page.teamspace_id,
 			};
 		});
 
@@ -137,6 +223,9 @@ export function PageTrashPopover({
 				location:
 					workspacePageMap.get(database.pageId)?.title || tCommon("untitled"),
 				deletedAt: database.deletedAt,
+				deletedBy: null,
+				place: "page",
+				teamspaceId: workspacePageMap.get(database.pageId)?.teamspace_id ?? null,
 			}),
 		);
 
@@ -149,17 +238,65 @@ export function PageTrashPopover({
 				icon: teamspace.icon,
 				location: t("teamspace"),
 				deletedAt: teamspace.updatedAt,
+				deletedBy: null,
+				place: "teamspace",
+				teamspaceId: teamspace.id,
 			}),
 		);
 
+		return [...pageItems, ...databaseItems, ...teamspaceItems].sort((a, b) =>
+			(b.deletedAt ?? "").localeCompare(a.deletedAt ?? ""),
+		);
+	}, [pages, databases, workspacePages, archivedTeamspaces, t, tCommon]);
+
+	const filteredItems = useMemo(() => {
 		const keyword = search.trim().toLowerCase();
 
-		return [...pageItems, ...databaseItems, ...teamspaceItems]
-			.filter((item) =>
-				(item.title || tCommon("untitled")).toLowerCase().includes(keyword),
-			)
-			.sort((a, b) => (b.deletedAt ?? "").localeCompare(a.deletedAt ?? ""));
-	}, [pages, databases, workspacePages, archivedTeamspaces, search, t, tCommon]);
+		return allItems.filter(
+			(item) =>
+				(item.title || tCommon("untitled")).toLowerCase().includes(keyword) &&
+				(!deletedByFilter || item.deletedBy === deletedByFilter) &&
+				(!placeFilter || item.place === placeFilter) &&
+				(!teamspaceFilter || item.teamspaceId === teamspaceFilter),
+		);
+	}, [allItems, search, deletedByFilter, placeFilter, teamspaceFilter, tCommon]);
+
+	const deletedByOptions = useMemo(() => {
+		const names = new Map(
+			people.map((person) => [person.user_id, person.full_name || person.email]),
+		);
+		const ids = new Set(
+			allItems.flatMap((item) => (item.deletedBy ? [item.deletedBy] : [])),
+		);
+
+		return [...ids].map((id) => ({
+			value: id,
+			label: names.get(id) ?? t("otherPerson"),
+		}));
+	}, [allItems, people, t]);
+
+	const teamspaceOptions = useMemo(() => {
+		const names = new Map(
+			[...activeTeamspaces, ...archivedTeamspaces].map((teamspace) => [
+				teamspace.id,
+				teamspace.name,
+			]),
+		);
+		const ids = new Set(
+			allItems.flatMap((item) => (item.teamspaceId ? [item.teamspaceId] : [])),
+		);
+
+		return [...ids].map((id) => ({
+			value: id,
+			label: names.get(id) ?? t("teamspace"),
+		}));
+	}, [allItems, activeTeamspaces, archivedTeamspaces, t]);
+
+	const placeOptions = [
+		{ value: "private", label: t("private") },
+		{ value: "teamspace", label: t("teamspace") },
+		{ value: "page", label: t("inPage") },
+	];
 
 	const formatDeletedAt = (value: string | null) => {
 		if (!value) {
@@ -288,36 +425,30 @@ export function PageTrashPopover({
 						</div>
 
 						{/* Filters */}
-						<div className='flex items-center gap-1.5'>
-							<Button
-								type='button'
-								variant='outline'
-								size='xs'
-								className={TRASH_FILTER_CLASS}
-							>
-								{t("lastEditedBy")}
-								<ChevronDown className='size-3' />
-							</Button>
+						<div className='flex flex-wrap items-center gap-1.5'>
+							<TrashFilterMenu
+								label={t("deletedBy")}
+								anyLabel={t("all")}
+								value={deletedByFilter}
+								options={deletedByOptions}
+								onChange={setDeletedByFilter}
+							/>
 
-							<Button
-								type='button'
-								variant='outline'
-								size='xs'
-								className={TRASH_FILTER_CLASS}
-							>
-								{t("in")}
-								<ChevronDown className='size-3' />
-							</Button>
+							<TrashFilterMenu
+								label={t("in")}
+								anyLabel={t("all")}
+								value={placeFilter}
+								options={placeOptions}
+								onChange={setPlaceFilter}
+							/>
 
-							<Button
-								type='button'
-								variant='outline'
-								size='xs'
-								className={TRASH_FILTER_CLASS}
-							>
-								{t("teamspaces")}
-								<ChevronDown className='size-3' />
-							</Button>
+							<TrashFilterMenu
+								label={t("teamspaces")}
+								anyLabel={t("all")}
+								value={teamspaceFilter}
+								options={teamspaceOptions}
+								onChange={setTeamspaceFilter}
+							/>
 						</div>
 					</div>
 
