@@ -35,7 +35,9 @@
 	},
 	"errors": {
 		"AUTH_INVALID_CREDENTIALS": "Sai email hoặc mật khẩu.",
-		"USER_INACTIVE": "Tài khoản của bạn đã bị khoá. Liên hệ quản trị viên để được hỗ trợ."
+		"USER_INACTIVE": "Tài khoản của bạn đã bị khoá. Liên hệ quản trị viên để được hỗ trợ.",
+		"WORKSPACE_PURGE_PAID_PLAN_ACTIVE": "Gói trả phí của workspace vẫn còn hiệu lực. Hãy chờ hết kỳ thanh toán rồi xoá vĩnh viễn.",
+		"WORKSPACE_PURGE_MARKETPLACE_TEMPLATE": "Workspace có template đã đưa lên Marketplace nên không xoá vĩnh viễn được."
 	},
 	"auth": {
 		"signIn": "Đăng nhập",
@@ -246,7 +248,13 @@
 			"removeTitle": "Gỡ \"{name}\" khỏi thùng rác?",
 			"removeDescription": "Workspace chỉ biến mất khỏi danh sách của bạn và bạn không khôi phục được nữa. Dữ liệu của workspace không bị xoá.",
 			"removed": "Đã gỡ {name} khỏi thùng rác",
-			"removeFailed": "Không gỡ được workspace khỏi thùng rác."
+			"removeFailed": "Không gỡ được workspace khỏi thùng rác.",
+			"purge": "Xoá vĩnh viễn",
+			"purgeTitle": "Xoá vĩnh viễn \"{name}\"?",
+			"purgeDescription": "Toàn bộ page, database, file và thành viên của workspace sẽ bị xoá cho mọi người và không khôi phục được. Lịch sử thanh toán vẫn được giữ lại.",
+			"purgeConfirmLabel": "Gõ \"{name}\" để xác nhận",
+			"purged": "Đã xoá vĩnh viễn {name}",
+			"purgeFailed": "Không xoá vĩnh viễn được workspace."
 		},
 		"connections": {
 			"openSignInFailed": "Không mở được trang đăng nhập Slack",

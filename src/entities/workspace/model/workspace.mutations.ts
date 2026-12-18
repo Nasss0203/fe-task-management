@@ -70,6 +70,18 @@ export function useRemoveWorkspaceFromTrash() {
 	});
 }
 
+export function usePermanentlyDeleteWorkspace() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (workspaceId: string) =>
+			workspaceApi.deletePermanently(workspaceId),
+
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: workspaceKeys.trash }),
+	});
+}
+
 export function useMoveWorkspaceToTrash() {
 	const queryClient = useQueryClient();
 

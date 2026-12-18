@@ -35,7 +35,9 @@
 	},
 	"errors": {
 		"AUTH_INVALID_CREDENTIALS": "Invalid email or password.",
-		"USER_INACTIVE": "Your account has been locked. Contact an administrator for help."
+		"USER_INACTIVE": "Your account has been locked. Contact an administrator for help.",
+		"WORKSPACE_PURGE_PAID_PLAN_ACTIVE": "The paid plan of this workspace is still active. Wait until the billing period ends, then delete it permanently.",
+		"WORKSPACE_PURGE_MARKETPLACE_TEMPLATE": "This workspace has templates released on the Marketplace, so it cannot be deleted permanently."
 	},
 	"auth": {
 		"signIn": "Sign in",
@@ -246,7 +248,13 @@
 			"removeTitle": "Remove \"{name}\" from Trash?",
 			"removeDescription": "The workspace only disappears from your list and you can no longer restore it. Its data is not deleted.",
 			"removed": "Removed {name} from Trash",
-			"removeFailed": "Couldn't remove the workspace from Trash."
+			"removeFailed": "Couldn't remove the workspace from Trash.",
+			"purge": "Delete permanently",
+			"purgeTitle": "Delete \"{name}\" permanently?",
+			"purgeDescription": "All pages, databases, files and members of this workspace will be deleted for everyone and cannot be restored. Payment history is kept.",
+			"purgeConfirmLabel": "Type \"{name}\" to confirm",
+			"purged": "Deleted {name} permanently",
+			"purgeFailed": "Couldn't delete the workspace permanently."
 		},
 		"connections": {
 			"openSignInFailed": "Couldn't open Slack sign-in",

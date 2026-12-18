@@ -15,6 +15,10 @@ export interface Workspace {
 	membershipType?: WorkspaceMembershipType;
 }
 
+export interface DeletedWorkspace extends Workspace {
+	role: WorkspaceRole | null;
+}
+
 export type WorkspaceStarter =
 	| "blank"
 	| "personal"
