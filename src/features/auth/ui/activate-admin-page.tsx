@@ -19,11 +19,16 @@ import { getTranslatedApiErrorMessage } from "@/shared/lib/api-error-message";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, CheckCircle2, XCircle } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
+
+function adminSignInUrl() {
+	const adminUrl = process.env.NEXT_PUBLIC_ADMIN_URL?.replace(/\/+$/, "");
+	return adminUrl ? `${adminUrl}/login` : "/sign-in";
+}
 
 function ActivateAdminContent() {
 	const t = useTranslations("auth");
@@ -45,7 +50,6 @@ function ActivateAdminContent() {
 			path: ["confirmPassword"],
 		});
 	const searchParams = useSearchParams();
-	const router = useRouter();
 	const token = searchParams.get("token") || "";
 	const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
 	const [errorMsg, setErrorMsg] = useState("");
@@ -74,9 +78,6 @@ function ActivateAdminContent() {
 				onSuccess: () => {
 					setStatus("success");
 					toast.success(t("activateToast"));
-					setTimeout(() => {
-						router.push("/");
-					}, 1500);
 				},
 				onError: (err: unknown) => {
 					setStatus("error");
@@ -143,7 +144,13 @@ function ActivateAdminContent() {
 				}
 				title={t("activateSuccess")}
 				description={t("activateSuccessDescription")}
-			/>
+			>
+				<div className='pt-2'>
+					<Button asChild className={authSubmitButtonClassName}>
+						<a href={adminSignInUrl()}>{t("openAdmin")}</a>
+					</Button>
+				</div>
+			</AuthCard>
 		);
 	}
 

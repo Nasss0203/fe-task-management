@@ -131,9 +131,7 @@ export const useVerifyActivationToken = (token: string) => {
 
 export const useActivateAdmin = () => {
   return useMutation({
-    mutationFn: async (data: { token: string; password: string }) => {
-      const result = await activateAdminApi(data);
-      return persistAuthSession(result);
-    },
+    mutationFn: (data: { token: string; password: string }) =>
+      activateAdminApi(data),
   });
 };
