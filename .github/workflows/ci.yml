@@ -6,6 +6,8 @@ on:
       - refactor/ui
       - develop-v2
       - main
+    tags:
+      - "v*.*.*"
   pull_request:
     branches:
       - develop-v2
@@ -16,7 +18,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
   test:
@@ -64,6 +66,9 @@ jobs:
           NEXT_PUBLIC_API_URL: https://api.example.test/api/v1
           NEXT_PUBLIC_APP_DOMAIN: example.test
 
+      - name: Test the release tag check
+        run: bash .github/scripts/check-release-tag.test.sh
+
       - name: Audit dependencies
         run: npm audit --omit=dev --audit-level=critical
 
@@ -71,6 +76,7 @@ jobs:
     name: SonarQube Cloud analysis
     runs-on: ubuntu-latest
     needs: test
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -99,14 +105,21 @@ jobs:
   deploy:
     name: Deploy to Vercel
     runs-on: ubuntu-latest
-    needs: [test, sonar]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
 
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Check the tag
+        run: bash .github/scripts/check-release-tag.sh "$GITHUB_REF_NAME" "$GITHUB_SHA"
 
       - name: Setup Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38

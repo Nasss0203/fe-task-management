@@ -1,5 +1,6 @@
 {
   "installCommand": "npm ci",
+  "git": { "deploymentEnabled": false },
   "headers": [
     {
       "source": "/api/v1/:path*",
