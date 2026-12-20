@@ -59,6 +59,7 @@
 		"passwordMismatch": "Mật khẩu không khớp",
 		"usernameMin": "Tên đăng nhập phải có ít nhất 5 ký tự.",
 		"usernameMax": "Tên đăng nhập không được vượt quá 32 ký tự.",
+		"usernameLetter": "Tên đăng nhập phải có ít nhất một chữ cái.",
 		"notVerified": "Tài khoản chưa được xác minh",
 		"verifyInstructions": "Vui lòng kiểm tra email của bạn để xác minh tài khoản.",
 		"resendEmail": "Gửi lại email",
@@ -146,6 +147,7 @@
 		"profile": {
 			"nameUpdated": "Đã cập nhật tên hiển thị",
 			"nameFailed": "Không thể cập nhật tên của bạn.",
+			"nameLetter": "Tên hiển thị phải có ít nhất một chữ cái.",
 			"imageType": "Hãy dùng ảnh PNG, JPEG hoặc WebP.",
 			"imageSize": "Ảnh không được vượt quá 2 MB.",
 			"photoUpdated": "Đã cập nhật ảnh",

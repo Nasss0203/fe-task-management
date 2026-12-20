@@ -122,6 +122,17 @@ describe("profile", () => {
 		expect(mocks.account.updateUsername).not.toHaveBeenCalled();
 	});
 
+	it("refuses a name without a letter before saving", async () => {
+		const { user } = renderProfile();
+		await user.clear(nameInput());
+		await user.type(nameInput(), "12345{Enter}");
+		expect(mocks.toast.error).toHaveBeenCalledWith(
+			"Display name must contain at least one letter.",
+		);
+		expect(nameInput()).toHaveValue("an");
+		expect(mocks.account.updateUsername).not.toHaveBeenCalled();
+	});
+
 	it("restores the name and shows the server's reason when saving fails", async () => {
 		mocks.account.updateUsername.mockRejectedValue(apiError("Name is taken"));
 		const { user } = renderProfile();

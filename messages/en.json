@@ -59,6 +59,7 @@
 		"passwordMismatch": "Passwords do not match",
 		"usernameMin": "Username must be at least 5 characters.",
 		"usernameMax": "Username must not exceed 32 characters.",
+		"usernameLetter": "Username must contain at least one letter.",
 		"notVerified": "Account not verified",
 		"verifyInstructions": "Please check your email to verify your account.",
 		"resendEmail": "Resend email",
@@ -146,6 +147,7 @@
 		"profile": {
 			"nameUpdated": "Display name updated",
 			"nameFailed": "Could not update your name.",
+			"nameLetter": "Display name must contain at least one letter.",
 			"imageType": "Use a PNG, JPEG or WebP image.",
 			"imageSize": "Image must be at most 2 MB.",
 			"photoUpdated": "Photo updated",

@@ -15,6 +15,7 @@ import {
 } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
 import { PasswordInput } from "@/shared/ui/password-input";
+import { USERNAME_LETTER_PATTERN } from "@/entities/user/model/username";
 import { useRegister } from "../model/use-auth";
 import { getTranslatedApiErrorMessage } from "@/shared/lib/api-error-message";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -35,7 +36,8 @@ export default function SignUp() {
 		username: z
 			.string()
 			.min(5, t("usernameMin"))
-			.max(32, t("usernameMax")),
+			.max(32, t("usernameMax"))
+			.regex(USERNAME_LETTER_PATTERN, t("usernameLetter")),
 		password: z
 			.string()
 			.min(6, t("passwordMin"))
