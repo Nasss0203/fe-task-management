@@ -1,4 +1,4 @@
-export { BillingDialog, formatFeature } from "./ui/billing-dialog";
+export { BillingDialog } from "./ui/billing-dialog";
 export { PaymentResultDialog } from "./ui/payment-result-dialog";
 export { PlanLimitDialog } from "./ui/plan-limit-dialog";
 export {

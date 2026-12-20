@@ -1,9 +1,10 @@
 import type { PendingWorkspaceInvite } from "@/entities/workspace-invite/model/workspace-invite.types";
 import { Mail } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
-import { getRoleLabel } from "./people.utils";
+import { getRoleKey } from "./people.utils";
 
 export type PendingInviteAction = "resend" | "revoke";
 
@@ -22,7 +23,8 @@ export function PendingInviteRow({
 	onResend,
 	onRequestRevoke,
 }: PendingInviteRowProps) {
-	const email = invite.email ?? "Email unavailable";
+	const t = useTranslations("settings.people");
+	const email = invite.email ?? t("emailUnavailable");
 	const isBusy = pendingAction !== undefined;
 
 	return (
@@ -36,7 +38,7 @@ export function PendingInviteRow({
 				<div className='min-w-0'>
 					<p className='truncate text-[13.5px] font-medium leading-5'>{email}</p>
 					<p className='truncate text-[12.5px] leading-[19px] text-muted-foreground'>
-						{getRoleLabel(invite.roleName)}
+						{t(getRoleKey(invite.roleName))}
 					</p>
 					{errorMessage ? (
 						<p role='alert' className='mt-1 text-xs text-destructive'>
@@ -53,7 +55,7 @@ export function PendingInviteRow({
 					disabled={isBusy}
 					onClick={() => onResend(invite.id)}
 				>
-					{pendingAction === "resend" ? "Resending..." : "Resend"}
+					{pendingAction === "resend" ? t("resending") : t("resend")}
 				</Button>
 				<Button
 					type='button'
@@ -62,7 +64,7 @@ export function PendingInviteRow({
 					disabled={isBusy}
 					onClick={() => onRequestRevoke(invite)}
 				>
-					{pendingAction === "revoke" ? "Revoking..." : "Revoke"}
+					{pendingAction === "revoke" ? t("revoking") : t("revoke")}
 				</Button>
 			</div>
 		</div>

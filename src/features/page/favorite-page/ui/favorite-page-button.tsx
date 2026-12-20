@@ -1,6 +1,7 @@
 "use client";
 
 import { Star } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { useTogglePageFavorite } from "@/entities/page/model/page.mutations";
@@ -14,6 +15,7 @@ interface FavoritePageButtonProps {
 }
 
 export function FavoritePageButton({ page }: FavoritePageButtonProps) {
+	const t = useTranslations("pageActions");
 	const { data: favorites = [] } = usePageFavorites(page.workspace_id);
 	const toggleFavorite = useTogglePageFavorite();
 
@@ -24,7 +26,7 @@ export function FavoritePageButton({ page }: FavoritePageButtonProps) {
 			variant='ghost'
 			size='icon'
 			className='h-7 w-7'
-			aria-label={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
+			aria-label={isFavorite ? t("removeFromFavorites") : t("addToFavorites")}
 			aria-pressed={isFavorite}
 			disabled={toggleFavorite.isPending}
 			onClick={() =>
@@ -32,7 +34,7 @@ export function FavoritePageButton({ page }: FavoritePageButtonProps) {
 					{ page, isFavorite },
 					{
 						onError: () => {
-							toast.error("Unable to update favorites. Please try again.");
+							toast.error(t("favoriteFailed"));
 						},
 					},
 				)

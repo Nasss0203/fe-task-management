@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Pencil } from "lucide-react";
 
 import type {
@@ -34,6 +35,7 @@ export function RowTitle({
 	onEditingChange,
 	className,
 }: RowTitleProps) {
+	const t = useTranslations("db.row");
 	const title =
 		titleProperty && (getRowValueMap(row).get(titleProperty.id) as string);
 
@@ -70,18 +72,19 @@ export function RowTitle({
 				className,
 			)}
 		>
-			{title || "Untitled"}
+			{title || t("untitled")}
 		</span>
 	);
 }
 
 /** Small pencil button that switches a row title into edit mode. */
 export function RenameRowButton({ onClick }: { onClick: () => void }) {
+	const t = useTranslations("db.row");
 	return (
 		<button
 			type='button'
-			aria-label='Rename'
-			title='Rename'
+			aria-label={t("rename")}
+			title={t("rename")}
 			onClick={(event) => {
 				event.stopPropagation();
 				onClick();

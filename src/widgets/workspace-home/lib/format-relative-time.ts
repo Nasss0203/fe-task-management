@@ -1,10 +1,12 @@
-export function getTimeGreeting(date: Date = new Date()): string {
+export function getTimeGreeting(
+	date: Date = new Date(),
+): "morning" | "afternoon" | "evening" {
 	const hour = date.getHours();
 	if (hour < 12) {
-		return "Good morning";
+		return "morning";
 	}
 	if (hour < 18) {
-		return "Good afternoon";
+		return "afternoon";
 	}
-	return "Good evening";
+	return "evening";
 }

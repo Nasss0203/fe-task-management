@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { FileDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -24,6 +25,7 @@ import { pageBlockKeys } from "@/entities/page-block/model/page-block.queries";
 import { PageBlockType } from "@/entities/page-block/model/page-block.types";
 import { downloadTextFile } from "@/shared/lib/download-text-file";
 import { DropdownMenuItem } from "@/shared/ui/dropdown-menu";
+import { compareCodeUnits } from "@/shared/lib/compare-code-units";
 
 const MENTION_TITLES_LIMIT = 50;
 
@@ -36,6 +38,7 @@ export function ExportPageMarkdownMenuItem({
 	page,
 	onExported,
 }: ExportPageMarkdownMenuItemProps) {
+	const t = useTranslations("pageActions");
 	const queryClient = useQueryClient();
 	const [isExporting, setIsExporting] = useState(false);
 
@@ -58,7 +61,7 @@ export function ExportPageMarkdownMenuItem({
 
 	const loadPageTitles = async (pageIds: string[]) => {
 		const titles = new Map<string, string>();
-		const ids = [...pageIds].sort();
+		const ids = [...pageIds].sort(compareCodeUnits);
 
 		for (let start = 0; start < ids.length; start += MENTION_TITLES_LIMIT) {
 			const chunk = ids.slice(start, start + MENTION_TITLES_LIMIT);
@@ -111,7 +114,7 @@ export function ExportPageMarkdownMenuItem({
 			);
 			onExported?.();
 		} catch {
-			toast.error("Couldn't export this page");
+			toast.error(t("exportFailed"));
 		} finally {
 			setIsExporting(false);
 		}
@@ -126,7 +129,7 @@ export function ExportPageMarkdownMenuItem({
 			}}
 		>
 			<FileDown className='size-[15px]' />
-			{isExporting ? "Exporting..." : "Export Markdown"}
+			{isExporting ? t("exporting") : t("exportMarkdown")}
 		</DropdownMenuItem>
 	);
 }

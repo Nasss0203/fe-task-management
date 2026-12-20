@@ -1,5 +1,5 @@
 export {
-	formatRatingSummary,
+	useFormatRatingSummary,
 	Stars,
 	TemplateFeedbackSummary,
 	TemplateReviewsSection,

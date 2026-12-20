@@ -2,11 +2,15 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import {
 	cancelWorkspaceSubscription,
+	createWorkspaceLimitRequest,
 	resumeWorkspaceSubscription,
 } from "../api/billing.api";
 import { billingKeys } from "./billing.queries";
 
-import type { WorkspaceSubscription } from "./billing.types";
+import type {
+	CreateWorkspaceLimitRequestInput,
+	WorkspaceSubscription,
+} from "./billing.types";
 
 function useSubscriptionMutation(
 	workspaceId: string,
@@ -34,4 +38,11 @@ export function useCancelSubscription(workspaceId: string) {
 
 export function useResumeSubscription(workspaceId: string) {
 	return useSubscriptionMutation(workspaceId, resumeWorkspaceSubscription);
+}
+
+export function useCreateWorkspaceLimitRequest(workspaceId: string) {
+	return useMutation({
+		mutationFn: (input: CreateWorkspaceLimitRequestInput) =>
+			createWorkspaceLimitRequest(workspaceId, input),
+	});
 }

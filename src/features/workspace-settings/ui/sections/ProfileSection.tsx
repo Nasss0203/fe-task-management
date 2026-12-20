@@ -1,3 +1,4 @@
+import { useLocale, useTranslations } from "next-intl";
 import { Camera, KeyRound, LogOut, Mail, Upload } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
@@ -11,7 +12,7 @@ import {
 	useUploadAvatar,
 } from "@/entities/user/model/account.queries";
 import { useLogout, useUser } from "@/features/auth";
-import { getApiErrorMessage } from "@/shared/lib/api-error-message";
+import { getApiErrorMessage, getTranslatedApiErrorMessage } from "@/shared/lib/api-error-message";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -29,6 +30,9 @@ const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 const AVATAR_TYPES = ["image/png", "image/jpeg", "image/webp"];
 
 const ProfileSection = () => {
+	const t = useTranslations("settings.profile");
+	const locale = useLocale();
+	const errors = useTranslations("errors");
 	const { user } = useUser();
 	const logout = useLogout();
 	const { data: account } = useAccount();
@@ -57,10 +61,10 @@ const ProfileSection = () => {
 			return;
 		}
 		updateUsername.mutate(next, {
-			onSuccess: () => toast.success("Display name updated"),
+			onSuccess: () => toast.success(t("nameUpdated")),
 			onError: (error) => {
 				setUsername(user.username);
-				toast.error(getApiErrorMessage(error, "Could not update your name."));
+				toast.error(getTranslatedApiErrorMessage(error, errors, getApiErrorMessage(error, t("nameFailed"))));
 			},
 		});
 	};
@@ -68,25 +72,25 @@ const ProfileSection = () => {
 	const handleAvatarFile = (file: File | undefined) => {
 		if (!file) return;
 		if (!AVATAR_TYPES.includes(file.type)) {
-			toast.error("Use a PNG, JPEG or WebP image.");
+			toast.error(t("imageType"));
 			return;
 		}
 		if (file.size > AVATAR_MAX_BYTES) {
-			toast.error("Image must be at most 2 MB.");
+			toast.error(t("imageSize"));
 			return;
 		}
 		uploadAvatar.mutate(file, {
-			onSuccess: () => toast.success("Photo updated"),
+			onSuccess: () => toast.success(t("photoUpdated")),
 			onError: (error) =>
-				toast.error(getApiErrorMessage(error, "Could not upload the photo.")),
+				toast.error(getTranslatedApiErrorMessage(error, errors, getApiErrorMessage(error, t("uploadFailed")))),
 		});
 	};
 
 	return (
 		<div>
 			<SettingsHeader
-				title='Profile'
-				description='Your personal account information.'
+				title={t("title")}
+				description={t("description")}
 			/>
 
 			<div className='mb-6 flex flex-wrap items-center gap-4'>
@@ -94,7 +98,7 @@ const ProfileSection = () => {
 					type='button'
 					onClick={() => fileInputRef.current?.click()}
 					disabled={avatarBusy}
-					aria-label='Change photo'
+					aria-label={t("changePhoto")}
 					className='group relative size-16 shrink-0 overflow-hidden rounded-full focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50'
 				>
 					<Avatar className='size-16'>
@@ -128,33 +132,33 @@ const ProfileSection = () => {
 						className='gap-1.5'
 					>
 						<Upload className='size-3.5' />
-						{uploadAvatar.isPending ? "Uploading..." : "Change photo"}
+						{uploadAvatar.isPending ? t("uploading") : t("changePhoto")}
 					</Button>
 					{user.avatarUrl && (
 						<Button
 							variant='ghost'
 							disabled={avatarBusy}
 							className='text-foreground'
-							aria-label='Remove photo'
+							aria-label={t("removePhoto")}
 							onClick={() =>
 								removeAvatar.mutate(undefined, {
 									onError: (error) =>
 										toast.error(
-											getApiErrorMessage(error, "Could not remove the photo."),
+											getTranslatedApiErrorMessage(error, errors, getApiErrorMessage(error, t("removeFailed"))),
 										),
 								})
 							}
 						>
-							Remove
+							{t("remove")}
 						</Button>
 					)}
 				</div>
 			</div>
 
-			<SettingsGroup title='Account'>
+			<SettingsGroup title={t("account")}>
 				<SettingsRow
-					label='Display name'
-					description='Shown to people in your workspaces. You can also sign in with it.'
+					label={t("name")}
+					description={t("nameDescription")}
 				>
 					<Input
 						value={username}
@@ -166,40 +170,40 @@ const ProfileSection = () => {
 						}}
 						maxLength={100}
 						disabled={updateUsername.isPending}
-						aria-label='Display name'
+						aria-label={t("name")}
 						aria-invalid={username.trim().length < 2}
 						className='h-[34px] w-full sm:w-[260px]'
 					/>
 				</SettingsRow>
 				<SettingsRow
-					label='Email'
-					description='Used to sign in and receive notifications.'
+					label={t("email")}
+					description={t("emailDescription")}
 				>
 					<span className='break-all text-[13.5px] leading-5 text-muted-foreground'>{user.email}</span>
 				</SettingsRow>
-				<SettingsRow label='Member since'>
+				<SettingsRow label={t("memberSince")}>
 					<span className='text-[13.5px] text-muted-foreground'>
-						{formatSettingsDate(user.createdAt)}
+						{formatSettingsDate(user.createdAt, locale)}
 					</span>
 				</SettingsRow>
 			</SettingsGroup>
 
-			<SettingsGroup title='Security'>
+			<SettingsGroup title={t("security")}>
 				<ChangePasswordRow hasPassword={account?.hasPassword ?? true} />
 				<SettingsRow
-					label='Forgot your password?'
-					description='We will email you a link to set a new password.'
+					label={t("forgot")}
+					description={t("forgotDescription")}
 				>
 					<Button variant='outline' asChild>
 						<Link href='/forgot-password'>
 							<Mail className='size-3.5' />
-							Reset via email
+							{t("resetEmail")}
 						</Link>
 					</Button>
 				</SettingsRow>
 				<SettingsRow
-					label='Log out'
-					description='Sign out of Taskmanly on this device.'
+					label={t("logout")}
+					description={t("logoutDescription")}
 				>
 					<Button
 						variant='outline'
@@ -207,7 +211,7 @@ const ProfileSection = () => {
 						onClick={() => logout.mutate()}
 					>
 						<LogOut className='size-3.5' />
-						{logout.isPending ? "Logging out..." : "Log out"}
+						{logout.isPending ? t("loggingOut") : t("logout")}
 					</Button>
 				</SettingsRow>
 			</SettingsGroup>
@@ -216,6 +220,8 @@ const ProfileSection = () => {
 };
 
 function ChangePasswordRow({ hasPassword }: { hasPassword: boolean }) {
+	const t = useTranslations("settings.profile");
+	const errors = useTranslations("errors");
 	const changePassword = useChangePassword();
 	const [open, setOpen] = useState(false);
 	const [currentPassword, setCurrentPassword] = useState("");
@@ -234,11 +240,11 @@ function ChangePasswordRow({ hasPassword }: { hasPassword: boolean }) {
 	const submit = (event: FormEvent) => {
 		event.preventDefault();
 		if (newPassword.length < 6) {
-			setError("New password must be at least 6 characters.");
+			setError(t("passwordMin"));
 			return;
 		}
 		if (newPassword !== confirmPassword) {
-			setError("Passwords do not match.");
+			setError(t("passwordMismatch"));
 			return;
 		}
 		setError(undefined);
@@ -249,12 +255,12 @@ function ChangePasswordRow({ hasPassword }: { hasPassword: boolean }) {
 			},
 			{
 				onSuccess: () => {
-					toast.success(hasPassword ? "Password changed" : "Password set");
+					toast.success(hasPassword ? t("passwordChanged") : t("passwordSet"));
 					reset();
 				},
 				onError: (mutationError) =>
 					setError(
-						getApiErrorMessage(mutationError, "Could not change the password."),
+						getTranslatedApiErrorMessage(mutationError, errors, getApiErrorMessage(mutationError, t("passwordFailed"))),
 					),
 			},
 		);
@@ -263,16 +269,16 @@ function ChangePasswordRow({ hasPassword }: { hasPassword: boolean }) {
 	if (!open) {
 		return (
 			<SettingsRow
-				label='Password'
+				label={t("password")}
 				description={
 					hasPassword
-						? "Change the password you use to sign in."
-						: "You sign in with Google. Set a password to also sign in with email."
+						? t("passwordDescription")
+						: t("googlePasswordDescription")
 				}
 			>
 				<Button variant='outline' onClick={() => setOpen(true)}>
 					<KeyRound className='size-3.5' />
-					{hasPassword ? "Change password" : "Set password"}
+					{hasPassword ? t("changePassword") : t("setPassword")}
 				</Button>
 			</SettingsRow>
 		);
@@ -281,14 +287,14 @@ function ChangePasswordRow({ hasPassword }: { hasPassword: boolean }) {
 	return (
 		<form onSubmit={submit} className='space-y-3 py-4'>
 			<div className='text-[13.5px] font-medium leading-5'>
-				{hasPassword ? "Change password" : "Set password"}
+				{hasPassword ? t("changePassword") : t("setPassword")}
 			</div>
 			<div className='grid max-w-md gap-3'>
 				{hasPassword && (
 					<PasswordInput
 						value={currentPassword}
 						onChange={(event) => setCurrentPassword(event.target.value)}
-						placeholder='Current password'
+						placeholder={t("currentPassword")}
 						autoComplete='current-password'
 						required
 					/>
@@ -296,14 +302,14 @@ function ChangePasswordRow({ hasPassword }: { hasPassword: boolean }) {
 				<PasswordInput
 					value={newPassword}
 					onChange={(event) => setNewPassword(event.target.value)}
-					placeholder='New password (min. 6 characters)'
+					placeholder={t("newPassword")}
 					autoComplete='new-password'
 					required
 				/>
 				<PasswordInput
 					value={confirmPassword}
 					onChange={(event) => setConfirmPassword(event.target.value)}
-					placeholder='Confirm new password'
+					placeholder={t("confirmPassword")}
 					autoComplete='new-password'
 					required
 				/>
@@ -315,7 +321,7 @@ function ChangePasswordRow({ hasPassword }: { hasPassword: boolean }) {
 			)}
 			<div className='flex gap-2'>
 				<Button type='submit' disabled={changePassword.isPending}>
-					{changePassword.isPending ? "Saving..." : "Save password"}
+					{changePassword.isPending ? t("saving") : t("savePassword")}
 				</Button>
 				<Button
 					type='button'
@@ -323,7 +329,7 @@ function ChangePasswordRow({ hasPassword }: { hasPassword: boolean }) {
 					disabled={changePassword.isPending}
 					onClick={reset}
 				>
-					Cancel
+					{t("cancel")}
 				</Button>
 			</div>
 		</form>

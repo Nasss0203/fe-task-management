@@ -24,11 +24,11 @@ export {
 	getTemplateAnalyticsRange,
 	type TemplateAnalyticsPeriod,
 } from "./model/template-analytics-period";
+export { useCategoryName } from "./model/use-category-name";
 export { TemplateAnalyticsPeriodPicker } from "./ui/template-analytics-period-picker";
 export { TemplateAnalyticsDaily } from "./ui/template-analytics-daily";
 export {
 	TemplateAnalyticsStats,
-	analyticsCountFormatter,
 	EMPTY_ANALYTICS_TOTALS,
 	sumAnalyticsTotals,
 } from "./ui/template-analytics-stats";

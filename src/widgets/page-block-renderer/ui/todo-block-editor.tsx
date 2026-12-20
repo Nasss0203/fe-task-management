@@ -1,9 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { NativeCheckbox } from "@/shared/ui/native-checkbox";
 
 import { useEffect, useRef, useState } from "react";
 
+import { useLiveBlockText } from "@/entities/page-block/model/use-live-block-text";
+import { BlockDraftAuthor } from "@/entities/page-block/ui/block-draft-author";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 
 import {
@@ -51,6 +54,7 @@ function getTodoContent(block: PageBlockNode) {
 }
 
 export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const initial = getTodoContent(block);
 
 	const [text, setText] = useState(
@@ -87,7 +91,6 @@ export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
 	useEffect(() => {
 		const content = getTodoContent(block);
 
-		setText(tokensToDisplay(content.text).text);
 		setChecked(content.checked);
 	}, [block]);
 
@@ -126,16 +129,7 @@ export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
 		});
 	};
 
-	const handleBlur = () => {
-		const oldContent = getTodoContent(block);
-
-		if (
-			mentions.toStored(text) === oldContent.text &&
-			checked === oldContent.checked
-		) {
-			return;
-		}
-
+	const saveText = () => {
 		updateBlock.mutate({
 			blockId: block.id,
 			pageId: block.page_id,
@@ -145,6 +139,20 @@ export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
 				checked,
 			},
 		});
+	};
+
+	const live = useLiveBlockText({
+		block,
+		enabled: !shareToken,
+		stored: mentions.toStored(text),
+		serverStored: getTodoContent(block).text,
+		elementRef: textareaRef,
+		apply: (stored) => setText(tokensToDisplay(stored).text),
+		save: saveText,
+	});
+
+	const handleBlur = () => {
+		live.onBlur();
 	};
 
 	const handleKeyDown = async (
@@ -223,11 +231,12 @@ export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
 					cn("text-[15px] leading-6", textTone),
 					!inlineMarks.textareaClassName,
 				)}
+				<BlockDraftAuthor name={live.author} />
 				<textarea
 					ref={textareaRef}
 					value={text}
 					rows={1}
-					placeholder='To-do'
+					placeholder={t("todo")}
 					onChange={handleChange}
 					onKeyDown={handleKeyDown}
 					{...mentions.comboboxProps}

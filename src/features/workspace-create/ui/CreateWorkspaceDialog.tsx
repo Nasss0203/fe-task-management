@@ -3,6 +3,7 @@
 import axios from "axios";
 import { Check, Loader2, RotateCw } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import * as React from "react";
 import { toast } from "sonner";
 
@@ -39,6 +40,8 @@ export function CreateWorkspaceDialog({
 	open,
 	onOpenChange,
 }: CreateWorkspaceDialogProps) {
+	const t = useTranslations("workspaceCreate");
+	const tCommon = useTranslations("common");
 	const router = useRouter();
 	const [name, setName] = React.useState("");
 	const [starterKey, setStarterKey] = React.useState<WorkspaceStarter>("blank");
@@ -73,15 +76,15 @@ export function CreateWorkspaceDialog({
 				starter: starterKey,
 			});
 
-			toast.success(`Workspace "${workspace.name}" created.`);
+			toast.success(t("created", { name: workspace.name }));
 			onOpenChange(false);
 			await selectWorkspace.mutateAsync(workspace.id);
 			router.push("/dashboard");
 		} catch (error: unknown) {
-			let message = "Unable to create workspace. Please try again.";
+			let message = t("createFailed");
 			const limitError = getPlanLimitError(error);
 			if (limitError?.feature === "MAX_FREE_WORKSPACES") {
-				message = `You can own up to ${String(limitError.limit)} free workspaces. Upgrade one of them or delete a workspace to create a new one.`;
+				message = t("freeLimit", { limit: String(limitError.limit) });
 			} else if (axios.isAxiosError(error)) {
 				const data = error.response?.data as
 					| { message?: string | string[] }
@@ -111,10 +114,10 @@ export function CreateWorkspaceDialog({
 					>
 						<div className='space-y-1 px-6 pb-2 pt-5'>
 							<DialogTitle className='text-base font-semibold leading-6'>
-								Create a new workspace
+								{t("title")}
 							</DialogTitle>
 							<DialogDescription className='text-[13px] leading-5 text-muted-foreground'>
-								Pick a starting point. You can change everything later.
+								{t("description")}
 							</DialogDescription>
 						</div>
 
@@ -130,15 +133,15 @@ export function CreateWorkspaceDialog({
 
 							<div className='space-y-1.5'>
 								<Label htmlFor='workspace-name' className='text-[13px] font-medium leading-5 text-foreground'>
-									Workspace name{" "}
+									{t("name")}{" "}
 									<span className='text-xs font-normal text-faint'>
-										(optional)
+										{t("optional")}
 									</span>
 								</Label>
 								<Input
 									id='workspace-name'
 									maxLength={255}
-									placeholder={selectedStarter?.defaultName ?? "New workspace"}
+									placeholder={selectedStarter?.defaultName ?? t("namePlaceholder")}
 									value={name}
 									disabled={isSubmitting}
 									onChange={(event) => setName(event.target.value)}
@@ -147,7 +150,7 @@ export function CreateWorkspaceDialog({
 							</div>
 
 							<div className='space-y-2'>
-								<Label className='text-[13px] font-medium leading-5 text-foreground'>Start with</Label>
+								<Label className='text-[13px] font-medium leading-5 text-foreground'>{t("startWith")}</Label>
 								<StarterList
 									starters={starters.data}
 									isPending={starters.isPending}
@@ -167,7 +170,7 @@ export function CreateWorkspaceDialog({
 								disabled={isSubmitting}
 								onClick={() => onOpenChange(false)}
 							>
-								Cancel
+								{tCommon("cancel")}
 							</Button>
 							<Button
 								type='submit'
@@ -176,10 +179,10 @@ export function CreateWorkspaceDialog({
 								{isSubmitting ? (
 									<>
 										<Loader2 className='mr-1.5 size-3.5 animate-spin' />
-										Creating...
+										{t("creating")}
 									</>
 								) : (
-									"Create workspace"
+									t("create")
 								)}
 							</Button>
 						</div>
@@ -219,6 +222,9 @@ function StarterList({
 	disabled: boolean;
 	onSelect: (key: WorkspaceStarter) => void;
 }) {
+	const t = useTranslations("workspaceCreate");
+	const tCommon = useTranslations("common");
+
 	if (isPending) {
 		return (
 			<div className='space-y-2'>
@@ -235,17 +241,17 @@ function StarterList({
 				role='alert'
 				className='flex flex-col items-start gap-2 text-xs text-muted-foreground'
 			>
-				Unable to load starters.
+				{t("startersFailed")}
 				<Button type='button' variant='outline' size='sm' onClick={onRetry}>
 					<RotateCw className='size-3.5' />
-					Try again
+					{tCommon("tryAgain")}
 				</Button>
 			</div>
 		);
 	}
 
 	return (
-		<div role='radiogroup' aria-label='Start with' className='space-y-2'>
+		<div role='radiogroup' aria-label={t("startWith")} className='space-y-2'>
 			{starters.map((starter) => {
 				const selected = starter.key === selectedKey;
 

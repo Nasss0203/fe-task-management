@@ -3,10 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { FileText, Lock } from "lucide-react";
-import { format } from "date-fns";
+import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { getTemplateCoverTone } from "@/entities/template/model/template-cover-tone";
+import { formatDate } from "@/shared/lib/locale-format";
 import { cn } from "@/shared/lib/utils";
 import type { ClaimedTemplateCardModel } from "../model/claimed-template-card.model";
 import { TemplateCardShell } from "./template-card-shell";
@@ -25,11 +26,21 @@ export function ClaimedTemplateCard({
 	onDetails,
 	onUse,
 }: ClaimedTemplateCardProps) {
+	const t = useTranslations("marketplace.library");
+	const locale = useLocale();
+	const sourceLabel = t(`sources.${template.sourceLabel}`);
+	const name = template.isRestricted ? t("restrictedName") : template.name;
+	const description = template.isRestricted
+		? t("restrictedDescription")
+		: template.description;
+	const statusMessage = template.statusKey
+		? t(`statuses.${template.statusKey}`)
+		: null;
 	const [failedCover, setFailedCover] = useState<string | null>(null);
 	const coverUrl = getCoverUrl(template.cover_url);
-	let date = "Unknown date";
+	let date = t("unknownDate");
 	try {
-		date = format(new Date(template.claimed_at), "MMM d, yyyy");
+		date = formatDate(template.claimed_at, locale);
 	} catch {
 		/* Invalid dates use the fallback. */
 	}
@@ -96,11 +107,11 @@ export function ClaimedTemplateCard({
 			badges={
 				<>
 					<Badge variant='outline' className={TEMPLATE_BADGE_CLASS}>
-						{template.sourceLabel}
+						{sourceLabel}
 					</Badge>
 					{template.isFree && (
 						<Badge variant='outline' className={TEMPLATE_BADGE_CLASS}>
-							FREE
+							{t("free")}
 						</Badge>
 					)}
 				</>
@@ -109,21 +120,21 @@ export function ClaimedTemplateCard({
 				<div className='flex w-full min-w-0 flex-col gap-2 text-[11px] leading-[17px]'>
 					<div className='flex flex-wrap items-center justify-between gap-x-2 gap-y-1'>
 						<span className='min-w-0 truncate text-faint'>
-							{template.sourceLabel}{" "}
+							{sourceLabel}{" "}
 							<time dateTime={template.claimed_at}>{date}</time>
 						</span>
 						{template.version && (
 							<span className='shrink-0 font-medium text-muted-foreground'>
-								Latest v{template.version.version_number}
+								{t("latest", { number: template.version.version_number })}
 							</span>
 						)}
 					</div>
-					{template.statusMessage && (
+					{statusMessage && (
 						<p
 							className='line-clamp-1 text-amber-700 dark:text-amber-500'
-							title={template.statusMessage}
+							title={statusMessage}
 						>
-							{template.statusMessage}
+							{statusMessage}
 						</p>
 					)}
 				</div>
@@ -133,16 +144,16 @@ export function ClaimedTemplateCard({
 					<Link
 						href={consumerDetailHref}
 						onClick={(e) => e.stopPropagation()}
-						title={template.name}
+						title={name}
 						className='hover:underline focus-visible:outline-2 focus-visible:outline-ring rounded-xs'
 					>
-						{template.name}
+						{name}
 					</Link>
 				) : (
-					<span title={template.name}>{template.name}</span>
+					<span title={name}>{name}</span>
 				)
 			}
-			description={template.description || "No description provided."}
+			description={description || t("noDescription")}
 			footer={
 				<div className='flex items-center gap-2'>
 					<Button
@@ -155,7 +166,7 @@ export function ClaimedTemplateCard({
 						}}
 						className='h-[30px] min-w-0 flex-1 rounded-md text-[13px]'
 					>
-						Details
+						{t("details")}
 					</Button>
 					<Button
 						size='sm'
@@ -166,7 +177,7 @@ export function ClaimedTemplateCard({
 						}}
 						className='h-[30px] min-w-0 flex-1 rounded-md text-[13px]'
 					>
-						Use template
+						{t("useTemplate")}
 					</Button>
 				</div>
 			}

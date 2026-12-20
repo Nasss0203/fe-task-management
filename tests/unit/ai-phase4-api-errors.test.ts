@@ -1,7 +1,10 @@
 import { AxiosError } from "axios";
 import { describe, expect, it } from "vitest";
 
-import { getAiChatErrorMessage } from "@/widgets/ai-chat/model/ai-chat-error";
+import { getAiChatErrorMessage as getAiChatErrorMessageWith } from "@/widgets/ai-chat/model/ai-chat-error";
+import { createAiChatTranslator } from "../utils/ai-chat-translator";
+
+const getAiChatErrorMessage = getAiChatErrorMessageWith.bind(null, createAiChatTranslator());
 
 function statusError(status: number): AxiosError {
 	return new AxiosError("remote error", "ERR_BAD_RESPONSE", undefined, undefined, {

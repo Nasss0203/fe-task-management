@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 
@@ -10,13 +12,18 @@ import {
 	type DatabaseView,
 	type DatabaseViewDetail,
 } from "@/entities/database/model/database.types";
+import { Skeleton } from "@/shared/ui/skeleton";
 import { GROUPABLE_PROPERTY_TYPES } from "../lib/group-rows";
 import { BoardView } from "./board-view";
-import { CalendarView } from "./calendar-view";
 import { GroupedRows } from "./grouped-rows";
 import { ListView } from "./list-view";
 import { RowDetailSheet } from "./row-detail-sheet";
 import { TableView } from "./table-view";
+
+const CalendarView = dynamic(
+	() => import("./calendar-view").then((module) => module.CalendarView),
+	{ loading: () => <Skeleton className='h-[480px] w-full' /> },
+);
 
 /**
  * Link thông báo comment task là `/page/:id?row=<rowId>`: mở drawer của row đó.
@@ -69,6 +76,7 @@ export function DatabaseViewRenderer({
 	allRows = rows,
 	readOnly = false,
 }: DatabaseViewRendererProps) {
+	const t = useTranslations("db.view");
 	const [openRow, setOpenRow] = useState<{
 		id: string;
 		isNew: boolean;
@@ -81,7 +89,7 @@ export function DatabaseViewRenderer({
 	if (!viewDetail) {
 		return (
 			<div className='p-4 text-sm text-muted-foreground'>
-				Loading view...
+				{t("loadingView")}
 			</div>
 		);
 	}

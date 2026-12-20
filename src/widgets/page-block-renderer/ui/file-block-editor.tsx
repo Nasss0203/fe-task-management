@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	ChevronDownIcon,
 	ChevronRightIcon,
@@ -22,7 +23,7 @@ import {
 	useFileSizeLimitGuard,
 	usePlanLimitNotifier,
 } from "@/features/workspace-billing";
-import { UploadProgressBar, uploadButtonLabel } from "./upload-progress";
+import { UploadProgressBar, useUploadButtonLabel } from "./upload-progress";
 
 interface FileBlockEditorProps {
 	block: PageBlockNode;
@@ -100,6 +101,8 @@ function isPdfFile(content: FileContent): boolean {
 }
 
 export function FileBlockEditor({ block, shareToken }: FileBlockEditorProps) {
+	const t = useTranslations("blocks");
+	const buttonLabel = useUploadButtonLabel();
 	const [content, setContent] = useState<FileContent>(() =>
 		getFileContent(block),
 	);
@@ -218,7 +221,7 @@ export function FileBlockEditor({ block, shareToken }: FileBlockEditorProps) {
 						</div>
 
 						<div className='min-w-0'>
-							<div className='text-[13.5px] font-medium text-muted-foreground'>Add a file</div>
+							<div className='text-[13.5px] font-medium text-muted-foreground'>{t("addFile")}</div>
 						</div>
 					</div>
 
@@ -239,7 +242,7 @@ export function FileBlockEditor({ block, shareToken }: FileBlockEditorProps) {
 								<UploadIcon className='size-3.5' />
 							)}
 
-							{uploadButtonLabel(uploadAttachment.isPending, uploadPercent)}
+							{buttonLabel(uploadAttachment.isPending, uploadPercent)}
 						</button>
 					</div>
 				</div>
@@ -252,13 +255,13 @@ export function FileBlockEditor({ block, shareToken }: FileBlockEditorProps) {
 
 				{shareToken && (
 					<p className='mt-2 text-xs text-muted-foreground'>
-						File uploads are not supported through share links.
+						{t("noShareUpload")}
 					</p>
 				)}
 
 				{uploadAttachment.isError && !isPlanLimitError(uploadAttachment.error) && (
 					<p className='mt-2 text-xs text-destructive'>
-						Upload file failed.
+						{t("uploadFileFailed")}
 					</p>
 				)}
 			</div>
@@ -272,7 +275,7 @@ export function FileBlockEditor({ block, shareToken }: FileBlockEditorProps) {
 					<button
 						type='button'
 						onClick={() => setPreviewOpen((open) => !open)}
-						aria-label={previewOpen ? "Hide preview" : "Show preview"}
+						aria-label={previewOpen ? t("hidePreview") : t("showPreview")}
 						aria-expanded={previewOpen}
 						className='flex size-9 shrink-0 items-center justify-center rounded-md bg-muted transition-colors hover:bg-muted/70'
 					>
@@ -303,7 +306,7 @@ export function FileBlockEditor({ block, shareToken }: FileBlockEditorProps) {
 					type='button'
 					onClick={handleDownload}
 					className='inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground'
-					aria-label='Download file'
+					aria-label={t("downloadFile")}
 				>
 					<DownloadIcon className='size-4' />
 				</button>
@@ -313,7 +316,7 @@ export function FileBlockEditor({ block, shareToken }: FileBlockEditorProps) {
 				<div className='h-[75vh] min-h-[480px] max-h-[1000px] border-t bg-muted/30'>
 					{previewFailed ? (
 						<div className='flex h-full items-center justify-center px-4 text-center text-sm text-muted-foreground'>
-							Could not load the preview. Use the download button instead.
+							{t("previewFailedDownload")}
 						</div>
 					) : previewUrl ? (
 						<iframe

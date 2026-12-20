@@ -2,6 +2,7 @@ import { ApiResponse } from "@/shared/api";
 import instance from "@/shared/api/api-client";
 import type {
 	CreateWorkspaceInput,
+	DeletedWorkspace,
 	Workspace,
 	WorkspaceAccess,
 	WorkspaceOverview,
@@ -103,5 +104,26 @@ export const workspaceApi = {
 
 	moveToTrash: async (workspaceId: string): Promise<void> => {
 		await instance.delete(`${WORKSPACE_API}/${workspaceId}`);
+	},
+
+	getTrash: async (signal?: AbortSignal): Promise<DeletedWorkspace[]> => {
+		const response = await instance.get<ApiResponse<DeletedWorkspace[]>>(
+			`${WORKSPACE_API}/trash`,
+			{ signal },
+		);
+
+		return response.data.data;
+	},
+
+	restore: async (workspaceId: string): Promise<void> => {
+		await instance.patch(`${WORKSPACE_API}/${workspaceId}/restore`);
+	},
+
+	removeFromTrash: async (workspaceId: string): Promise<void> => {
+		await instance.delete(`${WORKSPACE_API}/trash/${workspaceId}`);
+	},
+
+	deletePermanently: async (workspaceId: string): Promise<void> => {
+		await instance.delete(`${WORKSPACE_API}/${workspaceId}/permanent`);
 	},
 };

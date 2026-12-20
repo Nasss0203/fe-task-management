@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import {
@@ -97,6 +98,7 @@ export function CommentThreads({
 	showComposer = true,
 	showResolved: controlledShowResolved,
 }: CommentThreadsProps) {
+	const t = useTranslations("comments");
 	const [replyTo, setReplyTo] = useState<string | null>(null);
 	const [showAllThreads, setShowAllThreads] = useState(false);
 	const [localShowResolved, setShowResolved] = useState(false);
@@ -119,7 +121,7 @@ export function CommentThreads({
 	const resolvedThreads = allThreads.filter(({ root }) => root.resolved_at);
 	const threads = showResolved ? [...openThreads, ...resolvedThreads] : openThreads;
 
-	const authorName = user?.username ?? "You";
+	const authorName = user?.username ?? t("you");
 
 	const lookUpMentions = !shareToken;
 	const { data: page } = usePage(pageId, lookUpMentions);
@@ -163,21 +165,20 @@ export function CommentThreads({
 					{resolvedThreads.length > 0 && controlledShowResolved === undefined && (
 						<ToggleButton onClick={() => setShowResolved((current) => !current)}>
 							{showResolved
-								? "Hide resolved"
-								: `Show ${resolvedThreads.length} resolved`}
+								? t("hideResolved")
+								: t("showResolved", { count: resolvedThreads.length })}
 						</ToggleButton>
 					)}
 
 					{hiddenThreadCount > 0 && (
 						<ToggleButton onClick={() => setShowAllThreads(true)}>
-							Show {hiddenThreadCount} earlier{" "}
-							{hiddenThreadCount === 1 ? "comment" : "comments"}
+							{t("earlierComments", { count: hiddenThreadCount })}
 						</ToggleButton>
 					)}
 
 					{showAllThreads && threads.length > VISIBLE_THREADS && (
 						<ToggleButton onClick={() => setShowAllThreads(false)}>
-							Show less
+							{t("showLess")}
 						</ToggleButton>
 					)}
 
@@ -219,8 +220,7 @@ export function CommentThreads({
 													)
 												}
 											>
-												Show {hiddenReplyCount} earlier{" "}
-												{hiddenReplyCount === 1 ? "reply" : "replies"}
+												{t("earlierReplies", { count: hiddenReplyCount })}
 											</ToggleButton>
 										)}
 
@@ -233,8 +233,8 @@ export function CommentThreads({
 												autoFocus
 												authorName={authorName}
 												mentionPageId={pageId}
-												placeholder='Reply…'
-												submitLabel='Reply'
+												placeholder={t("replyPlaceholder")}
+												submitLabel={t("reply")}
 												pending={createComment.isPending}
 												onCancel={() => setReplyTo(null)}
 												onSubmit={async (body) => {
@@ -257,8 +257,8 @@ export function CommentThreads({
 							autoFocus={autoFocusComposer}
 							authorName={authorName}
 							mentionPageId={pageId}
-							placeholder='Add a comment…'
-							submitLabel='Comment'
+							placeholder={t("addPlaceholder")}
+							submitLabel={t("submit")}
 							pending={createComment.isPending}
 							onCancel={onComposerCancel}
 							onSubmit={async (body) => {

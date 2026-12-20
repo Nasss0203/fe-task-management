@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { HeroSection } from "@/widgets/landing/ui/hero-section";
 import { FeaturesGrid } from "@/widgets/landing/ui/features-grid";
 import { FeatureShowcases } from "@/widgets/landing/ui/feature-showcases";
@@ -7,11 +8,10 @@ import { HomeAiShowcase } from "@/widgets/landing/ui/home-ai-showcase";
 import { HomePublishShowcase } from "@/widgets/landing/ui/home-publish-showcase";
 import { CtaSection } from "@/widgets/landing/ui/cta-section";
 
-export const metadata: Metadata = {
-	title: "Taskmanly — Collaborative Workspace for Pages, Databases & AI",
-	description:
-		"Taskmanly combines flexible documents, structured relational databases, teamspaces, web publishing, and AI in one connected workspace.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations("metadata.landingHome");
+	return { title: t("title"), description: t("description") };
+}
 
 export default function HomePage() {
 	return (

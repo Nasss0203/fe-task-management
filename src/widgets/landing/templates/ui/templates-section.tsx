@@ -1,8 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { PublicTemplateGallery } from "./public-template-gallery";
 
 export default function TemplatesSection() {
+	const t = useTranslations("landing.templatesPage");
+
 	return (
 		<section className='relative overflow-hidden py-12 sm:py-20'>
 			{/* Subtle architectural grid backdrop in hero */}
@@ -16,19 +20,21 @@ export default function TemplatesSection() {
 				<div className='max-w-3xl mb-12 sm:mb-14 space-y-4'>
 					<div className='inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-xs font-medium text-muted-foreground shadow-2xs'>
 						<span className='h-1.5 w-1.5 rounded-full bg-[#5e6ad2]' />
-						<span>Curated Starter Frameworks</span>
+						<span>{t("eyebrow")}</span>
 					</div>
 
 					<h1 className='text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-[1.08]'>
-						Templates for every{" "}
-						<span className='text-muted-foreground font-semibold'>
-							team and workflow.
-						</span>
+						{t.rich("title", {
+							muted: (chunks) => (
+								<span className='text-muted-foreground font-semibold'>
+									{chunks}
+								</span>
+							),
+						})}
 					</h1>
 
 					<p className='text-base sm:text-lg text-muted-foreground leading-relaxed'>
-						Jumpstart your setup with ready-to-use templates for
-						docs, databases, knowledge bases, and team workflows.
+						{t("description")}
 					</p>
 				</div>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
 import CodeMirror, { EditorView, oneDark, Prec } from "@uiw/react-codemirror";
@@ -133,6 +134,7 @@ export function CodeBlockEditor({
 	shareToken,
 	showLanguage = true,
 }: CodeBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const [value, setValue] = useState(() => getCode(block));
 
 	const [language, setLanguage] = useState<CodeLanguage>(() =>
@@ -359,7 +361,7 @@ export function CodeBlockEditor({
                                         hover:bg-accent
                                     '
 							>
-								<span>{item.label}</span>
+								<span>{item.value === "plaintext" ? t("plainText") : item.label}</span>
 
 								{language === item.value && (
 									<Check className='size-3.5' />
@@ -379,14 +381,14 @@ export function CodeBlockEditor({
 						void handleCopy();
 					}}
 					className='ml-auto h-4 gap-1 px-0 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-foreground'
-					title='Copy code'
+					title={t("copyCode")}
 				>
 					{copied ? (
 						<Check className='size-[13px]' />
 					) : (
 						<Copy className='size-[13px]' />
 					)}
-					Copy code
+					{t("copyCode")}
 				</Button>
 			</div>
 

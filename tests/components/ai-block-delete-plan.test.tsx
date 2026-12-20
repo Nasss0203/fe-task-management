@@ -5,10 +5,13 @@ import type { AiAskResponse, AiGeneration } from "@/entities/ai-assistant/model/
 import { pageBlockKeys } from "@/entities/page-block/model/page-block.queries";
 import { mapAiAskResponse } from "@/widgets/ai-chat/model/ai-ask-response-mapper";
 import { isAiModificationPlan } from "@/widgets/ai-chat/model/ai-capability";
-import { formatPlanCounts } from "@/widgets/ai-chat/model/ai-plan-counts";
+import { formatPlanCounts as formatPlanCountsWith } from "@/widgets/ai-chat/model/ai-plan-counts";
+import { createAiChatTranslator } from "../utils/ai-chat-translator";
 import { AiModificationPlanPreview } from "@/widgets/ai-chat/ui/AiModificationPlanPreview";
 import { askResponses } from "../unit/ai-ask.fixtures";
 import { createWrapper } from "../utils/test-utils";
+
+const formatPlanCounts = formatPlanCountsWith.bind(null, createAiChatTranslator());
 
 const api = vi.hoisted(() => ({ undoAiModificationPlan: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }));

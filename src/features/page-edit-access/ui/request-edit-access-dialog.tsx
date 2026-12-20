@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCreatePageEditRequest } from "@/entities/page-edit-request/model/page-edit-request.mutations";
 
 import { Button } from "@/shared/ui/button";
@@ -25,6 +26,7 @@ export function RequestEditAccessDialog({
 	hasPendingEditRequest = false,
 	onOpenChange,
 }: RequestEditAccessDialogProps) {
+	const t = useTranslations("editAccess");
 	const createEditRequest = useCreatePageEditRequest();
 
 	const handleRequest = () => {
@@ -45,14 +47,14 @@ export function RequestEditAccessDialog({
 				<DialogHeader>
 					<DialogTitle>
 						{hasPendingEditRequest
-							? "Edit access requested"
-							: "Request edit access"}
+							? t("requested")
+							: t("request")}
 					</DialogTitle>
 
 					<DialogDescription>
 						{hasPendingEditRequest
-							? "You still have view access to this page. Your edit access request is waiting for approval from the page owner."
-							: "You currently only have view access to this page. Send a request for edit access?"}
+							? t("pendingDescription")
+							: t("description")}
 					</DialogDescription>
 				</DialogHeader>
 
@@ -63,15 +65,15 @@ export function RequestEditAccessDialog({
 								variant='outline'
 								onClick={() => onOpenChange(false)}
 							>
-								Close
+								{t("close")}
 							</Button>
 							<Button
 								disabled={createEditRequest.isPending}
 								onClick={handleRequest}
 							>
 								{createEditRequest.isPending
-									? "Sending..."
-									: "Remind owner"}
+									? t("sending")
+									: t("remind")}
 							</Button>
 						</>
 					) : (
@@ -80,7 +82,7 @@ export function RequestEditAccessDialog({
 								variant='outline'
 								onClick={() => onOpenChange(false)}
 							>
-								Cancel
+								{t("cancel")}
 							</Button>
 
 							<Button
@@ -88,8 +90,8 @@ export function RequestEditAccessDialog({
 								onClick={handleRequest}
 							>
 								{createEditRequest.isPending
-									? "Requesting..."
-									: "Request edit access"}
+									? t("requesting")
+									: t("request")}
 							</Button>
 						</>
 					)}

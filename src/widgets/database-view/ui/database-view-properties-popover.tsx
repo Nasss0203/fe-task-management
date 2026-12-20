@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	ArrowDownUp,
 	ChevronRight,
@@ -42,13 +43,6 @@ interface DatabaseViewPropertiesPopoverProps {
 	actions?: ReactNode;
 }
 
-const LAYOUT_LABELS: Record<string, string> = {
-	TABLE: "Table",
-	BOARD: "Board",
-	CALENDAR: "Calendar",
-	LIST: "List",
-};
-
 type Page =
 	| "main"
 	| "visibility"
@@ -64,6 +58,7 @@ export function DatabaseViewPropertiesPopover({
 	viewProperties,
 	actions,
 }: DatabaseViewPropertiesPopoverProps) {
+	const t = useTranslations("db.settings");
 	const [open, setOpen] = useState(false);
 	const [page, setPage] = useState<Page>("main");
 	const [name, setName] = useState(view.name);
@@ -91,7 +86,7 @@ export function DatabaseViewPropertiesPopover({
 	const setVisible = (propertyId: string, visible: boolean) =>
 		visibilityMutation.mutate(
 			{ propertyId, visible },
-			{ onError: () => toast.error("Couldn't update visibility") },
+			{ onError: () => toast.error(t("visibilityFailed")) },
 		);
 
 	const saveName = () => {
@@ -105,7 +100,7 @@ export function DatabaseViewPropertiesPopover({
 			{
 				onError: () => {
 					setName(view.name);
-					toast.error("Couldn't rename view");
+					toast.error(t("renameFailed"));
 				},
 			},
 		);
@@ -121,8 +116,8 @@ export function DatabaseViewPropertiesPopover({
 			{property.isHideable ? (
 				<button
 					type='button'
-					aria-label={`${visible ? "Hide" : "Show"} ${property.name}`}
-					title={visible ? "Hide in view" : "Show in view"}
+					aria-label={`${visible ? t("hide") : t("show")} ${property.name}`}
+					title={visible ? t("hideInView") : t("showInView")}
 					disabled={visibilityMutation.isPending}
 					onClick={() => setVisible(property.id, !visible)}
 					className='flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground disabled:opacity-50'
@@ -131,7 +126,7 @@ export function DatabaseViewPropertiesPopover({
 				</button>
 			) : (
 				<span
-					title='Always shown'
+					title={t("alwaysShown")}
 					className='flex size-6 items-center justify-center text-faint'
 				>
 					<Lock className='size-3.5' />
@@ -145,14 +140,14 @@ export function DatabaseViewPropertiesPopover({
 			return (
 				<div>
 					<MenuPageHeader
-						title='Property visibility'
+						title={t("visibility")}
 						onBack={() => setPage("main")}
 					/>
-					<MenuSectionLabel>Shown in view</MenuSectionLabel>
+					<MenuSectionLabel>{t("shownInView")}</MenuSectionLabel>
 					{shown.map((property) => visibilityRow(property, true))}
 					{hidden.length > 0 && (
 						<>
-							<MenuSectionLabel>Hidden in view</MenuSectionLabel>
+							<MenuSectionLabel>{t("hiddenInView")}</MenuSectionLabel>
 							{hidden.map((property) => visibilityRow(property, false))}
 						</>
 					)}
@@ -163,7 +158,7 @@ export function DatabaseViewPropertiesPopover({
 		if (page === "transfer") {
 			return (
 				<div>
-					<MenuPageHeader title='Import / Export' onBack={() => setPage("main")} />
+					<MenuPageHeader title={t("importExport")} onBack={() => setPage("main")} />
 					<div onClick={() => setOpen(false)}>{actions}</div>
 				</div>
 			);
@@ -172,7 +167,7 @@ export function DatabaseViewPropertiesPopover({
 		if (page === "properties") {
 			return (
 				<div>
-					<MenuPageHeader title='Edit properties' onBack={() => setPage("main")} />
+					<MenuPageHeader title={t("editProperties")} onBack={() => setPage("main")} />
 					{ordered.map((property) => (
 						<button
 							key={property.id}
@@ -197,7 +192,7 @@ export function DatabaseViewPropertiesPopover({
 			if (!property) return null;
 			return (
 				<div>
-					<MenuPageHeader title='Edit property' onBack={() => setPage("properties")} />
+					<MenuPageHeader title={t("editProperty")} onBack={() => setPage("properties")} />
 					<PropertySettings
 						key={property.id}
 						databaseId={databaseId}
@@ -212,7 +207,7 @@ export function DatabaseViewPropertiesPopover({
 		return (
 			<div>
 				<div className='flex h-8 items-center px-2 text-[13px] font-semibold'>
-					View settings
+					{t("title")}
 				</div>
 				<div className='px-1 pb-1.5'>
 					<input
@@ -224,25 +219,25 @@ export function DatabaseViewPropertiesPopover({
 							if (event.key === "Escape") setName(view.name);
 						}}
 						maxLength={255}
-						aria-label='View name'
-						placeholder='View name'
+						aria-label={t("viewName")}
+						placeholder={t("viewName")}
 						className='h-8 w-full rounded-md border border-input bg-transparent px-2.5 text-[13.5px] outline-none transition-colors placeholder:text-faint focus-visible:border-ring focus-visible:ring-[0.5px] focus-visible:ring-ring'
 					/>
 				</div>
 				<div className='flex h-[30px] items-center gap-[9px] px-2 text-[13.5px]'>
 					<LayoutGrid className='size-[15px] text-muted-foreground' />
-					<span className='flex-1'>Layout</span>
+					<span className='flex-1'>{t("layout")}</span>
 					<span className='text-xs text-faint'>
-						{LAYOUT_LABELS[view.type] ?? view.type}
+						{t(`layouts.${view.type}` as "layouts.TABLE")}
 					</span>
 				</div>
 				<MenuItem
 					icon={Eye}
-					hint={`${shown.length} shown`}
+					hint={t("shownCount", { count: shown.length })}
 					submenu
 					onClick={() => setPage("visibility")}
 				>
-					Property visibility
+					{t("visibility")}
 				</MenuItem>
 				<MenuItem
 					icon={Settings2}
@@ -250,13 +245,13 @@ export function DatabaseViewPropertiesPopover({
 					submenu
 					onClick={() => setPage("properties")}
 				>
-					Edit properties
+					{t("editProperties")}
 				</MenuItem>
 				{actions && (
 					<>
 						<MenuSeparator />
 						<MenuItem icon={ArrowDownUp} submenu onClick={() => setPage("transfer")}>
-							Import / Export
+							{t("importExport")}
 						</MenuItem>
 					</>
 				)}
@@ -275,8 +270,8 @@ export function DatabaseViewPropertiesPopover({
 			<PopoverTrigger asChild>
 				<button
 					type='button'
-					aria-label='View settings'
-					title='View settings'
+					aria-label={t("title")}
+					title={t("title")}
 					className={toolbarIconButtonClass()}
 				>
 					<SlidersHorizontal className='size-4' />

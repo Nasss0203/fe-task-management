@@ -158,6 +158,10 @@ export const pageShareApi = {
 		return response.data.data;
 	},
 
+	removePageShare: async (shareId: string): Promise<void> => {
+		await instance.delete(`${PAGE_SHARE_API}/${shareId}`);
+	},
+
 	updatePageShareSetting: async (
 		pageId: string,
 		payload: UpdatePageShareSettingPayload,

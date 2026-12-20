@@ -4,10 +4,13 @@ import type {
 	BillingApiResponse,
 	BillingCheckout,
 	BillingPlansResponse,
+	BillingPrice,
 	CheckoutQuote,
 	CreateBillingCheckoutInput,
+	CreateWorkspaceLimitRequestInput,
 	PaymentOrderHistoryItem,
 	WorkspaceEntitlements,
+	WorkspaceLimitRequest,
 	WorkspaceSubscription,
 } from "../model/billing.types";
 
@@ -28,7 +31,16 @@ export async function getBillingPlans(): Promise<BillingPlansResponse> {
 			"/billing/plans",
 		);
 
-	return response.data.data;
+	return {
+		...response.data.data,
+		items: response.data.data.items.map((plan) => ({
+			...plan,
+			prices: plan.prices.filter(
+				(price: BillingPrice & { provider?: string }) =>
+					(price.provider ?? "STRIPE") === "STRIPE",
+			),
+		})),
+	};
 }
 
 export async function getWorkspaceSubscription(
@@ -49,6 +61,17 @@ export async function getWorkspaceEntitlements(
 	const response = await apiClient.get<
 		BillingApiResponse<WorkspaceEntitlements>
 	>(`/billing/workspaces/${workspaceId}/entitlements`, { signal });
+
+	return response.data.data;
+}
+
+export async function createWorkspaceLimitRequest(
+	workspaceId: string,
+	input: CreateWorkspaceLimitRequestInput,
+): Promise<WorkspaceLimitRequest> {
+	const response = await apiClient.post<
+		BillingApiResponse<WorkspaceLimitRequest>
+	>(`/billing/workspaces/${workspaceId}/limit-requests`, input);
 
 	return response.data.data;
 }
@@ -102,56 +125,21 @@ export async function createBillingCheckout(
 
 /**
  * Chỉ cho phép các trang checkout sandbox đang sử dụng.
- * Không thay đổi nội dung checkoutFields đã được backend ký.
  */
 export function navigateToBillingCheckout(checkout: BillingCheckout): void {
 	const url = new URL(checkout.checkoutUrl);
 
-	const validStripe =
-		checkout.provider === "STRIPE" &&
-		checkout.checkoutMethod === "GET" &&
-		url.hostname === "checkout.stripe.com";
-
-	const validSepay =
-		checkout.provider === "SEPAY" &&
-		checkout.checkoutMethod === "POST" &&
-		url.hostname === "pay-sandbox.sepay.vn";
-
 	if (
+		checkout.provider !== "STRIPE" ||
+		checkout.checkoutMethod !== "GET" ||
+		url.hostname !== "checkout.stripe.com" ||
 		url.protocol !== "https:" ||
 		url.username ||
 		url.password ||
-		url.port ||
-		(!validStripe && !validSepay)
+		url.port
 	) {
-		throw new Error("Địa chỉ checkout không hợp lệ.");
+		throw new Error("Invalid checkout URL.");
 	}
 
-	if (checkout.checkoutMethod === "GET") {
-		window.location.assign(checkout.checkoutUrl);
-		return;
-	}
-
-	const form = document.createElement("form");
-	form.method = "POST";
-	form.action = checkout.checkoutUrl;
-	form.style.display = "none";
-
-	for (const [name, value] of Object.entries(checkout.checkoutFields)) {
-		const input = document.createElement("input");
-
-		input.type = "hidden";
-		input.name = name;
-		input.value = String(value);
-
-		form.appendChild(input);
-	}
-
-	document.body.appendChild(form);
-
-	try {
-		HTMLFormElement.prototype.submit.call(form);
-	} finally {
-		form.remove();
-	}
+	window.location.assign(checkout.checkoutUrl);
 }

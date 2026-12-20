@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import type { TemplatePreviewInteractions } from "../model/template-preview-interactions";
 import { EDITABLE_CELL_TYPES } from "../model/template-preview-cell";
 import { EditableCellValue } from "./editable-cell-value";
@@ -56,11 +57,15 @@ function formatDate(dateStr: string): string {
 	}
 }
 
-function renderCellValue(value: unknown, property: TemplateDatabaseProperty) {
+function renderCellValue(
+	value: unknown,
+	property: TemplateDatabaseProperty,
+	untitled: string,
+) {
 	const type = property.type.toUpperCase();
 	if (value === null || value === undefined || value === "")
 		return type === "TITLE" ? (
-			<span className='text-muted-foreground'>Untitled</span>
+			<span className='text-muted-foreground'>{untitled}</span>
 		) : null;
 	if (type === "SELECT" || type === "STATUS" || type === "MULTI_SELECT") {
 		const ids = Array.isArray(value) ? value : [value];
@@ -145,6 +150,7 @@ export function TemplateDatabasePreview({
 	onAddRow,
 	onDeleteRow,
 }: TemplateDatabasePreviewProps) {
+	const t = useTranslations("templatePreview");
 	const interactive = canInteract(mode);
 	const canDeleteRow = interactive && Boolean(onDeleteRow);
 	const content = React.useMemo(() => {
@@ -188,13 +194,13 @@ export function TemplateDatabasePreview({
 		(content.title as string) ||
 		(dataConfig.title as string) ||
 		block.title ||
-		"Database";
+		t("database");
 
 	const viewName =
 		selectedView?.name ||
 		(dataConfig.view_name as string) ||
 		(content.view_name as string) ||
-		"Table view";
+		t("tableView");
 
 	// Extract columns from real snapshot: selected view visible properties -> database properties
 	const columns: ColumnDef[] = React.useMemo(() => {
@@ -269,7 +275,7 @@ export function TemplateDatabasePreview({
 	if (!database)
 		return (
 			<div className='text-sm text-muted-foreground'>
-				Database unavailable
+				{t("databaseUnavailable")}
 			</div>
 		);
 	return (
@@ -284,7 +290,7 @@ export function TemplateDatabasePreview({
 							disabled={view.type !== "TABLE"}
 							title={
 								view.type !== "TABLE"
-									? "This view type is not supported in preview yet."
+									? t("unsupportedView")
 									: undefined
 							}
 							aria-pressed={view.id === selectedView?.id}
@@ -306,7 +312,7 @@ export function TemplateDatabasePreview({
 			</div>
 			{columns.length === 0 ? (
 				<div className='h-20 py-6 text-sm text-muted-foreground'>
-					No visible properties in this view
+					{t("noProperties")}
 				</div>
 			) : (
 				<DatabaseTableSurface>
@@ -334,7 +340,7 @@ export function TemplateDatabasePreview({
 								</DatabaseHeaderCell>
 							))}
 							{canDeleteRow && (
-								<th aria-label='Row actions' className='w-9' />
+								<th aria-label={t("rowActions")} className='w-9' />
 							)}
 						</tr>
 					</thead>
@@ -413,6 +419,7 @@ export function TemplateDatabasePreview({
 															col.id,
 														),
 														col.property,
+														t("untitled"),
 													)}
 												</EditableCellValue>
 											) : (
@@ -421,6 +428,7 @@ export function TemplateDatabasePreview({
 														col.id,
 													),
 													col.property,
+													t("untitled"),
 												)
 											)}
 										</div>
@@ -430,8 +438,8 @@ export function TemplateDatabasePreview({
 									<td className='w-9 px-1'>
 										<button
 											type='button'
-											aria-label='Delete row'
-											title='Delete row'
+											aria-label={t("deleteRow")}
+											title={t("deleteRow")}
 											onClick={() =>
 												onDeleteRow?.(database.id, row.id)
 											}
@@ -449,7 +457,7 @@ export function TemplateDatabasePreview({
 									colSpan={columns.length + (canDeleteRow ? 1 : 0)}
 									className='h-20 text-center text-muted-foreground'
 								>
-									No rows
+									{t("noRows")}
 								</td>
 							</tr>
 						)}
@@ -463,7 +471,7 @@ export function TemplateDatabasePreview({
 					className='mt-1 flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground hover:bg-muted/50 hover:text-foreground'
 				>
 					<Plus className='size-4' />
-					New
+					{t("new")}
 				</button>
 			)}
 		</section>

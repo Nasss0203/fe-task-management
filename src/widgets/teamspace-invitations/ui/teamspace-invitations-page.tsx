@@ -9,6 +9,7 @@ import {
 	XCircle,
 	type LucideIcon,
 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import {
@@ -25,37 +26,38 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-const dateFormatter = new Intl.DateTimeFormat(undefined, {
-	dateStyle: "medium",
-});
+function formatInvitationDate(value: string, locale: string) {
+	return new Date(value).toLocaleDateString(
+		locale === "vi" ? "vi-VN" : undefined,
+		{ dateStyle: "medium" },
+	);
+}
 
 const STATUS_PRESENTATION: Record<
 	Exclude<TeamspaceInvitationStatus, "PENDING">,
-	{ label: string; icon: LucideIcon; className: string }
+	{ icon: LucideIcon; className: string }
 > = {
 	ACCEPTED: {
-		label: "Joined",
 		icon: CheckCircle2,
 		className: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
 	},
 	DECLINED: {
-		label: "Declined",
 		icon: XCircle,
 		className: "bg-muted text-muted-foreground",
 	},
 	EXPIRED: {
-		label: "Expired",
 		icon: Clock,
 		className: "bg-muted text-muted-foreground",
 	},
 	REVOKED: {
-		label: "Revoked",
 		icon: Ban,
 		className: "bg-muted text-muted-foreground",
 	},
 };
 
 export function TeamspaceInvitationsPage() {
+	const t = useTranslations("teamspaceInvitations");
+	const tCommon = useTranslations("common");
 	const {
 		data: invitations = [],
 		isLoading,
@@ -81,13 +83,13 @@ export function TeamspaceInvitationsPage() {
 	const handleAccept = (invitation: MyTeamspaceInvitation) => {
 		acceptMutation.mutate(invitation.id, {
 			onSuccess: () => {
-				toast.success(`You joined ${invitation.teamspaceName}`, {
-					description: `Find it in the ${invitation.workspaceName} sidebar.`,
+				toast.success(t("joined", { name: invitation.teamspaceName }), {
+					description: t("findIt", { workspace: invitation.workspaceName }),
 				});
 			},
 			onError: (error) => {
 				toast.error(
-					getApiErrorMessage(error, "Could not accept the invitation."),
+					getApiErrorMessage(error, t("acceptFailed")),
 				);
 			},
 		});
@@ -96,11 +98,11 @@ export function TeamspaceInvitationsPage() {
 	const handleDecline = (invitation: MyTeamspaceInvitation) => {
 		declineMutation.mutate(invitation.id, {
 			onSuccess: () => {
-				toast.success(`Declined ${invitation.teamspaceName}`);
+				toast.success(t("declined", { name: invitation.teamspaceName }));
 			},
 			onError: (error) => {
 				toast.error(
-					getApiErrorMessage(error, "Could not decline the invitation."),
+					getApiErrorMessage(error, t("declineFailed")),
 				);
 			},
 		});
@@ -110,12 +112,11 @@ export function TeamspaceInvitationsPage() {
 		<div className='mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 sm:px-6 lg:px-8'>
 			<header className='flex flex-col gap-1'>
 				<h1 className='text-2xl font-semibold tracking-tight'>
-					Teamspace invitations
+					{t("title")}
 				</h1>
 
 				<p className='text-sm text-muted-foreground'>
-					Join the teamspaces you were invited to, or decline the
-					ones you don&apos;t need.
+					{t("description")}
 				</p>
 			</header>
 
@@ -127,7 +128,7 @@ export function TeamspaceInvitationsPage() {
 					className='flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center'
 				>
 					<p className='text-sm text-muted-foreground'>
-						Unable to load your invitations.
+						{t("loadFailed")}
 					</p>
 
 					<Button
@@ -136,7 +137,7 @@ export function TeamspaceInvitationsPage() {
 						onClick={() => refetch()}
 					>
 						<RotateCw className='size-3.5' />
-						Try again
+						{tCommon("tryAgain")}
 					</Button>
 				</div>
 			) : (
@@ -149,7 +150,7 @@ export function TeamspaceInvitationsPage() {
 							id='pending-invitations-heading'
 							className='flex items-center gap-2 text-sm font-medium'
 						>
-							Pending
+							{t("pending")}
 							<span className='rounded-full bg-muted px-2 text-xs tabular-nums text-muted-foreground'>
 								{pending.length}
 							</span>
@@ -163,12 +164,11 @@ export function TeamspaceInvitationsPage() {
 
 								<div className='flex flex-col gap-1'>
 									<p className='text-sm font-medium'>
-										No pending invitations
+										{t("emptyTitle")}
 									</p>
 
 									<p className='max-w-sm text-sm text-muted-foreground'>
-										When someone invites you to a teamspace,
-										it will show up here.
+										{t("emptyDescription")}
 									</p>
 								</div>
 							</div>
@@ -206,7 +206,7 @@ export function TeamspaceInvitationsPage() {
 								id='invitation-history-heading'
 								className='text-sm font-medium'
 							>
-								History
+								{t("history")}
 							</h2>
 
 							<ul className='divide-y rounded-xl border'>
@@ -242,6 +242,8 @@ function PendingInvitationCard({
 	onAccept,
 	onDecline,
 }: PendingInvitationCardProps) {
+	const t = useTranslations("teamspaceInvitations");
+	const locale = useLocale();
 	return (
 		<li className='flex flex-col gap-4 rounded-xl border bg-card p-4 sm:flex-row sm:items-center'>
 			<div className='flex min-w-0 flex-1 items-start gap-3'>
@@ -256,7 +258,7 @@ function PendingInvitationCard({
 						{invitation.workspaceName}
 						{invitation.inviterName && (
 							<>
-								{" · Invited by "}
+								{t("invitedBy")}
 								<span className='text-foreground'>
 									{invitation.inviterName}
 								</span>
@@ -266,9 +268,9 @@ function PendingInvitationCard({
 
 					<p className='mt-1.5 flex items-center gap-1 text-xs text-muted-foreground'>
 						<Clock className='size-3' />
-						Expires{" "}
+						{t("expires")}{" "}
 						<time dateTime={invitation.expiresAt}>
-							{dateFormatter.format(new Date(invitation.expiresAt))}
+							{formatInvitationDate(invitation.expiresAt, locale)}
 						</time>
 					</p>
 				</div>
@@ -282,7 +284,7 @@ function PendingInvitationCard({
 					disabled={disabled}
 					onClick={() => onDecline(invitation)}
 				>
-					{isDeclining ? "Declining..." : "Decline"}
+					{isDeclining ? t("declining") : t("decline")}
 				</Button>
 
 				<Button
@@ -291,7 +293,7 @@ function PendingInvitationCard({
 					disabled={disabled}
 					onClick={() => onAccept(invitation)}
 				>
-					{isAccepting ? "Accepting..." : "Accept"}
+					{isAccepting ? t("accepting") : t("accept")}
 				</Button>
 			</div>
 		</li>
@@ -299,6 +301,8 @@ function PendingInvitationCard({
 }
 
 function HistoryRow({ invitation }: { invitation: MyTeamspaceInvitation }) {
+	const t = useTranslations("teamspaceInvitations");
+	const locale = useLocale();
 	const status =
 		STATUS_PRESENTATION[
 			invitation.status as Exclude<TeamspaceInvitationStatus, "PENDING">
@@ -318,7 +322,7 @@ function HistoryRow({ invitation }: { invitation: MyTeamspaceInvitation }) {
 				<p className='truncate text-xs text-muted-foreground'>
 					{invitation.workspaceName} ·{" "}
 					<time dateTime={invitation.createdAt}>
-						{dateFormatter.format(new Date(invitation.createdAt))}
+						{formatInvitationDate(invitation.createdAt, locale)}
 					</time>
 				</p>
 			</div>
@@ -330,7 +334,7 @@ function HistoryRow({ invitation }: { invitation: MyTeamspaceInvitation }) {
 				)}
 			>
 				<StatusIcon className='size-3' />
-				{status.label}
+				{t(`status.${invitation.status as Exclude<TeamspaceInvitationStatus, "PENDING">}`)}
 			</span>
 		</li>
 	);
@@ -357,9 +361,10 @@ function TeamspaceIcon({
 }
 
 function InvitationListSkeleton() {
+	const t = useTranslations("teamspaceInvitations");
 	return (
 		<div className='flex flex-col gap-3' aria-busy='true'>
-			<span className='sr-only'>Loading invitations</span>
+			<span className='sr-only'>{t("loading")}</span>
 
 			{Array.from({ length: 2 }, (_, index) => (
 				<div

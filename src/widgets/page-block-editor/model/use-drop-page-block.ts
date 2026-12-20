@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -14,6 +15,7 @@ import type { BlockDropPlan } from "../lib/plan-block-drop";
 
 /** Runs the API calls of one drop, then refreshes the page (or task) blocks once. */
 export function useDropPageBlock(pageId: string, shareToken?: string) {
+	const t = useTranslations("blocks");
 	const queryClient = useQueryClient();
 	const rowId = usePageBlockRowId();
 
@@ -68,6 +70,6 @@ export function useDropPageBlock(pageId: string, shareToken?: string) {
 			}),
 		// The server says why (e.g. a full column row), which beats a generic retry.
 		onError: (error) =>
-			toast.error(getApiErrorMessage(error, "Couldn't move the block. Please try again.")),
+			toast.error(getApiErrorMessage(error, t("moveFailed"))),
 	});
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { Copy } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 
 import { useDuplicatePage } from "@/entities/page/model/page.mutations";
@@ -17,6 +18,7 @@ export function DuplicatePageMenuItem({
 	page,
 	onDuplicated,
 }: DuplicatePageMenuItemProps) {
+	const t = useTranslations("pageActions");
 	const router = useRouter();
 	const duplicatePage = useDuplicatePage();
 
@@ -46,7 +48,7 @@ export function DuplicatePageMenuItem({
 		>
 			<Copy className='size-[15px]' />
 
-			{duplicatePage.isPending ? "Duplicating..." : "Duplicate"}
+			{duplicatePage.isPending ? t("duplicating") : t("duplicate")}
 		</DropdownMenuItem>
 	);
 }

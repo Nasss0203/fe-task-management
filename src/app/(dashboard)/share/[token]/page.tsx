@@ -1,6 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { useMyPageAccessRequest } from "@/entities/page-access-request/model/page-access-request.queries";
@@ -24,6 +25,8 @@ import { PageDiscussion } from "@/widgets/page-comments/ui/page-discussion";
 import { PublicEditAccessDialog } from "@/widgets/public-page/ui/PublicEditAccessDialog";
 
 export default function SharedPageDetail() {
+	const t = useTranslations("share");
+	const tCommon = useTranslations("common");
 	const params = useParams<{ token: string }>();
 	const token = params.token;
 	const resolveQuery = useResolvePageShareLink(token);
@@ -68,6 +71,7 @@ export default function SharedPageDetail() {
 	const pageQuery = hasLinkAccess ? sharedPageQuery : normalPageQuery;
 	const blocksQuery = hasLinkAccess ? sharedBlocksQuery : normalBlocksQuery;
 	const page = pageQuery.data;
+	const isLocked = Boolean(page?.isLocked);
 	const blockTree = useMemo(
 		() => buildPageBlockTree(blocksQuery.data ?? []),
 		[blocksQuery.data],
@@ -80,28 +84,28 @@ export default function SharedPageDetail() {
 	if (resolveQuery.isError || !resolvedShare || !pageId) {
 		return (
 			<div role='alert' className='p-6'>
-				Share link is invalid or unavailable.
+				{t("invalidLink")}
 			</div>
 		);
 	}
 
 	if (requiresNormalAccess) {
 		if (accessQuery.isLoading) {
-			return <div className='p-6'>Checking access...</div>;
+			return <div className='p-6'>{t("checkingAccess")}</div>;
 		}
 
 		if (accessQuery.isError) {
 			return (
 				<div className='space-y-3 p-6'>
 					<p role='alert'>
-						Unable to check page access. Please try again.
+						{t("checkAccessFailed")}
 					</p>
 					<Button
 						type='button'
 						disabled={accessQuery.isFetching}
 						onClick={() => void accessQuery.refetch()}
 					>
-						Try again
+						{tCommon("tryAgain")}
 					</Button>
 				</div>
 			);
@@ -146,7 +150,7 @@ export default function SharedPageDetail() {
 	if (pageQuery.isError || blocksQuery.isError || !page) {
 		return (
 			<div role='alert' className='p-6'>
-				Unable to load this page.
+				{t("loadFailed")}
 			</div>
 		);
 	}
@@ -164,10 +168,10 @@ export default function SharedPageDetail() {
 				</div>
 			)}
 
-			<div className='mx-auto flex max-w-[1440px] items-center gap-1 px-12 pt-10 md:px-16 lg:px-24'>
+			<div className='mx-auto flex max-w-[1440px] items-center gap-1 px-4 pt-10 md:px-16 lg:px-24'>
 				<div className='mb-3 text-5xl'>{page.icon || "📄"}</div>
 				<h1 className='text-4xl font-bold'>
-					{page.title || "Untitled"}
+					{page.title || tCommon("untitled")}
 				</h1>
 			</div>
 
@@ -179,16 +183,17 @@ export default function SharedPageDetail() {
 				/>
 			</div>
 
-			<div className='mx-auto mt-14 w-full min-w-0 max-w-[1440px] px-12 md:px-16 lg:px-24'>
+			<div className='mx-auto mt-14 w-full min-w-0 max-w-[1440px] px-4 md:px-16 lg:px-24'>
 				{/* Link chỉ cho xem: bấm vào nội dung thì hỏi xin quyền sửa */}
 				<PageEditAccessBoundary
-					canEdit={canEditPage || !hasLinkAccess}
+					canEdit={isLocked || canEditPage || !hasLinkAccess}
 					onRequestEdit={() => setEditAccessOpen(true)}
 				>
 					<PageBlockList
 						pageId={page.id}
 						blocks={blockTree}
-						canEdit={canEditPage}
+						canEdit={canEditPage && !isLocked}
+						isLocked={isLocked}
 						shareToken={hasLinkAccess ? token : undefined}
 					/>
 				</PageEditAccessBoundary>

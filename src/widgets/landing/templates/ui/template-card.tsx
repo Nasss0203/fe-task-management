@@ -1,14 +1,16 @@
 "use client";
 
 import { Heart, LayoutTemplate, Star } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { useTemplateVersionThumbnail } from "@/entities/template/model/template.queries";
 import type { PublicTemplateListItem } from "@/entities/template/model/template.types";
 import { getTemplateCoverTone } from "@/entities/template/model/template-cover-tone";
+import { useCategoryName } from "@/entities/template/model/use-category-name";
 import { formatVnd } from "@/shared/lib/currency";
 import { cn } from "@/shared/lib/utils";
-import { formatRatingSummary } from "@/features/template-feedback";
+import { useFormatRatingSummary } from "@/features/template-feedback";
 
 type TemplateCardProps = {
 	item: PublicTemplateListItem;
@@ -16,15 +18,23 @@ type TemplateCardProps = {
 	href?: string;
 };
 
-export function getTemplatePriceLabel(
-	item: Pick<PublicTemplateListItem, "offer_type" | "price_amount">,
-) {
-	return item.offer_type === "PAID" && item.price_amount
-		? formatVnd(item.price_amount)
-		: "Free";
+export function useTemplatePriceLabel() {
+	const t = useTranslations("marketplace.card");
+	const locale = useLocale();
+
+	return (
+		item: Pick<PublicTemplateListItem, "offer_type" | "price_amount">,
+	) =>
+		item.offer_type === "PAID" && item.price_amount
+			? formatVnd(item.price_amount, locale)
+			: t("free");
 }
 
 export default function TemplateCard({ item, href }: TemplateCardProps) {
+	const t = useTranslations("marketplace.card");
+	const priceLabel = useTemplatePriceLabel();
+	const categoryName = useCategoryName();
+	const formatRatingSummary = useFormatRatingSummary();
 	const { data: thumbnail } = useTemplateVersionThumbnail(
 		item.id,
 		item.version?.id,
@@ -38,7 +48,7 @@ export default function TemplateCard({ item, href }: TemplateCardProps) {
 		<Link
 			href={href ?? `/templates/${item.id}`}
 			className='group flex h-full flex-col overflow-hidden rounded-[14px] border bg-card transition-colors hover:border-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
-			aria-label={`View template ${item.name}`}
+			aria-label={t("viewNamed", { name: item.name })}
 		>
 			{/* Thumbnail container */}
 			<div className='relative aspect-[2/1] w-full shrink-0 overflow-hidden bg-muted'>
@@ -81,7 +91,7 @@ export default function TemplateCard({ item, href }: TemplateCardProps) {
 				</div>
 
 				<p className='line-clamp-2 flex-1 text-[13px] leading-5 text-muted-foreground'>
-					{item.description || "Explore and use this template in your workspace."}
+					{item.description || t("defaultDescription")}
 				</p>
 
 				{item.categories?.length || item.tags?.length ? (
@@ -91,7 +101,7 @@ export default function TemplateCard({ item, href }: TemplateCardProps) {
 								key={category.id}
 								className='rounded-md bg-muted px-2 py-0.5 text-muted-foreground'
 							>
-								{category.name}
+								{categoryName(category.name)}
 							</span>
 						))}
 
@@ -121,7 +131,7 @@ export default function TemplateCard({ item, href }: TemplateCardProps) {
 					<span className='inline-flex items-center gap-1'>
 						<Heart className='size-[13px]' aria-hidden />
 						{item.like_count ?? 0}
-						<span className='sr-only'>likes</span>
+						<span className='sr-only'>{t("likes")}</span>
 					</span>
 					<span
 						className={cn(
@@ -131,12 +141,12 @@ export default function TemplateCard({ item, href }: TemplateCardProps) {
 								: "text-emerald-600 dark:text-emerald-400",
 						)}
 					>
-						{getTemplatePriceLabel(item)}
+						{priceLabel(item)}
 					</span>
 				</div>
 
 				<span className='inline-flex h-8 items-center justify-center rounded-[7px] border border-input text-[13px] font-medium text-foreground transition-colors group-hover:bg-accent'>
-					View template
+					{t("view")}
 				</span>
 			</div>
 		</Link>

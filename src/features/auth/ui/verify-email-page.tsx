@@ -1,19 +1,21 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	AuthCard,
 	authSubmitButtonClassName,
 } from "./auth-card";
 import { Button } from "@/shared/ui/button";
 import { useVerifyEmail } from "../model/use-auth";
-import { getFriendlyApiErrorMessage } from "@/shared/lib/api-error-message";
+import { getTranslatedApiErrorMessage } from "@/shared/lib/api-error-message";
 import { ArrowLeft, CheckCircle2, Mail, XCircle } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 
 function VerifyEmailContent() {
-	const router = useRouter();
+	const t = useTranslations("auth");
+	const errors = useTranslations("errors");
 	const searchParams = useSearchParams();
 	const token = searchParams.get("token");
 	const { mutate } = useVerifyEmail();
@@ -21,6 +23,7 @@ function VerifyEmailContent() {
 		"loading",
 	);
 	const [errorMsg, setErrorMsg] = useState("");
+	const [signedIn, setSignedIn] = useState(false);
 	const hasFetched = useRef(false);
 	const currentStatus = token ? status : "check-email";
 
@@ -32,25 +35,22 @@ function VerifyEmailContent() {
 			{ token },
 			{
 				onSuccess: (userData) => {
-					if (userData) {
-						router.replace("/");
-						return;
-					}
-
+					setSignedIn(Boolean(userData));
 					setStatus("success");
 				},
 				onError: (err: unknown) => {
 					setStatus("error");
 					setErrorMsg(
-						getFriendlyApiErrorMessage(
+						getTranslatedApiErrorMessage(
 							err,
-							"Không thể xác nhận email. Liên kết có thể đã hết hạn.",
+							errors,
+							t("verifyFallback"),
 						),
 					);
 				},
 			},
 		);
-	}, [token, mutate, router]);
+	}, [token, mutate, t, errors]);
 
 	if (currentStatus === "check-email") {
 		return (
@@ -60,8 +60,8 @@ function VerifyEmailContent() {
 						<Mail className='size-[22px]' />
 					</div>
 				}
-				title='Xác nhận Email'
-				description='Vui lòng kiểm tra hộp thư email của bạn.'
+				title={t("verifyTitle")}
+				description={t("verifyInbox")}
 				footer={
 					<div className='flex justify-center w-full'>
 						<Link
@@ -69,15 +69,13 @@ function VerifyEmailContent() {
 							className='inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground'
 						>
 							<ArrowLeft className='h-3.5 w-3.5' />
-							Quay lại đăng nhập
+							{t("backSignIn")}
 						</Link>
 					</div>
 				}
 			>
 				<p className='py-2 text-[13.5px] leading-5 text-muted-foreground'>
-					Chúng tôi đã gửi một liên kết xác thực đến địa chỉ email của bạn.
-					Vui lòng kiểm tra hộp thư (bao gồm cả thư rác/spam) và bấm vào liên kết
-					để kích hoạt tài khoản.
+					{t("verifyBody")}
 				</p>
 			</AuthCard>
 		);
@@ -90,10 +88,10 @@ function VerifyEmailContent() {
 					<div className='size-7 animate-spin rounded-full border-[3px] border-ring/20 border-t-ring' />
 					<div className='space-y-1'>
 						<h2 className='text-[15px] font-semibold text-foreground'>
-							Đang xác nhận email...
+							{t("verifying")}
 						</h2>
 						<p className='text-[13.5px] text-muted-foreground'>
-							Vui lòng chờ trong giây lát.
+							{t("pleaseWait")}
 						</p>
 					</div>
 				</div>
@@ -109,12 +107,20 @@ function VerifyEmailContent() {
 						<CheckCircle2 className='size-[22px]' />
 					</div>
 				}
-				title='Xác nhận thành công!'
-				description='Tài khoản của bạn đã được kích hoạt thành công. Bạn có thể đăng nhập ngay bây giờ.'
+				title={t("verifySuccess")}
+				description={
+					signedIn
+						? t("verifySuccessSignedInDescription")
+						: t("verifySuccessDescription")
+				}
 			>
 				<div className='pt-2'>
 					<Button asChild className={authSubmitButtonClassName}>
-						<Link href='/sign-in'>Đăng nhập ngay</Link>
+						{signedIn ? (
+							<Link href='/'>{t("openApp")}</Link>
+						) : (
+							<Link href='/sign-in'>{t("signInNow")}</Link>
+						)}
 					</Button>
 				</div>
 			</AuthCard>
@@ -128,8 +134,8 @@ function VerifyEmailContent() {
 					<XCircle className='size-[22px]' />
 				</div>
 			}
-			title='Xác nhận thất bại'
-			description={errorMsg || "Không thể xác nhận email. Liên kết có thể đã hết hạn."}
+			title={t("verifyFailed")}
+			description={errorMsg || t("verifyFallback")}
 			footer={
 				<div className='flex justify-center w-full'>
 					<Link
@@ -137,14 +143,14 @@ function VerifyEmailContent() {
 						className='inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground'
 					>
 						<ArrowLeft className='h-3.5 w-3.5' />
-						Quay lại đăng nhập
+						{t("backSignIn")}
 					</Link>
 				</div>
 			}
 		>
 			<div className='pt-2'>
 				<Button asChild className={authSubmitButtonClassName}>
-					<Link href='/sign-in'>Quay lại đăng nhập</Link>
+					<Link href='/sign-in'>{t("backSignIn")}</Link>
 				</Button>
 			</div>
 		</AuthCard>

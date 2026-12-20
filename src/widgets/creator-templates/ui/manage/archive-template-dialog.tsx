@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import React from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -31,6 +32,7 @@ export function ArchiveTemplateDialog({
 	onOpenChange,
 	onArchived,
 }: ArchiveTemplateDialogProps) {
+	const t = useTranslations("creator.manage");
 	const archiveMutation = useArchiveTemplate();
 	const isPending = archiveMutation.isPending;
 
@@ -41,16 +43,16 @@ export function ArchiveTemplateDialog({
 				templateId: template.id,
 			});
 
-			toast.success("Template archived.");
+			toast.success(t("archived"));
 			onOpenChange(false);
 			onArchived?.(updated);
 		} catch (error: unknown) {
-			let message = "Unable to archive template. Please try again.";
+			let message = t("archiveFailed");
 			if (axios.isAxiosError(error)) {
 				const status = error.response?.status;
 				const data = error.response?.data as { message?: string | string[] } | undefined;
 				if (status === 403) {
-					message = "You don't have permission to archive this template.";
+					message = t("archiveForbidden");
 				} else if (data?.message) {
 					message = Array.isArray(data.message) ? data.message.join(", ") : data.message;
 				}
@@ -63,13 +65,13 @@ export function ArchiveTemplateDialog({
 		<AlertDialog open={open} onOpenChange={(val) => !isPending && onOpenChange(val)}>
 			<AlertDialogContent>
 				<AlertDialogHeader>
-					<AlertDialogTitle>Archive template?</AlertDialogTitle>
+					<AlertDialogTitle>{t("archiveTitle")}</AlertDialogTitle>
 					<AlertDialogDescription>
-						This template will no longer appear in active template lists. You can restore it later if needed.
+						{t("archiveText")}
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>
-					<AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+					<AlertDialogCancel disabled={isPending}>{t("cancel")}</AlertDialogCancel>
 					<AlertDialogAction
 						onClick={handleArchive}
 						disabled={isPending}
@@ -78,10 +80,10 @@ export function ArchiveTemplateDialog({
 						{isPending ? (
 							<>
 								<Loader2 className='mr-1.5 size-3.5 animate-spin' />
-								Archiving...
+								{t("archiving")}
 							</>
 						) : (
-							"Archive"
+							t("archive")
 						)}
 					</AlertDialogAction>
 				</AlertDialogFooter>

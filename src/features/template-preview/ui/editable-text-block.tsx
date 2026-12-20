@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	createContext,
 	useContext,
@@ -68,6 +69,7 @@ export function EditableTextBlock({
 	onDelete,
 	children,
 }: EditableTextBlockProps) {
+	const t = useTranslations("templatePreview");
 	const editing = useContext(PreviewEditingContext);
 
 	if (!editing) return children;
@@ -82,7 +84,7 @@ export function EditableTextBlock({
 			<div
 				role='button'
 				tabIndex={0}
-				aria-label={`Edit ${text || "empty block"}`}
+				aria-label={t("editNamed", { name: text || t("emptyBlock") })}
 				className='w-full cursor-text rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50'
 				onClick={startEditing}
 				onKeyDown={(event) => {
@@ -124,6 +126,7 @@ function BlockTextarea({
 	className: string;
 	editing: PreviewEditing;
 }) {
+	const t = useTranslations("templatePreview");
 	const [draft, setDraft] = useState(text);
 	const ref = useRef<HTMLTextAreaElement>(null);
 
@@ -177,8 +180,8 @@ function BlockTextarea({
 				autoFocus
 				rows={1}
 				value={draft}
-				aria-label='Block text'
-				placeholder='Type something…'
+				aria-label={t("blockText")}
+				placeholder={t("typeSomething")}
 				onChange={(event) => setDraft(event.target.value)}
 				onKeyDown={handleKeyDown}
 				onBlur={() => {

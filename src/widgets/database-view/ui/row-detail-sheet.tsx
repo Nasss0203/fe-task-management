@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ChevronRight, Maximize2, Table2 } from "lucide-react";
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
@@ -56,13 +57,14 @@ export function RowDetailSheet({
 	readOnly = false,
 	onClose,
 }: RowDetailSheetProps) {
+	const t = useTranslations("db.row");
 	const shareToken = useDatabaseShareToken();
 	const titleProperty = getTitleProperty(database);
 	const rowTitle = (target?: DatabaseRow) =>
 		(target &&
 			titleProperty &&
 			(getRowValueMap(target).get(titleProperty.id) as string)) ||
-		"Untitled";
+		t("untitled");
 	const parentRow = allRows.find((item) => item.id === row?.parentRowId);
 	// Read once: the sheet only renders in the browser, after it opens.
 	const [width, setWidth] = useState(() =>
@@ -86,7 +88,7 @@ export function RowDetailSheet({
 			>
 				<SheetTitle className='sr-only'>{rowTitle(row)}</SheetTitle>
 				<SheetDescription className='sr-only'>
-					Row details in {database.name}
+					{t("detailsIn")} {database.name}
 				</SheetDescription>
 
 				<SheetResizeHandle
@@ -121,8 +123,8 @@ export function RowDetailSheet({
 							{!readOnly && !shareToken && (
 								<Link
 									href={rowPageHref(database.pageId, row.id)}
-									aria-label='Open as page'
-									title='Open as page'
+									aria-label={t("openAsPage")}
+									title={t("openAsPage")}
 									className='ml-auto flex size-7 shrink-0 items-center justify-center rounded-md hover:bg-accent hover:text-foreground'
 								>
 									<Maximize2 className='size-3.5' />

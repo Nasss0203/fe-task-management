@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Eye, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -22,7 +23,7 @@ import {
 import { BuyTemplateButton } from "@/features/template-purchase";
 import { UseTemplateDialog } from "@/features/template-use";
 
-import { getTemplatePriceLabel } from "./template-card";
+import { useTemplatePriceLabel } from "./template-card";
 
 const primaryClass = "h-10 w-full rounded-lg text-sm font-medium";
 const secondaryClass = "h-10 w-full rounded-lg text-sm font-medium";
@@ -41,6 +42,7 @@ export function TemplateDetailActions({
 	template,
 	previewHref,
 }: TemplateDetailActionsProps) {
+	const t = useTranslations("marketplace.actions");
 	const { user } = useUser();
 	const pathname = usePathname();
 	const isPaid = template.offer_type === "PAID";
@@ -56,7 +58,7 @@ export function TemplateDetailActions({
 								: "/sign-up"
 						}
 					>
-						{isPaid ? "Sign in to buy" : "Use template"}
+						{isPaid ? t("signInToBuy") : t("useTemplate")}
 					</Link>
 				</Button>
 			) : isPaid ? (
@@ -69,7 +71,7 @@ export function TemplateDetailActions({
 				<Button asChild variant='outline' size='lg' className={secondaryClass}>
 					<Link href={previewHref}>
 						<Eye className='size-[15px]' aria-hidden />
-						{isPaid ? "Try the demo" : "Preview"}
+						{isPaid ? t("tryDemo") : t("preview")}
 					</Link>
 				</Button>
 			)}
@@ -78,12 +80,13 @@ export function TemplateDetailActions({
 }
 
 function FreeTemplateActions({ template }: { template: PublicTemplateListItem }) {
+	const t = useTranslations("marketplace.actions");
 	const [open, setOpen] = useState(false);
 
 	return (
 		<>
 			<Button size='lg' onClick={() => setOpen(true)} className={primaryClass}>
-				Use template
+				{t("useTemplate")}
 			</Button>
 			{template.version && (
 				<UseTemplateDialog
@@ -104,6 +107,8 @@ function PaidTemplateActions({
 	template: PublicTemplateListItem;
 	userId: string;
 }) {
+	const t = useTranslations("marketplace.actions");
+	const priceLabel = useTemplatePriceLabel();
 	const usable = useUsableTemplateVersions(template.id, { userId });
 	// Every official release the backend grants, including one used as a LIMITED demo.
 	const versions = usable.data?.items ?? [];
@@ -112,7 +117,7 @@ function PaidTemplateActions({
 		return (
 			<Button size='lg' disabled className={primaryClass}>
 				<Loader2 className='size-4 animate-spin' />
-				Checking access…
+				{t("checkingAccess")}
 			</Button>
 		);
 	}
@@ -130,14 +135,14 @@ function PaidTemplateActions({
 			<BuyTemplateButton
 				templateId={template.id}
 				userId={userId}
-				priceLabel={getTemplatePriceLabel(template)}
+				priceLabel={priceLabel(template)}
 				className={primaryClass}
 			/>
 			{versions.length > 0 && (
 				<UseVersionActions
 					template={template}
 					versions={versions}
-					label='Use your free version'
+					label={t("useFree")}
 					buttonClassName={secondaryClass}
 					buttonVariant='outline'
 				/>
@@ -149,7 +154,7 @@ function PaidTemplateActions({
 function UseVersionActions({
 	template,
 	versions,
-	label = "Use template",
+	label,
 	buttonClassName = primaryClass,
 	buttonVariant = "default",
 }: {
@@ -159,6 +164,7 @@ function UseVersionActions({
 	buttonClassName?: string;
 	buttonVariant?: "default" | "outline";
 }) {
+	const t = useTranslations("marketplace.actions");
 	const [open, setOpen] = useState(false);
 	const current = versions.find((version) => version.is_current) ?? versions[0];
 	const [selectedId, setSelectedId] = useState<string | undefined>();
@@ -170,7 +176,7 @@ function UseVersionActions({
 			{versions.length > 1 && (
 				<Select value={selected.id} onValueChange={setSelectedId}>
 					<SelectTrigger
-						aria-label='Version to use'
+						aria-label={t("versionToUse")}
 						className='w-full rounded-lg bg-background text-[13px] data-[size=default]:h-10'
 					>
 						<SelectValue />
@@ -179,7 +185,7 @@ function UseVersionActions({
 						{versions.map((version) => (
 							<SelectItem key={version.id} value={version.id}>
 								v{version.version_number}
-								{version.is_current ? " · latest" : ""}
+								{version.is_current ? t("latest") : ""}
 							</SelectItem>
 						))}
 					</SelectContent>
@@ -191,7 +197,7 @@ function UseVersionActions({
 				onClick={() => setOpen(true)}
 				className={buttonClassName}
 			>
-				{label}
+				{label ?? t("useTemplate")}
 			</Button>
 			<UseTemplateDialog
 				template={template}

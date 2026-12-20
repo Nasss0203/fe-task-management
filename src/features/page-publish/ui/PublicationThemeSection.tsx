@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { useUploadAttachment } from "@/entities/attachment/model/page.mutations";
@@ -35,13 +36,14 @@ type ThemeImageRowProps = {
 };
 
 function ThemeImageRow({ label, url, hasImage, busy, disabled, onPick, onRemove }: ThemeImageRowProps) {
+	const t = useTranslations("publishTheme");
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	return (
 		<div className='flex items-center justify-between gap-4'>
 			<div className='flex min-w-0 items-center gap-3'>
 				<div className='flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-muted'>
-					{url ? <img src={url} alt={`${label} preview`} className='size-full object-contain' /> : null}
+					{url ? <img src={url} alt={t("preview", { label })} className='size-full object-contain' /> : null}
 				</div>
 				<p className='text-sm font-medium'>{label}</p>
 			</div>
@@ -51,7 +53,7 @@ function ThemeImageRow({ label, url, hasImage, busy, disabled, onPick, onRemove 
 					type='file'
 					accept={SITE_THEME_IMAGE_TYPES.join(",")}
 					className='hidden'
-					aria-label={`Upload ${label.toLowerCase()}`}
+					aria-label={t("uploadLabel", { label: label.toLowerCase() })}
 					onChange={(event) => {
 						const file = event.target.files?.[0];
 						event.target.value = "";
@@ -65,7 +67,7 @@ function ThemeImageRow({ label, url, hasImage, busy, disabled, onPick, onRemove 
 					disabled={disabled || busy}
 					onClick={() => inputRef.current?.click()}
 				>
-					{busy ? "Uploading..." : hasImage ? "Replace" : "Upload"}
+					{busy ? t("uploading") : hasImage ? t("replace") : t("upload")}
 				</Button>
 				{hasImage ? (
 					<Button
@@ -73,10 +75,10 @@ function ThemeImageRow({ label, url, hasImage, busy, disabled, onPick, onRemove 
 						size='sm'
 						variant='ghost'
 						disabled={disabled || busy}
-						aria-label={`Remove ${label.toLowerCase()}`}
+						aria-label={t("removeLabel", { label: label.toLowerCase() })}
 						onClick={onRemove}
 					>
-						Remove
+						{t("remove")}
 					</Button>
 				) : null}
 			</div>
@@ -85,6 +87,7 @@ function ThemeImageRow({ label, url, hasImage, busy, disabled, onPick, onRemove 
 }
 
 export function PublicationThemeSection({ pageId, workspaceId, publication }: PublicationThemeSectionProps) {
+	const t = useTranslations("publishTheme");
 	const uploadAttachment = useUploadAttachment();
 	const updateTheme = useUpdatePublicationSettings(pageId);
 	const [uploading, setUploading] = useState<ThemeImageField | null>(null);
@@ -110,7 +113,7 @@ export function PublicationThemeSection({ pageId, workspaceId, publication }: Pu
 	const handlePick = async (field: ThemeImageField, file: File) => {
 		if (!workspaceId) return;
 		if (!SITE_THEME_IMAGE_TYPES.includes(file.type) || file.size > SITE_THEME_IMAGE_MAX_BYTES) {
-			toast.error("Use a PNG, JPEG, WebP or GIF image up to 2 MB.");
+			toast.error(t("imageRules"));
 			return;
 		}
 
@@ -121,51 +124,51 @@ export function PublicationThemeSection({ pageId, workspaceId, publication }: Pu
 				field === "logo"
 					? { logo_attachment_id: attachment.id }
 					: { favicon_attachment_id: attachment.id },
-				"Unable to update the site theme.",
+				t("themeFailed"),
 			);
 		} catch (error) {
-			toast.error(getFriendlyApiErrorMessage(error, "Unable to upload the image."));
+			toast.error(getFriendlyApiErrorMessage(error, t("uploadFailed")));
 		} finally {
 			setUploading(null);
 		}
 	};
 
 	const handleAccentSave = async (value: string | null) => {
-		const saved = await save({ accent_color: value }, "Unable to update the accent color.");
+		const saved = await save({ accent_color: value }, t("accentFailed"));
 		if (saved && value === null) setAccent("");
 	};
 
 	return (
 		<section className='space-y-3' aria-labelledby='publication-theme-heading'>
 			<h3 id='publication-theme-heading' className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
-				Theme
+				{t("theme")}
 			</h3>
 			<ThemeImageRow
-				label='Logo'
+				label={t("logo")}
 				url={theme?.logo_url ?? null}
 				hasImage={Boolean(theme?.logo_attachment_id)}
 				busy={uploading === "logo"}
 				disabled={disabled || updateTheme.isPending}
 				onPick={(file) => void handlePick("logo", file)}
-				onRemove={() => void save({ logo_attachment_id: null }, "Unable to remove the logo.")}
+				onRemove={() => void save({ logo_attachment_id: null }, t("removeLogoFailed"))}
 			/>
 			<ThemeImageRow
-				label='Favicon'
+				label={t("favicon")}
 				url={theme?.favicon_url ?? null}
 				hasImage={Boolean(theme?.favicon_attachment_id)}
 				busy={uploading === "favicon"}
 				disabled={disabled || updateTheme.isPending}
 				onPick={(file) => void handlePick("favicon", file)}
-				onRemove={() => void save({ favicon_attachment_id: null }, "Unable to remove the favicon.")}
+				onRemove={() => void save({ favicon_attachment_id: null }, t("removeFaviconFailed"))}
 			/>
 			<div className='space-y-1.5'>
 				<label htmlFor='publication-accent-color' className='text-sm font-medium'>
-					Accent color
+					{t("accent")}
 				</label>
 				<div className='flex items-center gap-2'>
 					<input
 						type='color'
-						aria-label='Pick accent color'
+						aria-label={t("pickAccent")}
 						className='h-9 w-10 shrink-0 cursor-pointer rounded-md border border-input bg-transparent p-1 disabled:cursor-not-allowed'
 						value={accentValid ? accent.toLowerCase() : "#000000"}
 						disabled={!publication}
@@ -186,7 +189,7 @@ export function PublicationThemeSection({ pageId, workspaceId, publication }: Pu
 						disabled={!publication || !accentValid || accent.toLowerCase() === savedAccent || updateTheme.isPending}
 						onClick={() => void handleAccentSave(accent.toLowerCase())}
 					>
-						Apply
+						{t("apply")}
 					</Button>
 					{savedAccent ? (
 						<Button
@@ -196,12 +199,12 @@ export function PublicationThemeSection({ pageId, workspaceId, publication }: Pu
 							disabled={updateTheme.isPending}
 							onClick={() => void handleAccentSave(null)}
 						>
-							Reset
+							{t("reset")}
 						</Button>
 					) : null}
 				</div>
 				{accent !== "" && !accentValid ? (
-					<p className='text-xs text-destructive'>Use a hex color like #2563eb.</p>
+					<p className='text-xs text-destructive'>{t("hexRule")}</p>
 				) : null}
 			</div>
 		</section>

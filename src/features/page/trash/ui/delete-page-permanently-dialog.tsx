@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -31,30 +32,29 @@ export function DeletePagePermanentlyDialog({
 	onConfirm,
 	isPending = false,
 }: DeletePagePermanentlyDialogProps) {
+	const t = useTranslations("trash");
+	const tCommon = useTranslations("common");
 	return (
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
 			<AlertDialogContent>
 				<AlertDialogHeader>
 					<AlertDialogTitle>
-						Delete {item?.kind ?? "page"} permanently?
+						{t("deleteTitle", { kind: item?.kind ?? "page" })}
 					</AlertDialogTitle>
 
 					<AlertDialogDescription>
-						&quot;
-						{item?.title || "Untitled"}
-						&quot; will be permanently deleted. This action cannot
-						be undone.
+						{t("deleteDescription", { title: item?.title || tCommon("untitled") })}
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 
 				<AlertDialogFooter>
 					<AlertDialogCancel disabled={isPending}>
-						Cancel
+						{t("cancel")}
 					</AlertDialogCancel>
 
 					<AlertDialogAction disabled={isPending} asChild>
 						<Button variant='destructive' onClick={onConfirm}>
-							{isPending ? "Deleting..." : "Delete permanently"}
+							{isPending ? t("deleting") : t("deletePermanently")}
 						</Button>
 					</AlertDialogAction>
 				</AlertDialogFooter>

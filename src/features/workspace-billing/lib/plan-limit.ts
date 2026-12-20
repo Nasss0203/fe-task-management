@@ -1,4 +1,5 @@
 import axios from "axios";
+import type { useTranslations } from "next-intl";
 
 import type { BillingPlan } from "@/entities/billing/model/billing.types";
 
@@ -11,35 +12,28 @@ export interface PlanLimitError {
 
 export type PlanLimitAction = "upgrade" | "manage-storage" | null;
 
+export interface LimitRequestTarget {
+	feature: string;
+	currentLimit: number;
+}
+
 export interface PlanLimitNotice {
 	title: string;
 	description: string;
 	action: PlanLimitAction;
 	actionLabel: string | null;
+	requestMore: LimitRequestTarget | null;
 }
 
-const LIMIT_COPY: Record<string, { title: string; unit: (count: number) => string }> = {
-	MAX_MEMBERS: {
-		title: "Member limit reached",
-		unit: (count) => (count === 1 ? "member" : "members"),
-	},
-	MAX_TEAMSPACES: {
-		title: "Teamspace limit reached",
-		unit: (count) => (count === 1 ? "teamspace" : "teamspaces"),
-	},
-	MAX_STORAGE_MB: {
-		title: "Storage limit reached",
-		unit: () => "of storage",
-	},
-	MAX_FILE_SIZE_MB: {
-		title: "File too large",
-		unit: () => "per file",
-	},
-	MAX_FREE_WORKSPACES: {
-		title: "Workspace limit reached",
-		unit: (count) => (count === 1 ? "free workspace" : "free workspaces"),
-	},
-};
+export const REQUESTABLE_LIMIT_FEATURES = [
+	"MAX_MEMBERS",
+	"MAX_TEAMSPACES",
+	"MAX_STORAGE_MB",
+];
+
+export type PlanLimitTranslator = ReturnType<
+	typeof useTranslations<"billing.planLimit">
+>;
 
 const BYTES_PER_MB = 1024 * 1024;
 
@@ -51,6 +45,11 @@ export function formatMegabytes(megabytes: number): string {
 	return megabytes >= 1024
 		? `${Number((megabytes / 1024).toFixed(1))} GB`
 		: `${Number(megabytes.toFixed(1))} MB`;
+}
+
+export function suggestedLimitAmounts(currentLimit: number): number[] {
+	const amounts = [Math.ceil(currentLimit * 1.5), currentLimit * 2, currentLimit * 3];
+	return [...new Set(amounts.filter((amount) => amount > currentLimit))];
 }
 
 export function getPlanLimitError(error: unknown): PlanLimitError | null {
@@ -109,23 +108,35 @@ export function hasHigherPlanLimit(
 	return !plans || findUpgradePlan(plans, feature, limit) !== null;
 }
 
-function formatAmount(feature: string, value: number): string {
-	if (feature === "MAX_STORAGE_MB") return formatMegabytes(value);
-	if (feature === "MAX_FILE_SIZE_MB") return `${formatMegabytes(value)} per file`;
-	const unit = LIMIT_COPY[feature]?.unit(value);
-	return unit ? `${value.toLocaleString("en-US")} ${unit}` : value.toLocaleString("en-US");
+function formatAmount(feature: string, value: number, t: PlanLimitTranslator): string {
+	switch (feature) {
+		case "MAX_STORAGE_MB":
+			return formatMegabytes(value);
+		case "MAX_FILE_SIZE_MB":
+			return t("amounts.perFile", { size: formatMegabytes(value) });
+		case "MAX_MEMBERS":
+		case "MAX_TEAMSPACES":
+		case "MAX_FREE_WORKSPACES":
+			return t(`amounts.${feature}`, { count: value });
+		default:
+			return t("amounts.other", { count: value });
+	}
 }
 
-const VIDEO_LINK_HINT = " For long videos, paste a YouTube link into the video block instead.";
+function limitTitle(feature: string, t: PlanLimitTranslator): string {
+	const key = `titles.${feature}` as "titles.MAX_MEMBERS";
+	return t.has(key) ? t(key) : t("titles.other");
+}
 
 export function describePlanLimit(
 	limitError: PlanLimitError,
 	plans: BillingPlan[] | undefined,
 	canManageBilling: boolean | undefined,
+	t: PlanLimitTranslator,
 ): PlanLimitNotice {
-	const notice = describeLimit(limitError, plans, canManageBilling);
+	const notice = describeLimit(limitError, plans, canManageBilling, t);
 	return limitError.feature === "MAX_FILE_SIZE_MB"
-		? { ...notice, description: notice.description + VIDEO_LINK_HINT }
+		? { ...notice, description: notice.description + t("videoHint") }
 		: notice;
 }
 
@@ -133,51 +144,58 @@ function describeLimit(
 	limitError: PlanLimitError,
 	plans: BillingPlan[] | undefined,
 	canManageBilling: boolean | undefined,
+	t: PlanLimitTranslator,
 ): PlanLimitNotice {
 	const { feature, limit } = limitError;
 	const isPublishing = typeof limit === "boolean";
-	const title = isPublishing
-		? "Publishing isn't included in your plan"
-		: (LIMIT_COPY[feature]?.title ?? "Plan limit reached");
-	const current = isPublishing ? "" : `Your plan includes ${formatAmount(feature, limit)}. `;
-	const base = { title };
+	const title = isPublishing ? t("titles.publishing") : limitTitle(feature, t);
+	const current = isPublishing ? "" : t("current", { amount: formatAmount(feature, limit, t) });
+	const base = { title, requestMore: null };
 
 	if (hasHigherPlanLimit(plans, feature, limit)) {
 		const offer = findUpgradePlan(plans, feature, limit);
 		const gain = !offer
-			? "get more"
+			? t("gainMore")
 			: isPublishing
-				? "publish pages to the web"
-				: `get up to ${formatAmount(feature, offer.value as number)}`;
-		const target = offer ? offer.name : "a higher plan";
+				? t("gainPublishing")
+				: t("gainUpTo", { amount: formatAmount(feature, offer.value as number, t) });
+		const target = offer ? offer.name : t("higherPlan");
 
 		if (canManageBilling === false) {
 			return {
 				...base,
-				description: `${current}Only workspace owners can change the plan. Ask an owner to upgrade to ${target} to ${gain}.`,
+				description: current + t("askOwner", { target, gain }),
 				action: null,
 				actionLabel: null,
 			};
 		}
 		return {
 			...base,
-			description: `${current}Upgrade to ${target} to ${gain}.`,
+			description: current + t("upgradeTo", { target, gain }),
 			action: canManageBilling ? "upgrade" : null,
-			actionLabel: canManageBilling ? (offer ? `Upgrade to ${offer.name}` : "Upgrade") : null,
+			actionLabel: canManageBilling ? (offer ? t("upgradeToPlan", { plan: offer.name }) : t("upgrade")) : null,
 		};
 	}
+
+	const requestMore =
+		canManageBilling && typeof limit === "number" && REQUESTABLE_LIMIT_FEATURES.includes(feature)
+			? { feature, currentLimit: limit }
+			: null;
+	const askHint = requestMore ? t("askHint") : "";
 
 	if (feature === "MAX_STORAGE_MB") {
 		return {
 			...base,
-			description: `${current}This is the highest storage available. Delete files you no longer need to free up space.`,
+			requestMore,
+			description: current + t("highestStorage") + askHint,
 			action: "manage-storage",
-			actionLabel: "Manage storage",
+			actionLabel: t("manageStorage"),
 		};
 	}
 	return {
 		...base,
-		description: `${current}This is the highest limit available on any plan.`,
+		requestMore,
+		description: current + t("highestLimit") + askHint,
 		action: null,
 		actionLabel: null,
 	};

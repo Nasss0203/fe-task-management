@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import axios from "axios";
 import { toast } from "sonner";
 
@@ -88,6 +89,7 @@ function isActiveRequest(scope: string, requestId: string): boolean {
 }
 
 export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessContext) {
+	const t = useTranslations("aiChat");
 	const router = useRouter();
 	const queryClient = useQueryClient();
 
@@ -358,7 +360,7 @@ export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessConte
 	const unifiedOrchestrator = () => {
 		const view = operationView();
 		if (!view) return null;
-		return createUnifiedAskOrchestrator({ view, liveView: () => liveViewRef.current,
+		return createUnifiedAskOrchestrator({ t, view, liveView: () => liveViewRef.current,
 			ask: (request) => askMutation.mutateAsync({ ...request, ...(view.shareToken ? { shareToken: view.shareToken } : {}) }),
 			readConversation: async (id) => {
 				const options = aiConversationDetailOptions(view.userId ?? "", id, undefined, view.shareToken);
@@ -369,7 +371,7 @@ export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessConte
 			getGeneration: (id) => view.shareToken ? getAiGeneration(id, undefined, view.shareToken) : getAiGeneration(id), refreshHistory,
 			denyAccess: (error, resource) => {
 				const denied = handleAiAuthorizationDenial(queryClient, error, resource);
-				if (denied) toast.error(getAiChatErrorMessage(error, "Unable to access this AI resource."));
+				if (denied) toast.error(getAiChatErrorMessage(t, error, t("errors.resourceAccess")));
 				return denied;
 			},
 		});
@@ -463,9 +465,8 @@ export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessConte
 			if (!isActiveRequest(scope, requestId)) throw error;
 			if (user?.id && handleAiAuthorizationDenial(queryClient, error, { userId: user.id, workspaceId, accessId,
 				conversationId: id, pageId, generationId })) {
-				const feedback = getAiChatErrorMessage(error, "Unable to access this AI draft.");
-				toast.error(feedback);
-				throw new AiModificationActionError(feedback);
+				toast.error(getAiChatErrorMessage(t, error, t("actionErrors.draftAccess")));
+				throw new AiModificationActionError("draftAccess", error);
 			}
 			throw error;
 		}
@@ -514,8 +515,8 @@ export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessConte
 			role: "assistant",
 			content:
 				result.status === "PLAN_READY"
-					? "I've prepared changes for this page. Review them before applying."
-					: "I need more context before I can safely modify this page.",
+					? t("feedback.changesPrepared")
+					: t("feedback.moreContext"),
 			capability: "GENERATE_PAGE_MODIFICATION_PLAN",
 			generation,
 			createdAt: generation.created_at,
@@ -552,25 +553,25 @@ export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessConte
 			case "NOT_A_PAGE_MODIFICATION":
 				message = {
 					...base,
-					content: getPageInstructionFeedback(result),
+					content: getPageInstructionFeedback(t, result),
 				};
 				break;
 			case "NEEDS_CLARIFICATION":
 				message = {
 					...base,
-					content: getPageInstructionFeedback(result),
+					content: getPageInstructionFeedback(t, result),
 				};
 				break;
 			case "PAGE_NOT_FOUND":
 				message = {
 					...base,
-					content: getPageInstructionFeedback(result),
+					content: getPageInstructionFeedback(t, result),
 				};
 				break;
 			case "AMBIGUOUS_PAGE":
 				message = {
 					...base,
-					content: getPageInstructionFeedback(result),
+					content: getPageInstructionFeedback(t, result),
 					pageSelection: {
 						workspaceId,
 						instruction: originalInstruction,
@@ -580,7 +581,7 @@ export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessConte
 				break;
 			case "PLAN_GENERATED":
 			case "PLAN_NEEDS_MORE_CONTEXT": {
-				if (shareToken && result.page.pageId !== currentPageId) throw new AiModificationActionError("The draft does not match the current Page.");
+				if (shareToken && result.page.pageId !== currentPageId) throw new AiModificationActionError("pageMismatch");
 				setPendingStage(scope, requestId, "loading-preview");
 				const generation = await readLegacyGeneration(result.plan.generationId, workspaceId, result.plan.conversationId, result.page.pageId, scope, requestId);
 				if (!isActiveRequest(scope, requestId)) return;
@@ -598,7 +599,7 @@ export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessConte
 				}
 				message = {
 					...base,
-					content: getPageInstructionFeedback(result),
+					content: getPageInstructionFeedback(t, result),
 					generation,
 				};
 				break;
@@ -667,10 +668,10 @@ export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessConte
 			if (isActiveRequest(scope, requestId)) {
 				if (user?.id && handleAiAuthorizationDenial(queryClient, error, { userId: user.id,
 					workspaceId: selection.workspaceId, accessId, conversationId: null, pageId: selectedPageId })) {
-					toast.error(getAiChatErrorMessage(error, "Unable to access this page."));
+					toast.error(getAiChatErrorMessage(t, error, t("errors.pageAccess")));
 					return;
 				}
-					toast.error(getAiChatErrorMessage(error, "Unable to generate a preview for that page."));
+					toast.error(getAiChatErrorMessage(t, error, t("errors.pagePreview")));
 			}
 		} finally {
 			finishRequest(scope, requestId);
@@ -752,7 +753,7 @@ export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessConte
 
 		if (generation.capability === "GENERATE_PAGE_COMPOSITION") {
 			assistantContent =
-				"I've prepared a page draft. Review it before creating the page.";
+				t("feedback.pagePrepared");
 		} else {
 			const writingText = getWritingText(generation);
 
@@ -799,7 +800,7 @@ export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessConte
 		const existingConversationWorkspaceId = conversationWorkspaceId;
 
 		if (!targetWorkspaceId) {
-			toast.error("No workspace available.");
+			toast.error(t("errors.noWorkspace"));
 			return;
 		}
 
@@ -875,18 +876,19 @@ export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessConte
 				if (user?.id && handleAiAuthorizationDenial(queryClient, error, { userId: user.id,
 					workspaceId: targetWorkspaceId, accessId, conversationId: useAiChatStore.getState().threads[scope]?.conversationId ?? existingConversationId,
 					pageId: targetPageId || null })) {
-					toast.error(getAiChatErrorMessage(error, "Unable to access this AI resource."));
+					toast.error(getAiChatErrorMessage(t, error, t("errors.resourceAccess")));
 					return;
 				}
 				const errorMessage = getAiChatErrorMessage(
+					t,
 					error,
-					"Unable to get a response from AI.",
+					t("errors.noResponse"),
 				);
 
 				const assistantErrorMessage: AiChatMessage = {
 					id: crypto.randomUUID(),
 					role: "assistant",
-					content: `I couldn't complete your request. ${errorMessage}`,
+					content: t("feedback.requestFailed", { reason: errorMessage }),
 					capability: selectedCapability,
 					createdAt: new Date().toISOString(),
 				};
@@ -914,7 +916,7 @@ export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessConte
 	const verifyDraftAction = (fresh: AiGeneration, generationId: string, operation: NonNullable<ReturnType<typeof acquireDraftAction>>) => {
 		if (!isValidAiGeneration(fresh) || fresh.id !== generationId || fresh.workspace_id !== operation.token.workspaceId ||
 			fresh.status !== "COMPLETED" || (operation.initialConversationId && fresh.conversation_id !== operation.initialConversationId)) {
-			throw new AiModificationActionError("This draft does not belong to the current conversation/context, or is no longer actionable.");
+			throw new AiModificationActionError("notActionable");
 		}
 	};
 
@@ -925,22 +927,22 @@ export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessConte
 			const fresh = await (operation.shareToken ? getAiGeneration(generationId, undefined, operation.shareToken) : getAiGeneration(generationId));
 			if (!operation.isCurrent()) return;
 			verifyDraftAction(fresh, generationId, operation);
-			if (!isValidAiCompositionGeneration(fresh)) throw new AiModificationActionError("This page draft could not be verified.");
+			if (!isValidAiCompositionGeneration(fresh)) throw new AiModificationActionError("unverifiedDraft");
 			const result = await confirmPageCompositionMutation.mutateAsync({ generationId, input, ...(operation.shareToken ? { shareToken: operation.shareToken } : {}) });
 			if (!operation.isCurrent()) return;
 			if (result.generation.id !== generationId || result.generation.workspace_id !== operation.token.workspaceId ||
 				result.generation.conversation_id !== fresh.conversation_id || result.generation.status !== "APPLIED" ||
 				!isValidAiCompositionGeneration(result.generation) || !result.execution?.pageId) {
-				throw new AiModificationActionError("The action completed, but its result could not be verified. Refresh history before trying again.");
+				throw new AiModificationActionError("unverifiedResult");
 			}
 			updateGenerationInMessages(result.generation);
 			if (fresh.conversation_id) void refreshHistory(fresh.conversation_id, operation.token).catch(() => {});
-			toast.success("Page created successfully.");
+			toast.success(t("success.pageCreated"));
 			if (operation.isCurrent()) router.push(`/page/${result.execution.pageId}`);
 		} catch (error) {
 			const current = operation.isCurrent();
 			if (current) handleAiAuthorizationDenial(queryClient, error, { ...operation.token, conversationId: operation.initialConversationId, generationId });
-			if (current) toast.error(getAiChatErrorMessage(error, "Unable to create the page."));
+			if (current) toast.error(getAiChatErrorMessage(t, error, t("errors.createPage")));
 		} finally {
 			generationActionRef.current = false;
 			useAiChatStore.getState().releaseOperation(operation.token);
@@ -956,24 +958,24 @@ export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessConte
 			if (!operation.isCurrent()) return null;
 			verifyDraftAction(fresh, generationId, operation);
 			assertModificationDraftTarget(fresh, pageId, operation.token.workspaceId, operation.token.pageId ?? undefined);
-			if (!isAiModificationPlan(fresh.output_data)) throw new AiModificationActionError("This modification draft is malformed.");
+			if (!isAiModificationPlan(fresh.output_data)) throw new AiModificationActionError("malformed");
 			const result = await confirmModificationPlanMutation.mutateAsync({ generationId, pageId, ...(operation.shareToken ? { shareToken: operation.shareToken } : {}) });
 			if (!operation.isCurrent()) return null;
 			if (!isValidAiGeneration(result.generation) || result.generation.id !== generationId || result.generation.workspace_id !== operation.token.workspaceId ||
 				result.generation.conversation_id !== fresh.conversation_id ||
 				result.generation.capability !== fresh.capability || result.generation.status !== "APPLIED" ||
 				!isAiModificationPlan(result.generation.output_data) || result.generation.output_data.pageId !== pageId) {
-				throw new AiModificationActionError("The action completed, but its result could not be verified. Refresh history before trying again.");
+				throw new AiModificationActionError("unverifiedResult");
 			}
 			updateGenerationInMessages(result.generation);
 			if (fresh.conversation_id) void refreshHistory(fresh.conversation_id, operation.token).catch(() => {});
-			toast.success("Page changes applied successfully.");
+			toast.success(t("success.changesApplied"));
 			return result.generation;
 		} catch (error) {
 			const current = operation.isCurrent();
 			if (current) handleAiAuthorizationDenial(queryClient, error, { ...operation.token, conversationId: operation.initialConversationId, generationId });
 			if (current && axios.isAxiosError(error) && error.response?.status === 409) return await settleConflict(generationId, operation);
-			if (current) toast.error(getAiChatErrorMessage(error, "Unable to apply the page changes."));
+			if (current) toast.error(getAiChatErrorMessage(t, error, t("errors.applyChanges")));
 			return null;
 		} finally {
 			generationActionRef.current = false;
@@ -990,11 +992,11 @@ export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessConte
 		if (latest && latest.id === generationId && isValidAiGeneration(latest) &&
 			latest.workspace_id === operation.token.workspaceId && latest.status !== "COMPLETED") {
 			updateGenerationInMessages(latest);
-			toast.error("This AI draft has already been handled.");
+			toast.error(t("errors.alreadyHandled"));
 			return latest;
 		}
 		useAiChatStore.getState().markGenerationStale(generationId);
-		toast.error("The page changed after this draft was created. Send your request again to get a new draft.");
+		toast.error(t("errors.stale"));
 		return null;
 	};
 
@@ -1006,26 +1008,26 @@ export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessConte
 			if (!operation.isCurrent()) return null;
 			verifyDraftAction(fresh, generationId, operation);
 			if (fresh.capability === "GENERATE_PAGE_MODIFICATION_PLAN") {
-				if (!isAiModificationPlan(fresh.output_data)) throw new AiModificationActionError("The draft has no valid target Page. Refresh your chat.");
+				if (!isAiModificationPlan(fresh.output_data)) throw new AiModificationActionError("noTarget");
 				assertModificationDraftTarget(fresh, fresh.output_data.pageId, operation.token.workspaceId, operation.token.pageId ?? undefined, true);
 			} else if (fresh.capability === "GENERATE_PAGE_COMPOSITION" && !isValidAiCompositionGeneration(fresh)) {
-				throw new AiModificationActionError("This page draft could not be verified.");
+				throw new AiModificationActionError("unverifiedDraft");
 			}
 			const generation = await discardMutation.mutateAsync(operation.shareToken ? { generationId, shareToken: operation.shareToken } : generationId);
 			if (!operation.isCurrent()) return null;
 			if (!isValidAiGeneration(generation) || generation.id !== generationId || generation.workspace_id !== operation.token.workspaceId ||
 				generation.conversation_id !== fresh.conversation_id ||
 				generation.capability !== fresh.capability || generation.status !== "DISCARDED") {
-				throw new AiModificationActionError("The action completed, but its result could not be verified. Refresh history before trying again.");
+				throw new AiModificationActionError("unverifiedResult");
 			}
 			updateGenerationInMessages(generation);
 			if (fresh.conversation_id) void refreshHistory(fresh.conversation_id, operation.token).catch(() => {});
-			toast.success("AI draft discarded.");
+			toast.success(t("success.draftDiscarded"));
 			return generation;
 		} catch (error) {
 			const current = operation.isCurrent();
 			if (current) handleAiAuthorizationDenial(queryClient, error, { ...operation.token, conversationId: operation.initialConversationId, generationId });
-			if (current) toast.error(getAiChatErrorMessage(error, "Unable to discard the AI draft."));
+			if (current) toast.error(getAiChatErrorMessage(t, error, t("errors.discardDraft")));
 			return null;
 		} finally {
 			generationActionRef.current = false;

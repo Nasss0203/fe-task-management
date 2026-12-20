@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { EyeOff, Loader2 } from "lucide-react";
 import { useMemo } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
@@ -28,6 +29,7 @@ export function ListingDemoLivePreview({
 	/** Fill the parent's height (demo editor) instead of a fixed-height box. */
 	fill?: boolean;
 }) {
+	const t = useTranslations("creator.listing");
 	const { control } = useFormContext<ListingFormValues>();
 	const values = useWatch({ control }) as ListingFormValues;
 
@@ -50,34 +52,34 @@ export function ListingDemoLivePreview({
 
 	return (
 		<section
-			aria-label='Demo preview'
+			aria-label={t("demoPreview")}
 			className={cn(
 				"flex flex-col overflow-hidden",
 				fill ? "h-full min-h-0" : "rounded-lg border",
 			)}
 		>
 			<div className='flex items-center justify-between gap-3 border-b bg-muted/40 px-4 py-2'>
-				<span className='text-xs font-medium'>What visitors see</span>
+				<span className='text-xs font-medium'>{t("visitorsSee")}</span>
 				<span className='inline-flex items-center gap-1.5 text-xs text-muted-foreground'>
 					{preview.isFetching && <Loader2 className='size-3 animate-spin' />}
 					{hidden &&
-						`${hidden.blocks} block${hidden.blocks === 1 ? "" : "s"} · ${hidden.rows} row${hidden.rows === 1 ? "" : "s"} hidden`}
+						t("hiddenContent", { blocks: hidden.blocks, rows: hidden.rows })}
 				</span>
 			</div>
 
 			<div className={cn("overflow-y-auto", fill ? "min-h-0 flex-1" : "max-h-[32rem]")}>
 				{!payload ? (
-					<Empty text='Tick at least one block to preview the demo.' />
+					<Empty text={t("tickOne")} />
 				) : preview.isError ? (
 					<Empty
 						text={getApiErrorMessage(
 							preview.error,
-							"Unable to build the demo preview.",
+							t("previewFailed"),
 						)}
 						tone='error'
 					/>
 				) : !preview.data ? (
-					<Empty text='Building preview…' />
+					<Empty text={t("buildingPreview")} />
 				) : (
 					<TemplateSnapshotRenderer
 						template={template}

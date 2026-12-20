@@ -95,7 +95,7 @@ describe("Workspace template gallery", () => {
 
 		const card = await screen.findByRole("link", { name: /View template Paid Planner/ });
 		expect(card).toHaveAttribute("href", "/dashboard/templates/paid-template");
-		expect(within(card).getByText("99.000 ₫")).toBeInTheDocument();
+		expect(within(card).getByText("₫99,000")).toBeInTheDocument();
 		expect(within(card).getByText("Productivity")).toBeInTheDocument();
 		expect(listPublic).toHaveBeenCalled();
 		// No scope=mine / scope=workspace listing in the workspace gallery.
@@ -239,7 +239,7 @@ describe("Buyer template detail", () => {
 
 		expect(
 			// Intl puts a non-breaking space before the currency sign.
-			await screen.findByRole("button", { name: /Buy template — 99\.000\s₫/ }),
+			await screen.findByRole("button", { name: /Buy template — ₫99,000/ }),
 		).toBeEnabled();
 		expect(screen.getByRole("link", { name: /Try the demo/ })).toHaveAttribute(
 			"href",

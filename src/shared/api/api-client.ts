@@ -4,6 +4,7 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from "axios";
 import { isPublicSiteHostname } from "@/shared/lib/public-site-host";
+import { getRealtimeSocketId } from "@/shared/realtime";
 
 const baseURL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -46,6 +47,13 @@ export const configureApiClientAuth = (adapter: ApiClientAuthAdapter) => {
 export const shouldRedirectToSignIn = (hostname: string, pathname: string) =>
   pathname !== "/sign-in" && !isPublicSiteHostname(hostname);
 
+const RETURN_AFTER_SIGN_IN_PREFIXES = ["/invite/", "/join/", "/share/"];
+
+export const getSignInHref = (pathname: string, search: string) =>
+  RETURN_AFTER_SIGN_IN_PREFIXES.some((prefix) => pathname.startsWith(prefix))
+    ? `/sign-in?next=${encodeURIComponent(`${pathname}${search}`)}`
+    : "/sign-in";
+
 const redirectToSignIn = () => {
   if (typeof window === "undefined") return;
   if (
@@ -57,7 +65,9 @@ const redirectToSignIn = () => {
     return;
   }
 
-  window.location.assign("/sign-in");
+  window.location.assign(
+    getSignInHref(window.location.pathname, window.location.search),
+  );
 };
 
 let refreshPromise: Promise<string> | null = null;
@@ -91,6 +101,12 @@ instance.interceptors.request.use(
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    const socketId = getRealtimeSocketId();
+
+    if (socketId) {
+      config.headers["X-Socket-Id"] = socketId;
     }
 
     return config;

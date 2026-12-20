@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -12,6 +13,7 @@ export function DatabaseTitle({
 	databaseId: string;
 	name: string;
 }) {
+	const t = useTranslations("db.title");
 	const renameMutation = useRenameDatabase(databaseId);
 	const [draft, setDraft] = useState(name);
 	const [syncedName, setSyncedName] = useState(name);
@@ -30,7 +32,7 @@ export function DatabaseTitle({
 		renameMutation.mutate(next, {
 			onError: () => {
 				setDraft(name);
-				toast.error("Couldn't rename database");
+				toast.error(t("renameFailed"));
 			},
 		});
 	};
@@ -48,8 +50,8 @@ export function DatabaseTitle({
 				}
 			}}
 			maxLength={255}
-			placeholder='Untitled database'
-			aria-label='Database name'
+			placeholder={t("untitled")}
+			aria-label={t("name")}
 			className='mb-2 w-full min-w-0 truncate rounded-md border-0 bg-transparent px-1 py-0.5 text-2xl font-bold tracking-[-0.02em] outline-none placeholder:text-faint hover:bg-muted/60 focus-visible:bg-muted/60'
 		/>
 	);

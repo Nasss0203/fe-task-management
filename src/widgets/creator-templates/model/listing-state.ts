@@ -2,14 +2,11 @@ import type { PageTemplate, TemplateListingDto } from "@/entities/template";
 
 export type ListingState = "NOT_LISTED" | "DRAFT" | "UNPUBLISHED" | "LIVE";
 
-export const LISTING_STATE_PRESENTATION: Record<
-	ListingState,
-	{ label: string; dot: string }
-> = {
-	NOT_LISTED: { label: "Not listed", dot: "bg-muted-foreground/50" },
-	DRAFT: { label: "Draft", dot: "bg-amber-500" },
-	UNPUBLISHED: { label: "Unpublished", dot: "bg-muted-foreground" },
-	LIVE: { label: "Live", dot: "bg-emerald-500" },
+export const LISTING_STATE_DOT: Record<ListingState, string> = {
+	NOT_LISTED: "bg-muted-foreground/50",
+	DRAFT: "bg-amber-500",
+	UNPUBLISHED: "bg-muted-foreground",
+	LIVE: "bg-emerald-500",
 };
 
 export function getListingState(

@@ -1,0 +1,84 @@
+.driver-popover.guide-tour {
+	--driver-popover-font-family: inherit;
+	--driver-instruction-background: var(--muted);
+	--driver-instruction-next-color: var(--muted-foreground);
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	background-color: var(--popover);
+	color: var(--popover-foreground);
+	font-family: var(--font-inter), sans-serif;
+	max-width: min(320px, calc(100vw - 24px));
+}
+
+.guide-tour .driver-popover-title {
+	padding-right: 20px;
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.guide-tour .driver-popover-description,
+.guide-tour .driver-popover-instruction {
+	font-family: inherit;
+	font-size: 13.5px;
+}
+
+.guide-tour .driver-popover-progress-text,
+.guide-tour .driver-popover-close-btn {
+	color: var(--muted-foreground);
+}
+
+.guide-tour .driver-popover-close-btn:hover,
+.guide-tour .driver-popover-close-btn:focus-visible {
+	color: var(--popover-foreground);
+}
+
+.guide-tour .driver-popover-footer .driver-popover-footer-btn {
+	border-color: var(--border);
+	border-radius: 6px;
+	padding: 5px 10px;
+	background-color: var(--popover);
+	color: var(--popover-foreground);
+	text-shadow: none;
+}
+
+.guide-tour .driver-popover-footer .driver-popover-footer-btn:hover,
+.guide-tour .driver-popover-footer .driver-popover-footer-btn:focus-visible {
+	background-color: var(--accent);
+}
+
+.guide-tour .driver-popover-footer .driver-popover-footer-btn:focus-visible {
+	outline: 2px solid var(--ring);
+}
+
+.guide-tour .driver-popover-footer .driver-popover-btn-disabled {
+	color: var(--muted-foreground);
+	background-color: var(--popover);
+}
+
+.guide-tour .driver-popover-arrow-side-left {
+	border-left-color: var(--popover);
+}
+
+.guide-tour .driver-popover-arrow-side-right {
+	border-right-color: var(--popover);
+}
+
+.guide-tour .driver-popover-arrow-side-top {
+	border-top-color: var(--popover);
+}
+
+.guide-tour .driver-popover-arrow-side-bottom {
+	border-bottom-color: var(--popover);
+}
+
+.driver-active [data-radix-popper-content-wrapper] {
+	z-index: 10001 !important;
+}
+
+.driver-active .driver-active-element-raised {
+	--driver-raised-highlight-color: var(--ring);
+	--driver-raised-highlight-background: transparent;
+	--driver-raised-highlight-offset: 3px;
+	border-radius: 4px;
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	useAcceptPageShareInvitation,
 	useRejectPageShareInvitation,
@@ -9,13 +10,6 @@ import type {
 	ResolvedPageShareInvitation,
 } from "@/entities/page-share/model/page-share.types";
 import { Button } from "@/shared/ui/button";
-
-const accessLabels: Record<PageShareAccessLevel, string> = {
-	VIEWER: "Viewer",
-	COMMENTER: "Commenter",
-	EDITOR: "Editor",
-	FULL_ACCESS: "Full access",
-};
 
 interface PageShareInvitationGateProps {
 	token: string;
@@ -30,6 +24,7 @@ export function PageShareInvitationGate({
 	isCheckingAccess,
 	onCheckAccess,
 }: PageShareInvitationGateProps) {
+	const t = useTranslations("shareInvitation");
 	const acceptInvitation = useAcceptPageShareInvitation(token);
 	const rejectInvitation = useRejectPageShareInvitation(token);
 	const isBusy = acceptInvitation.isPending || rejectInvitation.isPending;
@@ -56,44 +51,44 @@ export function PageShareInvitationGate({
 			<div className='w-full max-w-md space-y-4 rounded-xl border p-6 text-center'>
 				<h1 className='text-xl font-semibold'>
 					{isRejected
-						? "Invitation declined"
+						? t("declinedTitle")
 						: isAccepted
-							? "Invitation accepted"
-							: "You have been invited to this page"}
+							? t("acceptedTitle")
+							: t("title")}
 				</h1>
 
 				{isRejected ? (
 					<p role='status' className='text-sm text-muted-foreground'>
-						You declined this invitation.
+						{t("declined")}
 					</p>
 				) : isAccepted ? (
 					<>
 						<p role='status' className='text-sm text-muted-foreground'>
 							{isCheckingAccess || isBusy
-								? "Checking page access..."
-								: "Page access is not available yet. Please check again."}
+								? t("checking")
+								: t("notReady")}
 						</p>
 						<Button
 							type='button'
 							disabled={isCheckingAccess || isBusy}
 							onClick={onCheckAccess}
 						>
-							Check access
+							{t("check")}
 						</Button>
 					</>
 				) : (
 					<>
 						<p className='text-sm text-muted-foreground'>
-							Access: {accessLabels[invitation.accessLevel]}
+							{t("access")} {t(`levels.${invitation.accessLevel}`)}
 						</p>
 						{acceptInvitation.isError && (
 							<p role='alert' className='text-sm text-destructive'>
-								Unable to accept invitation. Please try again.
+								{t("acceptFailed")}
 							</p>
 						)}
 						{rejectInvitation.isError && (
 							<p role='alert' className='text-sm text-destructive'>
-								Unable to reject invitation. Please try again.
+								{t("rejectFailed")}
 							</p>
 						)}
 						<div className='flex justify-center gap-2'>
@@ -102,7 +97,7 @@ export function PageShareInvitationGate({
 								disabled={isBusy}
 								onClick={handleAccept}
 							>
-								{acceptInvitation.isPending ? "Accepting..." : "Accept"}
+								{acceptInvitation.isPending ? t("accepting") : t("accept")}
 							</Button>
 							<Button
 								type='button'
@@ -110,7 +105,7 @@ export function PageShareInvitationGate({
 								disabled={isBusy}
 								onClick={handleReject}
 							>
-								{rejectInvitation.isPending ? "Rejecting..." : "Reject"}
+								{rejectInvitation.isPending ? t("rejecting") : t("reject")}
 							</Button>
 						</div>
 					</>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -53,6 +54,9 @@ export function AddPropertyPopover({
 	databaseId,
 	properties,
 }: AddPropertyPopoverProps) {
+	const t = useTranslations("db.addProperty");
+	const tGroups = useTranslations("db.propertyGroups");
+	const tTypes = useTranslations("db.propertyTypes");
 	const [open, setOpen] = useState(false);
 	const [name, setName] = useState("");
 
@@ -69,7 +73,7 @@ export function AddPropertyPopover({
 					typedName.toLowerCase(),
 			)
 		) {
-			toast.error(`A property named "${typedName}" already exists`);
+			toast.error(t("exists", { name: typedName }));
 			return;
 		}
 
@@ -86,7 +90,7 @@ export function AddPropertyPopover({
 					setName("");
 					setOpen(false);
 				},
-				onError: () => toast.error("Couldn't add property"),
+				onError: () => toast.error(t("failed")),
 			},
 		);
 	};
@@ -102,8 +106,8 @@ export function AddPropertyPopover({
 			<PopoverTrigger asChild>
 				<button
 					type='button'
-					aria-label='Add property'
-					title='Add property'
+					aria-label={t("title")}
+					title={t("title")}
 					className='flex h-9 w-full items-center justify-center text-muted-foreground hover:bg-muted/60 hover:text-foreground data-[state=open]:bg-muted/60'
 				>
 					<Plus className='size-4' />
@@ -115,8 +119,8 @@ export function AddPropertyPopover({
 					<input
 						value={name}
 						onChange={(event) => setName(event.target.value)}
-						placeholder='Property name'
-						aria-label='Property name'
+						placeholder={t("name")}
+						aria-label={t("name")}
 						autoFocus
 						className='h-8 w-full rounded-md border border-input bg-transparent px-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40'
 					/>
@@ -126,7 +130,7 @@ export function AddPropertyPopover({
 					{PROPERTY_GROUPS.map((group) => (
 						<div key={group.label} className='pb-1'>
 							<div className='px-2 pb-1 pt-2 text-xs font-medium text-muted-foreground'>
-								{group.label}
+								{tGroups(group.label === "Basic" ? "basic" : "contact")}
 							</div>
 
 							{group.items.map((item) => (
@@ -145,10 +149,10 @@ export function AddPropertyPopover({
 
 									<span className='min-w-0'>
 										<span className='block text-sm'>
-											{item.label}
+											{tTypes(`${item.type}.label` as "TEXT.label")}
 										</span>
 										<span className='block truncate text-xs text-muted-foreground'>
-											{item.description}
+											{tTypes(`${item.type}.description` as "TEXT.description")}
 										</span>
 									</span>
 								</button>

@@ -1,13 +1,34 @@
-export function uploadButtonLabel(isUploading: boolean, percent: number): string {
-	if (!isUploading) return "Upload";
-	return percent < 100 ? `Uploading ${percent}%` : "Processing...";
+import { useTranslations } from "next-intl";
+export function uploadButtonLabel(
+	isUploading: boolean,
+	percent: number,
+	labels = {
+		upload: "Upload",
+		uploading: (value: number) => `Uploading ${value}%`,
+		processing: "Processing...",
+	},
+): string {
+	if (!isUploading) return labels.upload;
+	return percent < 100 ? labels.uploading(percent) : labels.processing;
+}
+
+export function useUploadButtonLabel() {
+	const t = useTranslations("blocks");
+
+	return (isUploading: boolean, percent: number) =>
+		uploadButtonLabel(isUploading, percent, {
+			upload: t("upload"),
+			uploading: (value) => t("uploadingPercent", { percent: value }),
+			processing: t("processing"),
+		});
 }
 
 export function UploadProgressBar({ percent }: { percent: number }) {
+	const t = useTranslations("blocks");
 	return (
 		<div
 			role='progressbar'
-			aria-label='Upload progress'
+			aria-label={t("uploadProgress")}
 			aria-valuemin={0}
 			aria-valuemax={100}
 			aria-valuenow={percent}

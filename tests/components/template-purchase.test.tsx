@@ -106,7 +106,7 @@ function renderActions(template: PublicTemplateListItem = paidTemplate) {
 }
 
 const buyButton = () =>
-	screen.findByRole("button", { name: /Buy template — 50\.000/ });
+	screen.findByRole("button", { name: /Buy template — ₫50,000/ });
 
 beforeEach(() => {
 	client = new QueryClient({

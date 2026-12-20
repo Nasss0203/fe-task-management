@@ -1,3 +1,4 @@
+import { LocaleSwitcher } from "@/features/locale-switch";
 import { LayoutGrid } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -27,6 +28,7 @@ export default function AuthLayout({
 				</Link>
 
 				<div className='flex items-center gap-2'>
+					<LocaleSwitcher variant='compact' />
 					<ThemeToggle />
 				</div>
 			</header>

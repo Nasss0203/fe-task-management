@@ -3,6 +3,7 @@
 import { CheckCircle2, Link2Off, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { useJoinTeamspaceByLink } from "@/entities/teamspace/model/teamspace.mutations";
@@ -17,6 +18,7 @@ const INVITE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
  * Joining waits for an explicit click so opening a link never joins by itself.
  */
 export function JoinTeamspaceByLinkPage() {
+	const t = useTranslations("teamspace.join");
 	const { token } = useParams<{ token: string }>();
 
 	const joinMutation = useJoinTeamspaceByLink();
@@ -27,8 +29,8 @@ export function JoinTeamspaceByLinkPage() {
 		return (
 			<JoinCard
 				icon={<Link2Off className='size-5 text-muted-foreground' />}
-				title='This invite link is not valid'
-				description='Check that you copied the whole link, or ask for a new one.'
+				title={t("invalidTitle")}
+				description={t("invalidDescription")}
 			/>
 		);
 	}
@@ -39,8 +41,8 @@ export function JoinTeamspaceByLinkPage() {
 				icon={
 					<CheckCircle2 className='size-5 text-emerald-600 dark:text-emerald-400' />
 				}
-				title="You're in"
-				description='The teamspace now appears in the sidebar of its workspace.'
+				title={t("successTitle")}
+				description={t("successDescription")}
 			/>
 		);
 	}
@@ -48,13 +50,13 @@ export function JoinTeamspaceByLinkPage() {
 	return (
 		<JoinCard
 			icon={<Users className='size-5 text-foreground' />}
-			title='Join teamspace'
-			description="You've been invited to a teamspace with a link. Join to see its pages."
+			title={t("title")}
+			description={t("description")}
 			error={
 				joinMutation.isError
 					? getApiErrorMessage(
 							joinMutation.error,
-							"Could not join with this link.",
+							t("failed"),
 						)
 					: undefined
 			}
@@ -64,7 +66,7 @@ export function JoinTeamspaceByLinkPage() {
 					disabled={joinMutation.isPending}
 					onClick={() => joinMutation.mutate(token)}
 				>
-					{joinMutation.isPending ? "Joining..." : "Join teamspace"}
+					{joinMutation.isPending ? t("joining") : t("title")}
 				</Button>
 			}
 		/>
@@ -80,6 +82,7 @@ interface JoinCardProps {
 }
 
 function JoinCard({ icon, title, description, error, action }: JoinCardProps) {
+	const t = useTranslations("teamspace.join");
 	return (
 		<div className='mx-auto flex w-full max-w-sm flex-col items-center gap-4 px-4 pt-12 text-center'>
 			<span className='flex size-12 items-center justify-center rounded-xl border border-border bg-secondary/60'>
@@ -104,7 +107,7 @@ function JoinCard({ icon, title, description, error, action }: JoinCardProps) {
 			{action}
 
 			<Button asChild variant='ghost' size='sm' className='text-muted-foreground'>
-				<Link href='/dashboard'>Go to dashboard</Link>
+				<Link href='/dashboard'>{t("goToDashboard")}</Link>
 			</Button>
 		</div>
 	);

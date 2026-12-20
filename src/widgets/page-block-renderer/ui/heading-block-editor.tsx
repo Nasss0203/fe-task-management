@@ -1,7 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
+import { useLiveBlockText } from "@/entities/page-block/model/use-live-block-text";
+import { BlockDraftAuthor } from "@/entities/page-block/ui/block-draft-author";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 
 import {
@@ -65,6 +68,7 @@ const headingStyles: Record<1 | 2 | 3, string> = {
 };
 
 export function HeadingBlockEditor({ block, shareToken }: HeadingBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const [value, setValue] = useState(
 		() => tokensToDisplay(getText(block)).text,
 	);
@@ -100,9 +104,6 @@ export function HeadingBlockEditor({ block, shareToken }: HeadingBlockEditorProp
 	const { focusBlockId, requestFocus, clearFocus, getPreviousBlockId } =
 		usePageBlockEditor();
 
-	useEffect(() => {
-		setValue(tokensToDisplay(getText(block)).text);
-	}, [block]);
 
 	useEffect(() => {
 		if (focusBlockId !== block.id) {
@@ -124,13 +125,7 @@ export function HeadingBlockEditor({ block, shareToken }: HeadingBlockEditorProp
 		clearFocus();
 	}, [focusBlockId, block.id, clearFocus]);
 
-	const handleBlur = () => {
-		const oldValue = getText(block);
-
-		if (mentions.toStored(value) === oldValue) {
-			return;
-		}
-
+	const saveText = () => {
 		updateBlock.mutate({
 			blockId: block.id,
 			pageId: block.page_id,
@@ -139,6 +134,20 @@ export function HeadingBlockEditor({ block, shareToken }: HeadingBlockEditorProp
 				text: mentions.toStored(value),
 			},
 		});
+	};
+
+	const live = useLiveBlockText({
+		block,
+		enabled: !shareToken,
+		stored: mentions.toStored(value),
+		serverStored: getText(block),
+		elementRef: inputRef,
+		apply: (stored) => setValue(tokensToDisplay(stored).text),
+		save: saveText,
+	});
+
+	const handleBlur = () => {
+		live.onBlur();
 	};
 
 	const handleKeyDown = async (
@@ -215,12 +224,13 @@ export function HeadingBlockEditor({ block, shareToken }: HeadingBlockEditorProp
 			`whitespace-pre ${headingClass}`,
 			!inlineMarks.textareaClassName,
 		)}
+		<BlockDraftAuthor name={live.author} />
 		<input
 			ref={inputRef}
 			id={`block-${block.id}`}
 			value={value}
 			type='text'
-			placeholder={`Heading ${level}`}
+			placeholder={t("headingLevel", { level })}
 			onChange={(event) => {
 				setValue(event.target.value);
 				mentions.track(event.target);

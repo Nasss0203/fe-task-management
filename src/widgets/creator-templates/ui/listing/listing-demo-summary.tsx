@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Eye, PencilRuler, ScanEye } from "lucide-react";
 import { useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
@@ -30,6 +31,7 @@ export function ListingDemoSummary({
 	versionLabel,
 	disabled,
 }: ListingDemoSummaryProps) {
+	const t = useTranslations("creator.listing");
 	const { control, formState } = useFormContext<ListingFormValues>();
 	const [blockIds, databases] = useWatch({
 		control,
@@ -55,12 +57,12 @@ export function ListingDemoSummary({
 						<ScanEye className='size-5' />
 					</span>
 					<div className='min-w-0'>
-						<p className='text-sm font-medium'>Demo content</p>
+						<p className='text-sm font-medium'>{t("demoContent")}</p>
 						{summary ? (
 							<p className='text-sm text-muted-foreground'>
 								{summary.shownBlocks === 0
-									? "Nothing is shown yet."
-									: `${summary.shownBlocks} of ${summary.totalBlocks} blocks · ${summary.shownRows} of ${summary.totalRows} rows shown`}
+									? t("nothingShown")
+									: t("demoSummary", summary)}
 							</p>
 						) : (
 							<Skeleton className='mt-1 h-4 w-48' />
@@ -77,11 +79,11 @@ export function ListingDemoSummary({
 						onClick={() => openEditor("visitor")}
 					>
 						<Eye className='size-3.5' />
-						Preview as visitor
+						{t("previewAsVisitor")}
 					</Button>
 					<Button type='button' size='sm' onClick={() => openEditor("edit")}>
 						<PencilRuler className='size-3.5' />
-						{blockIds.length === 0 ? "Choose content" : "Edit demo content"}
+						{blockIds.length === 0 ? t("chooseContent") : t("editContent")}
 					</Button>
 				</div>
 			</div>

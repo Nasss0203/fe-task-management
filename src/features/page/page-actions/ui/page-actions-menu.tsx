@@ -8,6 +8,7 @@ import {
 	Sheet,
 	Trash2,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 
 import { useMovePageToTrash } from "@/entities/page/model/page.mutations";
@@ -18,6 +19,7 @@ import {
 	type TeamspaceOption,
 } from "@/features/page/move-page/ui/move-page-menu";
 import { FavoritePageMenuItem } from "@/features/page/favorite-page/ui/favorite-page-menu-item";
+import { LockPageMenuItem } from "@/features/page/lock-page/ui/lock-page-menu-item";
 import { RenamePageMenu } from "@/features/page/rename-page/ui/rename-page-menu";
 import { SaveAsTemplateMenuItem } from "@/features/page/save-as-template/ui/save-as-template-menu-item";
 
@@ -58,6 +60,7 @@ export function PageActionsMenu({
 	onImportCsv,
 	onOpenActivity,
 }: PageActionsMenuProps) {
+	const t = useTranslations("pageActions");
 	const [open, setOpen] = useState(false);
 	const defaultMoveToTrash = useMovePageToTrash();
 	const markdownImport = useImportPageMarkdown({
@@ -121,13 +124,13 @@ export function PageActionsMenu({
 					}}
 				>
 					<Link2 className="size-[15px]" />
-					Copy link
+					{t("copyLink")}
 				</DropdownMenuItem>
 
 				{/* New Tab */}
 				<DropdownMenuItem onSelect={handleOpenInNewTab}>
 					<ExternalLink className="size-[15px]" />
-					Open in new tab
+					{t("openInNewTab")}
 				</DropdownMenuItem>
 
 				{onOpenActivity && (
@@ -138,7 +141,7 @@ export function PageActionsMenu({
 						}}
 					>
 						<History className="size-[15px]" />
-						Activity
+						{t("activity")}
 					</DropdownMenuItem>
 				)}
 
@@ -153,9 +156,18 @@ export function PageActionsMenu({
 				/>
 
 				{/* Rename */}
-				<RenamePageMenu
+				{!page.isLocked && (
+					<RenamePageMenu
+						page={page}
+						onRenamed={() => {
+							setOpen(false);
+						}}
+					/>
+				)}
+
+				<LockPageMenuItem
 					page={page}
-					onRenamed={() => {
+					onDone={() => {
 						setOpen(false);
 					}}
 				/>
@@ -183,7 +195,7 @@ export function PageActionsMenu({
 				<DropdownMenuSub>
 					<DropdownMenuSubTrigger>
 						<ArrowDownUp className="size-[15px]" />
-						Import / Export
+						{t("importExport")}
 					</DropdownMenuSubTrigger>
 
 					<DropdownMenuSubContent sideOffset={4} alignOffset={-4} className="w-52">
@@ -207,7 +219,7 @@ export function PageActionsMenu({
 								}}
 							>
 								<Sheet className='size-[15px]' />
-								Import CSV
+								{t("importCsv")}
 							</DropdownMenuItem>
 						)}
 					</DropdownMenuSubContent>
@@ -221,7 +233,7 @@ export function PageActionsMenu({
 					onSelect={handleTrashAction}
 				>
 					<Trash2 className="size-[15px]" />
-					Move to Trash
+					{t("moveToTrash")}
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>

@@ -249,11 +249,14 @@ export const templateApi = {
 		pageId: string,
 		payload: CreateTemplateFromPagePayload,
 	): Promise<PageTemplate> => {
-		const response = await instance.post<
-			ApiResponse<PageTemplate> | PageTemplate
-		>(`${TEMPLATE_API}/from-page/${pageId}`, payload);
+		const response = await instance.post(
+			`${TEMPLATE_API}/from-page/${pageId}`,
+			payload,
+		);
 
-		return unwrapResponse<PageTemplate>(response.data);
+		return unwrapResponse<{ template: PageTemplate; version: TemplateVersion }>(
+			response.data,
+		).template;
 	},
 
 	createVersion: async (templateId: string): Promise<TemplateVersion> => {

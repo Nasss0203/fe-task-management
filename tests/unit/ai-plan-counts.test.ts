@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import type { AiModificationOperation } from "@/entities/ai-assistant/model/ai-assistant.types";
-import { formatPlanCounts } from "@/widgets/ai-chat/model/ai-plan-counts";
+import { formatPlanCounts as formatPlanCountsWith } from "@/widgets/ai-chat/model/ai-plan-counts";
+import { createAiChatTranslator } from "../utils/ai-chat-translator";
+
+const formatPlanCounts = formatPlanCountsWith.bind(null, createAiChatTranslator());
 
 const insert = (blocks: number): AiModificationOperation => ({
 	type: "INSERT_BLOCKS", parentBlockId: null, afterBlockId: null,

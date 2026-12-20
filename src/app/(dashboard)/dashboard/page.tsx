@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import { WorkspaceHome } from "@/widgets/workspace-home";
 
-export const metadata: Metadata = {
-	title: "Home - Taskmanly",
-	description: "Workspace overview, quick actions, recent pages, and favorites.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations("metadata.home");
+	return {
+		title: t("title"),
+		description: t("description"),
+	};
+}
 
 export default function HomePage() {
 	return <WorkspaceHome />;

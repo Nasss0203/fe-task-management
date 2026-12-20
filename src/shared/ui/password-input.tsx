@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import * as React from "react";
 import { Input } from "./input";
 import { Eye, EyeOff } from "lucide-react";
@@ -10,6 +11,7 @@ export type PasswordInputProps = React.ComponentProps<"input">;
 const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
 	({ className, ...props }, ref) => {
 		const [showPassword, setShowPassword] = React.useState(false);
+		const t = useTranslations("ui");
 
 		return (
 			<div className="relative w-full">
@@ -30,7 +32,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
 						<Eye className="h-4 w-4" aria-hidden="true" />
 					)}
 					<span className="sr-only">
-						{showPassword ? "Hide password" : "Show password"}
+						{showPassword ? t("hidePassword") : t("showPassword")}
 					</span>
 				</button>
 			</div>

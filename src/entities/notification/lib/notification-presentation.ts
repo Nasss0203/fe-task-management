@@ -3,6 +3,7 @@ import {
 	Bell,
 	CheckCircle2,
 	Crown,
+	Download,
 	KeyRound,
 	MessageCircle,
 	UserMinus,
@@ -89,6 +90,26 @@ export function getNotificationPresentation(
 				tone: "success",
 			};
 
+		case "page.share.added":
+			return {
+				icon: UserPlus,
+				title: notification.title,
+				description:
+					notification.message ?? "A page was shared with you.",
+				category: "page",
+				tone: "success",
+			};
+
+		case "page.share.removed":
+			return {
+				icon: UserMinus,
+				title: notification.title,
+				description:
+					notification.message ?? "Your page access was removed.",
+				category: "page",
+				tone: "danger",
+			};
+
 		case "page.access.rejected":
 			return {
 				icon: XCircle,
@@ -114,6 +135,35 @@ export function getNotificationPresentation(
 		case "workspace.member_removed":
 			return {
 				icon: UserMinus,
+				title: notification.title,
+				description: notification.message,
+				category: "workspace",
+				tone: "danger",
+			};
+
+		case "workspace.limit_request_approved":
+			return {
+				icon: CheckCircle2,
+				title: notification.title,
+				description: notification.message,
+				category: "workspace",
+				tone: "success",
+			};
+
+		case "workspace.export_ready":
+			return {
+				icon: Download,
+				title: notification.title,
+				description: notification.message,
+				category: "workspace",
+				tone: "success",
+			};
+
+		case "workspace.limit_request_rejected":
+		case "workspace.limit_grant_revoked":
+		case "workspace.export_failed":
+			return {
+				icon: XCircle,
 				title: notification.title,
 				description: notification.message,
 				category: "workspace",

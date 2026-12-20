@@ -63,21 +63,27 @@ export function SettingsRow({
 	);
 }
 
-export function DangerZone({ children }: { children: ReactNode }) {
-	return (
-		<section className='rounded-xl border border-destructive/30 bg-destructive/5 px-5 pb-1.5'>
-			<h3 className='pt-3.5 text-[13.5px] font-medium leading-5 text-destructive'>Danger zone</h3>
-			<div className='divide-y divide-destructive/15'>{children}</div>
-		</section>
-	);
+export function formatBytes(bytes: number): string {
+	if (bytes < 1024) return `${bytes} B`;
+	const units = ["KB", "MB", "GB", "TB"];
+	let value = bytes / 1024;
+	let unit = 0;
+	while (value >= 1024 && unit < units.length - 1) {
+		value /= 1024;
+		unit += 1;
+	}
+	return `${value.toFixed(1)} ${units[unit]}`;
 }
 
-export function formatSettingsDate(value: string | null | undefined) {
+export function formatSettingsDate(
+	value: string | null | undefined,
+	locale: string = "en",
+) {
 	if (!value) return "—";
 	const date = new Date(value);
 	return Number.isNaN(date.getTime())
 		? "—"
-		: date.toLocaleDateString("en-GB", {
+		: date.toLocaleDateString(locale === "vi" ? "vi-VN" : "en-GB", {
 				day: "numeric",
 				month: "short",
 				year: "numeric",

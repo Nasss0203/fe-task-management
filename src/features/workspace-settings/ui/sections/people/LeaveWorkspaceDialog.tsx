@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -26,17 +28,19 @@ export function LeaveWorkspaceDialog({
 	onOpenChange,
 	onConfirm,
 }: LeaveWorkspaceDialogProps) {
+	const t = useTranslations("settings.people");
+	const tCommon = useTranslations("common");
 	return (
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
 			<AlertDialogContent>
 				<AlertDialogHeader>
 					<AlertDialogTitle>
-						{isLastOwner ? "Leave and delete workspace?" : "Leave workspace?"}
+						{isLastOwner ? t("leaveDeleteTitle") : t("leaveTitle")}
 					</AlertDialogTitle>
 					<AlertDialogDescription>
 						{isLastOwner
-							? "You are the last owner of this workspace. Leaving will delete the workspace."
-							: "You will lose access to this workspace and its content."}
+							? t("lastOwnerDescription")
+							: t("leaveDescription")}
 					</AlertDialogDescription>
 					{errorMessage ? (
 						<p role='alert' className='text-sm text-destructive'>
@@ -45,7 +49,7 @@ export function LeaveWorkspaceDialog({
 					) : null}
 				</AlertDialogHeader>
 				<AlertDialogFooter>
-					<AlertDialogCancel disabled={isSubmitting}>Cancel</AlertDialogCancel>
+					<AlertDialogCancel disabled={isSubmitting}>{tCommon("cancel")}</AlertDialogCancel>
 					<AlertDialogAction
 						variant='destructive'
 						disabled={isSubmitting}
@@ -55,10 +59,10 @@ export function LeaveWorkspaceDialog({
 						}}
 					>
 						{isSubmitting
-							? "Leaving..."
+							? t("leaving")
 							: isLastOwner
-								? "Leave and delete"
-								: "Leave workspace"}
+								? t("leaveAndDelete")
+								: t("leaveWorkspace")}
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>

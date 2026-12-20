@@ -47,6 +47,41 @@ export function useUpdateWorkspace(workspaceId: string) {
 	});
 }
 
+export function useRestoreWorkspace() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (workspaceId: string) => workspaceApi.restore(workspaceId),
+
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: workspaceKeys.all }),
+	});
+}
+
+export function useRemoveWorkspaceFromTrash() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (workspaceId: string) =>
+			workspaceApi.removeFromTrash(workspaceId),
+
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: workspaceKeys.trash }),
+	});
+}
+
+export function usePermanentlyDeleteWorkspace() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: (workspaceId: string) =>
+			workspaceApi.deletePermanently(workspaceId),
+
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: workspaceKeys.trash }),
+	});
+}
+
 export function useMoveWorkspaceToTrash() {
 	const queryClient = useQueryClient();
 

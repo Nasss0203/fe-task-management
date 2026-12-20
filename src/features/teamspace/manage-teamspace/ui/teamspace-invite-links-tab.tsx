@@ -1,6 +1,7 @@
 "use client";
 
 import { Copy, Link2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -35,39 +36,17 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // The server caps links at 30 days from its own clock; leave room for clock skew.
 const EXPIRY_SKEW_MARGIN_MS = 5 * 60 * 1000;
 
-const EXPIRY_OPTIONS = [
-	{ value: "1", label: "1 day" },
-	{ value: "7", label: "7 days" },
-	{ value: "14", label: "14 days" },
-	{ value: "30", label: "30 days" },
-];
+const EXPIRY_OPTIONS = ["1", "7", "14", "30"];
 
-const MAX_USES_OPTIONS = [
-	{ value: "unlimited", label: "No limit" },
-	{ value: "1", label: "1 use" },
-	{ value: "5", label: "5 uses" },
-	{ value: "10", label: "10 uses" },
-	{ value: "25", label: "25 uses" },
-	{ value: "100", label: "100 uses" },
-];
+const MAX_USES_OPTIONS = ["unlimited", "1", "5", "10", "25", "100"];
 
-const STATUS_PRESENTATION: Record<
-	TeamspaceInviteLinkStatus,
-	{ label: string; className: string }
-> = {
-	ACTIVE: {
-		label: "Active",
-		className:
-			"bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
-	},
-	EXPIRED: { label: "Expired", className: "bg-muted text-muted-foreground" },
-	EXHAUSTED: { label: "Used up", className: "bg-muted text-muted-foreground" },
-	REVOKED: { label: "Revoked", className: "bg-muted text-muted-foreground" },
+const STATUS_CLASS_NAMES: Record<TeamspaceInviteLinkStatus, string> = {
+	ACTIVE:
+		"bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
+	EXPIRED: "bg-muted text-muted-foreground",
+	EXHAUSTED: "bg-muted text-muted-foreground",
+	REVOKED: "bg-muted text-muted-foreground",
 };
-
-const dateFormatter = new Intl.DateTimeFormat(undefined, {
-	dateStyle: "medium",
-});
 
 function getShareUrl(link: CreatedTeamspaceInviteLink) {
 	return link.url ?? new URL(link.relativePath, window.location.origin).toString();
@@ -82,6 +61,12 @@ export function TeamspaceInviteLinksTab({
 	teamspace,
 	canManage,
 }: TeamspaceInviteLinksTabProps) {
+	const t = useTranslations("teamspace.links");
+	const locale = useLocale();
+	const formatDate = (value: string) =>
+		new Date(value).toLocaleDateString(locale === "vi" ? "vi-VN" : undefined, {
+			dateStyle: "medium",
+		});
 	const linksQuery = useTeamspaceInviteLinks(teamspace.id, canManage);
 
 	const createMutation = useCreateTeamspaceInviteLink(teamspace.id);
@@ -102,7 +87,7 @@ export function TeamspaceInviteLinksTab({
 	if (!canManage) {
 		return (
 			<p className='py-6 text-center text-sm text-muted-foreground'>
-				Only teamspace owners can create invite links.
+				{t("ownersOnly")}
 			</p>
 		);
 	}
@@ -126,7 +111,7 @@ export function TeamspaceInviteLinksTab({
 				onSuccess: setCreatedLink,
 				onError: (error) =>
 					toast.error(
-						getApiErrorMessage(error, "Could not create the invite link."),
+						getApiErrorMessage(error, t("createFailed")),
 					),
 			},
 		);
@@ -135,9 +120,9 @@ export function TeamspaceInviteLinksTab({
 	const handleCopy = async (url: string) => {
 		try {
 			await navigator.clipboard.writeText(url);
-			toast.success("Link copied");
+			toast.success(t("copied"));
 		} catch {
-			toast.error("Could not copy. Select the link and copy it manually.");
+			toast.error(t("copyFailed"));
 		}
 	};
 
@@ -146,13 +131,13 @@ export function TeamspaceInviteLinksTab({
 
 		revokeMutation.mutate(linkToRevoke.id, {
 			onSuccess: () => {
-				toast.success("Invite link revoked");
+				toast.success(t("revoked"));
 
 				if (createdLink?.id === linkToRevoke.id) setCreatedLink(null);
 			},
 			onError: (error) =>
 				toast.error(
-					getApiErrorMessage(error, "Could not revoke the invite link."),
+					getApiErrorMessage(error, t("revokeFailed")),
 				),
 			onSettled: () => setLinkToRevoke(null),
 		});
@@ -162,11 +147,10 @@ export function TeamspaceInviteLinksTab({
 		<div className='flex flex-col gap-6'>
 			<section className='flex flex-col gap-3 rounded-lg border p-4'>
 				<div>
-					<h3 className='text-[13px] font-medium'>Create an invite link</h3>
+					<h3 className='text-[13px] font-medium'>{t("createTitle")}</h3>
 
 					<p className='mt-0.5 text-xs text-muted-foreground'>
-						Anyone in this workspace with the link can join the
-						teamspace.
+						{t("createDescription")}
 					</p>
 				</div>
 
@@ -174,15 +158,15 @@ export function TeamspaceInviteLinksTab({
 					<Select value={expiryDays} onValueChange={setExpiryDays}>
 						<SelectTrigger
 							className='gap-1.5 text-[13px] data-[size=default]:h-9 sm:w-auto sm:min-w-36 [&_svg]:size-3.5'
-							aria-label='Link expires after'
+							aria-label={t("expiresAfter")}
 						>
 							<SelectValue />
 						</SelectTrigger>
 
 						<SelectContent>
-							{EXPIRY_OPTIONS.map((option) => (
-								<SelectItem key={option.value} value={option.value}>
-									Expires in {option.label}
+							{EXPIRY_OPTIONS.map((days) => (
+								<SelectItem key={days} value={days}>
+									{t("expiresIn", { days: Number(days) })}
 								</SelectItem>
 							))}
 						</SelectContent>
@@ -191,15 +175,17 @@ export function TeamspaceInviteLinksTab({
 					<Select value={maxUses} onValueChange={setMaxUses}>
 						<SelectTrigger
 							className='gap-1.5 text-[13px] data-[size=default]:h-9 sm:w-32 [&_svg]:size-3.5'
-							aria-label='Maximum uses'
+							aria-label={t("maxUses")}
 						>
 							<SelectValue />
 						</SelectTrigger>
 
 						<SelectContent>
-							{MAX_USES_OPTIONS.map((option) => (
-								<SelectItem key={option.value} value={option.value}>
-									{option.label}
+							{MAX_USES_OPTIONS.map((uses) => (
+								<SelectItem key={uses} value={uses}>
+									{uses === "unlimited"
+										? t("noLimit")
+										: t("uses", { count: Number(uses) })}
 								</SelectItem>
 							))}
 						</SelectContent>
@@ -211,7 +197,7 @@ export function TeamspaceInviteLinksTab({
 						onClick={handleCreate}
 					>
 						<Link2 className='size-3.5' />
-						{createMutation.isPending ? "Creating..." : "Create link"}
+						{createMutation.isPending ? t("creating") : t("create")}
 					</Button>
 				</div>
 
@@ -221,7 +207,7 @@ export function TeamspaceInviteLinksTab({
 							<Input
 								readOnly
 								value={getShareUrl(createdLink)}
-								aria-label='New invite link'
+								aria-label={t("newLink")}
 								className='h-9 bg-background px-2.5 text-xs text-muted-foreground md:text-xs'
 								onFocus={(event) => event.currentTarget.select()}
 							/>
@@ -232,12 +218,12 @@ export function TeamspaceInviteLinksTab({
 								onClick={() => handleCopy(getShareUrl(createdLink))}
 							>
 								<Copy className='size-3.5' />
-								Copy
+								{t("copy")}
 							</Button>
 						</div>
 
 						<p className='text-xs text-muted-foreground'>
-							Copy it now. For security, the link is shown only once.
+							{t("shownOnce")}
 						</p>
 					</div>
 				)}
@@ -245,7 +231,7 @@ export function TeamspaceInviteLinksTab({
 
 			<section className='flex flex-col gap-1'>
 				<h3 className='text-xs font-medium text-muted-foreground'>
-					Links · {links.length}
+					{t("count", { count: links.length })}
 				</h3>
 
 				{linksQuery.isLoading ? (
@@ -255,35 +241,33 @@ export function TeamspaceInviteLinksTab({
 					</div>
 				) : links.length === 0 ? (
 					<p className='py-4 text-sm text-muted-foreground'>
-						No invite links yet.
+						{t("empty")}
 					</p>
 				) : (
 					<ul>
 						{links.map((link) => {
-							const status = STATUS_PRESENTATION[link.status];
-
 							return (
 								<li key={link.id} className='flex items-center gap-3 border-b py-2.5'>
 									<span
 										className={cn(
 											"shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium",
-											status.className,
+											STATUS_CLASS_NAMES[link.status],
 										)}
 									>
-										{status.label}
+										{t(`status.${link.status}`)}
 									</span>
 
 									<div className='min-w-0 flex-1 text-xs text-muted-foreground'>
 										<p className='truncate'>
 											{link.status === "ACTIVE"
-												? `Expires ${dateFormatter.format(new Date(link.expiresAt))}`
-												: `Created ${dateFormatter.format(new Date(link.createdAt))}`}
+												? t("expires", { date: formatDate(link.expiresAt) })
+												: t("created", { date: formatDate(link.createdAt) })}
 										</p>
 
 										<p className='truncate'>
-											Used {link.useCount}
-											{link.maxUses ? ` of ${link.maxUses}` : ""} time
-											{link.useCount === 1 && !link.maxUses ? "" : "s"}
+											{link.maxUses
+												? t("usedOf", { count: link.useCount, max: link.maxUses })
+												: t("used", { count: link.useCount })}
 										</p>
 									</div>
 
@@ -293,7 +277,7 @@ export function TeamspaceInviteLinksTab({
 											className='shrink-0 px-2.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive'
 											onClick={() => setLinkToRevoke(link)}
 										>
-											Revoke
+											{t("revoke")}
 										</Button>
 									)}
 								</li>
@@ -305,10 +289,10 @@ export function TeamspaceInviteLinksTab({
 
 			<ConfirmActionDialog
 				open={linkToRevoke !== null}
-				title='Revoke invite link?'
-				description='People who have the link will no longer be able to join with it.'
-				confirmLabel='Revoke link'
-				pendingLabel='Revoking...'
+				title={t("revokeTitle")}
+				description={t("revokeDescription")}
+				confirmLabel={t("revokeConfirm")}
+				pendingLabel={t("revoking")}
 				isPending={revokeMutation.isPending}
 				onOpenChange={(open) => !open && setLinkToRevoke(null)}
 				onConfirm={handleRevoke}

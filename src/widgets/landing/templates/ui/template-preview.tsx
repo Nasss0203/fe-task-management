@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import React from "react";
 import type { TemplatePreviewType } from "../../data/marketing-data";
 
@@ -7,6 +8,7 @@ type TemplatePreviewProps = {
 };
 
 export default function TemplatePreview({ variant, previewType }: TemplatePreviewProps) {
+	const t = useTranslations("landing.templatePreview");
 	const type = previewType || variant || "wiki";
 
 	// 1. Team Wiki: Nested page hierarchy with breadcrumb and content blocks
@@ -41,7 +43,7 @@ export default function TemplatePreview({ variant, previewType }: TemplatePrevie
 
 				<div className='flex items-center gap-2 pt-1 border-t border-border/40 text-[9px] text-muted-foreground'>
 					<div className='h-1.5 w-1.5 rounded-full bg-emerald-500' />
-					<span>Live Workspace Sync</span>
+					<span>{t("sync")}</span>
 				</div>
 			</div>
 		);
@@ -55,7 +57,7 @@ export default function TemplatePreview({ variant, previewType }: TemplatePrevie
 					<div className='flex items-center gap-2'>
 						<div className='h-2 w-20 rounded bg-foreground/30' />
 						<span className='text-[9px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-medium'>
-							Weekly Sync
+							{t("weekly")}
 						</span>
 					</div>
 					<div className='h-2 w-10 rounded bg-muted-foreground/25' />
@@ -112,7 +114,7 @@ export default function TemplatePreview({ variant, previewType }: TemplatePrevie
 				</div>
 
 				<div className='flex items-center justify-between pt-1 border-t border-border/40 text-[9px] text-muted-foreground'>
-					<span>Search across 24 docs</span>
+					<span>{t("search")}</span>
 					<div className='h-2 w-14 rounded bg-muted-foreground/20' />
 				</div>
 			</div>

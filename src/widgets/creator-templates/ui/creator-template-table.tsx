@@ -1,7 +1,9 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
+import { vi } from "date-fns/locale/vi";
 import { RotateCw } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -12,6 +14,7 @@ import {
 import type { TemplateAnalyticsTotals } from "@/entities/template/model/template.types";
 import { useUser } from "@/features/auth";
 import { formatVnd } from "@/shared/lib/currency";
+import { formatCompactNumber, toIntlLocale } from "@/shared/lib/locale-format";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -30,14 +33,13 @@ const ROW_GRID =
 
 const METRIC_CELL =
 	"hidden text-right text-sm tabular-nums text-muted-foreground xl:block";
-const METRIC_HINT = "All time, your own visits excluded";
 
-const countFormatter = new Intl.NumberFormat("en", { notation: "compact" });
-const compactVnd = new Intl.NumberFormat("vi-VN", {
-	style: "currency",
-	currency: "VND",
-	notation: "compact",
-});
+const formatCompactVnd = (amount: number, locale: string) =>
+	new Intl.NumberFormat(toIntlLocale(locale), {
+		style: "currency",
+		currency: "VND",
+		notation: "compact",
+	}).format(amount);
 
 interface CreatorTemplateTableProps {
 	templates: PageTemplate[];
@@ -56,6 +58,7 @@ export function CreatorTemplateTable({
 	empty,
 	skeletonRows = 3,
 }: CreatorTemplateTableProps) {
+	const t = useTranslations("creator.templates");
 	const showHeader = isPending || (!isError && templates.length > 0);
 	const { user } = useUser();
 	// One request for every row; the table has no period picker, so it shows all-time.
@@ -72,27 +75,27 @@ export function CreatorTemplateTable({
 			{showHeader && (
 				<div className='hidden items-center border-b bg-muted/30 pr-2 text-xs font-medium text-muted-foreground md:flex'>
 					<div className={cn(ROW_GRID, "flex-1 px-4 py-2")}>
-						<span>Name</span>
-						<span>Visibility</span>
-						<span>Version</span>
-						<span>Status</span>
-						<span className='hidden text-right xl:block' title={METRIC_HINT}>
-							Views
+						<span>{t("name")}</span>
+						<span>{t("visibility")}</span>
+						<span>{t("version")}</span>
+						<span>{t("status")}</span>
+						<span className='hidden text-right xl:block' title={t("metricHint")}>
+							{t("views")}
 						</span>
-						<span className='hidden text-right xl:block' title={METRIC_HINT}>
-							Uses
+						<span className='hidden text-right xl:block' title={t("metricHint")}>
+							{t("uses")}
 						</span>
-						<span className='hidden text-right xl:block' title={METRIC_HINT}>
-							Revenue
+						<span className='hidden text-right xl:block' title={t("metricHint")}>
+							{t("revenue")}
 						</span>
-						<span className='text-right'>Last updated</span>
+						<span className='text-right'>{t("lastUpdated")}</span>
 					</div>
-					<span className='w-16 text-center'>Actions</span>
+					<span className='w-16 text-center'>{t("actions")}</span>
 				</div>
 			)}
 
 			{isPending ? (
-				<ul aria-label='Loading templates' className='divide-y'>
+				<ul aria-label={t("loading")} className='divide-y'>
 					{Array.from({ length: skeletonRows }, (_, index) => (
 						<li key={index} className='flex items-center gap-3 px-4 py-3'>
 							<Skeleton className='size-8 rounded-md' />
@@ -103,11 +106,11 @@ export function CreatorTemplateTable({
 			) : isError ? (
 				<div className='flex flex-col items-center gap-3 px-6 py-10 text-center'>
 					<p className='text-sm text-muted-foreground'>
-						We couldn&apos;t load your templates.
+						{t("loadFailed")}
 					</p>
 					<Button variant='outline' size='sm' onClick={onRetry}>
 						<RotateCw className='size-3.5' />
-						Try again
+						{t("tryAgain")}
 					</Button>
 				</div>
 			) : templates.length === 0 ? (
@@ -135,11 +138,14 @@ function CreatorTemplateRow({
 	/** Undefined while analytics load or if they failed; the row still renders. */
 	totals?: TemplateAnalyticsTotals;
 }) {
+	const t = useTranslations("creator.templates");
+	const locale = useLocale();
 	const version = template.version
 		? `v${template.version.version_number}`
 		: "—";
 	const updated = formatDistanceToNow(new Date(template.updated_at), {
 		addSuffix: true,
+		locale: locale === "vi" ? vi : undefined,
 	});
 
 	return (
@@ -156,7 +162,7 @@ function CreatorTemplateRow({
 					<div className='min-w-0'>
 						<p className='truncate text-sm font-medium'>{template.name}</p>
 						<p className='truncate text-xs text-muted-foreground md:hidden'>
-							{version} · Updated {updated}
+							{version} · {t("updatedAgo", { date: updated })}
 						</p>
 						{template.description && (
 							<p className='hidden truncate text-xs text-muted-foreground md:block'>
@@ -181,16 +187,16 @@ function CreatorTemplateRow({
 					className='text-xs md:text-sm'
 				/>
 				<span className={METRIC_CELL}>
-					{totals ? countFormatter.format(totals.views) : "—"}
+					{totals ? formatCompactNumber(totals.views, locale) : "—"}
 				</span>
 				<span className={METRIC_CELL}>
-					{totals ? countFormatter.format(totals.uses) : "—"}
+					{totals ? formatCompactNumber(totals.uses, locale) : "—"}
 				</span>
 				<span
 					className={cn(METRIC_CELL, "truncate")}
-					title={totals ? formatVnd(totals.grossRevenue) : undefined}
+					title={totals ? formatVnd(totals.grossRevenue, locale) : undefined}
 				>
-					{totals ? compactVnd.format(totals.grossRevenue) : "—"}
+					{totals ? formatCompactVnd(totals.grossRevenue, locale) : "—"}
 				</span>
 				<span className='hidden text-right text-sm text-muted-foreground md:block'>
 					{updated}

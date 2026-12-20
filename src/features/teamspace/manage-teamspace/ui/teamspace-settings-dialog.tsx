@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { Teamspace } from "@/entities/teamspace/model/teamspace.types";
@@ -37,13 +38,17 @@ export function TeamspaceSettingsDialog({
 	onOpenChange,
 	initialTab = "members",
 }: TeamspaceSettingsDialogProps) {
+	const t = useTranslations("teamspace.settings");
 	const [tab, setTab] = useState<TeamspaceSettingsTab>(initialTab);
 
 	const management = useTeamspaceManagement(teamspace, open);
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className='flex max-h-[min(85vh,720px)] flex-col gap-0 overflow-hidden rounded-[12px] p-0 shadow-[0_24px_56px_-12px_rgba(0,0,0,0.28)] sm:max-w-[600px]'>
+			<DialogContent
+				data-tour='teamspace-settings-dialog'
+				className='flex max-h-[min(85vh,720px)] flex-col gap-0 overflow-hidden rounded-[12px] p-0 shadow-[0_24px_56px_-12px_rgba(0,0,0,0.28)] sm:max-w-[600px]'
+			>
 				<DialogHeader className='gap-1 px-6 pb-2 pr-12 pt-5'>
 					<DialogTitle className='flex items-center gap-2 text-[17px] leading-[26px]'>
 						<span aria-hidden='true' className='text-base'>{teamspace.icon || "🏠"}</span>
@@ -51,7 +56,7 @@ export function TeamspaceSettingsDialog({
 					</DialogTitle>
 
 					<DialogDescription className='text-[13px] leading-5'>
-						Manage who is in this teamspace and how people can join.
+						{t("description")}
 					</DialogDescription>
 				</DialogHeader>
 
@@ -64,16 +69,16 @@ export function TeamspaceSettingsDialog({
 				>
 					<TabsList className='mx-6 mt-2 h-auto gap-0.5 rounded-lg p-[2px] group-data-[orientation=horizontal]/tabs:h-auto'>
 						<TabsTrigger value='members' className={TAB_TRIGGER_CLASS}>
-							Members
+							{t("tabs.members")}
 						</TabsTrigger>
 						<TabsTrigger value='links' className={TAB_TRIGGER_CLASS}>
-							Invite links
+							{t("tabs.links")}
 						</TabsTrigger>
 						<TabsTrigger value='access' className={TAB_TRIGGER_CLASS}>
-							Access
+							{t("tabs.access")}
 						</TabsTrigger>
 						<TabsTrigger value='general' className={TAB_TRIGGER_CLASS}>
-							General
+							{t("tabs.general")}
 						</TabsTrigger>
 					</TabsList>
 

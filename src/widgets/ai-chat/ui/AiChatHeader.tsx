@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/shared/ui/button";
 
@@ -13,6 +14,8 @@ export function AiChatHeader({
 	onNewChat,
 	hasMessages = false,
 }: AiChatHeaderProps) {
+	const t = useTranslations("aiChat");
+
 	if (!onNewChat) return null;
 
 	return (
@@ -26,7 +29,7 @@ export function AiChatHeader({
 				className='h-7 gap-1.5 rounded-[6px] border-input bg-background px-2.5 text-[13px] font-medium text-foreground shadow-none hover:bg-accent/50 disabled:opacity-40'
 			>
 				<Plus className='size-3.5' />
-				<span>New chat</span>
+				<span>{t("history.newChat")}</span>
 			</Button>
 		</div>
 	);

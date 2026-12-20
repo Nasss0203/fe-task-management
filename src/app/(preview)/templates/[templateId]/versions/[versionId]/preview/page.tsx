@@ -4,18 +4,21 @@ import axios from "axios";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
 import { usePublicTemplatePreview } from "@/entities/template/model/template.queries";
 import { useUser } from "@/features/auth";
 import { useTemplateSandboxStore } from "@/features/template-preview/model/sandbox/template-sandbox.store";
 import { Button } from "@/shared/ui/button";
+import { TemplateDemoGetAction } from "@/widgets/landing/templates/ui/template-demo-get-action";
 import {
 	TemplateDemoEditor,
 	useResetTemplateDemo,
 } from "@/widgets/template-demo-editor/ui/template-demo-editor";
 
 export default function PublicTemplatePreviewPage() {
+	const t = useTranslations("templateDemo");
 	const params = useParams<{
 		templateId: string;
 		versionId: string;
@@ -28,8 +31,6 @@ export default function PublicTemplatePreviewPage() {
 		back && /^\/(dashboard\/)?templates\/[\w-]+$/.test(back)
 			? back
 			: `/templates/${params.templateId}`;
-	// Claim, purchase and use all happen on the detail page.
-	const ctaHref = user ? backHref : "/sign-up";
 
 	const {
 		data: snapshot,
@@ -53,25 +54,26 @@ export default function PublicTemplatePreviewPage() {
 		return (
 			<div className='flex min-h-screen items-center justify-center bg-background'>
 				<p className='text-sm text-muted-foreground'>
-					Loading template preview...
+					{t("loading")}
 				</p>
 			</div>
 		);
 	}
 
 	if (isError || !ready) {
+		const status = axios.isAxiosError(error) ? error.response?.status : undefined;
 		return (
 			<div
 				role='alert'
 				className='flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center'
 			>
 				<p className='text-sm text-muted-foreground'>
-					{axios.isAxiosError(error) && error.response?.status === 404
-						? "Template preview not found."
-						: "Unable to load template preview."}
+					{status === 400 || status === 404
+						? t("notFound")
+						: t("loadFailed")}
 				</p>
 				<Link href={backHref} className='text-sm text-primary underline'>
-					Back to template
+					{t("back")}
 				</Link>
 			</div>
 		);
@@ -87,7 +89,7 @@ export default function PublicTemplatePreviewPage() {
 						className='inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground'
 					>
 						<ArrowLeft className='size-4' />
-						Back to template
+						{t("back")}
 					</Link>
 
 					<div className='flex items-center gap-2'>
@@ -98,13 +100,13 @@ export default function PublicTemplatePreviewPage() {
 							onClick={resetDemo}
 						>
 							<RotateCcw className='size-4' />
-							Reset demo
+							{t("reset")}
 						</Button>
-						<Link href={ctaHref}>
-							<Button size='sm' className='h-9 rounded-lg px-4 font-medium shadow-xs'>
-								Get template
-							</Button>
-						</Link>
+						<TemplateDemoGetAction
+							templateId={params.templateId}
+							userId={user?.id}
+							detailHref={backHref}
+						/>
 					</div>
 				</div>
 			</header>
@@ -115,8 +117,8 @@ export default function PublicTemplatePreviewPage() {
 					className='border-b border-border/70 bg-muted/40 px-6 py-2.5 text-center text-sm text-muted-foreground sm:px-8 lg:px-12'
 				>
 					{snapshot.demoScope === "LIMITED"
-						? `Limited preview · ${formatHidden(snapshot.hiddenContent)} hidden. Get the template to see everything.`
-						: "You're viewing a demo version of this template."}
+						? t("limited", { hidden: formatHidden(t, snapshot.hiddenContent) })
+						: t("demoVersion")}
 				</div>
 			)}
 
@@ -128,11 +130,13 @@ export default function PublicTemplatePreviewPage() {
 	);
 }
 
-function formatHidden(hidden?: { blocks: number; rows: number }) {
-	if (!hidden) return "some content";
-	const parts = [
-		hidden.blocks > 0 && `${hidden.blocks} section${hidden.blocks === 1 ? "" : "s"}`,
-		hidden.rows > 0 && `${hidden.rows} row${hidden.rows === 1 ? "" : "s"}`,
-	].filter(Boolean);
-	return parts.length > 0 ? parts.join(" and ") : "some content";
+function formatHidden(
+	t: ReturnType<typeof useTranslations<"templateDemo">>,
+	hidden?: { blocks: number; rows: number },
+) {
+	const sections =
+		hidden && hidden.blocks > 0 ? t("sections", { count: hidden.blocks }) : "";
+	const rows = hidden && hidden.rows > 0 ? t("rows", { count: hidden.rows }) : "";
+	if (sections && rows) return t("sectionsAndRows", { sections, rows });
+	return sections || rows || t("someContent");
 }

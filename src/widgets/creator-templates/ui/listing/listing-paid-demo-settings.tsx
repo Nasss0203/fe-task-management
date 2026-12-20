@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ExternalLink, Layers, ScanEye } from "lucide-react";
 import Link from "next/link";
 import { useFormContext, useWatch } from "react-hook-form";
@@ -32,6 +33,7 @@ export function ListingPaidDemoSettings({
 	officialVersionId,
 	disabled,
 }: ListingPaidDemoSettingsProps) {
+	const t = useTranslations("creator.listing");
 	const { control, setValue, formState } = useFormContext<ListingFormValues>();
 	const [demoMode, demoVersionId] = useWatch({
 		control,
@@ -73,8 +75,8 @@ export function ListingPaidDemoSettings({
 					value='LIMITED'
 					checked={demoMode === "LIMITED"}
 					onChange={() => changeMode("LIMITED")}
-					title='Limited preview'
-					description='Show chosen parts of a version, even the one you sell.'
+					title={t("limitedPreview")}
+					description={t("limitedPreviewText")}
 					icon={<ScanEye className='size-4' />}
 					disabled={disabled}
 				/>
@@ -83,8 +85,8 @@ export function ListingPaidDemoSettings({
 					value='SEPARATE'
 					checked={demoMode === "SEPARATE"}
 					onChange={() => changeMode("SEPARATE")}
-					title='Separate demo version'
-					description='Show a lighter version in full.'
+					title={t("separateDemo")}
+					description={t("separateDemoText")}
 					icon={<Layers className='size-4' />}
 					disabled={disabled}
 				/>
@@ -92,13 +94,13 @@ export function ListingPaidDemoSettings({
 
 			<div className='flex flex-col gap-2'>
 				<Label htmlFor='listing-demo-version'>
-					{demoMode === "LIMITED" ? "Version to preview" : "Demo version"}
+					{demoMode === "LIMITED" ? t("versionToPreview") : t("demoVersion")}
 				</Label>
 				{versionOptions.length === 0 ? (
 					<p className='rounded-lg bg-muted/50 px-4 py-3 text-sm text-muted-foreground'>
 						{demoMode === "SEPARATE"
-							? "Publish another version to use as a demo, or use a limited preview instead."
-							: "Publish a version first."}
+							? t("publishAnother")
+							: t("publishVersionFirst")}
 					</p>
 				) : (
 					<div className='flex flex-wrap items-center gap-3'>
@@ -112,13 +114,13 @@ export function ListingPaidDemoSettings({
 								className='w-56'
 								aria-invalid={Boolean(formState.errors.demo_version_id)}
 							>
-								<SelectValue placeholder='Choose a version' />
+								<SelectValue placeholder={t("chooseVersion")} />
 							</SelectTrigger>
 							<SelectContent position='popper'>
 								{versionOptions.map((version) => (
 									<SelectItem key={version.id} value={version.id}>
 										v{version.version_number}
-										{version.id === officialVersionId ? " · on sale" : ""}
+										{version.id === officialVersionId ? t("onSale") : ""}
 									</SelectItem>
 								))}
 							</SelectContent>
@@ -129,7 +131,7 @@ export function ListingPaidDemoSettings({
 								target='_blank'
 								className='inline-flex items-center gap-1 text-sm text-primary hover:underline'
 							>
-								Open version
+								{t("openVersion")}
 								<ExternalLink className='size-3.5' />
 							</Link>
 						)}
@@ -152,8 +154,7 @@ export function ListingPaidDemoSettings({
 
 			{demoMode === "SEPARATE" && (
 				<p className='text-xs text-muted-foreground'>
-					Visitors can browse the whole demo version, so keep paid content out
-					of it. A separate demo version can&apos;t be released for sale.
+					{t("separateNote")}
 				</p>
 			)}
 
@@ -164,8 +165,7 @@ export function ListingPaidDemoSettings({
 						role='alert'
 						className='rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-400'
 					>
-						This is your only published version, so nothing would be left to
-						sell. Use a limited preview to demo it instead.
+						{t("onlyVersion")}
 					</p>
 				)}
 		</div>

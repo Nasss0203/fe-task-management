@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ArrowUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -7,6 +8,7 @@ import { tokensToDisplay } from "@/entities/comment/lib/mention-text";
 import { useBlockMentions } from "@/features/mention-picker";
 import { cn } from "@/shared/lib/utils";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
+import { Popover, PopoverAnchor, PopoverContent } from "@/shared/ui/popover";
 
 interface CommentComposerProps {
 	placeholder: string;
@@ -49,6 +51,7 @@ function CommentComposerField({
 	onCancel,
 	onSubmitted,
 }: CommentComposerProps & { onSubmitted: () => void }) {
+	const t = useTranslations("comments");
 	const [value, setValue] = useState(() => tokensToDisplay(initialValue).text);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 	const mentions = useBlockMentions({
@@ -94,57 +97,76 @@ function CommentComposerField({
 			)}
 
 			<div className='relative flex min-w-0 flex-1 items-end gap-2'>
-				<div className='relative min-w-0 flex-1'>
-					{mentions.highlight(
-						"py-0.5 text-[13.5px] leading-6 text-foreground",
-						true,
-					)}
-					<textarea
-						ref={textareaRef}
-						onScroll={(event) => {
-							const overlay = event.currentTarget.previousElementSibling;
+				<Popover
+					open={Boolean(mentions.menu)}
+					onOpenChange={(open) => {
+						if (!open) mentions.close();
+					}}
+				>
+					<PopoverAnchor asChild>
+						<div className='relative min-w-0 flex-1'>
+							{mentions.highlight(
+								"py-0.5 text-[13.5px] leading-6 text-foreground",
+								true,
+							)}
+							<textarea
+								ref={textareaRef}
+								onScroll={(event) => {
+									const overlay = event.currentTarget.previousElementSibling;
 
-							if (overlay instanceof HTMLElement) {
-								overlay.scrollTop = event.currentTarget.scrollTop;
-							}
-						}}
-						value={value}
-						rows={1}
-						autoFocus={autoFocus}
-						placeholder={placeholder}
-						aria-label={placeholder}
-						{...mentions.comboboxProps}
-						onChange={(event) => {
-							setValue(event.target.value);
-							mentions.track(event.target);
-						}}
-						onBlur={mentions.close}
-						onKeyDown={(event) => {
-							if (mentions.handleKeyDown(event)) return;
+									if (overlay instanceof HTMLElement) {
+										overlay.scrollTop = event.currentTarget.scrollTop;
+									}
+								}}
+								value={value}
+								rows={1}
+								autoFocus={autoFocus}
+								placeholder={placeholder}
+								aria-label={placeholder}
+								{...mentions.comboboxProps}
+								onChange={(event) => {
+									setValue(event.target.value);
+									mentions.track(event.target);
+								}}
+								onBlur={mentions.close}
+								onKeyDown={(event) => {
+									if (mentions.handleKeyDown(event)) return;
 
-							// Enter gửi, Shift+Enter xuống dòng; bỏ qua Enter chốt chữ của bộ gõ tiếng Việt
-							if (
-								event.key === "Enter" &&
-								!event.shiftKey &&
-								!event.nativeEvent.isComposing
-							) {
-								event.preventDefault();
-								void submit();
-							}
+									// Enter gửi, Shift+Enter xuống dòng; bỏ qua Enter chốt chữ của bộ gõ tiếng Việt
+									if (
+										event.key === "Enter" &&
+										!event.shiftKey &&
+										!event.nativeEvent.isComposing
+									) {
+										event.preventDefault();
+										void submit();
+									}
 
-							if (event.key === "Escape" && onCancel) {
-								event.preventDefault();
-								onCancel();
-							}
-						}}
-						className={cn(
-							"relative block max-h-48 min-h-7 w-full resize-none overflow-y-auto break-words bg-transparent py-0.5 text-[13.5px] leading-6 outline-none placeholder:text-faint",
-							mentions.fieldClassName,
-						)}
-					/>
-				</div>
+									if (event.key === "Escape" && onCancel) {
+										event.preventDefault();
+										onCancel();
+									}
+								}}
+								className={cn(
+									"relative block max-h-48 min-h-7 w-full resize-none overflow-y-auto break-words bg-transparent py-0.5 text-[13.5px] leading-6 outline-none placeholder:text-faint",
+									mentions.fieldClassName,
+								)}
+							/>
+						</div>
+					</PopoverAnchor>
 
-				{mentions.menu}
+					<PopoverContent
+						side='bottom'
+						align='start'
+						sideOffset={4}
+						collisionPadding={12}
+						onOpenAutoFocus={(event) => event.preventDefault()}
+						onCloseAutoFocus={(event) => event.preventDefault()}
+						className='w-72 border-0 bg-transparent p-0 shadow-none [&>ul]:static [&>ul]:mt-0'
+					>
+						{mentions.menu}
+					</PopoverContent>
+				</Popover>
 
 				{onCancel && (
 					<button
@@ -152,7 +174,7 @@ function CommentComposerField({
 						onClick={onCancel}
 						className='mb-0.5 shrink-0 rounded-md px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground'
 					>
-						Cancel
+						{t("cancel")}
 					</button>
 				)}
 

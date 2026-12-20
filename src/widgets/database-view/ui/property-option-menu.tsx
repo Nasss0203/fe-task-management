@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Check, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -58,8 +59,9 @@ export function OptionColorList({
 	disabled,
 	onChange,
 }: OptionColorListProps) {
+	const t = useTranslations("db.option");
 	return (
-		<div role='listbox' aria-label='Color' className='grid grid-cols-5 gap-1 p-1'>
+		<div role='listbox' aria-label={t("color")} className='grid grid-cols-5 gap-1 p-1'>
 			{OPTION_COLORS.map((color) => {
 				const active =
 					(color.value ?? "").toLowerCase() === (value ?? "").toLowerCase();
@@ -69,8 +71,8 @@ export function OptionColorList({
 						type='button'
 						role='option'
 						aria-selected={active}
-						aria-label={color.name}
-						title={color.name}
+						aria-label={t(`colors.${color.name}` as "colors.Gray")}
+						title={t(`colors.${color.name}` as "colors.Gray")}
 						disabled={disabled}
 						onClick={() => onChange(color.value)}
 						className={cn(
@@ -106,6 +108,7 @@ export function PropertyOptionMenu({
 	option,
 	onDone,
 }: PropertyOptionMenuProps) {
+	const t = useTranslations("db.option");
 	const [name, setName] = useState(option.name);
 	const updateMutation = useUpdatePropertyOption(databaseId, property.id);
 	const deleteMutation = useDeletePropertyOption(databaseId, property.id);
@@ -117,7 +120,7 @@ export function PropertyOptionMenu({
 				name: next.name ?? option.name,
 				color: next.color === undefined ? option.color : next.color,
 			},
-			{ onError: () => toast.error("Couldn't update option") },
+			{ onError: () => toast.error(t("updateFailed")) },
 		);
 
 	const saveName = () => {
@@ -133,7 +136,7 @@ export function PropertyOptionMenu({
 					item.name.toLowerCase() === trimmed.toLowerCase(),
 			)
 		) {
-			toast.error(`"${trimmed}" already exists`);
+			toast.error(t("exists", { name: trimmed }));
 			setName(option.name);
 			return;
 		}
@@ -150,7 +153,7 @@ export function PropertyOptionMenu({
 					if (event.key === "Enter") event.currentTarget.blur();
 					if (event.key === "Escape") setName(option.name);
 				}}
-				aria-label='Option name'
+				aria-label={t("name")}
 				maxLength={255}
 				autoFocus
 				className='h-7 w-full rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/40'
@@ -172,15 +175,15 @@ export function PropertyOptionMenu({
 							onError: (error) =>
 								toast.error(
 									isAxiosError(error) && error.response?.status === 409
-										? "Move the rows out of this option before deleting it"
-										: "Couldn't delete option",
+										? t("inUse")
+										: t("deleteFailed"),
 								),
 						})
 					}
 					className='flex w-full items-center gap-2 rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50'
 				>
 					<Trash2 className='size-3.5' />
-					Delete
+					{t("delete")}
 				</button>
 			</div>
 		</div>

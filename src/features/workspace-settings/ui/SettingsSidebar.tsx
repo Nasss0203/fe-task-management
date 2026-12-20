@@ -1,30 +1,41 @@
-import { Box, CreditCard, HardDrive, Plug, User, Users, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { SlidersHorizontal, Box, CreditCard, HardDrive, Plug, User, Users, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 import {
+	PERSONAL_SETTINGS_SECTIONS,
 	SettingsSection,
 	useSettingsDialog,
 } from "../model/use-settings-dialog";
 
 const NAV_ITEMS: { value: SettingsSection; label: string; icon: LucideIcon }[] = [
-	{ value: "profile", label: "Profile", icon: User },
-	{ value: "workspace", label: "Workspace", icon: Box },
-	{ value: "members", label: "Members", icon: Users },
-	{ value: "billing", label: "Billing", icon: CreditCard },
-	{ value: "storage", label: "Storage", icon: HardDrive },
-	{ value: "connections", label: "Connections", icon: Plug },
+	{ value: "profile", label: "profile", icon: User },
+	{ value: "preferences", label: "preferences", icon: SlidersHorizontal },
+	{ value: "workspace", label: "workspace", icon: Box },
+	{ value: "members", label: "members", icon: Users },
+	{ value: "billing", label: "billing", icon: CreditCard },
+	{ value: "storage", label: "storage", icon: HardDrive },
+	{ value: "connections", label: "connections", icon: Plug },
 ];
 
-const SettingsSidebar = () => {
+interface SettingsSidebarProps {
+	personalOnly?: boolean;
+}
+
+const SettingsSidebar = ({ personalOnly = false }: SettingsSidebarProps) => {
+	const t = useTranslations("settings.navigation");
 	const { section, setSection } = useSettingsDialog();
+	const items = personalOnly
+		? NAV_ITEMS.filter((item) => PERSONAL_SETTINGS_SECTIONS.includes(item.value))
+		: NAV_ITEMS;
 	return (
-		<nav aria-label='Settings sections' className='shrink-0 border-b bg-sidebar px-2.5 py-4 sm:w-[220px] sm:border-b-0 sm:border-r sm:py-[18px]'>
+		<nav aria-label={t("sections")} className='shrink-0 border-b bg-sidebar px-2.5 py-4 sm:w-[220px] sm:border-b-0 sm:border-r sm:py-[18px]'>
 			<div className='px-2 pb-3 pr-6'>
-				<p className='text-[15px] font-semibold leading-[23px] text-foreground'>Settings</p>
-				<p className='mt-0.5 hidden text-[11.5px] leading-[17px] text-muted-foreground sm:block'>Manage your account and workspace settings here.</p>
+				<p className='text-[15px] font-semibold leading-[23px] text-foreground'>{t("title")}</p>
+				<p className='mt-0.5 hidden text-[11.5px] leading-[17px] text-muted-foreground sm:block'>{t("description")}</p>
 			</div>
 			<div className='flex gap-0.5 overflow-x-auto sm:flex-col'>
-				{NAV_ITEMS.map((item) => {
+				{items.map((item) => {
 					const Icon = item.icon;
 					const isActive = section === item.value;
 					return (
@@ -41,7 +52,7 @@ const SettingsSidebar = () => {
 							)}
 						>
 							<Icon className={cn("size-[15px] shrink-0 stroke-[1.75]", isActive ? "text-foreground" : "text-muted-foreground")} />
-							{item.label}
+							{t(item.label)}
 						</button>
 					);
 				})}

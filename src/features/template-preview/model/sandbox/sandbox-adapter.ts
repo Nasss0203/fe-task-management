@@ -24,6 +24,8 @@ function requestPath(config: InternalAxiosRequestConfig): string {
 	return base && path.startsWith(base) ? path.slice(base.length) : path;
 }
 
+const PURCHASE_PATH = /^\/templates\/(?:[\w-]+\/purchases|purchases\/[\w-]+\/checkout)$/;
+
 function requestBody(data: unknown): unknown {
 	if (typeof data !== "string") return data;
 	try {
@@ -66,6 +68,10 @@ export function createSandboxAdapter(store: SandboxStore, fallback: AxiosAdapter
 		const method = (config.method ?? "get").toUpperCase();
 		const state = store.get();
 		const path = requestPath(config);
+
+		if (method === "POST" && PURCHASE_PATH.test(path)) {
+			return fallback(config);
+		}
 
 		if (state) {
 			const result = handleSandboxRequest(state, {

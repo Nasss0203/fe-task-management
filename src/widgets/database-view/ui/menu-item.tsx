@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -70,11 +71,12 @@ export function MenuPageHeader({
 	onBack: () => void;
 	action?: ReactNode;
 }) {
+	const t = useTranslations("db.menu");
 	return (
 		<div className='mb-1 flex h-8 items-center gap-1 pl-0.5'>
 			<button
 				type='button'
-				aria-label='Back'
+				aria-label={t("back")}
 				onClick={onBack}
 				className='flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground'
 			>

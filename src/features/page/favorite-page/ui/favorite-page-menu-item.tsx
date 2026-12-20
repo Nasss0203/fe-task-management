@@ -1,6 +1,7 @@
 "use client";
 
 import { Star } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { useTogglePageFavorite } from "@/entities/page/model/page.mutations";
@@ -14,6 +15,7 @@ interface FavoritePageMenuItemProps {
 }
 
 export function FavoritePageMenuItem({ page }: FavoritePageMenuItemProps) {
+	const t = useTranslations("pageActions");
 	const { data: favorites = [] } = usePageFavorites(page.workspace_id);
 	const toggleFavorite = useTogglePageFavorite();
 
@@ -27,7 +29,7 @@ export function FavoritePageMenuItem({ page }: FavoritePageMenuItemProps) {
 			},
 			{
 				onError: () => {
-					toast.error("Unable to update favorites. Please try again.");
+					toast.error(t("favoriteFailed"));
 				},
 			},
 		);
@@ -50,7 +52,7 @@ export function FavoritePageMenuItem({ page }: FavoritePageMenuItemProps) {
 				}`}
 			/>
 
-			{isFavorite ? "Remove from Favorites" : "Add to Favorites"}
+			{isFavorite ? t("removeFromFavorites") : t("addToFavorites")}
 		</DropdownMenuItem>
 	);
 }

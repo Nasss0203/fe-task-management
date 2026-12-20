@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	AccessLevelMenu,
 	type AccessLevel,
@@ -28,13 +29,6 @@ const apiLevel: Record<AccessLevel, PageShareAccessLevel> = {
 	full: "FULL_ACCESS",
 };
 
-const accessLabel: Record<PageShareAccessLevel, string> = {
-	VIEWER: "Can view",
-	COMMENTER: "Can comment",
-	EDITOR: "Can edit",
-	FULL_ACCESS: "Full access",
-};
-
 const getUserName = (user: PageShareMember["user"]) =>
 	user.displayName?.trim() || user.username?.trim() || user.email;
 
@@ -55,6 +49,8 @@ interface PeopleWithAccessProps {
 		shareId: string,
 		accessLevel: PageShareAccessLevel,
 	) => void;
+
+	onRemove: (shareId: string) => void;
 }
 
 export function PeopleWithAccess({
@@ -66,7 +62,9 @@ export function PeopleWithAccess({
 	isUpdating,
 	isUpdateError,
 	onChangeAccess,
+	onRemove,
 }: PeopleWithAccessProps) {
+	const t = useTranslations("share");
 	const { user: currentUser } = useUser();
 
 	/**
@@ -78,12 +76,12 @@ export function PeopleWithAccess({
 		: shares;
 
 	const currentUserName =
-		currentUser?.username?.trim() || currentUser?.email || "You";
+		currentUser?.username?.trim() || currentUser?.email || t("you");
 
 	return (
 		<section className='space-y-1.5'>
 			<h2 className='text-xs font-medium text-muted-foreground'>
-				People with access
+				{t("people")}
 			</h2>
 
 			{/* Current user */}
@@ -104,7 +102,7 @@ export function PeopleWithAccess({
 						<div className='min-w-0 leading-[18px]'>
 							<p className='truncate text-[13px] font-medium text-foreground'>
 								{currentUserName}{" "}
-								<span className='text-muted-foreground'>(You)</span>
+								<span className='text-muted-foreground'>{t("youSuffix")}</span>
 							</p>
 
 							<p className='truncate text-xs text-muted-foreground'>
@@ -127,16 +125,16 @@ export function PeopleWithAccess({
 			{/* Direct shares */}
 			{isPending ? (
 				<p className='py-2 text-xs text-muted-foreground'>
-					Loading people with access...
+					{t("loadingPeople")}
 				</p>
 			) : isError ? (
 				<p className='py-2 text-xs text-red-400'>
-					Unable to load people with access.
+					{t("loadPeopleFailed")}
 				</p>
 			) : directShares.length === 0 ? (
 				!currentUser && (
 					<p className='py-2 text-xs text-muted-foreground'>
-						No one has been shared directly yet.
+						{t("noPeople")}
 					</p>
 				)
 			) : (
@@ -194,10 +192,11 @@ export function PeopleWithAccess({
 												apiLevel[level],
 											);
 										}}
+										onRemove={() => onRemove(share.id)}
 									/>
 								) : (
 									<span className='shrink-0 px-2 text-[12.5px] text-muted-foreground'>
-										{accessLabel[share.accessLevel]}
+										{t(`levels.${share.accessLevel}`)}
 									</span>
 								)}
 							</div>
@@ -208,7 +207,7 @@ export function PeopleWithAccess({
 
 			{isUpdateError && (
 				<p role='alert' className='text-xs text-red-400'>
-					Unable to update access.
+					{t("updateFailed")}
 				</p>
 			)}
 		</section>

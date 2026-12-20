@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Check, Search } from "lucide-react";
 import { useState } from "react";
 
@@ -110,6 +111,7 @@ export function PersonCell({
 	disabled,
 	onChange,
 }: PersonCellProps) {
+	const t = useTranslations("db.person");
 	const selectedIds = Array.isArray(value)
 		? value.filter((id): id is string => typeof id === "string")
 		: [];
@@ -172,7 +174,7 @@ export function PersonCell({
 						chips
 					) : (
 						<span className='text-faint opacity-0 group-hover/person:opacity-100 group-focus-visible/person:opacity-100'>
-							Add people
+							{t("add")}
 						</span>
 					)}
 				</button>
@@ -185,23 +187,23 @@ export function PersonCell({
 						autoFocus
 						value={query}
 						onChange={(event) => setQuery(event.target.value)}
-						placeholder='Search people...'
-						aria-label='Search people'
+						placeholder={t("searchPlaceholder")}
+						aria-label={t("search")}
 						className='h-7 w-full bg-transparent text-[13.5px] outline-none placeholder:text-faint'
 					/>
 				</div>
 
 				<div className='px-2 pb-1 pt-2 text-xs text-muted-foreground'>
-					Workspace members
+					{t("members")}
 				</div>
 
 				{isLoading ? (
 					<div className='px-2 py-2 text-sm text-muted-foreground'>
-						Loading...
+						{t("loading")}
 					</div>
 				) : matches.length === 0 ? (
 					<div className='px-2 py-2 text-sm text-muted-foreground'>
-						{people.length === 0 ? "No members found" : "No matching people"}
+						{people.length === 0 ? t("noMembers") : t("noMatch")}
 					</div>
 				) : (
 					<div className='max-h-64 overflow-y-auto'>

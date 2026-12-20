@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ChevronRight } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
@@ -14,6 +15,7 @@ interface SubtaskToggleProps {
 
 /** Indent for a sub-task plus the ▸ button that shows or hides its sub-tasks. */
 export function SubtaskToggle({ item, collapsed, onToggle }: SubtaskToggleProps) {
+	const t = useTranslations("db.row");
 	return (
 		<span
 			className='flex shrink-0 items-center'
@@ -22,7 +24,7 @@ export function SubtaskToggle({ item, collapsed, onToggle }: SubtaskToggleProps)
 			{item.hasChildren ? (
 				<button
 					type='button'
-					aria-label={collapsed ? "Show sub-tasks" : "Hide sub-tasks"}
+					aria-label={collapsed ? t("showSubtasks") : t("hideSubtasks")}
 					aria-expanded={!collapsed}
 					onClick={(event) => {
 						event.stopPropagation();
@@ -44,10 +46,11 @@ export function SubtaskToggle({ item, collapsed, onToggle }: SubtaskToggleProps)
 
 /** "2/5" next to a parent task's name. */
 export function SubtaskProgress({ progress }: { progress: string | null }) {
+	const t = useTranslations("db.row");
 	if (!progress) return null;
 	return (
 		<span
-			title='Sub-tasks done'
+			title={t("subtasksDone")}
 			className='shrink-0 rounded-sm bg-muted px-1.5 text-xs leading-5 text-muted-foreground'
 		>
 			{progress}

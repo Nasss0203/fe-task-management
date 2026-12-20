@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Eye, EyeOff, Lock } from "lucide-react";
 
 import { PageContent, PageCover, PageHeader } from "@/entities/page/ui/page-surface";
@@ -14,6 +15,7 @@ import {
 	describeBlock,
 	PRIVATE_DEMO_BLOCK_TYPES,
 } from "../../model/demo-visibility";
+import { useBlockTypeLabel } from "./use-block-type-label";
 import type { DemoSelectionApi } from "./use-demo-selection";
 
 export const demoBlockAnchorId = (blockId: string) => `demo-block-${blockId}`;
@@ -33,6 +35,8 @@ export function ListingDemoCanvas({
 	api: DemoSelectionApi;
 	disabled?: boolean;
 }) {
+	const t = useTranslations("creator.listing");
+	const blockTypeLabel = useBlockTypeLabel();
 	const tree = buildTemplateBlockTree(snapshot.blocks);
 
 	return (
@@ -48,7 +52,7 @@ export function ListingDemoCanvas({
 			/>
 			<PageContent className='mt-8 px-6 md:px-10 lg:px-12'>
 				{tree.length === 0 ? (
-					<p className='py-10 text-sm text-muted-foreground'>This version is empty.</p>
+					<p className='py-10 text-sm text-muted-foreground'>{t("emptyVersion")}</p>
 				) : (
 					<div className='flex flex-col gap-2'>
 						{tree.map((block) => {
@@ -65,7 +69,9 @@ export function ListingDemoCanvas({
 									role='button'
 									tabIndex={isPrivate || disabled ? -1 : 0}
 									aria-pressed={shown}
-									aria-label={`${shown ? "Hide" : "Show"} ${describeBlock(block)}`}
+									aria-label={t(shown ? "hideBlock" : "showBlock", {
+										name: describeBlock(block, blockTypeLabel(block.type)),
+									})}
 									onClick={toggle}
 									onKeyDown={(event) => {
 										if (event.key === "Enter" || event.key === " ") {
@@ -91,15 +97,15 @@ export function ListingDemoCanvas({
 									>
 										{isPrivate ? (
 											<>
-												<Lock className='size-3' /> Never public
+												<Lock className='size-3' /> {t("neverPublic")}
 											</>
 										) : shown ? (
 											<>
-												<Eye className='size-3 text-primary' /> Shown
+												<Eye className='size-3 text-primary' /> {t("shown")}
 											</>
 										) : (
 											<>
-												<EyeOff className='size-3' /> Hidden
+												<EyeOff className='size-3' /> {t("hidden")}
 											</>
 										)}
 									</span>

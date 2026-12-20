@@ -1,0 +1,17 @@
+{
+  "src/widgets/ai-chat/ui/AiChat.tsx": {
+    "react-hooks/refs": {
+      "count": 15
+    }
+  },
+  "src/widgets/workspace-sidebar/model/use-resizable-sidebar.ts": {
+    "react-hooks/refs": {
+      "count": 3
+    }
+  },
+  "tests/components/public-template-detail.test.tsx": {
+    "prefer-const": {
+      "count": 1
+    }
+  }
+}

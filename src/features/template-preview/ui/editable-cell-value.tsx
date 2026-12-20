@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 
 import { parseCellDraft, toCellDraft } from "../model/template-preview-cell";
@@ -19,13 +20,14 @@ export function EditableCellValue({
 	children,
 	onValueChange,
 }: EditableCellValueProps) {
+	const t = useTranslations("templatePreview");
 	const [draft, setDraft] = useState<string | null>(null);
 
 	if (draft === null) {
 		return (
 			<button
 				type='button'
-				aria-label={`Edit ${name}`}
+				aria-label={t("editNamed", { name })}
 				className='flex min-h-8 w-full items-center text-left'
 				onClick={() => setDraft(toCellDraft(type, value))}
 			>

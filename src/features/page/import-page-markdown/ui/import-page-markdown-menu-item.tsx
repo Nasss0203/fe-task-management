@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { FileUp } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { type ChangeEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -21,6 +22,7 @@ export function useImportPageMarkdown({
 	page,
 	onImported,
 }: UseImportPageMarkdownOptions) {
+	const t = useTranslations("pageActions");
 	const router = useRouter();
 	const queryClient = useQueryClient();
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -38,16 +40,19 @@ export function useImportPageMarkdown({
 				queryKey: pageKeys.byWorkspace(page.workspace_id),
 			});
 			const warnings = result.warnings.length;
-			toast.success(`Imported ${result.title}`, {
+			toast.success(t("imported", { title: result.title }), {
 				description:
 					warnings > 0
-						? `${warnings} ${warnings === 1 ? "warning" : "warnings"}: ${result.warnings[0].message}`
+						? t("importWarnings", {
+								count: warnings,
+								message: result.warnings[0].message,
+							})
 						: undefined,
 			});
 			onImported?.();
 			router.push(`/page/${result.pageId}`);
 		} catch (error) {
-			toast.error(getApiErrorMessage(error, "Couldn't import this file"));
+			toast.error(getApiErrorMessage(error, t("importFailed")));
 		} finally {
 			setIsImporting(false);
 		}
@@ -58,7 +63,7 @@ export function useImportPageMarkdown({
 			ref={inputRef}
 			type='file'
 			accept='.md,.markdown,text/markdown'
-			aria-label='Markdown file'
+			aria-label={t("markdownFile")}
 			className='hidden'
 			onChange={(event) => void handleFile(event)}
 		/>
@@ -80,10 +85,11 @@ export function ImportPageMarkdownMenuItem({
 	isImporting,
 	onPick,
 }: ImportPageMarkdownMenuItemProps) {
+	const t = useTranslations("pageActions");
 	return (
 		<DropdownMenuItem disabled={isImporting} onSelect={onPick}>
 			<FileUp className='size-[15px]' />
-			{isImporting ? "Importing..." : "Import Markdown"}
+			{isImporting ? t("importing") : t("importMarkdown")}
 		</DropdownMenuItem>
 	);
 }

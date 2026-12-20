@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import { PublicCreatorPage } from "@/widgets/landing/templates";
 
@@ -6,10 +7,10 @@ interface PageProps {
 	params: Promise<{ handle: string }>;
 }
 
-export const metadata: Metadata = {
-	title: "Creator — Taskmanly",
-	description: "Templates published by this creator on the Taskmanly marketplace.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations("metadata.landingCreator");
+	return { title: t("title"), description: t("description") };
+}
 
 export default async function Page({ params }: PageProps) {
 	const { handle } = await params;

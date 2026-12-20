@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { LayoutTemplate } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import type { Page } from "@/entities/page/model/page.types";
 import { DropdownMenuItem } from "@/shared/ui/dropdown-menu";
@@ -16,6 +17,7 @@ export function SaveAsTemplateMenuItem({
 	page,
 	onSaved,
 }: SaveAsTemplateMenuItemProps) {
+	const t = useTranslations("pageActions");
 	const [dialogOpen, setDialogOpen] = useState(false);
 
 	return (
@@ -27,7 +29,7 @@ export function SaveAsTemplateMenuItem({
 				}}
 			>
 				<LayoutTemplate className='size-[15px]' />
-				Save as template
+				{t("saveAsTemplate")}
 			</DropdownMenuItem>
 
 			<SaveAsTemplateDialog

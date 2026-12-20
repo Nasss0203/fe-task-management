@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useWorkspaceOverview } from "@/entities/workspace/model/workspace.queries";
 import { Skeleton } from "@/shared/ui/skeleton";
 
@@ -10,16 +11,17 @@ interface WorkspaceOverviewSectionProps {
 export function WorkspaceOverviewSection({
 	workspaceId,
 }: WorkspaceOverviewSectionProps) {
+	const t = useTranslations("home");
 	const { data, isLoading, isError } = useWorkspaceOverview(workspaceId);
 
 	if (isError) return null;
 
 	const metrics = data?.metrics;
 	const tiles = [
-		{ label: "Pages", value: metrics?.pages },
-		{ label: "Databases", value: metrics?.databases },
-		{ label: "Members", value: metrics?.members },
-		{ label: "Updated this week", value: metrics?.updatedLast7Days },
+		{ label: t("metrics.pages"), value: metrics?.pages },
+		{ label: t("metrics.databases"), value: metrics?.databases },
+		{ label: t("metrics.members"), value: metrics?.members },
+		{ label: t("metrics.updatedThisWeek"), value: metrics?.updatedLast7Days },
 	];
 
 	return (
@@ -28,7 +30,7 @@ export function WorkspaceOverviewSection({
 				id='workspace-overview-heading'
 				className='text-[11.5px] font-semibold uppercase tracking-[0.05em] text-muted-foreground'
 			>
-				Overview
+				{t("overview")}
 			</h2>
 
 			<dl className='grid grid-cols-2 gap-3 lg:grid-cols-4'>

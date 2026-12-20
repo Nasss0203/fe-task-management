@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
-import type { PageShareAccessLevel } from "@/entities/page-share/model/page-share.types";
 import { useSharedWithMePages } from "@/entities/page-share/model/page-share.queries";
 import { Skeleton } from "@/shared/ui/skeleton";
 
@@ -10,22 +10,9 @@ interface SharedPagesSectionProps {
 	workspaceId?: string;
 }
 
-function formatAccessLevel(level: PageShareAccessLevel): string {
-	switch (level) {
-		case "FULL_ACCESS":
-			return "Full access";
-		case "EDITOR":
-			return "Editor";
-		case "COMMENTER":
-			return "Commenter";
-		case "VIEWER":
-			return "Viewer";
-		default:
-			return level;
-	}
-}
-
 export function SharedPagesSection({ workspaceId }: SharedPagesSectionProps) {
+	const t = useTranslations("home");
+	const tCommon = useTranslations("common");
 	const router = useRouter();
 	const { data: sharedPages = [], isLoading, isError } = useSharedWithMePages();
 
@@ -41,7 +28,7 @@ export function SharedPagesSection({ workspaceId }: SharedPagesSectionProps) {
 				id='shared-pages-heading'
 				className='text-[11.5px] font-semibold uppercase tracking-[0.05em] text-muted-foreground'
 			>
-				Shared with me
+				{t("sharedWithMe")}
 			</h2>
 
 			{isLoading ? (
@@ -55,12 +42,12 @@ export function SharedPagesSection({ workspaceId }: SharedPagesSectionProps) {
 				</div>
 			) : isError ? (
 				<p className='text-xs text-muted-foreground'>
-					Unable to load shared pages.
+					{t("sharedError")}
 				</p>
 			) : displayedPages.length === 0 ? (
 				<div className='rounded-xl border border-dashed border-border p-5 text-center'>
 					<p className='text-xs text-muted-foreground'>
-						No pages shared with you yet.
+						{t("sharedEmpty")}
 					</p>
 				</div>
 			) : (
@@ -77,12 +64,14 @@ export function SharedPagesSection({ workspaceId }: SharedPagesSectionProps) {
 									{page.icon || "📄"}
 								</span>
 								<span className='truncate text-[13.5px] font-medium text-foreground'>
-									{page.title || "Untitled"}
+									{page.title || tCommon("untitled")}
 								</span>
 							</div>
 
 							<span className='ml-4 inline-flex shrink-0 items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground'>
-								{formatAccessLevel(page.accessLevel)}
+								{tCommon.has(`accessLevels.${page.accessLevel}`)
+									? tCommon(`accessLevels.${page.accessLevel}`)
+									: page.accessLevel}
 							</span>
 						</button>
 					))}

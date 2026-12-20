@@ -2,6 +2,7 @@
 
 import { ChevronRight, FileText } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { normalizeNavigationPath } from "@/entities/public-site/lib/build-public-navigation-tree";
 import type { PublicNavigationNode } from "@/entities/public-site/model/public-site.types";
 import { cn } from "@/shared/lib/utils";
@@ -23,6 +24,8 @@ export function PublicNavigationTree({
 	onNavigate,
 	depth = 0,
 }: PublicNavigationTreeProps) {
+	const t = useTranslations("publicSite");
+
 	if (!nodes || nodes.length === 0) {
 		return null;
 	}
@@ -61,7 +64,7 @@ export function PublicNavigationTree({
 							{hasChildren ? (
 								<button
 									type='button'
-									aria-label={isExpanded ? `Collapse ${node.title}` : `Expand ${node.title}`}
+									aria-label={t(isExpanded ? "collapse" : "expand", { title: node.title })}
 									aria-expanded={isExpanded}
 									className='flex size-6 shrink-0 items-center justify-center rounded p-0 text-muted-foreground hover:bg-accent hover:text-foreground'
 									onClick={() => onToggleExpand(node.page_id)}
@@ -97,7 +100,7 @@ export function PublicNavigationTree({
 										aria-hidden='true'
 									/>
 								)}
-								<span className='truncate'>{node.title || "Untitled"}</span>
+								<span className='truncate'>{node.title || t("untitled")}</span>
 							</Link>
 						</div>
 

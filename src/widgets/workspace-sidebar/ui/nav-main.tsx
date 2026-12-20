@@ -39,6 +39,10 @@ export function NavMain({ items, activeAction, onAction }: NavMainProps) {
 						<SidebarMenuButton asChild isActive={isActive}>
 							<a
 								href={item.url}
+								data-nav-action={item.action}
+								aria-expanded={
+									item.action === "inbox" ? isActive : undefined
+								}
 								onClick={(event) => {
 									if (!item.action) {
 										return;

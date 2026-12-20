@@ -1,20 +1,16 @@
 import { AlertTriangle } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import type { WorkspaceSubscription } from "@/entities/billing/model/billing.types";
 import { useBillingDialog } from "@/features/workspace-billing";
-
-function formatDate(value: string) {
-	return new Date(value).toLocaleDateString("en-GB", {
-		day: "numeric",
-		month: "short",
-	});
-}
 
 export function PlanExpiredBanner({
 	subscription,
 }: {
 	subscription: WorkspaceSubscription;
 }) {
+	const t = useTranslations("sidebar.planExpired");
+	const locale = useLocale();
 	const setBillingOpen = useBillingDialog((state) => state.setOpen);
 
 	return (
@@ -25,10 +21,15 @@ export function PlanExpiredBanner({
 		>
 			<AlertTriangle aria-hidden className='mt-px size-3.5 shrink-0' />
 			<span>
-				<span className='font-medium'>{subscription.plan.name} plan expired.</span>{" "}
+				<span className='font-medium'>{t("title", { plan: subscription.plan.name })}</span>{" "}
 				{subscription.accessEndsAt
-					? `Renew before ${formatDate(subscription.accessEndsAt)} to keep your limits.`
-					: "Renew to keep your limits."}
+					? t("renewBefore", {
+							date: new Date(subscription.accessEndsAt).toLocaleDateString(
+								locale === "vi" ? "vi-VN" : "en-GB",
+								{ day: "numeric", month: "short" },
+							),
+						})
+					: t("renew")}
 			</span>
 		</button>
 	);

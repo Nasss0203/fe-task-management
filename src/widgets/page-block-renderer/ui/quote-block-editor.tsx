@@ -1,7 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
+import { useLiveBlockText } from "@/entities/page-block/model/use-live-block-text";
+import { BlockDraftAuthor } from "@/entities/page-block/ui/block-draft-author";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 
 import {
@@ -42,6 +45,7 @@ function getText(block: PageBlockNode): string {
 }
 
 export function QuoteBlockEditor({ block, shareToken }: QuoteBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const [value, setValue] = useState(
 		() => tokensToDisplay(getText(block)).text,
 	);
@@ -68,9 +72,6 @@ export function QuoteBlockEditor({ block, shareToken }: QuoteBlockEditorProps) {
 
 	const { requestFocus } = usePageBlockEditor();
 
-	useEffect(() => {
-		setValue(tokensToDisplay(getText(block)).text);
-	}, [block]);
 
 	const resizeTextarea = (textarea?: HTMLTextAreaElement) => {
 		const element = textarea ?? textareaRef.current;
@@ -93,13 +94,7 @@ export function QuoteBlockEditor({ block, shareToken }: QuoteBlockEditorProps) {
 		resizeTextarea(event.target);
 	};
 
-	const handleBlur = () => {
-		const oldValue = getText(block);
-
-		if (mentions.toStored(value) === oldValue) {
-			return;
-		}
-
+	const saveText = () => {
 		updateBlock.mutate({
 			blockId: block.id,
 			pageId: block.page_id,
@@ -108,6 +103,20 @@ export function QuoteBlockEditor({ block, shareToken }: QuoteBlockEditorProps) {
 				text: mentions.toStored(value),
 			},
 		});
+	};
+
+	const live = useLiveBlockText({
+		block,
+		enabled: !shareToken,
+		stored: mentions.toStored(value),
+		serverStored: getText(block),
+		elementRef: textareaRef,
+		apply: (stored) => setValue(tokensToDisplay(stored).text),
+		save: saveText,
+	});
+
+	const handleBlur = () => {
+		live.onBlur();
 	};
 
 	const handleKeyDown = async (
@@ -174,11 +183,12 @@ export function QuoteBlockEditor({ block, shareToken }: QuoteBlockEditorProps) {
 					"text-base leading-[26px] text-secondary-foreground",
 					!inlineMarks.textareaClassName,
 				)}
+				<BlockDraftAuthor name={live.author} />
 				<textarea
 					ref={textareaRef}
 					value={value}
 					rows={1}
-					placeholder='Quote'
+					placeholder={t("quote")}
 					onChange={handleChange}
 					onKeyDown={handleKeyDown}
 					{...mentions.comboboxProps}

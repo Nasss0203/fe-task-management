@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	BookmarkIcon,
 	ExternalLinkIcon,
@@ -102,6 +103,7 @@ function getHostname(url: string): string {
 }
 
 export function BookmarkBlockEditor({ block, shareToken }: BookmarkBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const [content, setContent] = useState<BookmarkContent>(() =>
 		getBookmarkContent(block),
 	);
@@ -139,7 +141,7 @@ export function BookmarkBlockEditor({ block, shareToken }: BookmarkBlockEditorPr
 				imageUrl: metadata.imageUrl,
 			});
 		} catch {
-			toast.error("Unable to refresh link preview.");
+			toast.error(t("refreshFailed"));
 		}
 	};
 
@@ -191,7 +193,7 @@ export function BookmarkBlockEditor({ block, shareToken }: BookmarkBlockEditorPr
 					value={urlInput}
 					autoFocus
 					disabled={resolveMetadata.isPending}
-					placeholder='Paste a link...'
+					placeholder={t("pasteLink")}
 					onChange={(event) => setUrlInput(event.target.value)}
 					onKeyDown={(event) => {
 						if (event.key === "Enter") {
@@ -216,7 +218,7 @@ export function BookmarkBlockEditor({ block, shareToken }: BookmarkBlockEditorPr
 						<Loader2Icon className='size-3.5 animate-spin' />
 					)}
 
-					{resolveMetadata.isPending ? "Loading..." : "Bookmark"}
+					{resolveMetadata.isPending ? t("loading") : t("bookmark")}
 				</button>
 			</div>
 		);
@@ -284,7 +286,7 @@ export function BookmarkBlockEditor({ block, shareToken }: BookmarkBlockEditorPr
 							resolveMetadata.isPending ? "size-3 animate-spin" : "size-3"
 						}
 					/>
-					{resolveMetadata.isPending ? "Refreshing..." : "Refresh"}
+					{resolveMetadata.isPending ? t("refreshing") : t("refresh")}
 				</button>
 			)}
 		</div>

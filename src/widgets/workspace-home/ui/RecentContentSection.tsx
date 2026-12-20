@@ -1,17 +1,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 import { usePagesByWorkspace } from "@/entities/page/model/page.queries";
 import { Skeleton } from "@/shared/ui/skeleton";
-import { formatRelativeTime } from "@/shared/lib/format-relative-time";
+import { useFormatRelativeTime } from "@/shared/lib/format-relative-time";
 
 interface RecentContentSectionProps {
 	workspaceId?: string;
 }
 
 export function RecentContentSection({ workspaceId }: RecentContentSectionProps) {
+	const t = useTranslations("home");
+	const tCommon = useTranslations("common");
+	const formatRelativeTime = useFormatRelativeTime();
 	const router = useRouter();
 	const { data: pages = [], isLoading, isError } = usePagesByWorkspace(workspaceId);
 
@@ -30,7 +34,7 @@ export function RecentContentSection({ workspaceId }: RecentContentSectionProps)
 				id='recent-content-heading'
 				className='text-[11.5px] font-semibold uppercase tracking-[0.05em] text-muted-foreground'
 			>
-				Recently updated
+				{t("recentlyUpdated")}
 			</h2>
 
 			{isLoading ? (
@@ -41,12 +45,12 @@ export function RecentContentSection({ workspaceId }: RecentContentSectionProps)
 				</div>
 			) : isError ? (
 				<p className='text-xs text-muted-foreground'>
-					Unable to load recent pages.
+					{t("recentlyUpdatedError")}
 				</p>
 			) : recentPages.length === 0 ? (
 				<div className='rounded-xl border border-dashed border-border p-5 text-center'>
 					<p className='text-xs text-muted-foreground'>
-						No pages updated recently.
+						{t("recentlyUpdatedEmpty")}
 					</p>
 				</div>
 			) : (
@@ -63,12 +67,12 @@ export function RecentContentSection({ workspaceId }: RecentContentSectionProps)
 									{page.icon || "📄"}
 								</span>
 								<span className='truncate text-[13.5px] font-medium text-foreground'>
-									{page.title || "Untitled"}
+									{page.title || tCommon("untitled")}
 								</span>
 							</div>
 
 							<span className='text-xs text-muted-foreground'>
-								Edited {formatRelativeTime(page.updatedAt)}
+								{tCommon("edited", { time: formatRelativeTime(page.updatedAt) })}
 							</span>
 						</button>
 					))}

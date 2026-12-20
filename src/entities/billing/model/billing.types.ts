@@ -1,4 +1,4 @@
-export type BillingProvider = "SEPAY" | "STRIPE";
+export type BillingProvider = "STRIPE";
 
 export type BillingInterval = "MONTHLY" | "YEARLY";
 
@@ -24,7 +24,6 @@ export interface BillingPrice {
 	billingInterval: BillingInterval;
 	currency: string;
 	amount: number;
-	provider: BillingProvider;
 }
 
 export interface BillingPlan {
@@ -126,8 +125,8 @@ export interface BillingCheckout {
 	status: string;
 	expiresAt: string;
 	checkoutUrl: string;
-	checkoutMethod: "GET" | "POST";
-	checkoutFields: Record<string, string | number>;
+	checkoutMethod: "GET";
+	checkoutFields: Record<string, never>;
 }
 
 export interface CheckoutQuote {
@@ -140,4 +139,26 @@ export interface CheckoutQuote {
 		code: "PLAN_DOWNGRADE_NOT_ALLOWED" | "PLAN_CHANGE_CREDIT_TOO_HIGH";
 		availableFrom: string;
 	} | null;
+}
+
+export type WorkspaceLimitRequestStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export interface WorkspaceLimitRequest {
+	id: string;
+	workspaceId: string;
+	featureCode: string;
+	requestedAmount: number;
+	reason: string;
+	status: WorkspaceLimitRequestStatus;
+	requestedBy: string | null;
+	grantedAmount: number | null;
+	rejectionReason: string | null;
+	reviewedAt: string | null;
+	createdAt: string;
+}
+
+export interface CreateWorkspaceLimitRequestInput {
+	featureCode: string;
+	requestedAmount: number;
+	reason: string;
 }

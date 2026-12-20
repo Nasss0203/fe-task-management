@@ -1,14 +1,15 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { getActivityActorName } from "@/entities/activity/lib/activity-presentation";
+import { useActivityLabels } from "@/entities/activity/lib/use-activity-labels";
 import { usePageActivitySummary } from "@/entities/activity/model/activity.queries";
 import type {
 	ActivityMoment,
 	PageActivitySummary,
 } from "@/entities/activity/model/activity.types";
-import { formatRelativeTime } from "@/shared/lib/format-relative-time";
+import { useFormatRelativeTime } from "@/shared/lib/format-relative-time";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -26,6 +27,10 @@ export function PageEditedPopover({
 	editedAt,
 	onOpenActivity,
 }: PageEditedPopoverProps) {
+	const t = useTranslations("activity");
+	const tCommon = useTranslations("common");
+	const locale = useLocale();
+	const formatRelativeTime = useFormatRelativeTime();
 	const [open, setOpen] = useState(false);
 	const { data, isPending, isError } = usePageActivitySummary(
 		workspaceId,
@@ -45,7 +50,7 @@ export function PageEditedPopover({
 					onOpenActivity();
 				}}
 			>
-				Edited {editedAt}
+				{tCommon("edited", { time: editedAt })}
 			</PopoverTrigger>
 			<PopoverContent
 				align='end'
@@ -57,11 +62,21 @@ export function PageEditedPopover({
 					<Skeleton className='h-9 w-full' />
 				) : isError ? (
 					<p className='p-1.5 text-sm text-muted-foreground'>
-						Could not load activity.
+						{t("loadError")}
 					</p>
 				) : (
 					<ul>
-						{groupByActor(data).map((group) => (
+						{groupByActor(data, {
+							edited: (at) =>
+								tCommon("edited", { time: formatRelativeTime(at) }),
+							created: (at) =>
+								t("created", {
+									date: new Date(at).toLocaleDateString(
+										locale === "vi" ? "vi-VN" : "en-US",
+										{ month: "short", day: "numeric" },
+									),
+								}),
+						}).map((group) => (
 							<PageEditedActor
 								key={group.key}
 								actor={group.actor}
@@ -81,7 +96,15 @@ interface ActorGroup {
 	moments: string[];
 }
 
-function groupByActor(summary: PageActivitySummary): ActorGroup[] {
+interface MomentLabels {
+	edited: (at: string) => string;
+	created: (at: string) => string;
+}
+
+function groupByActor(
+	summary: PageActivitySummary,
+	labels: MomentLabels,
+): ActorGroup[] {
 	const groups: ActorGroup[] = [];
 	const add = (moment: ActivityMoment | null, text: (at: string) => string) => {
 		if (!moment) return;
@@ -91,17 +114,14 @@ function groupByActor(summary: PageActivitySummary): ActorGroup[] {
 		else groups.push({ key, actor: moment.actor, moments: [text(moment.at)] });
 	};
 
-	add(summary.lastEdited, (at) => `Edited ${formatRelativeTime(at)}`);
-	add(
-		summary.created,
-		(at) =>
-			`Created ${new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`,
-	);
+	add(summary.lastEdited, labels.edited);
+	add(summary.created, labels.created);
 	return groups;
 }
 
 function PageEditedActor({ actor, moments }: Omit<ActorGroup, "key">) {
-	const name = getActivityActorName(actor);
+	const labels = useActivityLabels();
+	const name = labels.actorName(actor);
 
 	return (
 		<li className='flex items-center gap-2.5 rounded-md px-1.5 py-1'>

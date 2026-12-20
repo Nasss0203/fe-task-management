@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import type { PropsWithChildren } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { pageShareKeys } from "@/entities/page-share/model/page-share.queries";
 import { workspaceMemberApi } from "@/entities/workspace-member/api/workspace-member.api";
 import { useRemoveWorkspaceMember } from "@/entities/workspace-member/model/workspace-member.mutations";
 import { workspaceMemberKeys } from "@/entities/workspace-member/model/workspace-member.queries";
@@ -104,7 +105,7 @@ describe("workspace remove member action", () => {
 		expect(screen.getByRole("button", { name: "Removing..." })).toBeDisabled();
 	});
 
-	it("calls the remove API and invalidates only the people query", async () => {
+	it("calls the remove API and refreshes people and page shares", async () => {
 		const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
 		const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
 		const removeSpy = vi.spyOn(workspaceMemberApi, "removeMember").mockResolvedValue();
@@ -117,5 +118,6 @@ describe("workspace remove member action", () => {
 
 		expect(removeSpy).toHaveBeenCalledWith("workspace-1", "other-user");
 		await waitFor(() => expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: workspaceMemberKeys.people("workspace-1") }));
+		expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: pageShareKeys.all });
 	});
 });

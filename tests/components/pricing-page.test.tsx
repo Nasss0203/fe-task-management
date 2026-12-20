@@ -35,8 +35,8 @@ const plan = (
 	],
 	prices: prices
 		? [
-				{ id: `${code}-mo`, billingInterval: "MONTHLY", currency: "VND", amount: prices[0], provider: "SEPAY" },
-				{ id: `${code}-yr`, billingInterval: "YEARLY", currency: "VND", amount: prices[1], provider: "SEPAY" },
+				{ id: `${code}-mo`, billingInterval: "MONTHLY", currency: "VND", amount: prices[0] },
+				{ id: `${code}-yr`, billingInterval: "YEARLY", currency: "VND", amount: prices[1] },
 			]
 		: [],
 });
@@ -71,7 +71,7 @@ describe("PricingPageContent", () => {
 		expect(screen.getByText("Up to 30 members")).toBeInTheDocument();
 		expect(screen.getByText("12 teamspaces")).toBeInTheDocument();
 		expect(screen.getByText("20 GB file storage")).toBeInTheDocument();
-		expect(screen.getByText(/120\.000/)).toBeInTheDocument();
+		expect(screen.getByText(/120,000/)).toBeInTheDocument();
 		expect(screen.getAllByText("/ month")).toHaveLength(2);
 		expect(screen.getByText("forever")).toBeInTheDocument();
 
@@ -88,8 +88,13 @@ describe("PricingPageContent", () => {
 		await screen.findByRole("heading", { name: "Growth" });
 		await user.click(screen.getByRole("button", { name: "Yearly Billing" }));
 
-		expect(screen.getByText(/1\.200\.000/)).toBeInTheDocument();
+		expect(screen.getByText(/1,200,000/)).toBeInTheDocument();
 		expect(screen.getAllByText("/ year")).toHaveLength(2);
+		expect(screen.getByText("Save ₫240,000 per year")).toBeInTheDocument();
+		expect(screen.getByText("Save ₫600,000 per year")).toBeInTheDocument();
+
+		await user.click(screen.getByRole("button", { name: "Monthly Billing" }));
+		expect(screen.queryByText(/Save ₫/)).not.toBeInTheDocument();
 	});
 
 	it("marks the cheapest paid plan as most popular", async () => {

@@ -36,7 +36,7 @@ export {
   createAuthSessionLifecycle,
   useAuthSessionSnapshot,
 } from "./model/auth-session";
-export { formSchema } from "./model/sign-in.schema";
+export { createSignInSchema } from "./model/sign-in.schema";
 export {
   useActivateAdmin,
   useForgotPassword,

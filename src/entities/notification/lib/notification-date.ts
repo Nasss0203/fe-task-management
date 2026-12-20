@@ -1,7 +1,7 @@
 import type { Notification } from "../model/notification.types";
 
 export type NotificationGroup = {
-	label: string;
+	label: "today" | "yesterday" | "week" | "older";
 	notifications: Notification[];
 };
 
@@ -24,7 +24,7 @@ function startOfWeek(date: Date) {
 	return result;
 }
 
-export function formatNotificationTime(value: string) {
+export function formatNotificationTime(value: string, locale: string) {
 	const date = new Date(value);
 	const now = new Date();
 
@@ -36,7 +36,7 @@ export function formatNotificationTime(value: string) {
 
 	const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
 
-	const formatter = new Intl.RelativeTimeFormat("vi", {
+	const formatter = new Intl.RelativeTimeFormat(locale, {
 		numeric: "auto",
 	});
 
@@ -52,7 +52,7 @@ export function formatNotificationTime(value: string) {
 		return formatter.format(diffDays, "day");
 	}
 
-	return new Intl.DateTimeFormat("vi-VN", {
+	return new Intl.DateTimeFormat(locale, {
 		day: "2-digit",
 		month: "2-digit",
 		year: "numeric",
@@ -102,22 +102,24 @@ export function groupNotificationsByDate(
 		groups.older.push(notification);
 	}
 
-	return [
+	const ordered: NotificationGroup[] = [
 		{
-			label: "Hôm nay",
+			label: "today",
 			notifications: groups.today,
 		},
 		{
-			label: "Hôm qua",
+			label: "yesterday",
 			notifications: groups.yesterday,
 		},
 		{
-			label: "Tuần này",
+			label: "week",
 			notifications: groups.week,
 		},
 		{
-			label: "Cũ hơn",
+			label: "older",
 			notifications: groups.older,
 		},
-	].filter((group) => group.notifications.length > 0);
+	];
+
+	return ordered.filter((group) => group.notifications.length > 0);
 }

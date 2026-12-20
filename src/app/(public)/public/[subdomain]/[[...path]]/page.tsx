@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { use } from "react";
 
 import { buildPublicSiteUrl } from "@/entities/page-publication/lib/build-public-site-url";
@@ -21,12 +22,14 @@ export async function generateMetadata({
 	params: PublicSiteRouteParams;
 }): Promise<Metadata> {
 	const { subdomain, path } = await params;
+	const t = await getTranslations("publicSite");
 	const resolvedPath = resolvePublicSitePath(path);
 	const sitePage = await fetchPublicSitePageForMetadata(subdomain, resolvedPath);
 
 	return buildPublicSiteMetadata(
 		sitePage,
 		buildPublicSiteUrl({ subdomain, path: resolvedPath }),
+		{ notFound: t("notFound"), untitled: t("untitled") },
 	);
 }
 

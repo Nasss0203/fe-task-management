@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 
 export interface CreatorNavItem {
+	id: "overview" | "templates" | "analytics" | "profile";
 	title: string;
 	href: string;
 	icon: LucideIcon;
@@ -23,14 +24,15 @@ export interface CreatorNavGroup {
 export const CREATOR_NAV: CreatorNavGroup[] = [
 	{
 		items: [
-			{ title: "Overview", href: "/creator", icon: LayoutDashboard },
+			{ id: "overview", title: "Overview", href: "/creator", icon: LayoutDashboard },
 			{
+				id: "templates",
 				title: "My templates",
 				href: "/creator/templates",
 				icon: LayoutTemplate,
 			},
-			{ title: "Analytics", href: "/creator/analytics", icon: ChartLine },
-			{ title: "Profile", href: "/creator/profile", icon: UserRound },
+			{ id: "analytics", title: "Analytics", href: "/creator/analytics", icon: ChartLine },
+			{ id: "profile", title: "Profile", href: "/creator/profile", icon: UserRound },
 		],
 	},
 ];

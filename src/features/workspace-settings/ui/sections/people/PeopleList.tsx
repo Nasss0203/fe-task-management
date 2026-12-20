@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type {
 	WorkspaceMemberRole,
 	WorkspacePerson,
@@ -34,9 +35,10 @@ export function PeopleList({
 	onRequestLeave = () => undefined,
 	onRequestRemove = () => undefined,
 }: PeopleListProps) {
+	const t = useTranslations("settings.people");
 	if (isLoading) return <RowsSkeleton />;
 	if (isError) {
-		return <p role='alert' className='py-8 text-sm text-destructive'>Unable to load workspace people.</p>;
+		return <p role='alert' className='py-8 text-sm text-destructive'>{t("peopleLoadFailed")}</p>;
 	}
 	if (people.length === 0) {
 		return <p className='py-8 text-sm text-muted-foreground'>{emptyMessage}</p>;

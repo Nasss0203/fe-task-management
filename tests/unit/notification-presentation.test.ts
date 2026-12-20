@@ -1,4 +1,4 @@
-import { Crown } from "lucide-react";
+import { Crown, Download, UserMinus, UserPlus, XCircle } from "lucide-react";
 import { describe, expect, it } from "vitest";
 
 import { getNotificationPresentation } from "@/entities/notification/lib/notification-presentation";
@@ -31,6 +31,70 @@ describe("getNotificationPresentation", () => {
 			description: 'Bạn được chuyển quyền owner của Teamspace "Backend".',
 			category: "teamspace",
 			tone: "teamspace",
+		});
+	});
+
+	it("shows a revoked limit as a workspace notification in the danger tone", () => {
+		expect(
+			getNotificationPresentation({
+				...ownershipTransferred,
+				senderType: "SYSTEM",
+				actorId: null,
+				sourceType: "workspace",
+				type: "workspace.limit_grant_revoked",
+				title: "Higher limit revoked",
+				message: "Acme is back to 15 teamspaces. Reason: Granted by mistake",
+			}),
+		).toEqual({
+			icon: XCircle,
+			title: "Higher limit revoked",
+			description: "Acme is back to 15 teamspaces. Reason: Granted by mistake",
+			category: "workspace",
+			tone: "danger",
+		});
+	});
+
+	it.each([
+		["page.share.added", UserPlus, "success"],
+		["page.share.removed", UserMinus, "danger"],
+	] as const)("shows %s as a page notification", (type, icon, tone) => {
+		expect(
+			getNotificationPresentation({
+				...ownershipTransferred,
+				sourceType: "page",
+				type,
+				title: "Page sharing changed",
+				message: "Roadmap",
+			}),
+		).toEqual({
+			icon,
+			title: "Page sharing changed",
+			description: "Roadmap",
+			category: "page",
+			tone,
+		});
+	});
+
+	it.each([
+		["workspace.export_ready", Download, "success"],
+		["workspace.export_failed", XCircle, "danger"],
+	] as const)("shows %s as a workspace notification", (type, icon, tone) => {
+		expect(
+			getNotificationPresentation({
+				...ownershipTransferred,
+				senderType: "SYSTEM",
+				actorId: null,
+				sourceType: "workspace",
+				type,
+				title: "Workspace export",
+				message: null,
+			}),
+		).toEqual({
+			icon,
+			title: "Workspace export",
+			description: null,
+			category: "workspace",
+			tone,
 		});
 	});
 });

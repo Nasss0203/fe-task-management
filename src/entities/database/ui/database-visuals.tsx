@@ -155,7 +155,7 @@ export function DatabaseValueCell({
 }
 
 /** Formats a DATE row value ({ start, end? }) for display, e.g. "Oct 18, 2026". */
-export function formatDatabaseDate(value: unknown): string {
+export function formatDatabaseDate(value: unknown, locale = "en-US"): string {
 	if (!value || typeof value !== "object" || !("start" in value)) return "";
 	const { start, end } = value as { start?: unknown; end?: unknown };
 	const format = (raw: unknown, withDay = true) => {
@@ -163,13 +163,13 @@ export function formatDatabaseDate(value: unknown): string {
 		// Date-only strings are parsed as UTC; pin to local midnight to avoid off-by-one.
 		const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T00:00:00` : raw);
 		if (Number.isNaN(date.getTime())) return raw;
-		const day = date.toLocaleDateString("en-US", {
+		const day = date.toLocaleDateString(locale, {
 			month: "short",
 			day: "numeric",
 			year: "numeric",
 		});
 		if (!hasTime(raw)) return day;
-		const time = date.toLocaleTimeString("en-US", {
+		const time = date.toLocaleTimeString(locale, {
 			hour: "numeric",
 			minute: "2-digit",
 		});
@@ -186,12 +186,12 @@ export function formatDatabaseDate(value: unknown): string {
 	return endText ? `${startText} → ${endText}` : startText;
 }
 
-export function formatDatabaseValue(value: unknown): string {
+export function formatDatabaseValue(value: unknown, locale = "en-US"): string {
 	if (value === null || value === undefined) return "";
 	if (typeof value === "string" || typeof value === "number")
 		return String(value);
 	if (typeof value === "boolean") return value ? "✓" : "";
 	if (typeof value === "object" && "start" in value)
-		return formatDatabaseDate(value);
+		return formatDatabaseDate(value, locale);
 	return JSON.stringify(value);
 }

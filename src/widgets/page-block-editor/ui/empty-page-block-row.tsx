@@ -1,11 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import {
 	useCreateDatabaseBlock,
-	useCreateForm,
 	useCreatePageBlock,
 	useCreatePageBlockColumns,
 } from "@/entities/page-block/model/page-block.mutations";
@@ -25,40 +25,23 @@ interface EmptyPageBlockRowProps {
 }
 
 export function EmptyPageBlockRow({ pageId, shareToken }: EmptyPageBlockRowProps) {
+	const t = useTranslations("blocks");
 	const [open, setOpen] = useState(false);
 
 	const createBlockMutation = useCreatePageBlock(shareToken);
 	const createDatabaseBlockMutation = useCreateDatabaseBlock();
-	const createFormMutation = useCreateForm();
 	const createColumnsMutation = useCreatePageBlockColumns(shareToken);
 	const { requestFocus } = usePageBlockEditor();
 
 	const isPending =
-		createBlockMutation.isPending ||
-		createDatabaseBlockMutation.isPending ||
-		createFormMutation.isPending;
+		createBlockMutation.isPending || createDatabaseBlockMutation.isPending;
 
 	const handleSelect = ({
 		type,
 		styleConfig,
 		viewType,
 		columnCount,
-		isForm,
-		isQuiz,
 	}: PageBlockCommand) => {
-		if (isForm) {
-			createFormMutation.mutate(
-				{ pageId, parentBlockId: null, quiz: isQuiz },
-				{
-					onSuccess: ({ section }) => {
-						setOpen(false);
-						requestFocus(section.id);
-					},
-				},
-			);
-			return;
-		}
-
 		if (columnCount) {
 			createColumnsMutation.mutate(
 				{ pageId, parentBlockId: null, count: columnCount },
@@ -106,7 +89,7 @@ export function EmptyPageBlockRow({ pageId, shareToken }: EmptyPageBlockRowProps
 				<PopoverTrigger asChild>
 					<button
 						type='button'
-						aria-label='Add block'
+						aria-label={t("addBlock")}
 						disabled={isPending}
 						className='
               mr-2 flex size-7 items-center
@@ -148,7 +131,7 @@ export function EmptyPageBlockRow({ pageId, shareToken }: EmptyPageBlockRowProps
           text-muted-foreground/60
         '
 			>
-				Press &apos;/&apos; for commands
+				{t("pressSlash")}
 			</button>
 		</div>
 	);

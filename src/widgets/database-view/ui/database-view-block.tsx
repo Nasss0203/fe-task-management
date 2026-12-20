@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -13,6 +14,7 @@ import {
 	useSharedDatabaseView,
 	useSharedDatabaseViews,
 } from "@/entities/database/model/database.queries";
+import { useDatabaseRealtime } from "@/entities/database/model/database.realtime";
 import { DatabaseViewType } from "@/entities/database/model/database.types";
 
 import { filterRows } from "../lib/filter-rows";
@@ -50,6 +52,7 @@ export function DatabaseViewBlock({
 	shareToken,
 	onActiveViewChange,
 }: DatabaseViewBlockProps) {
+	const t = useTranslations("db.view");
 	const shared = Boolean(shareToken);
 
 	const databaseQuery = useDatabase(databaseId, !shared);
@@ -57,6 +60,8 @@ export function DatabaseViewBlock({
 	const { data: database, isLoading: isDatabaseLoading } = shared
 		? sharedDatabaseQuery
 		: databaseQuery;
+
+	useDatabaseRealtime(shared ? undefined : database);
 
 	const viewsQuery = useDatabaseViews(databaseId, !shared);
 	const sharedViewsQuery = useSharedDatabaseViews(databaseId, shareToken, shared);
@@ -108,21 +113,21 @@ export function DatabaseViewBlock({
 	if (isDatabaseLoading || isViewsLoading || isRowsLoading) {
 		return (
 			<div className='text-sm text-muted-foreground'>
-				Loading database...
+				{t("loadingDatabase")}
 			</div>
 		);
 	}
 
 	if (!database) {
 		return (
-			<div className='text-sm text-destructive'>Database not found</div>
+			<div className='text-sm text-destructive'>{t("notFound")}</div>
 		);
 	}
 
 	if (!activeView) {
 		return (
 			<div className='text-sm text-muted-foreground'>
-				No database views
+				{t("noViews")}
 			</div>
 		);
 	}
@@ -132,13 +137,16 @@ export function DatabaseViewBlock({
 		<div className='w-full min-w-0 max-w-full'>
 			{readOnly ? (
 				<h3 className='mb-2 truncate px-1 py-0.5 text-2xl font-bold tracking-[-0.02em]'>
-					{database.name || "Untitled database"}
+					{database.name || t("untitledDatabase")}
 				</h3>
 			) : (
 				<DatabaseTitle databaseId={database.id} name={database.name} />
 			)}
 			<div className='mb-3 flex items-center justify-between gap-2 border-b border-border pb-2'>
-				<div className='flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:thin]'>
+				<div
+					data-tour={readOnly ? undefined : "database-views"}
+					className='flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:thin]'
+				>
 					{views.map((view) => (
 						<DatabaseViewTab
 							key={view.id}
@@ -203,7 +211,7 @@ export function DatabaseViewBlock({
 										rows={visibleRows}
 									/>
 									<MenuItem icon={Upload} onClick={() => setIsImportOpen(true)}>
-										Import CSV
+										{t("importCsv")}
 									</MenuItem>
 								</>
 							}

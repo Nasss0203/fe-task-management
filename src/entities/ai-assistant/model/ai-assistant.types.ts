@@ -85,7 +85,16 @@ export interface AiModificationContextRequest {
 }
 
 export interface AiModificationBlockInput {
-  type: "TEXT" | "HEADER" | "QUOTE" | "TODO" | "TOGGLE";
+  type:
+    | "TEXT"
+    | "HEADER"
+    | "QUOTE"
+    | "TODO"
+    | "TOGGLE"
+    | "CALLOUT"
+    | "BULLETED_LIST"
+    | "NUMBERED_LIST"
+    | "DIVIDER";
   content: Record<string, unknown>;
 }
 
@@ -106,6 +115,23 @@ export interface AiCreateDatabaseRowsOperation {
   rows: Array<{
     values: Record<string, unknown>;
   }>;
+}
+
+export interface AiNewDatabaseProperty {
+  name: string;
+  type: "TITLE" | "TEXT" | "NUMBER" | "SELECT" | "DATE";
+  options?: string[];
+}
+
+export interface AiCreateDatabaseOperation {
+  type: "CREATE_DATABASE";
+
+  parentBlockId: string | null;
+  afterBlockId: string | null;
+
+  name: string;
+
+  properties: AiNewDatabaseProperty[];
 }
 
 /** Kế hoạch tích to-do: only the checkbox of an existing to-do changes. */
@@ -148,6 +174,7 @@ export interface AiDeleteBlockOperation {
 export type AiModificationOperation =
   | AiInsertBlocksOperation
   | AiCreateDatabaseRowsOperation
+  | AiCreateDatabaseOperation
   | AiSetTodoCheckedOperation
   | AiSetBlockTextOperation
   | AiDeleteBlockOperation;
@@ -323,6 +350,7 @@ export interface AiModificationPlanPreview {
     blockEdits?: number;
     /** DELETE_BLOCK operations. */
     blockDeletes?: number;
+    databases?: number;
   };
 
   operations: AiModificationOperation[];
@@ -402,6 +430,7 @@ export interface AiModificationPlanExecutionResult {
   createdRowIds: string[];
   updatedBlockIds?: string[];
   deletedBlockIds?: string[];
+  createdDatabaseIds?: string[];
 }
 
 export interface UndoAiModificationPlanResponse {
@@ -435,6 +464,7 @@ export interface AskAiRequest {
   selectedPageId?: string | null;
   conversationId?: string | null;
   requestId?: string | null;
+  pageReply?: string | null;
   /** M2: the browser's IANA zone, so "hôm qua" is the user's yesterday. */
   timeZone?: string | null;
 }
@@ -443,6 +473,7 @@ export type AiAskIntent =
   | "CREATE_PAGE"
   | "MODIFY_PAGE"
   | "WRITING"
+  | "GENERAL_QUESTION"
   | "OTHER"
   | "UNCLEAR"
   | "PAGE_QUESTION";
@@ -498,6 +529,12 @@ export type AiAskResponse = AiAskResponseBase & (
       reason: string;
       conversationId: string;
       page: { pageId: string; title: string };
+      usedModel: boolean;
+    } & AiAskConversationSwitch)
+  | ({
+      status: "ANSWERED";
+      capability: "GENERAL_QUESTION";
+      conversationId: string;
       usedModel: boolean;
     } & AiAskConversationSwitch)
   | {

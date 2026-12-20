@@ -2,6 +2,7 @@
 
 import { Ellipsis, MoreHorizontal, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -43,6 +44,8 @@ export function NavPrivatePages({
 	teamspaces,
 	activePageId,
 }: NavPrivatePagesProps) {
+	const t = useTranslations("sidebar");
+
 	const router = useRouter();
 
 	const movePageToTrashMutation = useMovePageToTrash();
@@ -92,7 +95,7 @@ export function NavPrivatePages({
 	return (
 		<>
 			<SidebarPageSection
-				title='Private'
+				title={t("private")}
 				headerActions={
 					<>
 						<Button
@@ -142,7 +145,7 @@ export function NavPrivatePages({
 							>
 								<button
 									type='button'
-									aria-label='More page actions'
+									aria-label={t("morePageActions")}
 									className={[
 										"flex size-6 shrink-0 items-center justify-center rounded-sm",
 										"text-muted-foreground",

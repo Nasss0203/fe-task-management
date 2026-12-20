@@ -11,7 +11,8 @@ import {
 	Trash2,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
 import { useWorkspaceSubscription } from "@/entities/billing/model/billing.queries";
@@ -29,6 +30,7 @@ import { getApiErrorMessage } from "@/shared/lib/api-error-message";
 
 import { useUser } from "@/features/auth";
 import { PageSearchDialog, usePageSearchDialog } from "@/features/page-search";
+import { GuideTourRunner, isUserGuideEnabled } from "@/features/user-guide";
 
 import { Skeleton } from "@/shared/ui/skeleton";
 import { NavFavorites } from "@/widgets/workspace-sidebar/ui/nav-favorites";
@@ -49,6 +51,16 @@ import {
 import { TeamSwitcher } from "@/widgets/workspace-sidebar/ui/team-switcher";
 
 import { useUnreadNotificationCount } from "@/entities/notification/model/notification.queries";
+import { useNotificationRealtime } from "@/entities/notification/model/notification.realtime";
+import { useBillingRealtime } from "@/entities/billing/model/billing.realtime";
+import { useGoogleCalendarSyncRealtime } from "@/entities/database/model/google-calendar-sync.realtime";
+import { usePageShareInboxRealtime } from "@/entities/page-share/model/page-share.realtime";
+import { usePageTreeRealtime } from "@/entities/page/model/page.realtime";
+import { useTeamspaceRealtime } from "@/entities/teamspace/model/teamspace.realtime";
+import { useTemplatePurchaseRealtime } from "@/entities/template/model/template.realtime";
+import { useWorkspaceExportRealtime } from "@/entities/workspace-export/model/workspace-export.realtime";
+import { useWorkspaceRealtime } from "@/entities/workspace/model/workspace.realtime";
+import { InboxFlyout, type InboxCloseReason } from "./inbox-flyout";
 import { InboxSidebar } from "./inbox-sidebar";
 import { NavSharedPages } from "./nav-shared-pages";
 import { NavTeamspaces } from "./nav-teamspaces";
@@ -77,26 +89,26 @@ const data = {
 
 	navMain: [
 		{
-			title: "Search",
+			title: "search",
 			url: "#",
 			icon: Search,
 			action: "search",
 			badge: "Ctrl K",
 		},
 		{
-			title: "Ask AI",
+			title: "askAi",
 			url: "/dashboard/ai",
 			icon: Sparkles,
 			action: "ai",
 		},
 		{
-			title: "Home",
+			title: "home",
 			url: "/dashboard",
 			icon: Home,
 			action: "home",
 		},
 		{
-			title: "Inbox",
+			title: "inbox",
 			url: "#",
 			icon: Inbox,
 			action: "inbox",
@@ -105,19 +117,19 @@ const data = {
 
 	navSecondary: [
 		{
-			title: "Templates",
+			title: "templates",
 			url: "/dashboard/templates",
 			icon: Blocks,
 		},
 		{
-			title: "Trash",
+			title: "trash",
 			url: "#",
 			icon: Trash2,
 			action: "trash" as const,
 		},
 		{
-			title: "Help",
-			url: "#",
+			title: "guide",
+			url: "/dashboard/guide",
 			icon: MessageCircleQuestion,
 		},
 	],
@@ -131,6 +143,7 @@ const SidebarView = {
 type SidebarView = (typeof SidebarView)[keyof typeof SidebarView];
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+	const t = useTranslations("sidebar");
 	const pathname = usePathname();
 	const router = useRouter();
 
@@ -140,16 +153,23 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
 	const selectWorkspaceMutation = useSelectWorkspace();
 
-	// `user` clears on sign-out, which stops the unread-count polling.
-	const { data: unreadNotificationCount } = useUnreadNotificationCount(
-		Boolean(user),
-	);
-
 	const [view, setView] = useState<SidebarView>(SidebarView.WORKSPACE);
 
-	const { isMobile } = useSidebar();
+	const { isMobile, setOpen, setOpenMobile } = useSidebar();
 
 	const isInboxPanelOpen = view === SidebarView.INBOX && !isMobile;
+
+	const closeInbox = useCallback(
+		(reason: InboxCloseReason | "navigate") => {
+			setView(SidebarView.WORKSPACE);
+			if (reason === "escape") {
+				document
+					.querySelector<HTMLElement>("[data-nav-action='inbox']")
+					?.focus();
+			}
+		},
+		[],
+	);
 
 	const activePageId =
 		pathname.startsWith("/page/") || pathname.startsWith("/database/")
@@ -168,6 +188,21 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 	const currentWorkspaceId = hasLastActiveWorkspace
 		? user?.lastActiveWorkspaceId
 		: workspaces[0]?.id;
+
+	// `user` clears on sign-out, which stops the unread-count polling.
+	const { data: unreadNotificationCount } = useUnreadNotificationCount(
+		Boolean(user) && !isLoading,
+		currentWorkspaceId ?? undefined,
+	);
+	useNotificationRealtime(user?.id);
+	usePageTreeRealtime(currentWorkspaceId ?? undefined, user?.id);
+	useWorkspaceRealtime(currentWorkspaceId ?? undefined, user?.id);
+	useTeamspaceRealtime(currentWorkspaceId ?? undefined, user?.id);
+	useBillingRealtime(currentWorkspaceId ?? undefined);
+	usePageShareInboxRealtime(user?.id);
+	useWorkspaceExportRealtime(user?.id);
+	useGoogleCalendarSyncRealtime(user?.id);
+	useTemplatePurchaseRealtime(user?.id);
 
 	/**
 	 * Workspace access.
@@ -260,9 +295,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
 		// Lỗi chỉ báo toast, không để lỗi chưa bắt làm vỡ trang
 		selectWorkspaceMutation.mutate(workspaceId, {
+			onSuccess: () => {
+				if (pathname !== "/dashboard") {
+					router.push("/dashboard");
+				}
+			},
 			onError: (error) =>
 				toast.error(
-					getApiErrorMessage(error, "Could not open this workspace."),
+					getApiErrorMessage(error, t("openWorkspaceFailed")),
 				),
 		});
 	};
@@ -285,7 +325,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 				break;
 
 			case "inbox":
-				setView(SidebarView.INBOX);
+				setView((current) =>
+					current === SidebarView.INBOX
+						? SidebarView.WORKSPACE
+						: SidebarView.INBOX,
+				);
 				break;
 
 			case "ai":
@@ -299,8 +343,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 		}
 	};
 
-	const activeMainAction: NavMainAction =
-		view === SidebarView.INBOX ? "inbox" : isAiRoute ? "ai" : "home";
+	const isGuideRoute = pathname.startsWith("/dashboard/guide");
+
+	const activeMainAction: NavMainAction | undefined =
+		view === SidebarView.INBOX
+			? "inbox"
+			: isAiRoute
+				? "ai"
+				: isGuideRoute
+					? undefined
+					: "home";
 
 	/**
 	 * Inbox unread badge.
@@ -308,15 +360,26 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 	const unreadCount = unreadNotificationCount?.count ?? 0;
 
 	const navMainItems: NavMainItem[] = data.navMain.map((item) => {
+		const translated = { ...item, title: t(`nav.${item.title}`) };
+
 		if (item.action !== "inbox") {
-			return item;
+			return translated;
 		}
 
 		return {
-			...item,
+			...translated,
 			badge: unreadCount > 0 ? String(unreadCount) : undefined,
 		};
 	});
+
+	const guideEnabled = isUserGuideEnabled();
+
+	const navSecondaryItems = data.navSecondary
+		.filter((item) => item.title !== "guide" || guideEnabled)
+		.map((item) => ({
+			...item,
+			title: t(`nav.${item.title}`),
+		}));
 
 	/**
 	 * Guest chỉ được thấy Inbox trong
@@ -328,7 +391,18 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
 	return (
 		<>
-			<Sidebar className='border-sidebar-border' {...props}>
+			{isMember && guideEnabled && (
+				<GuideTourRunner
+					isMobile={isMobile}
+					setOpen={setOpen}
+					setOpenMobile={setOpenMobile}
+				/>
+			)}
+
+			<Sidebar
+				className='border-sidebar-border has-[[data-inbox-flyout]]:z-30'
+				{...props}
+			>
 				<SidebarHeader>
 					{!isLoading &&
 						!isError &&
@@ -383,13 +457,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
 				<SidebarContent>
 					{view === SidebarView.INBOX && isMobile ? (
-						<InboxSidebar unreadCount={unreadCount} />
+						<InboxSidebar
+							unreadCount={unreadCount}
+							workspaceId={currentWorkspaceId ?? undefined}
+						/>
 					) : (
 						<>
 							{isAccessLoading ? (
 								<div
 									role='status'
-									aria-label='Loading workspace'
+									aria-label={t("loadingWorkspace")}
 									className='space-y-5 px-4 py-3'
 								>
 									{[4, 3, 5].map((rows, group) => (
@@ -425,8 +502,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 									className='px-4 py-2 text-sm text-muted-foreground'
 								>
 									{!isError && !currentWorkspaceId
-										? "No workspace available."
-										: "Unable to load workspace access."}
+										? t("noWorkspace")
+										: t("accessLoadFailed")}
 								</p>
 							) : null}
 
@@ -473,7 +550,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 							{isMember && (
 								<NavSecondary
 									workspaceId={currentWorkspaceId as string}
-									items={data.navSecondary}
+									items={navSecondaryItems}
 									className='mt-auto'
 								/>
 							)}
@@ -483,22 +560,17 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
 				<SidebarResizeHandle />
 
-				{isInboxPanelOpen && (
-					<div className='absolute left-full top-0 flex h-full w-[340px] flex-col border-r bg-background text-foreground'>
+				{!isMobile && (
+					<InboxFlyout open={isInboxPanelOpen} onClose={closeInbox}>
 						<InboxSidebar
 							unreadCount={unreadCount}
-							onClose={() => setView(SidebarView.WORKSPACE)}
+							workspaceId={currentWorkspaceId ?? undefined}
+							onClose={() => closeInbox("escape")}
+							onNavigate={() => closeInbox("navigate")}
 						/>
-					</div>
+					</InboxFlyout>
 				)}
 			</Sidebar>
-
-			{isInboxPanelOpen && (
-				<div
-					aria-hidden='true'
-					className='hidden w-[340px] shrink-0 md:block'
-				/>
-			)}
 		</>
 	);
 }

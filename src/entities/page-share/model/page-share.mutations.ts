@@ -166,3 +166,28 @@ export function useUpdatePageShareAccess(pageId: string) {
 		},
 	});
 }
+
+export function useRemovePageShare() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: ({ shareId }: { shareId: string; pageId: string }) =>
+			pageShareApi.removePageShare(shareId),
+
+		onSuccess: async (_result, { pageId }) => {
+			await Promise.all([
+				queryClient.invalidateQueries({
+					queryKey: pageShareKeys.byPage(pageId),
+				}),
+
+				queryClient.invalidateQueries({
+					queryKey: pageShareKeys.sharedWithMe(),
+				}),
+
+				queryClient.invalidateQueries({
+					queryKey: pageShareKeys.access(pageId),
+				}),
+			]);
+		},
+	});
+}

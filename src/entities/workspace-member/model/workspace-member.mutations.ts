@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { pageShareKeys } from "@/entities/page-share/model/page-share.queries";
 import { workspaceKeys } from "@/entities/workspace/model/workspace.queries";
 
 import { workspaceMemberApi } from "../api/workspace-member.api";
@@ -81,9 +82,12 @@ export function useRemoveWorkspaceMember() {
 			workspaceMemberApi.removeMember(workspaceId, userId),
 
 		onSuccess: async (_data, variables) => {
-			await queryClient.invalidateQueries({
-				queryKey: workspaceMemberKeys.people(variables.workspaceId),
-			});
+			await Promise.all([
+				queryClient.invalidateQueries({
+					queryKey: workspaceMemberKeys.people(variables.workspaceId),
+				}),
+				queryClient.invalidateQueries({ queryKey: pageShareKeys.all }),
+			]);
 		},
 	});
 }

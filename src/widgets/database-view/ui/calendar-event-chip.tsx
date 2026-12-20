@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type {
 	DatabasePerson,
 	PropertyOption,
@@ -81,6 +82,7 @@ export function CalendarEventChip({
 	meta: CalendarRowMeta | undefined;
 	isMirror: boolean;
 }) {
+	const t = useTranslations("db.calendar");
 	const chip = (
 		<div className='flex w-full min-w-0 items-center gap-1.5 px-1.5'>
 			{meta?.status && <StatusDot option={meta.status.option} />}
@@ -119,7 +121,7 @@ export function CalendarEventChip({
 									{meta.status.option.name}
 								</span>
 							) : (
-								<span className='text-faint'>Empty</span>
+								<span className='text-faint'>{t("empty")}</span>
 							)}
 						</MetaRow>
 					)}
@@ -128,7 +130,7 @@ export function CalendarEventChip({
 							{meta.people.list.length > 0 ? (
 								meta.people.list.map((person) => person.full_name).join(", ")
 							) : (
-								<span className='text-faint'>Empty</span>
+								<span className='text-faint'>{t("empty")}</span>
 							)}
 						</MetaRow>
 					)}

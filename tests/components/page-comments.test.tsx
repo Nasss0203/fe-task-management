@@ -345,13 +345,24 @@ describe("mentions in comments", () => {
 		const option = await screen.findByRole("option", { name: /Lan/ });
 		expect(option).toHaveAttribute("aria-selected", "true");
 
+		const frames: FrameRequestCallback[] = [];
+		const requestFrame = vi
+			.spyOn(window, "requestAnimationFrame")
+			.mockImplementation((callback) => frames.push(callback));
+
 		await user.keyboard("{Enter}");
 		expect(input).toHaveValue("Hi @Lan ");
 		// Tô màu ngay trong ô nhập: lớp phủ có span cho "@Lan", chữ textarea trong suốt
 		expect(screen.getByText("@Lan", { selector: "span" })).toHaveClass("text-ring");
 		expect(input).toHaveClass("text-transparent");
 
-		await user.type(input, "check this{Enter}");
+		await user.keyboard("c");
+		frames.splice(0).forEach((callback) => callback(0));
+		requestFrame.mockRestore();
+		await user.keyboard("heck this");
+		expect(input).toHaveValue("Hi @Lan check this");
+
+		await user.keyboard("{Enter}");
 		await waitFor(() =>
 			expect(http.post).toHaveBeenCalledWith("/page/page-1/comments", {
 				body: `Hi @[Lan](user:${LAN}) check this`,

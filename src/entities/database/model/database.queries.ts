@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 
-import { pageBlockApi } from "@/entities/page-block/api/page-block.api";
 
 import { databaseApi } from "../api/database.api";
 
@@ -89,29 +88,6 @@ export function useSharedDatabase(
 			databaseApi.getById(databaseId!, signal, shareToken!),
 
 		enabled: Boolean(databaseId) && Boolean(shareToken) && enabled,
-	});
-}
-
-/** Under `detail` so it refreshes whenever the database does. */
-export function useFormDatabaseQuery(
-	databaseId: string | undefined,
-	sectionBlockId: string,
-	questions: string,
-	shareToken?: string,
-) {
-	return useQuery({
-		queryKey: [
-			...databaseKeys.detail(databaseId ?? ""),
-			"form",
-			sectionBlockId,
-			questions,
-			shareToken ?? null,
-		],
-
-		queryFn: ({ signal }) =>
-			pageBlockApi.getFormDatabase(sectionBlockId, signal, shareToken),
-
-		enabled: Boolean(databaseId),
 	});
 }
 

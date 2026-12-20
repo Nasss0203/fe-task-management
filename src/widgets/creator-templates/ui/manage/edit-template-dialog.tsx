@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import React, { useState } from "react";
 import { Globe, Loader2, Lock, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -28,26 +29,18 @@ interface EditTemplateDialogProps {
 
 const VISIBILITY_OPTIONS: {
 	value: TemplateVisibility;
-	label: string;
-	description: string;
 	icon: React.ComponentType<{ className?: string }>;
 }[] = [
 	{
 		value: "PRIVATE",
-		label: "Private",
-		description: "Only you and workspace owners can view this template.",
 		icon: Lock,
 	},
 	{
 		value: "WORKSPACE",
-		label: "Workspace",
-		description: "All members of this workspace can view and use it.",
 		icon: Users,
 	},
 	{
 		value: "PUBLIC",
-		label: "Public",
-		description: "Can be discovered and used globally after publishing.",
 		icon: Globe,
 	},
 ];
@@ -58,6 +51,9 @@ export function EditTemplateDialog({
 	onOpenChange,
 	onUpdated,
 }: EditTemplateDialogProps) {
+	const t = useTranslations("creator.manage");
+	const tVisibility = useTranslations("creator.visibility");
+	const tHints = useTranslations("creator.visibilityHints");
 	const updateMutation = useUpdateTemplate();
 
 	const [name, setName] = useState(template.name || "");
@@ -82,7 +78,7 @@ export function EditTemplateDialog({
 		e.preventDefault();
 		const trimmedName = name.trim();
 		if (!trimmedName) {
-			setNameError("Template name is required.");
+			setNameError(t("nameRequired"));
 			return;
 		}
 
@@ -99,16 +95,16 @@ export function EditTemplateDialog({
 				},
 			});
 
-			toast.success("Template updated.");
+			toast.success(t("updated"));
 			onOpenChange(false);
 			onUpdated?.(updated);
 		} catch (error: unknown) {
-			let message = "Unable to update template. Please try again.";
+			let message = t("updateFailed");
 			if (axios.isAxiosError(error)) {
 				const status = error.response?.status;
 				const data = error.response?.data as { message?: string | string[] } | undefined;
 				if (status === 403) {
-					message = "You don't have permission to edit this template.";
+					message = t("editForbidden");
 				} else if (data?.message) {
 					message = Array.isArray(data.message) ? data.message.join(", ") : data.message;
 				}
@@ -134,10 +130,10 @@ export function EditTemplateDialog({
 				<form onSubmit={handleSubmit}>
 					<DialogHeader className='px-6 pt-6 pb-4 border-b border-border/60'>
 						<DialogTitle className='text-base font-semibold'>
-							Edit details
+							{t("editTitle")}
 						</DialogTitle>
 						<DialogDescription className='text-xs text-muted-foreground'>
-							Update template metadata and sharing settings.
+							{t("editText")}
 						</DialogDescription>
 					</DialogHeader>
 
@@ -154,13 +150,13 @@ export function EditTemplateDialog({
 						{/* Name */}
 						<div className='space-y-1.5'>
 							<Label htmlFor='edit-template-name' className='text-xs font-medium'>
-								Template Name <span className='text-destructive'>*</span>
+								{t("templateName")} <span className='text-destructive'>*</span>
 							</Label>
 							<Input
 								id='edit-template-name'
 								value={name}
 								disabled={isPending}
-								placeholder='e.g. Team Wiki'
+								placeholder={t("namePlaceholder")}
 								aria-invalid={Boolean(nameError)}
 								aria-describedby={nameError ? "edit-template-name-error" : undefined}
 								onChange={(e) => {
@@ -182,14 +178,14 @@ export function EditTemplateDialog({
 								htmlFor='edit-template-description'
 								className='text-xs font-medium'
 							>
-								Description
+								{t("description")}
 							</Label>
 							<textarea
 								id='edit-template-description'
 								value={description}
 								disabled={isPending}
 								rows={3}
-								placeholder='Describe the purpose of this template...'
+								placeholder={t("descriptionPlaceholder")}
 								onChange={(e) => setDescription(e.target.value)}
 								className='w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 resize-none'
 							/>
@@ -197,10 +193,10 @@ export function EditTemplateDialog({
 
 						{/* Visibility */}
 						<div className='space-y-2'>
-							<Label className='text-xs font-medium'>Visibility</Label>
+							<Label className='text-xs font-medium'>{t("visibility")}</Label>
 							<div
 								role='radiogroup'
-								aria-label='Visibility'
+								aria-label={t("visibility")}
 								className='space-y-2'
 							>
 								{VISIBILITY_OPTIONS.map((option) => {
@@ -221,7 +217,7 @@ export function EditTemplateDialog({
 												name='edit-template-visibility'
 												value={option.value}
 												checked={isSelected}
-												aria-label={option.label}
+												aria-label={tVisibility(option.value)}
 												disabled={isPending}
 												onChange={() => setVisibility(option.value)}
 												className='mt-1 size-4 accent-primary cursor-pointer'
@@ -229,10 +225,10 @@ export function EditTemplateDialog({
 											<div className='flex-1 space-y-0.5 min-w-0'>
 												<div className='flex items-center gap-1.5 text-xs font-medium text-foreground'>
 													<Icon className='size-3.5 text-muted-foreground' />
-													<span>{option.label}</span>
+													<span>{tVisibility(option.value)}</span>
 												</div>
 												<p className='text-[11px] text-muted-foreground leading-snug'>
-													{option.description}
+													{tHints(option.value)}
 												</p>
 											</div>
 										</label>
@@ -250,7 +246,7 @@ export function EditTemplateDialog({
 							disabled={isPending}
 							onClick={() => onOpenChange(false)}
 						>
-							Cancel
+							{t("cancel")}
 						</Button>
 						<Button
 							type='submit'
@@ -260,10 +256,10 @@ export function EditTemplateDialog({
 							{isPending ? (
 								<>
 									<Loader2 className='mr-1.5 size-3.5 animate-spin' />
-									Saving...
+									{t("saving")}
 								</>
 							) : (
-								"Save changes"
+								t("save")
 							)}
 						</Button>
 					</DialogFooter>

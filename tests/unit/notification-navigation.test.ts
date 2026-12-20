@@ -25,7 +25,7 @@ describe("getNotificationHref", () => {
 		expect(getNotificationHref("/\\evil.example/page/a")).toBeNull();
 	});
 
-	it("rejects internal routes that have no page yet", () => {
+	it("rejects internal routes that notifications must not open", () => {
 		expect(getNotificationHref("/teamspaces/other")).toBeNull();
 		expect(getNotificationHref("/invite/workspace?token=t")).toBeNull();
 	});

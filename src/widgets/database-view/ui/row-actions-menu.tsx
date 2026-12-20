@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { CornerLeftUp, MoreHorizontal, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -24,6 +25,7 @@ interface RowActionsMenuProps {
 }
 
 export function RowActionsMenu({ databaseId, rowId, onOpenRow }: RowActionsMenuProps) {
+	const t = useTranslations("db.row");
 	const [open, setOpen] = useState(false);
 	const [confirmDelete, setConfirmDelete] = useState(false);
 	// Same query as the view, so this reads the cache instead of fetching again.
@@ -47,7 +49,7 @@ export function RowActionsMenu({ databaseId, rowId, onOpenRow }: RowActionsMenuP
 			<PopoverTrigger asChild>
 				<button
 					type='button'
-					aria-label='Row actions'
+					aria-label={t("actions")}
 					className='mx-auto flex size-7 items-center justify-center rounded-sm text-muted-foreground opacity-0 outline-none transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover/row:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100'
 				>
 					<MoreHorizontal className='size-4' />
@@ -65,11 +67,11 @@ export function RowActionsMenu({ databaseId, rowId, onOpenRow }: RowActionsMenuP
 									close();
 									onOpenRow(created.id, true);
 								},
-								onError: () => toast.error("Couldn't add sub-task"),
+								onError: () => toast.error(t("addSubtaskFailed")),
 							})
 						}
 					>
-						Add sub-task
+						{t("addSubtask")}
 					</MenuItem>
 				)}
 				{row?.parentRowId && (
@@ -81,12 +83,12 @@ export function RowActionsMenu({ databaseId, rowId, onOpenRow }: RowActionsMenuP
 								{ rowId, parentRowId: null },
 								{
 									onSuccess: close,
-									onError: () => toast.error("Couldn't move row"),
+									onError: () => toast.error(t("moveFailed")),
 								},
 							)
 						}
 					>
-						Make top-level
+						{t("topLevel")}
 					</MenuItem>
 				)}
 				<button
@@ -100,17 +102,17 @@ export function RowActionsMenu({ databaseId, rowId, onOpenRow }: RowActionsMenuP
 						}
 						deleteRowMutation.mutate(rowId, {
 							onSuccess: close,
-							onError: () => toast.error("Couldn't delete row"),
+							onError: () => toast.error(t("deleteFailed")),
 						});
 					}}
 					className='flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-destructive hover:bg-destructive/10 disabled:opacity-50'
 				>
 					<Trash2 className='size-4 shrink-0' />
 					{deleteRowMutation.isPending
-						? "Deleting..."
+						? t("deleting")
 						: confirmDelete
-							? `Delete with ${subtaskCount} sub-task${subtaskCount > 1 ? "s" : ""}?`
-							: "Delete row"}
+							? t("deleteWithSubtasks", { count: subtaskCount })
+							: t("delete")}
 				</button>
 			</PopoverContent>
 		</Popover>

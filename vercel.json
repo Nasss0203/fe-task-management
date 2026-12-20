@@ -1,3 +1,12 @@
 {
-  "installCommand": "rm -f package-lock.json && npm install"
+  "installCommand": "npm ci",
+  "git": { "deploymentEnabled": false },
+  "headers": [
+    {
+      "source": "/api/v1/:path*",
+      "headers": [
+        { "key": "x-vercel-enable-rewrite-caching", "value": "0" }
+      ]
+    }
+  ]
 }

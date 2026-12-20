@@ -1,15 +1,14 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ChevronRight, Palette, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { useDatabase } from "@/entities/database/model/database.queries";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 import {
 	useCreatePageBlock,
 	useUpdatePageBlock,
 } from "@/entities/page-block/model/page-block.mutations";
-import { useFormAnswerKeys } from "@/entities/page-block/model/page-block.queries";
 import { PageBlockType } from "@/entities/page-block/model/page-block.types";
 import {
 	CALLOUT_TONES,
@@ -22,20 +21,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { InSectionProvider } from "@/widgets/page-block-editor/ui/column-scope";
 import { usePageBlockEditor } from "@/widgets/page-block-editor/ui/page-block-editor-context";
 import { PageBlockEditorRow } from "@/widgets/page-block-editor/ui/page-block-editor-row";
-import { ReadOnlyPageBlockRenderer } from "@/widgets/page-block/ui/read-only-page-block-renderer";
-
-import { getSectionForm, getSectionQuiz } from "../lib/form-config";
-import {
-	FormDatabaseProvider,
-	FormQuestionsProvider,
-	FormQuizProvider,
-} from "./form-field-block-editor";
-import {
-	AddQuestionButton,
-	FillFormButton,
-	SectionFormSettings,
-	useFormDatabase,
-} from "./section-form-controls";
 
 interface SectionBlockEditorProps {
 	block: PageBlockNode;
@@ -58,6 +43,7 @@ export function SectionBlockEditor({
 	block,
 	shareToken,
 }: SectionBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const [title, setTitle] = useState(() => getSectionText(block, "title"));
 	const [description, setDescription] = useState(() =>
 		getSectionText(block, "description"),
@@ -71,35 +57,6 @@ export function SectionBlockEditor({
 	const createBlock = useCreatePageBlock(shareToken);
 	const { focusBlockId, requestFocus, clearFocus } = usePageBlockEditor();
 	const tone = getCalloutTone(block.style_config);
-	const form = getSectionForm(block.data_config);
-	const { data: formDatabase, isError: formUnavailable } = useFormDatabase(
-		block,
-		form,
-		shareToken,
-	);
-	const { isError: cannotManageForm } = useDatabase(
-		form?.database_id,
-		Boolean(form),
-	);
-	const hasQuestions = block.children.some(
-		(child) => child.type === PageBlockType.FORM_FIELD,
-	);
-	const quiz = form ? getSectionQuiz(block.data_config) : null;
-	const showAnswerKeys = Boolean(quiz) && !shareToken;
-	const answerKeys = useFormAnswerKeys(block.id, showAnswerKeys);
-	const totalPoints = (answerKeys.data ?? []).reduce(
-		(sum, key) => sum + (key.correct_value !== null ? key.points : 0),
-		0,
-	);
-	const quizState = showAnswerKeys
-		? {
-				sectionBlockId: block.id,
-				keys: new Map(
-					(answerKeys.data ?? []).map((key) => [key.field_block_id, key]),
-				),
-				unavailable: answerKeys.isError,
-			}
-		: null;
 
 	useEffect(() => {
 		setTitle(getSectionText(block, "title"));
@@ -176,21 +133,9 @@ export function SectionBlockEditor({
 	const isEnter = (event: React.KeyboardEvent<HTMLInputElement>) =>
 		event.key === "Enter" && !event.nativeEvent.isComposing;
 
-	// Editing this page doesn't reach the form's database: fill the form, don't configure it.
-	if (cannotManageForm) {
-		return (
-			<ReadOnlyPageBlockRenderer
-				block={
-					block as Parameters<typeof ReadOnlyPageBlockRenderer>[0]["block"]
-				}
-				shareToken={shareToken}
-			/>
-		);
-	}
-
 	return (
 		<section
-			aria-label={title || "Untitled section"}
+			aria-label={title || t("untitledSection")}
 			className={cn(
 				"group/section w-full rounded-xl border border-border py-2.5 pr-2.5 pl-1",
 				CALLOUT_TONES[tone].className,
@@ -200,7 +145,7 @@ export function SectionBlockEditor({
 				<span aria-hidden='true' />
 				<button
 					type='button'
-					aria-label={block.is_open ? "Collapse section" : "Expand section"}
+					aria-label={block.is_open ? t("collapseSection") : t("expandSection")}
 					aria-expanded={block.is_open}
 					onClick={() =>
 						updateBlock.mutate({
@@ -222,7 +167,7 @@ export function SectionBlockEditor({
 				<input
 					ref={titleRef}
 					value={title}
-					placeholder='Untitled section'
+					placeholder={t("untitledSection")}
 					onChange={(event) => setTitle(event.target.value)}
 					onBlur={saveText}
 					onKeyDown={(event) => {
@@ -245,35 +190,11 @@ export function SectionBlockEditor({
 						</span>
 					)}
 
-					{quiz ? (
-						<span className='inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#5e6ad2]/12 px-2.5 py-0.5 text-xs font-medium text-[#5e6ad2] dark:bg-indigo-500/15 dark:text-indigo-300'>
-							<span
-								aria-hidden='true'
-								className='size-1.5 rounded-full bg-[#5e6ad2] dark:bg-indigo-400'
-							/>
-							Quiz
-							{totalPoints > 0
-								? ` · ${totalPoints} ${totalPoints === 1 ? "pt" : "pts"}`
-								: ""}
-						</span>
-					) : form ? (
-						<span className='inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground'>
-							Form
-						</span>
-					) : null}
-
-					<SectionFormSettings
-						block={block}
-						form={form}
-						hasQuestions={hasQuestions}
-						shareToken={shareToken}
-					/>
-
 					<Popover open={toneOpen} onOpenChange={setToneOpen}>
 						<PopoverTrigger asChild>
 							<button
 								type='button'
-								aria-label='Change section color'
+								aria-label={t("sectionColor")}
 								className='flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-foreground/10 hover:text-foreground focus-visible:opacity-100 group-hover/section:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100'
 							>
 								<Palette className='size-4' />
@@ -296,7 +217,7 @@ export function SectionBlockEditor({
 											CALLOUT_TONES[key].className,
 										)}
 									/>
-									{CALLOUT_TONES[key].label}
+									{t(`tones.${key}`)}
 								</button>
 							))}
 						</PopoverContent>
@@ -309,7 +230,7 @@ export function SectionBlockEditor({
 					<input
 						ref={descriptionRef}
 						value={description}
-						placeholder='Add a description'
+						placeholder={t("addDescription")}
 						onChange={(event) => setDescription(event.target.value)}
 						onBlur={saveText}
 						onKeyDown={(event) => {
@@ -321,55 +242,26 @@ export function SectionBlockEditor({
 					/>
 
 					<InSectionProvider value>
-						<FormDatabaseProvider value={formDatabase ?? null}>
-							<FormQuestionsProvider value={block.children}>
-							<FormQuizProvider value={quizState}>
-							{block.children.length > 0 ? (
-								<div className={cn("mt-1.5", form ? "space-y-2" : "space-y-1")}>
-									{block.children.map((child) => (
-										<PageBlockEditorRow
-											key={child.id}
-											block={child}
-											shareToken={shareToken}
-										/>
-									))}
-								</div>
-							) : (
-								<button
-									type='button'
-									onClick={() => void addChild()}
-									className='mt-1 ml-15 flex items-center gap-1.5 rounded-md px-1 text-left text-[13px] leading-7 text-faint transition-colors hover:bg-foreground/5 hover:text-muted-foreground'
-								>
-									<Plus className='size-3.5' />
-									Add a block
-								</button>
-							)}
-							{form && formUnavailable && (
-								<p className='mt-1 ml-15 text-sm text-destructive'>
-									This form&apos;s database is no longer available.
-								</p>
-							)}
-							{form && formDatabase && (
-								<div className='mt-2.5 ml-14 flex flex-wrap items-center gap-2 pt-0.5'>
-									<AddQuestionButton
-										block={block}
-										databaseId={form.database_id}
+						{block.children.length > 0 ? (
+							<div className='mt-1.5 space-y-1'>
+								{block.children.map((child) => (
+									<PageBlockEditorRow
+										key={child.id}
+										block={child}
 										shareToken={shareToken}
 									/>
-									{hasQuestions && (
-										<FillFormButton
-											block={block}
-											form={form}
-											database={formDatabase}
-											shareToken={shareToken}
-											title={title}
-										/>
-									)}
-								</div>
-							)}
-							</FormQuizProvider>
-							</FormQuestionsProvider>
-						</FormDatabaseProvider>
+								))}
+							</div>
+						) : (
+							<button
+								type='button'
+								onClick={() => void addChild()}
+								className='mt-1 ml-15 flex items-center gap-1.5 rounded-md px-1 text-left text-[13px] leading-7 text-faint transition-colors hover:bg-foreground/5 hover:text-muted-foreground'
+							>
+								<Plus className='size-3.5' />
+								{t("addBlockText")}
+							</button>
+						)}
 					</InSectionProvider>
 				</>
 			)}

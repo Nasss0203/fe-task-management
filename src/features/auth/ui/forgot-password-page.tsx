@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	AuthCard,
 	authInputClassName,
@@ -21,11 +22,11 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import z from "zod";
 
-const formSchema = z.object({
-	email: z.string().email("Email không hợp lệ").min(5).max(100),
-});
-
 export default function ForgotPasswordPage() {
+	const t = useTranslations("auth");
+	const formSchema = z.object({
+		email: z.string().email(t("invalidEmailShort")).min(5, t("emailMin")).max(100, t("emailMax100")),
+	});
 	const [isSubmitted, setIsSubmitted] = useState(false);
 	const { mutate, isPending } = useForgotPassword();
 
@@ -50,8 +51,8 @@ export default function ForgotPasswordPage() {
 					<Mail className='size-[22px]' />
 				</div>
 			}
-			title='Quên mật khẩu'
-			description='Nhập email để nhận liên kết đặt lại mật khẩu cho tài khoản của bạn.'
+			title={t("forgotTitle")}
+			description={t("forgotDescription")}
 			footer={
 				<div className='flex justify-center w-full'>
 					<Link
@@ -59,7 +60,7 @@ export default function ForgotPasswordPage() {
 						className='inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground'
 					>
 						<ArrowLeft className='h-3.5 w-3.5' />
-						Quay lại đăng nhập
+						{t("backSignIn")}
 					</Link>
 				</div>
 			}
@@ -73,10 +74,10 @@ export default function ForgotPasswordPage() {
 							</div>
 							<div>
 								<h2 className='text-[15px] font-semibold text-foreground'>
-									Yêu cầu đã được ghi nhận
+									{t("requestReceived")}
 								</h2>
 								<p className='mt-1 text-[13px] leading-5 text-muted-foreground'>
-									Nếu email tồn tại, bạn sẽ nhận được liên kết đặt lại mật khẩu trong vài phút.
+									{t("requestDescription")}
 								</p>
 							</div>
 						</div>
@@ -92,10 +93,10 @@ export default function ForgotPasswordPage() {
 								setIsSubmitted(false);
 							}}
 						>
-							Thử email khác
+							{t("anotherEmail")}
 						</Button>
 						<Button asChild className={authSubmitButtonClassName}>
-							<Link href='/sign-in'>Đăng nhập</Link>
+							<Link href='/sign-in'>{t("signIn")}</Link>
 						</Button>
 					</div>
 				</div>
@@ -111,7 +112,7 @@ export default function ForgotPasswordPage() {
 							render={({ field, fieldState }) => (
 								<Field data-invalid={fieldState.invalid} className='gap-1.5'>
 									<FieldLabel htmlFor='forgot-password-email' className='text-[13px] font-medium text-foreground'>
-										Email
+										{t("email")}
 									</FieldLabel>
 									<Input
 										{...field}
@@ -119,7 +120,7 @@ export default function ForgotPasswordPage() {
 										type='email'
 										aria-invalid={fieldState.invalid}
 										className={authInputClassName}
-										placeholder='Nhập email của bạn'
+										placeholder={t("enterEmail")}
 										autoComplete='email'
 									/>
 									{fieldState.invalid && (
@@ -141,7 +142,7 @@ export default function ForgotPasswordPage() {
 							{isPending ? (
 								<div className='h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground/35 border-t-primary-foreground' />
 							) : (
-								<span>Gửi yêu cầu</span>
+								<span>{t("sendRequest")}</span>
 							)}
 						</Button>
 					</div>

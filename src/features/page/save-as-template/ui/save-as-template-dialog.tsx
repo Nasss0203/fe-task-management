@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Globe, Info, Loader2, Lock, Users } from "lucide-react";
 import { toast } from "sonner";
 import axios from "axios";
@@ -33,27 +34,18 @@ export interface SaveAsTemplateDialogProps {
 
 const VISIBILITY_OPTIONS: {
 	value: TemplateVisibility;
-	label: string;
-	description: string;
 	icon: React.ComponentType<{ className?: string }>;
 }[] = [
 	{
 		value: "PRIVATE",
-		label: "Private",
-		description: "Only you and permitted workspace managers can access it.",
 		icon: Lock,
 	},
 	{
 		value: "WORKSPACE",
-		label: "Workspace",
-		description: "Available to members of this workspace.",
 		icon: Users,
 	},
 	{
 		value: "PUBLIC",
-		label: "Public",
-		description:
-			"Can be discovered and used outside this workspace after publishing.",
 		icon: Globe,
 	},
 ];
@@ -64,10 +56,12 @@ export function SaveAsTemplateDialog({
 	onOpenChange,
 	onSaved,
 }: SaveAsTemplateDialogProps) {
+	const t = useTranslations("saveTemplate");
+	const tCommon = useTranslations("common");
 	const router = useRouter();
 	const createTemplateMutation = useCreateTemplateFromPage();
 
-	const [name, setName] = useState(page.title?.trim() || "Untitled");
+	const [name, setName] = useState(page.title?.trim() || tCommon("untitled"));
 	const [description, setDescription] = useState("");
 	const [visibility, setVisibility] = useState<TemplateVisibility>("PRIVATE");
 	const [nameError, setNameError] = useState<string | null>(null);
@@ -76,20 +70,20 @@ export function SaveAsTemplateDialog({
 	// Sync default values whenever dialog opens
 	useEffect(() => {
 		if (open) {
-			setName(page.title?.trim() || "Untitled");
+			setName(page.title?.trim() || tCommon("untitled"));
 			setDescription("");
 			setVisibility("PRIVATE");
 			setNameError(null);
 			setErrorMessage(null);
 		}
-	}, [open, page.title]);
+	}, [open, page.title, tCommon]);
 
 	const handleSubmit = async (event: React.FormEvent) => {
 		event.preventDefault();
 
 		const trimmedName = name.trim();
 		if (!trimmedName) {
-			setNameError("Template name is required.");
+			setNameError(t("nameRequired"));
 			return;
 		}
 
@@ -109,16 +103,16 @@ export function SaveAsTemplateDialog({
 			onOpenChange(false);
 			onSaved?.(createdTemplate);
 
-			toast.success("Template saved successfully.", {
+			toast.success(t("saved"), {
 				action: {
-					label: "Manage template",
+					label: t("manage"),
 					onClick: () => {
 						router.push(`/creator/templates/${createdTemplate.id}`);
 					},
 				},
 			});
 		} catch (error: unknown) {
-			let message = "Unable to save template. Please try again.";
+			let message = t("saveFailed");
 
 			if (axios.isAxiosError(error)) {
 				const status = error.response?.status;
@@ -127,10 +121,9 @@ export function SaveAsTemplateDialog({
 					| undefined;
 
 				if (status === 403) {
-					message =
-						"You don't have permission to save this page as a template.";
+					message = t("forbidden");
 				} else if (status === 404) {
-					message = "Page not found.";
+					message = t("pageNotFound");
 				} else if (responseData?.message) {
 					message = Array.isArray(responseData.message)
 						? responseData.message.join(", ")
@@ -159,10 +152,10 @@ export function SaveAsTemplateDialog({
 				<form onSubmit={handleSubmit}>
 					<DialogHeader className='px-6 pt-6 pb-4 border-b border-border/60'>
 						<DialogTitle className='text-lg font-semibold'>
-							Save as template
+							{t("title")}
 						</DialogTitle>
 						<DialogDescription className='text-xs text-muted-foreground'>
-							Save this page and its supported content as a reusable template.
+							{t("description")}
 						</DialogDescription>
 					</DialogHeader>
 
@@ -180,13 +173,13 @@ export function SaveAsTemplateDialog({
 						{/* Template name */}
 						<div className='space-y-1.5'>
 							<Label htmlFor='template-name' className='text-xs font-medium'>
-								Template name <span className='text-destructive'>*</span>
+								{t("name")} <span className='text-destructive'>*</span>
 							</Label>
 							<Input
 								id='template-name'
 								value={name}
 								disabled={isPending}
-								placeholder='Untitled'
+								placeholder={tCommon("untitled")}
 								aria-invalid={!!nameError}
 								aria-describedby={
 									nameError ? "template-name-error" : undefined
@@ -213,14 +206,14 @@ export function SaveAsTemplateDialog({
 								htmlFor='template-description'
 								className='text-xs font-medium'
 							>
-								Description
+								{t("descriptionLabel")}
 							</Label>
 							<textarea
 								id='template-description'
 								value={description}
 								disabled={isPending}
 								rows={3}
-								placeholder='Describe what this template is used for...'
+								placeholder={t("descriptionPlaceholder")}
 								onChange={(e) => setDescription(e.target.value)}
 								className='w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 resize-none'
 							/>
@@ -228,10 +221,10 @@ export function SaveAsTemplateDialog({
 
 						{/* Visibility */}
 						<div className='space-y-2'>
-							<Label className='text-xs font-medium'>Visibility</Label>
+							<Label className='text-xs font-medium'>{t("visibilityLabel")}</Label>
 							<div
 								role='radiogroup'
-								aria-label='Visibility'
+								aria-label={t("visibilityLabel")}
 								className='space-y-2'
 							>
 								{VISIBILITY_OPTIONS.map((option) => {
@@ -252,7 +245,7 @@ export function SaveAsTemplateDialog({
 												name='template-visibility'
 												value={option.value}
 												checked={isSelected}
-												aria-label={option.label}
+												aria-label={t(`visibility.${option.value}`)}
 												disabled={isPending}
 												onChange={() => setVisibility(option.value)}
 												className='mt-1 size-4 accent-primary cursor-pointer'
@@ -260,10 +253,10 @@ export function SaveAsTemplateDialog({
 											<div className='flex-1 space-y-0.5 min-w-0'>
 												<div className='flex items-center gap-1.5 text-xs font-medium text-foreground'>
 													<Icon className='size-3.5 text-muted-foreground' />
-													<span>{option.label}</span>
+													<span>{t(`visibility.${option.value}`)}</span>
 												</div>
 												<p className='text-[11px] text-muted-foreground leading-snug'>
-													{option.description}
+													{t(`visibility.${option.value}Description`)}
 												</p>
 											</div>
 										</label>
@@ -276,8 +269,7 @@ export function SaveAsTemplateDialog({
 						<div className='flex items-start gap-2.5 rounded-lg border border-border/50 bg-muted/30 p-3 text-xs text-muted-foreground'>
 							<Info className='size-4 shrink-0 text-muted-foreground mt-0.5' />
 							<p className='leading-relaxed'>
-								Supported page content and database views will be included in
-								the template.
+								{t("snapshotNote")}
 							</p>
 						</div>
 					</div>
@@ -290,7 +282,7 @@ export function SaveAsTemplateDialog({
 							disabled={isPending}
 							onClick={() => onOpenChange(false)}
 						>
-							Cancel
+							{tCommon("cancel")}
 						</Button>
 						<Button
 							type='submit'
@@ -300,10 +292,10 @@ export function SaveAsTemplateDialog({
 							{isPending ? (
 								<>
 									<Loader2 className='mr-1.5 size-3.5 animate-spin' />
-									Saving...
+									{t("saving")}
 								</>
 							) : (
-								"Save template"
+								t("save")
 							)}
 						</Button>
 					</DialogFooter>

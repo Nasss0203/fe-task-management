@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ImageIcon, MousePointerClick } from "lucide-react";
 import { useFormContext, useWatch } from "react-hook-form";
 
@@ -28,6 +29,7 @@ export function ListingPreviewSection({
 	officialVersionId,
 	disabled,
 }: ListingPreviewSectionProps) {
+	const t = useTranslations("creator.listing");
 	const { control, setValue, formState } = useFormContext<ListingFormValues>();
 	const [previewMode, offerType, demoMode, demoVersionId] = useWatch({
 		control,
@@ -45,8 +47,8 @@ export function ListingPreviewSection({
 	return (
 		<ListingSection
 			id='listing-preview'
-			title='Preview'
-			description='What visitors see before they get the template.'
+			title={t("preview")}
+			description={t("previewText")}
 		>
 			<div className='grid gap-3 sm:grid-cols-2'>
 				<OptionCard
@@ -59,8 +61,8 @@ export function ListingPreviewSection({
 							shouldValidate: formState.isSubmitted,
 						})
 					}
-					title='Screenshot'
-					description='Show an image of the template.'
+					title={t("screenshot")}
+					description={t("screenshotText")}
 					icon={<ImageIcon className='size-4' />}
 					disabled={disabled}
 				/>
@@ -74,8 +76,8 @@ export function ListingPreviewSection({
 							shouldValidate: formState.isSubmitted,
 						})
 					}
-					title='Live demo'
-					description='Let visitors browse a read-only copy.'
+					title={t("liveDemo")}
+					description={t("liveDemoText")}
 					icon={<MousePointerClick className='size-4' />}
 					disabled={disabled}
 				/>
@@ -83,7 +85,7 @@ export function ListingPreviewSection({
 
 			{previewMode === "INTERACTIVE" && offerType === "FREE" && (
 				<p className='rounded-lg bg-muted/50 px-4 py-3 text-sm text-muted-foreground'>
-					Visitors can browse a read-only copy of the version you release.
+					{t("liveDemoNote")}
 				</p>
 			)}
 
@@ -114,6 +116,7 @@ function ThumbnailPreview({
 	versionId?: string;
 	fromDemo: boolean;
 }) {
+	const t = useTranslations("creator.listing");
 	const { data: thumbnail, isPending, isError } = useTemplateVersionThumbnail(
 		templateId,
 		versionId,
@@ -125,10 +128,10 @@ function ThumbnailPreview({
 				{!versionId || isError ? (
 					<div className='flex aspect-video items-center justify-center px-6 text-center text-sm text-muted-foreground'>
 						{versionId
-							? "The screenshot isn't ready yet."
+							? t("screenshotPending")
 							: fromDemo
-								? "Choose a demo version to see its screenshot."
-								: "A screenshot is generated after you publish a version."}
+								? t("screenshotChoose")
+								: t("screenshotLater")}
 					</div>
 				) : isPending ? (
 					<Skeleton className='aspect-video w-full rounded-none' />
@@ -136,14 +139,13 @@ function ThumbnailPreview({
 					// eslint-disable-next-line @next/next/no-img-element -- signed URL from the API
 					<img
 						src={thumbnail.url}
-						alt='Template screenshot'
+						alt={t("screenshotAlt")}
 						className='aspect-video w-full object-cover object-top'
 					/>
 				)}
 			</div>
 			<p className='text-xs text-muted-foreground'>
-				Generated automatically from the{" "}
-				{fromDemo ? "demo" : "released"} version.
+				{fromDemo ? t("generatedFromDemo") : t("generatedFromRelease")}
 			</p>
 		</div>
 	);

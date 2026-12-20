@@ -1,0 +1,4650 @@
+{
+	"common": {
+		"language": "Language",
+		"localeChangeFailed": "Could not change the language. Please try again.",
+		"errorTitle": "Something went wrong",
+		"errorSubtitle": "The system encountered an unexpected problem",
+		"errorDescription": "Sorry for the inconvenience. We have recorded the error and will fix it as soon as possible. You can try reloading the page or return home.",
+		"status": "Status:",
+		"unavailable": "Content cannot be loaded right now. Please try again in a few minutes.",
+		"retry": "Try again now",
+		"home": "Back to home",
+		"notFound": "Page not found",
+		"notFoundDescription": "The page you are looking for does not exist or has moved.",
+		"signIn": "Sign in",
+		"notFoundCode": "404",
+		"untitled": "Untitled",
+		"cancel": "Cancel",
+		"relativeTime": {
+			"justNow": "just now",
+			"minutesAgo": "{count}m ago",
+			"hoursAgo": "{count}h ago",
+			"yesterday": "yesterday",
+			"daysAgo": "{count}d ago"
+		},
+		"tryAgain": "Try again",
+		"loadingEllipsis": "Loading…",
+		"loadMore": "Load more",
+		"edited": "Edited {time}",
+		"accessLevels": {
+			"VIEWER": "Viewer",
+			"COMMENTER": "Commenter",
+			"EDITOR": "Editor",
+			"FULL_ACCESS": "Full access"
+		}
+	},
+	"errors": {
+		"AUTH_INVALID_CREDENTIALS": "Invalid email or password.",
+		"USER_INACTIVE": "Your account has been locked. Contact an administrator for help.",
+		"WORKSPACE_PURGE_PAID_PLAN_ACTIVE": "The paid plan of this workspace is still active. Wait until the billing period ends, then delete it permanently.",
+		"WORKSPACE_PURGE_MARKETPLACE_TEMPLATE": "This workspace has templates released on the Marketplace, so it cannot be deleted permanently."
+	},
+	"auth": {
+		"signIn": "Sign in",
+		"signUp": "Sign up",
+		"password": "Password",
+		"email": "Email",
+		"invalidEmail": "Invalid email.",
+		"invalidEmailShort": "Invalid email",
+		"emailMin": "Email must be at least 5 characters.",
+		"emailMax": "Email must not exceed 255 characters.",
+		"passwordMin": "Password must be at least 6 characters.",
+		"passwordMax": "Password must not exceed 100 characters.",
+		"passwordMinReset": "Password must contain at least 6 characters.",
+		"passwordMinAdmin": "Password must contain at least 8 characters.",
+		"passwordLower": "Password must contain at least 1 lowercase letter.",
+		"passwordUpper": "Password must contain at least 1 uppercase letter.",
+		"passwordNumber": "Password must contain at least 1 number.",
+		"passwordSpecial": "Password must contain at least 1 special character.",
+		"passwordMismatch": "Passwords do not match",
+		"usernameMin": "Username must be at least 5 characters.",
+		"usernameMax": "Username must not exceed 32 characters.",
+		"notVerified": "Account not verified",
+		"verifyInstructions": "Please check your email to verify your account.",
+		"resendEmail": "Resend email",
+		"emailResent": "Verification email resent",
+		"checkInbox": "Please check your inbox.",
+		"resendFailed": "Could not resend the email",
+		"signInFailed": "Sign-in failed",
+		"invalidCredentials": "Invalid email or password.",
+		"welcome": "Welcome back! Enter your details to continue to your workspace.",
+		"noAccount": "Don’t have an account?",
+		"google": "Continue with Google",
+		"emailOrUsername": "Email or username",
+		"loginExample": "e.g. member6 or member6@gmail.com",
+		"forgotLink": "Forgot password?",
+		"enterPassword": "Enter password",
+		"signUpFailed": "Sign-up failed",
+		"signUpFallback": "Could not create your account. Please check your details.",
+		"createAccount": "Create an account",
+		"signUpDescription": "Enter your details below to start your workspace.",
+		"hasAccount": "Already have an account?",
+		"emailExample": "e.g. user@example.com",
+		"username": "Username",
+		"usernameExample": "e.g. username123",
+		"passwordHint": "Enter password (at least 6 characters)",
+		"backSignIn": "Back to sign in",
+		"forgotTitle": "Forgot password",
+		"forgotDescription": "Enter your email to receive a password reset link for your account.",
+		"requestReceived": "Request received",
+		"requestDescription": "If the email exists, you will receive a password reset link in a few minutes.",
+		"anotherEmail": "Try another email",
+		"enterEmail": "Enter your email",
+		"sendRequest": "Send request",
+		"invalidLink": "Invalid link",
+		"resetFallback": "Could not reset your password. Please try again.",
+		"resetInvalid": "The password reset link does not exist or has expired.",
+		"resendRequest": "Send another request",
+		"passwordUpdated": "Password updated!",
+		"resetSuccess": "Your password has been reset successfully. You can sign in now.",
+		"signInNow": "Sign in now",
+		"resetTitle": "Reset password",
+		"resetDescription": "Create a new password for your account.",
+		"newPassword": "New password",
+		"enterNewPassword": "Enter new password",
+		"confirmPassword": "Confirm password",
+		"reenterPassword": "Re-enter password",
+		"updatePassword": "Update password",
+		"activateToast": "Account activated successfully!",
+		"activateFallback": "Could not activate your account. Please try again.",
+		"activateInvalid": "This admin activation link is invalid or has expired (48 hours). Please contact your Super Admin for a new invitation.",
+		"activateSuccess": "Activation successful!",
+		"activateSuccessDescription": "Your administrator account is ready. Sign in to the admin console with your email and the password you just set.",
+		"openAdmin": "Open admin console",
+		"activateTitle": "Activate account",
+		"passwordRequirements": "Requirements: At least 8 characters, including uppercase and lowercase letters, numbers and special characters.",
+		"activateSubmit": "Activate account",
+		"verifyFallback": "Could not verify your email. The link may have expired.",
+		"verifyTitle": "Verify email",
+		"verifyInbox": "Please check your email inbox.",
+		"verifyBody": "We sent a verification link to your email address. Please check your inbox (including spam) and click the link to activate your account.",
+		"verifying": "Verifying email...",
+		"pleaseWait": "Please wait a moment.",
+		"verifySuccess": "Verification successful!",
+		"verifySuccessDescription": "Your account has been activated successfully. You can sign in now.",
+		"verifySuccessSignedInDescription": "Your account is activated and you are signed in.",
+		"openApp": "Open Taskmanly",
+		"verifyFailed": "Verification failed",
+		"orContinue": "Or continue with",
+		"signingIn": "Signing in...",
+		"processing": "Processing...",
+		"googleFailed": "Google sign-in failed",
+		"tagline": "The connected workspace",
+		"brand": "Taskmanly",
+		"activateDescription": "Welcome {username}! Set a strong password to secure your administrator account (account: {email}).",
+		"emailMax100": "Email must not exceed 100 characters.",
+		"signUpSuccess": "Sign-up successful!"
+	},
+	"settings": {
+		"preferences": {
+			"title": "Preferences",
+			"description": "Personal settings for this device.",
+			"group": "Language & region",
+			"language": "Language",
+			"languageDescription": "Choose the language for menus and messages."
+		},
+		"profile": {
+			"nameUpdated": "Display name updated",
+			"nameFailed": "Could not update your name.",
+			"imageType": "Use a PNG, JPEG or WebP image.",
+			"imageSize": "Image must be at most 2 MB.",
+			"photoUpdated": "Photo updated",
+			"uploadFailed": "Could not upload the photo.",
+			"title": "Profile",
+			"description": "Your personal account information.",
+			"changePhoto": "Change photo",
+			"removePhoto": "Remove photo",
+			"removeFailed": "Could not remove the photo.",
+			"remove": "Remove",
+			"uploading": "Uploading...",
+			"account": "Account",
+			"name": "Display name",
+			"nameDescription": "Shown to people in your workspaces. You can also sign in with it.",
+			"email": "Email",
+			"emailDescription": "Used to sign in and receive notifications.",
+			"memberSince": "Member since",
+			"security": "Security",
+			"forgot": "Forgot your password?",
+			"forgotDescription": "We will email you a link to set a new password.",
+			"resetEmail": "Reset via email",
+			"logout": "Log out",
+			"logoutDescription": "Sign out of Taskmanly on this device.",
+			"loggingOut": "Logging out...",
+			"passwordMin": "New password must be at least 6 characters.",
+			"passwordMismatch": "Passwords do not match.",
+			"passwordChanged": "Password changed",
+			"passwordSet": "Password set",
+			"passwordFailed": "Could not change the password.",
+			"password": "Password",
+			"passwordDescription": "Change the password you use to sign in.",
+			"googlePasswordDescription": "You sign in with Google. Set a password to also sign in with email.",
+			"changePassword": "Change password",
+			"setPassword": "Set password",
+			"currentPassword": "Current password",
+			"newPassword": "New password (min. 6 characters)",
+			"confirmPassword": "Confirm new password",
+			"saving": "Saving...",
+			"savePassword": "Save password",
+			"cancel": "Cancel"
+		},
+		"navigation": {
+			"profile": "Profile",
+			"preferences": "Preferences",
+			"workspace": "Workspace",
+			"members": "Members",
+			"billing": "Billing",
+			"storage": "Storage",
+			"connections": "Connections",
+			"title": "Settings",
+			"description": "Manage your account and workspace settings here.",
+			"close": "Close settings",
+			"sections": "Settings sections"
+		},
+		"slack": {
+			"connected": "Slack connected",
+			"connectFailed": "Couldn't connect Slack"
+		},
+		"common": {
+			"retry": "Retry"
+		},
+		"workspace": {
+			"renamed": "Workspace renamed",
+			"renameFailed": "Could not rename the workspace.",
+			"iconFailed": "Could not update the icon.",
+			"copyFailed": "Could not copy to clipboard",
+			"trashFailed": "Could not move the workspace to trash.",
+			"trashed": "Workspace moved to trash",
+			"title": "Workspace",
+			"description": "Manage the name and details of this workspace.",
+			"general": "General",
+			"name": "Name",
+			"nameHint": "Press Enter or click outside to save.",
+			"nameOwnerOnly": "Only workspace owners can rename the workspace.",
+			"nameLabel": "Workspace name",
+			"icon": "Icon",
+			"iconDescription": "Shown next to the workspace name in the sidebar.",
+			"changeIcon": "Change workspace icon",
+			"pickIcon": "Pick an icon",
+			"reset": "Reset",
+			"details": "Details",
+			"id": "Workspace ID",
+			"idDescription": "Useful when contacting support.",
+			"copyId": "Copy workspace ID",
+			"created": "Created",
+			"lastUpdated": "Last updated",
+			"trashLabel": "Move workspace to trash",
+			"trashDescription": "Everyone loses access. The workspace is kept in trash and can be restored later.",
+			"moveToTrash": "Move to trash",
+			"confirmTitle": "Move “{name}” to trash?",
+			"confirmDescription": "All members lose access until it is restored. Type the workspace name to confirm.",
+			"confirmLabel": "Type the workspace name to confirm",
+			"moving": "Moving...",
+			"deletedWorkspaces": "Deleted workspaces",
+			"deletedOn": "Deleted {date}",
+			"restore": "Restore",
+			"restored": "Restored {name}",
+			"restoreFailed": "Couldn't restore the workspace.",
+			"removeFromTrash": "Remove from Trash",
+			"removeTitle": "Remove \"{name}\" from Trash?",
+			"removeDescription": "The workspace only disappears from your list and you can no longer restore it. Its data is not deleted.",
+			"removed": "Removed {name} from Trash",
+			"removeFailed": "Couldn't remove the workspace from Trash.",
+			"purge": "Delete permanently",
+			"purgeTitle": "Delete \"{name}\" permanently?",
+			"purgeDescription": "All pages, databases, files and members of this workspace will be deleted for everyone and cannot be restored. Payment history is kept.",
+			"purgeConfirmLabel": "Type \"{name}\" to confirm",
+			"purged": "Deleted {name} permanently",
+			"purgeFailed": "Couldn't delete the workspace permanently."
+		},
+		"connections": {
+			"openSignInFailed": "Couldn't open Slack sign-in",
+			"disconnected": "Slack disconnected",
+			"disconnectFailed": "Couldn't disconnect Slack",
+			"notConnected": "Get your Taskmanly notifications as direct messages in Slack.",
+			"revoked": "Slack access was revoked. Reconnect to keep receiving messages.",
+			"sendingTo": "Sending notifications to {team}.",
+			"lastFailedRateLimited": "Couldn't deliver the last message: Slack is limiting requests.",
+			"lastFailed": "Couldn't deliver the last message.",
+			"lastSent": "Last message sent {time}.",
+			"needsScopes": "Reconnect to enable search and link previews.",
+			"title": "Connections",
+			"description": "Connect other apps to your Taskmanly account.",
+			"notifications": "Notifications",
+			"reconnect": "Reconnect",
+			"connect": "Connect",
+			"viewLog": "View delivery log",
+			"disconnect": "Disconnect"
+		},
+		"slackLog": {
+			"reasons": {
+				"RATE_LIMITED": "Slack is limiting requests",
+				"DELIVERY_FAILED": "Slack didn't accept the message",
+				"ACCESS_REVOKED": "Slack access was revoked"
+			},
+			"afterAttempts": " after {count} attempts",
+			"failed": "Failed",
+			"sent": "Sent",
+			"title": "Slack delivery log",
+			"description": "Messages sent to your Slack in the last 30 days.",
+			"loading": "Loading delivery log",
+			"loadFailed": "Couldn't load the delivery log.",
+			"empty": "No messages sent to Slack yet.",
+			"loadingMore": "Loading..."
+		},
+		"storage": {
+			"types": {
+				"image": "Images",
+				"document": "Documents",
+				"other": "Other"
+			},
+			"statuses": {
+				"IN_USE": "In use",
+				"IN_TRASH": "In trash",
+				"ORPHANED": "Unused"
+			},
+			"sorts": {
+				"size_desc": "Largest first",
+				"created_desc": "Newest first",
+				"created_asc": "Oldest first"
+			},
+			"deleted": "{count, plural, one {Deleted # file} other {Deleted # files}}",
+			"deleteFailed": "Couldn't delete the files",
+			"title": "Storage",
+			"descriptionDefault": "Files uploaded to this workspace.",
+			"descriptionAll": "Files uploaded to this workspace by every member.",
+			"descriptionMine": "Files you uploaded to this workspace.",
+			"usage": "Workspace usage",
+			"ofLimit": " of {limit}",
+			"fileCount": "{count} files",
+			"usedOfLimit": "Storage used of plan limit",
+			"mine": "You uploaded {size} ({count} files).",
+			"search": "Search file name",
+			"fileType": "File type",
+			"allTypes": "All types",
+			"fileStatus": "File status",
+			"allStatuses": "All statuses",
+			"sortFiles": "Sort files",
+			"selected": "{count} selected · {size}",
+			"deleteCount": "{count, plural, one {Delete # file} other {Delete # files}}",
+			"loadFailed": "Could not load the files.",
+			"empty": "No files found.",
+			"selectAll": "Select all files",
+			"selectFile": "Select {name}",
+			"columns": {
+				"name": "Name",
+				"size": "Size",
+				"location": "Location",
+				"uploadedBy": "Uploaded by",
+				"date": "Date",
+				"status": "Status"
+			},
+			"pageOf": "Page {page} of {total}",
+			"previous": "Previous",
+			"next": "Next",
+			"confirmTitle": "{count, plural, one {Delete # file?} other {Delete # files?}}",
+			"confirmDescription": "This frees {size} and cannot be undone.",
+			"confirmInUse": "{count, plural, one { # of them is still used in a page and will stop showing there.} other { # of them are still used in a page and will stop showing there.}}",
+			"deleting": "Deleting...",
+			"delete": "Delete"
+		},
+		"export": {
+			"statuses": {
+				"QUEUED": "Queued",
+				"RUNNING": "Preparing",
+				"SUCCEEDED": "Ready",
+				"FAILED": "Failed",
+				"EXPIRED": "Expired"
+			},
+			"failed": "Export failed.",
+			"collecting": "Collecting pages, databases and files…",
+			"expired": "The file was deleted after 7 days.",
+			"pages": "{count, plural, one {# page} other {# pages}}",
+			"databases": "{count, plural, one {# database} other {# databases}}",
+			"files": "{count, plural, one {# file} other {# files}}",
+			"skipped": "{count, plural, one {# file skipped} other {# files skipped}}",
+			"availableUntil": "available until {date}",
+			"started": "Export started. We'll notify you when it's ready.",
+			"startFailed": "Could not start the export.",
+			"downloadFailed": "Could not download the export.",
+			"title": "Export",
+			"label": "Export workspace",
+			"description": "A zip with the pages you can view as Markdown, every database as CSV, and attached files. The file is kept for 7 days.",
+			"exporting": "Exporting...",
+			"export": "Export",
+			"loadFailed": "Could not load your exports.",
+			"recent": "Recent exports",
+			"downloadFrom": "Download export from {time}",
+			"download": "Download"
+		},
+		"billing": {
+			"statuses": {
+				"ACTIVE": "Active",
+				"PENDING": "Pending",
+				"PAST_DUE": "Past due",
+				"CANCELED": "Canceled",
+				"EXPIRED": "Expired"
+			},
+			"orderStatuses": {
+				"PAID": "Paid",
+				"PENDING": "Pending",
+				"FAILED": "Failed",
+				"EXPIRED": "Expired",
+				"CANCELED": "Canceled"
+			},
+			"features": {
+				"MAX_MEMBERS": "Members",
+				"MAX_TEAMSPACES": "Teamspaces",
+				"MAX_STORAGE_MB": "Storage",
+				"MAX_FILE_SIZE_MB": "Max file size",
+				"PUBLIC_PAGE": "Public pages"
+			},
+			"included": "Included",
+			"notIncluded": "Not included",
+			"usageOf": "{label} usage",
+			"title": "Billing",
+			"description": "Your workspace plan, limits and payments.",
+			"loadFailed": "Could not load the billing information.",
+			"cancelScheduled": "Your plan will end at the end of the billing period",
+			"resumed": "Your plan will renew as usual",
+			"cancelFailed": "Couldn't cancel the plan",
+			"resumeFailed": "Couldn't resume the plan",
+			"currentPlan": "Current plan",
+			"freeForever": "Free forever. Upgrade any time for more members and storage.",
+			"year": "year",
+			"month": "month",
+			"renew": "Renew",
+			"upgradePlan": "Upgrade plan",
+			"changePlan": "Change plan",
+			"expiredOn": "Plan expired on {date}.",
+			"movesToFreeOn": " Workspace moves to Free on {date}.",
+			"endsOn": "Plan ends on {date}. The workspace moves to Free after that.",
+			"resumePlan": "Resume plan",
+			"usage": "Usage",
+			"usageFailed": "Could not load the plan usage.",
+			"noLimits": "No plan limits listed.",
+			"subscription": "Subscription",
+			"billingPeriod": "Billing period",
+			"expiredOnLabel": "Expired on",
+			"endsOnLabel": "Ends on",
+			"expiresOnLabel": "Expires on",
+			"paymentMethod": "Payment method",
+			"cardStripe": "Card (Stripe)",
+			"cancelPlan": "Cancel plan",
+			"resumeTitle": "Resume your plan?",
+			"cancelTitle": "Cancel your plan?",
+			"resumeDescription": "{plan} stays active and renews on {date}.",
+			"cancelDescription": "You keep {plan} until {date}. After that the workspace moves to Free and its limits apply.",
+			"notNow": "Not now",
+			"keepPlan": "Keep plan",
+			"saving": "Saving...",
+			"paymentHistory": "Payment history",
+			"historyFailed": "Could not load the payment history.",
+			"historyEmpty": "No payments yet. Payments appear here after you upgrade.",
+			"columns": {
+				"date": "Date",
+				"plan": "Plan",
+				"method": "Method",
+				"amount": "Amount",
+				"status": "Status"
+			},
+			"yearly": "Yearly",
+			"monthly": "Monthly",
+			"card": "Card",
+			"prorated": "Prorated −{amount} {currency}"
+		},
+		"people": {
+			"roles": {
+				"owner": "Workspace owner",
+				"member": "Member"
+			},
+			"guest": "Guest",
+			"you": "(You)",
+			"roleFor": "Role for {name}",
+			"leaveWorkspace": "Leave workspace",
+			"removeFromWorkspace": "Remove from workspace",
+			"leaveDeleteTitle": "Leave and delete workspace?",
+			"leaveTitle": "Leave workspace?",
+			"lastOwnerDescription": "You are the last owner of this workspace. Leaving will delete the workspace.",
+			"leaveDescription": "You will lose access to this workspace and its content.",
+			"leaving": "Leaving...",
+			"leaveAndDelete": "Leave and delete",
+			"thisPerson": "This person",
+			"removeTitle": "Remove from workspace?",
+			"removeDescription": "{name} will lose access to this workspace and its content.",
+			"removeOwnerNote": " They are a workspace owner, so they also lose owner rights.",
+			"removing": "Removing...",
+			"removeMember": "Remove member",
+			"revokeTitle": "Revoke invitation?",
+			"revokeDescription": "The pending invitation for {email} will be revoked. They will no longer be able to join using it.",
+			"thisEmail": "this email",
+			"revokeInvitation": "Revoke invitation",
+			"downgradeTitle": "Downgrade your workspace role?",
+			"downgradeDescription": "You will lose owner permissions in this workspace. You may no longer be able to manage members, workspace settings, or other owner-only actions.",
+			"downgrading": "Downgrading...",
+			"downgradeToMember": "Downgrade to member",
+			"loading": "Loading",
+			"emailUnavailable": "Email unavailable",
+			"resending": "Resending...",
+			"resend": "Resend",
+			"revoking": "Revoking...",
+			"revoke": "Revoke",
+			"pendingLoadFailed": "Unable to load pending invitations.",
+			"noPending": "No pending invitations.",
+			"peopleLoadFailed": "Unable to load workspace people.",
+			"resendFailed": "Unable to resend invitation.",
+			"revokeFailed": "Unable to revoke invitation.",
+			"roleChangeFailed": "Unable to change this member's role.",
+			"leaveFailed": "Unable to leave this workspace. Please try again.",
+			"removeFailed": "Unable to remove this person from the workspace.",
+			"title": "People",
+			"description": "Manage people in your workspace and their roles.",
+			"addMembers": "Add members",
+			"search": "Search people",
+			"searchLabel": "Search workspace people",
+			"tabs": {
+				"members": "Members ({count})",
+				"guests": "Guests ({count})",
+				"pending": "Pending ({count})"
+			},
+			"noMembers": "No members found.",
+			"noGuests": "No guests yet."
+		}
+	},
+	"inbox": {
+		"title": "Inbox",
+		"tabs": {
+			"all": "All",
+			"unread": "Unread"
+		},
+		"categories": {
+			"page": "Pages",
+			"workspace": "Workspaces",
+			"teamspace": "Teamspaces",
+			"comment": "Comments",
+			"system": "System"
+		},
+		"filter": "Filter notifications",
+		"showFrom": "Show notifications from",
+		"everything": "Everything",
+		"markAllRead": "Mark all as read",
+		"close": "Close inbox",
+		"notifications": "Notifications",
+		"clearFilter": "Clear {label} filter",
+		"loadError": "Unable to load notifications",
+		"tryAgain": "Try again",
+		"caughtUp": "You're all caught up",
+		"noUnread": "No unread notifications.",
+		"empty": "No notifications yet",
+		"emptyDescription": "New activity will show up here.",
+		"loading": "Loading...",
+		"loadMore": "Load more",
+		"loadingNotifications": "Loading notifications",
+		"groups": {
+			"today": "Today",
+			"yesterday": "Yesterday",
+			"week": "This week",
+			"older": "Older"
+		}
+	},
+	"sidebar": {
+		"favorites": "Favorites",
+		"private": "Private",
+		"sharedWithMe": "Shared with me",
+		"morePageActions": "More page actions",
+		"teamspaces": {
+			"title": "Teamspaces",
+			"options": "Teamspace options",
+			"itemOptions": "{name} options",
+			"browse": "Browse teamspaces",
+			"yourInvitations": "Your invitations",
+			"empty": "No teamspaces in this workspace yet.",
+			"create": "Create a teamspace",
+			"pendingInvitations": "{count, plural, one {# pending invitation} other {# pending invitations}}",
+			"joined": "You joined {name}",
+			"joinFailed": "Could not join the teamspace.",
+			"joining": "Joining...",
+			"join": "Join",
+			"members": "Members",
+			"inviteLinks": "Invite links",
+			"access": "Access",
+			"leave": "Leave teamspace"
+		},
+		"switcher": {
+			"plan": "{name} Plan",
+			"guest": "Guest",
+			"workspace": "Workspace",
+			"upgrade": "Upgrade",
+			"settings": "Settings",
+			"inviteMembers": "Invite members",
+			"addAccount": "Add account",
+			"newWorkspace": "New workspace",
+			"creatorStudio": "Creator Studio",
+			"manageTemplates": "Manage your templates",
+			"logOut": "Log out"
+		},
+		"nav": {
+			"search": "Search",
+			"askAi": "Ask AI",
+			"home": "Home",
+			"inbox": "Inbox",
+			"templates": "Templates",
+			"trash": "Trash",
+			"guide": "Guide"
+		},
+		"openWorkspaceFailed": "Could not open this workspace.",
+		"loadingWorkspace": "Loading workspace",
+		"noWorkspace": "No workspace available.",
+		"accessLoadFailed": "Unable to load workspace access.",
+		"header": {
+			"askAi": "Ask AI",
+			"templates": "Templates",
+			"home": "Home",
+			"template": "Template",
+			"newChat": "New chat"
+		},
+		"planExpired": {
+			"title": "{plan} plan expired.",
+			"renewBefore": "Renew before {date} to keep your limits.",
+			"renew": "Renew to keep your limits."
+		},
+		"resize": "Resize workspace sidebar",
+		"resizeHint": "Drag to resize sidebar, double-click to reset",
+		"mobileTitle": "Sidebar",
+		"mobileDescription": "Displays the mobile sidebar.",
+		"toggle": "Toggle Sidebar",
+		"leaveSharedPage": "Leave page",
+		"leaveSharedPageTitle": "Leave \"{title}\"?",
+		"leaveSharedPageDescription": "You will lose access to this page and its sub-pages until someone shares it with you again.",
+		"leaveSharedPageFailed": "Could not leave this page.",
+		"untitledPage": "Untitled",
+		"cancel": "Cancel"
+	},
+	"notifications": {
+		"unread": "Unread",
+		"markRead": "Mark as read",
+		"accessLevel": "Access level",
+		"accessLevels": {
+			"VIEWER": "Viewer",
+			"COMMENTER": "Commenter",
+			"EDITOR": "Editor",
+			"FULL_ACCESS": "Full access"
+		},
+		"requestedAccess": "Requested access to a page.",
+		"requestedEditAccess": "Requested edit access to a page.",
+		"approving": "Approving...",
+		"approve": "Approve",
+		"rejecting": "Rejecting...",
+		"reject": "Reject",
+		"approved": "Approved",
+		"rejected": "Rejected",
+		"allowEditing": "Allow editing",
+		"reviewFailed": "Could not review the request.",
+		"accepting": "Accepting...",
+		"accept": "Accept",
+		"declining": "Declining...",
+		"decline": "Decline",
+		"joinedWorkspace": "Joined workspace",
+		"invitationDeclined": "Invitation declined",
+		"open": "Open"
+	},
+	"pageActions": {
+		"copyLink": "Copy link",
+		"openInNewTab": "Open in new tab",
+		"activity": "Activity",
+		"importExport": "Import / Export",
+		"importCsv": "Import CSV / Excel",
+		"moveToTrash": "Move to Trash",
+		"addToFavorites": "Add to Favorites",
+		"removeFromFavorites": "Remove from Favorites",
+		"favoriteFailed": "Unable to update favorites. Please try again.",
+		"duplicating": "Duplicating...",
+		"duplicate": "Duplicate",
+		"rename": "Rename",
+		"lockFailed": "Unable to change the page lock.",
+		"lock": "Lock page",
+		"unlock": "Unlock page",
+		"exportFailed": "Couldn't export this page",
+		"exporting": "Exporting...",
+		"exportMarkdown": "Export Markdown",
+		"imported": "Imported {title}",
+		"importWarnings": "{count, plural, one {# warning} other {# warnings}}: {message}",
+		"importFailed": "Couldn't import this file",
+		"markdownFile": "Markdown file",
+		"importing": "Importing...",
+		"importMarkdown": "Import Markdown",
+		"saveAsTemplate": "Save as template",
+		"moveTo": "Move to",
+		"moveFailed": "Unable to move page. Please try again.",
+		"movePlaceholder": "Move page to...",
+		"searchDestinations": "Search page destinations",
+		"suggested": "Suggested",
+		"privatePages": "Private pages",
+		"noPages": "No pages found",
+		"teamspaces": "Teamspaces"
+	},
+	"saveTemplate": {
+		"visibility": {
+			"PRIVATE": "Private",
+			"PRIVATEDescription": "Only you and permitted workspace managers can access it.",
+			"WORKSPACE": "Workspace",
+			"WORKSPACEDescription": "Available to members of this workspace.",
+			"PUBLIC": "Public",
+			"PUBLICDescription": "Can be discovered and used outside this workspace after publishing."
+		},
+		"nameRequired": "Template name is required.",
+		"saved": "Template saved successfully.",
+		"manage": "Manage template",
+		"saveFailed": "Unable to save template. Please try again.",
+		"forbidden": "You don't have permission to save this page as a template.",
+		"pageNotFound": "Page not found.",
+		"title": "Save as template",
+		"description": "Save this page and its supported content as a reusable template.",
+		"name": "Template name",
+		"descriptionLabel": "Description",
+		"descriptionPlaceholder": "Describe what this template is used for...",
+		"visibilityLabel": "Visibility",
+		"snapshotNote": "Supported page content and database views will be included in the template.",
+		"saving": "Saving...",
+		"save": "Save template"
+	},
+	"home": {
+		"greeting": {
+			"morning": "Good morning",
+			"afternoon": "Good afternoon",
+			"evening": "Good evening"
+		},
+		"defaultUserName": "there",
+		"workspace": "Workspace",
+		"favorites": "Favorites",
+		"favoritesError": "Unable to load favorite pages.",
+		"favoritesEmpty": "No favorites yet. Star a page to find it quickly here.",
+		"newPage": "New page",
+		"askAi": "Ask AI",
+		"recentActivity": "Recent activity",
+		"recentActivityError": "Unable to load recent activity.",
+		"recentActivityEmpty": "No recent activity.",
+		"showMore": "Show more",
+		"in": "in",
+		"recentlyUpdated": "Recently updated",
+		"recentlyUpdatedError": "Unable to load recent pages.",
+		"recentlyUpdatedEmpty": "No pages updated recently.",
+		"recentlyVisited": "Recently visited",
+		"recentlyVisitedError": "Unable to load recently visited pages.",
+		"recentlyVisitedEmpty": "Pages you open will show up here.",
+		"visited": "Visited {time}",
+		"sharedWithMe": "Shared with me",
+		"sharedError": "Unable to load shared pages.",
+		"sharedEmpty": "No pages shared with you yet.",
+		"overview": "Overview",
+		"metrics": {
+			"pages": "Pages",
+			"databases": "Databases",
+			"members": "Members",
+			"updatedThisWeek": "Updated this week"
+		}
+	},
+	"activity": {
+		"system": "System",
+		"title": "Activity",
+		"description": "Changes made on this page.",
+		"loadError": "Could not load activity.",
+		"empty": "No changes on this page yet.",
+		"today": "Today",
+		"yesterday": "Yesterday",
+		"cleared": "Cleared",
+		"checked": "Checked",
+		"unchecked": "Unchecked",
+		"created": "Created {date}",
+		"subject": {
+			"deletedRow": "a deleted row",
+			"untitled": "Untitled"
+		},
+		"text": {
+			"pageCreated": "created the page",
+			"pageMoved": "moved the page",
+			"pagePreset": "applied a page preset",
+			"pageEdited": "edited the page",
+			"pageTrashed": "moved the page to trash",
+			"pageRestored": "restored the page",
+			"blockRestored": "restored a block",
+			"blockAdded": "added a block",
+			"blockEdited": "edited a block",
+			"blockDeleted": "deleted a block",
+			"blocksReordered": "reordered blocks",
+			"databaseCreated": "created a database",
+			"databaseRenamed": "renamed a database",
+			"propertyAddedNamed": "added property",
+			"propertyAdded": "added a property",
+			"optionAdded": "added an option to a property",
+			"optionUpdated": "edited an option of a property",
+			"optionDeleted": "removed an option from a property",
+			"propertyEdited": "edited a property",
+			"propertyDeleted": "deleted a property",
+			"rowAdded": "added",
+			"rowAddedUnnamed": "added a row",
+			"rowEdited": "edited",
+			"rowEditedUnnamed": "edited a row",
+			"rowDeleted": "deleted a row",
+			"rowParentChanged": "changed the parent of",
+			"rowParentChangedUnnamed": "changed the parent of a row",
+			"rowMoved": "moved",
+			"rowMovedUnnamed": "moved a row",
+			"madeChange": "made a change"
+		}
+	},
+	"comments": {
+		"deletedUser": "Deleted user",
+		"onBlock": "Comment on block",
+		"title": "Comments",
+		"cancel": "Cancel",
+		"editedSuffix": " · edited",
+		"reply": "Reply",
+		"reopenThread": "Reopen thread",
+		"resolveThread": "Resolve thread",
+		"reopen": "Reopen",
+		"resolve": "Resolve",
+		"actions": "Comment actions",
+		"edit": "Edit",
+		"delete": "Delete",
+		"editPlaceholder": "Edit comment",
+		"you": "You",
+		"hideResolved": "Hide resolved",
+		"showLess": "Show less",
+		"replyPlaceholder": "Reply…",
+		"addPlaceholder": "Add a comment…",
+		"pageComments": "Page comments",
+		"add": "Add comment",
+		"count": "{count} comments",
+		"showResolved": "Show {count} resolved",
+		"earlierComments": "Show {count} earlier {count, plural, one {comment} other {comments}}",
+		"earlierReplies": "Show {count} earlier {count, plural, one {reply} other {replies}}",
+		"resolvedCount": "{count} resolved",
+		"save": "Save",
+		"submit": "Comment",
+		"saveFailed": "Could not save the comment."
+	},
+	"metadata": {
+		"home": {
+			"title": "Home - Taskmanly",
+			"description": "Workspace overview, quick actions, recent pages, and favorites."
+		},
+		"templateLibrary": {
+			"title": "Your template library — Taskmanly",
+			"description": "Templates you claimed from the marketplace."
+		},
+		"templates": {
+			"title": "Templates — Taskmanly",
+			"description": "Browse marketplace templates and add them to your workspace."
+		},
+		"workspaceInvitation": {
+			"title": "Workspace invitation — Taskmanly"
+		},
+		"joinTeamspace": {
+			"title": "Join teamspace — Taskmanly"
+		},
+		"teamspaceInvitations": {
+			"title": "Teamspace invitations — Taskmanly",
+			"description": "Review and respond to your teamspace invitations."
+		},
+		"creator": {
+			"title": "Creator Studio · Taskmanly"
+		},
+		"creatorAnalytics": {
+			"title": "Analytics · Creator Studio"
+		},
+		"creatorProfile": {
+			"title": "Profile · Creator Studio"
+		},
+		"creatorTemplates": {
+			"title": "My templates · Creator Studio"
+		},
+		"landingHome": {
+			"title": "Taskmanly — Collaborative Workspace for Pages, Databases & AI",
+			"description": "Taskmanly combines flexible documents, structured relational databases, teamspaces, web publishing, and AI in one connected workspace."
+		},
+		"landingFeatures": {
+			"title": "Features — Taskmanly Workspace Capabilities",
+			"description": "Explore Taskmanly's full suite of productivity tools: Pages & Notes, Database Views, Teamspaces, Sharing & Permissions, Templates, Web Publishing, and AI Copilot."
+		},
+		"landingPricing": {
+			"title": "Pricing Plans — Simple, Transparent SaaS Pricing | Taskmanly",
+			"description": "Choose the Taskmanly plan that fits your team: Free forever, Pro for growing squads, or Team for scaled organizations. Start free today."
+		},
+		"landingPublish": {
+			"title": "Web Publishing — Turn Pages into Live Websites | Taskmanly",
+			"description": "Publish your Taskmanly workspace pages, engineering documentation, and product handbooks to the live web with custom subdomains in one click."
+		},
+		"landingAi": {
+			"title": "AI Assistant — Taskmanly Workspace Intelligence",
+			"description": "Taskmanly AI understands workspace context and helps users create documents, extract action items, summarize information, and organize knowledge with ease."
+		},
+		"landingContact": {
+			"title": "Contact & FAQ — Taskmanly",
+			"description": "Get in touch with the Taskmanly team or find answers to frequently asked questions about our collaborative workspace platform."
+		},
+		"askAi": {
+			"title": "Ask AI - Taskmanly",
+			"description": "Workspace AI assistant for notes, brainstorming, and image generation."
+		},
+		"landingTemplates": {
+			"title": "Starter Templates — Team Wikis, Notes & Database Views | Taskmanly",
+			"description": "Explore curated templates for engineering wikis, meeting notes, knowledge bases, and content planning to jumpstart your Taskmanly workspace."
+		},
+		"landingTemplateDetail": {
+			"title": "Template Detail — Taskmanly",
+			"description": "Explore template details, preview interactive layouts, and jumpstart your Taskmanly workspace."
+		},
+		"landingCreator": {
+			"title": "Creator — Taskmanly",
+			"description": "Templates published by this creator on the Taskmanly marketplace."
+		},
+		"checkoutSuccess": {
+			"title": "Checkout — Taskmanly"
+		},
+		"checkoutCancel": {
+			"title": "Payment cancelled — Taskmanly"
+		},
+		"landingPrivacy": {
+			"title": "Privacy Policy — Taskmanly",
+			"description": "How Taskmanly collects, uses and protects your data, including data from Google sign-in and Google Calendar."
+		},
+		"landingTerms": {
+			"title": "Terms of Service — Taskmanly",
+			"description": "The terms that apply when you use Taskmanly."
+		}
+	},
+	"share": {
+		"invalidLink": "Share link is invalid or unavailable.",
+		"checkingAccess": "Checking access...",
+		"checkAccessFailed": "Unable to check page access. Please try again.",
+		"loadFailed": "Unable to load this page.",
+		"generalAccess": "General access",
+		"loadingGeneral": "Loading general access...",
+		"loadGeneralFailed": "Unable to load general access.",
+		"onlyInvited": "Only people invited",
+		"everyone": "Everyone in workspace",
+		"anyone": "Anyone with the link",
+		"notInEffect": "Not in effect: this page is in a private teamspace.",
+		"updateGeneralFailed": "Unable to update general access.",
+		"you": "You",
+		"people": "People with access",
+		"youSuffix": "(You)",
+		"loadingPeople": "Loading people with access...",
+		"loadPeopleFailed": "Unable to load people with access.",
+		"noPeople": "No one has been shared directly yet.",
+		"updateFailed": "Unable to update access.",
+		"share": "Share",
+		"searchPeople": "Search people by name or email",
+		"newAccessLevel": "New share access level",
+		"levels": {
+			"VIEWER": "Can view",
+			"EDITOR": "Can edit",
+			"FULL_ACCESS": "Full access",
+			"COMMENTER": "Can comment"
+		},
+		"searching": "Searching...",
+		"searchFailed": "Unable to search people.",
+		"noAvailable": "No available people found.",
+		"chooseFirst": "Choose a person from the list first",
+		"sharing": "Sharing...",
+		"advanced": "Advanced",
+		"copied": "Copied",
+		"copying": "Copying...",
+		"copyLink": "Copy link",
+		"publish": "Publish",
+		"learn": "Learn about sharing",
+		"shareFailed": "Unable to share this page.",
+		"copyFailed": "Unable to copy the share link. Please try again."
+	},
+	"workspaceCreate": {
+		"created": "Workspace \"{name}\" created.",
+		"createFailed": "Unable to create workspace. Please try again.",
+		"freeLimit": "You can own up to {limit} free workspaces. Upgrade one of them or delete a workspace to create a new one.",
+		"title": "Create a new workspace",
+		"description": "Pick a starting point. You can change everything later.",
+		"name": "Workspace name",
+		"optional": "(optional)",
+		"namePlaceholder": "New workspace",
+		"startWith": "Start with",
+		"creating": "Creating...",
+		"create": "Create workspace",
+		"startersFailed": "Unable to load starters.",
+		"preview": "Preview",
+		"previewPages": "Preview pages",
+		"emptyPage": "An empty page, ready for anything."
+	},
+	"workspaceInvitation": {
+		"title": "You have been invited to a workspace",
+		"description": "Accept to join the workspace and work with its members.",
+		"accept": "Accept",
+		"accepting": "Accepting...",
+		"decline": "Decline",
+		"declining": "Declining...",
+		"acceptedTitle": "You joined the workspace",
+		"acceptedDescription": "It is now in the workspace menu in your sidebar.",
+		"declinedTitle": "Invitation declined",
+		"declinedDescription": "You will not join this workspace.",
+		"invalidTitle": "This invite link is not valid",
+		"invalidDescription": "Check that you opened the link from your email, or ask for a new invitation.",
+		"unavailableTitle": "This invitation cannot be used",
+		"wrongAccount": "This invitation was sent to another email. Sign in with the account that was invited.",
+		"notFound": "This invitation does not exist.",
+		"noLongerValid": "This invitation has expired, was revoked or was already answered, or you are already a member.",
+		"failed": "Unable to send your answer. Please try again.",
+		"goToDashboard": "Go to dashboard"
+	},
+	"workspaceInvite": {
+		"title": "Add members",
+		"description": "Search by name or email to invite people to this workspace.",
+		"removeRecipient": "Remove {email}",
+		"addAnother": "Add another person...",
+		"search": "Search names or emails",
+		"searching": "Searching...",
+		"searchFailed": "Unable to search users.",
+		"noUsers": "No users found.",
+		"selectRole": "Select role",
+		"sendFailed": "Unable to send invitation. Please try again.",
+		"send": "Send invite",
+		"owner": "Workspace owner",
+		"member": "Member",
+		"ownerDescription": "Can manage workspace settings and invite new members.",
+		"memberDescription": "Can collaborate inside the workspace.",
+		"selected": "Selected",
+		"guest": "Guest",
+		"alreadyMember": "Already member",
+		"invitePending": "Invite pending"
+	},
+	"teamspace": {
+		"unknownMember": "Unknown member",
+		"join": {
+			"invalidTitle": "This invite link is not valid",
+			"invalidDescription": "Check that you copied the whole link, or ask for a new one.",
+			"successTitle": "You're in",
+			"successDescription": "The teamspace now appears in the sidebar of its workspace.",
+			"title": "Join teamspace",
+			"description": "You've been invited to a teamspace with a link. Join to see its pages.",
+			"failed": "Could not join with this link.",
+			"joining": "Joining...",
+			"goToDashboard": "Go to dashboard"
+		},
+		"settings": {
+			"description": "Manage who is in this teamspace and how people can join.",
+			"tabs": {
+				"members": "Members",
+				"links": "Invite links",
+				"access": "Access",
+				"general": "General"
+			}
+		},
+		"access": {
+			"OPEN": "Open",
+			"OPENDescription": "Anyone in the workspace can find this teamspace and join it.",
+			"PRIVATE": "Private",
+			"PRIVATEDescription": "Only people who are invited or have an invite link can join.",
+			"nowOpen": "Teamspace is now open",
+			"nowPrivate": "Teamspace is now private",
+			"updateFailed": "Could not update the access setting.",
+			"whoCanJoin": "Who can join",
+			"ownersOnly": "Only teamspace owners can change who can join."
+		},
+		"leave": {
+			"mustChooseOwner": "You are the last owner of {name}. Choose who becomes the owner before you leave.",
+			"lastMember": "You are the last member of {name}. Leaving archives it; you can restore it from Trash.",
+			"loseAccess": "You will lose access to the pages in {name} unless someone invites you again.",
+			"transferAndLeave": "Transfer and leave",
+			"leaveAndArchive": "Leave and archive",
+			"leave": "Leave teamspace",
+			"left": "You left {name}",
+			"chooseOwnerFirst": "Choose a new owner before leaving this teamspace.",
+			"failed": "Could not leave the teamspace.",
+			"title": "Leave teamspace?",
+			"newOwner": "New owner",
+			"leaving": "Leaving..."
+		},
+		"general": {
+			"archived": "{name} archived",
+			"archiveFailed": "Could not archive the teamspace.",
+			"updated": "Teamspace updated",
+			"updateFailed": "Could not update the teamspace.",
+			"changeIcon": "Change icon",
+			"pickIcon": "Pick an icon",
+			"removeIcon": "Remove",
+			"typeEmoji": "Or type any emoji",
+			"name": "Teamspace name",
+			"nameEmpty": "Name cannot be empty.",
+			"description": "Description",
+			"descriptionPlaceholder": "What is this teamspace for? Who should join?",
+			"unsaved": "You have unsaved changes",
+			"discard": "Discard",
+			"saving": "Saving...",
+			"save": "Save changes",
+			"ownersOnly": "Only teamspace owners can edit these details.",
+			"archiveTitle": "Archive teamspace",
+			"archiveDescription": "Hides it and its pages from everyone. Owners can restore it from Browse teamspaces.",
+			"archive": "Archive",
+			"archiveConfirmTitle": "Archive teamspace?",
+			"archiveConfirmDescription": "{name} and its pages will be hidden from the sidebar and search. Nothing is deleted, and an owner can restore it later.",
+			"archiving": "Archiving..."
+		},
+		"links": {
+			"expiresIn": "Expires in {days, plural, one {# day} other {# days}}",
+			"noLimit": "No limit",
+			"uses": "{count, plural, one {# use} other {# uses}}",
+			"status": {
+				"ACTIVE": "Active",
+				"EXPIRED": "Expired",
+				"EXHAUSTED": "Used up",
+				"REVOKED": "Revoked"
+			},
+			"ownersOnly": "Only teamspace owners can create invite links.",
+			"createFailed": "Could not create the invite link.",
+			"copied": "Link copied",
+			"copyFailed": "Could not copy. Select the link and copy it manually.",
+			"revoked": "Invite link revoked",
+			"revokeFailed": "Could not revoke the invite link.",
+			"createTitle": "Create an invite link",
+			"createDescription": "Anyone in this workspace with the link can join the teamspace.",
+			"expiresAfter": "Link expires after",
+			"maxUses": "Maximum uses",
+			"creating": "Creating...",
+			"create": "Create link",
+			"newLink": "New invite link",
+			"copy": "Copy",
+			"shownOnce": "Copy it now. For security, the link is shown only once.",
+			"count": "Links · {count}",
+			"empty": "No invite links yet.",
+			"expires": "Expires {date}",
+			"created": "Created {date}",
+			"used": "Used {count, plural, one {# time} other {# times}}",
+			"usedOf": "Used {count} of {max} times",
+			"revoke": "Revoke",
+			"revokeTitle": "Revoke invite link?",
+			"revokeDescription": "People who have the link will no longer be able to join with it.",
+			"revokeConfirm": "Revoke link",
+			"revoking": "Revoking..."
+		},
+		"members": {
+			"roles": {
+				"OWNER": "Owner",
+				"MEMBER": "Member"
+			},
+			"invitationSent": "Invitation sent to {name}",
+			"inviteFailed": "Could not send the invitation.",
+			"roleUpdated": "Role updated",
+			"roleFailed": "Could not update the role.",
+			"removed": "Member removed",
+			"removeFailed": "Could not remove the member.",
+			"invitationRevoked": "Invitation revoked",
+			"revokeFailed": "Could not revoke the invitation.",
+			"invitationResent": "Invitation resent",
+			"resendFailed": "Could not resend the invitation.",
+			"loadFailed": "Unable to load members.",
+			"count": "Members · {count}",
+			"you": "(you)",
+			"roleFor": "Role for {name}",
+			"removeFromTeamspace": "Remove from teamspace",
+			"pendingCount": "Pending invitations · {count}",
+			"expires": "Expires {date}",
+			"resend": "Resend",
+			"revoke": "Revoke",
+			"removeTitle": "Remove from teamspace?",
+			"removeDescription": "{name} will lose access to this teamspace's pages.",
+			"removeConfirm": "Remove member",
+			"removing": "Removing...",
+			"revokeTitle": "Revoke invitation?",
+			"revokeDescription": "The invitation link in their inbox and email will stop working.",
+			"revokeConfirm": "Revoke invitation",
+			"revoking": "Revoking...",
+			"sending": "Sending invitation...",
+			"everyoneHere": "Everyone in the workspace is already here",
+			"invitePlaceholder": "Invite a workspace member...",
+			"search": "Search by name or email",
+			"noPeople": "No people found.",
+			"loading": "Loading members"
+		},
+		"create": {
+			"OPENDescription": "Workspace members can discover this teamspace.",
+			"PRIVATEDescription": "Only Teamspace members can access this teamspace.",
+			"title": "Create teamspace",
+			"namePlaceholder": "New teamspace",
+			"descriptionPlaceholder": "Add a description...",
+			"visibility": "Visibility",
+			"creating": "Creating..."
+		},
+		"browse": {
+			"restored": "{name} restored",
+			"restoreFailed": "Could not restore the teamspace.",
+			"joined": "You joined {name}",
+			"joinFailed": "Could not join the teamspace.",
+			"title": "Browse teamspaces",
+			"description": "Open teamspaces in this workspace. Private ones need an invitation.",
+			"loading": "Loading teamspaces",
+			"loadFailed": "Unable to load teamspaces.",
+			"emptyTitle": "No open teamspaces",
+			"emptyDescription": "Teamspaces set to Open will show up here.",
+			"joinedLabel": "Joined",
+			"joining": "Joining...",
+			"join": "Join",
+			"private": "Private",
+			"privateDescription": "You are not a member. Ask an owner to invite you to see the pages.",
+			"owners": "Owner: {names}",
+			"noOwner": "No owner",
+			"memberCount": "{count, plural, one {# member} other {# members}}",
+			"inviteOnly": "Invite only",
+			"archived": "Archived",
+			"restoring": "Restoring...",
+			"restore": "Restore"
+		}
+	},
+	"teamspaceInvitations": {
+		"status": {
+			"ACCEPTED": "Joined",
+			"DECLINED": "Declined",
+			"EXPIRED": "Expired",
+			"REVOKED": "Revoked"
+		},
+		"joined": "You joined {name}",
+		"findIt": "Find it in the {workspace} sidebar.",
+		"acceptFailed": "Could not accept the invitation.",
+		"declined": "Declined {name}",
+		"declineFailed": "Could not decline the invitation.",
+		"title": "Teamspace invitations",
+		"description": "Join the teamspaces you were invited to, or decline the ones you don't need.",
+		"loadFailed": "Unable to load your invitations.",
+		"pending": "Pending",
+		"emptyTitle": "No pending invitations",
+		"emptyDescription": "When someone invites you to a teamspace, it will show up here.",
+		"history": "History",
+		"invitedBy": " · Invited by ",
+		"expires": "Expires",
+		"declining": "Declining...",
+		"decline": "Decline",
+		"accepting": "Accepting...",
+		"accept": "Accept",
+		"loading": "Loading invitations"
+	},
+	"databasePage": {
+		"in": "In"
+	},
+	"pageTree": {
+		"collapse": "Collapse page",
+		"expand": "Expand page",
+		"icon": "Page icon",
+		"createChild": "Create child page"
+	},
+	"pageLocked": {
+		"title": "This page is locked",
+		"unlockFailed": "Unable to unlock the page.",
+		"unlock": "Unlock"
+	},
+	"trash": {
+		"cancel": "Cancel",
+		"deleting": "Deleting...",
+		"deletePermanently": "Delete permanently",
+		"teamspace": "Teamspace",
+		"private": "Private",
+		"restoreFailed": "Could not restore the teamspace.",
+		"search": "Search pages and databases in Trash",
+		"deletedBy": "Deleted by",
+		"all": "All",
+		"inPage": "Inside another page",
+		"otherPerson": "Someone else",
+		"in": "In",
+		"teamspaces": "Teamspaces",
+		"loading": "Loading Trash...",
+		"empty": "Nothing in Trash",
+		"restore": "Restore",
+		"footerOwner": "Pages and databases in Trash can be restored or permanently deleted.",
+		"footerMember": "Pages and databases in Trash can be restored. Only workspace owners can delete them permanently.",
+		"deleteTitle": "Delete {kind, select, database {database} teamspace {teamspace} other {page}} permanently?",
+		"deleteDescription": "\"{title}\" will be permanently deleted. This action cannot be undone.",
+		"restored": "{title} restored",
+		"deletedAt": " · Deleted {date}"
+	},
+	"pageTitle": {
+		"renameFailed": "Unable to rename this page.",
+		"untitled": "Untitled",
+		"label": "Page title"
+	},
+	"pageAccess": {
+		"title": "You need access",
+		"description": "This page is only available to people who have been granted access.",
+		"requestSent": "Request sent",
+		"waiting": "Waiting for approval",
+		"checking": "Checking access...",
+		"check": "Check access",
+		"requestFailed": "Unable to request access. Please try again.",
+		"requesting": "Requesting...",
+		"request": "Request access"
+	},
+	"editAccess": {
+		"requested": "Edit access requested",
+		"request": "Request edit access",
+		"pendingDescription": "You still have view access to this page. Your edit access request is waiting for approval from the page owner.",
+		"description": "You currently only have view access to this page. Send a request for edit access?",
+		"close": "Close",
+		"sending": "Sending...",
+		"remind": "Remind owner",
+		"cancel": "Cancel",
+		"requesting": "Requesting..."
+	},
+	"publish": {
+		"loading": "Loading publication details",
+		"loadFailed": "Unable to load publication details.",
+		"retry": "Retry",
+		"publish": "Publish",
+		"settings": "Settings",
+		"siteAddress": "Site address",
+		"notConfigured": "Not configured",
+		"copyLink": "Copy link",
+		"copied": "Copied",
+		"isPublic": "This page is published on the site.",
+		"isPrivate": "This page is not currently public.",
+		"publishing": "Publishing...",
+		"unpublish": "Unpublish",
+		"viewSite": "View site",
+		"unpublishTitle": "Unpublish this page?",
+		"unpublishDescription": "People with this public link will no longer be able to access the page.",
+		"cancel": "Cancel",
+		"visibilityFailed": "Unable to update page visibility.",
+		"publishFailed": "Unable to publish this page.",
+		"unpublishFailed": "Unable to unpublish this page."
+	},
+	"publishSettings": {
+		"seoSaved": "SEO settings saved.",
+		"title": "Publication settings",
+		"description": "Configure content and permission settings for this published site.",
+		"content": "Content",
+		"includeSubpages": "Include subpages",
+		"includeSubpagesDescription": "Publish descendant pages together with this site.",
+		"savingIncludeSubpages": "Saving Include subpages",
+		"permissions": "Permissions",
+		"allowUpdates": "Allow updates",
+		"allowUpdatesDescription": "Allow signed-in users with permission to update content from this published site.",
+		"savingAllowUpdates": "Saving Allow updates",
+		"seo": "SEO",
+		"siteTitle": "Site title",
+		"siteTitleHint": "Shown in browser tabs and search results",
+		"siteDescription": "Description",
+		"siteDescriptionHint": "Shown under the title in search results and link previews",
+		"saving": "Saving...",
+		"save": "Save",
+		"indexing": "Search engine indexing",
+		"indexingDescription": "Allow search engines like Google to show this site in results.",
+		"savingIndexing": "Saving Search engine indexing",
+		"done": "Done",
+		"subpagesFailed": "Unable to update subpage publication settings.",
+		"permissionsFailed": "Unable to update publication permissions.",
+		"seoFailed": "Unable to save SEO settings.",
+		"indexingFailed": "Unable to update search engine indexing."
+	},
+	"publishTheme": {
+		"uploading": "Uploading...",
+		"replace": "Replace",
+		"upload": "Upload",
+		"remove": "Remove",
+		"imageRules": "Use a PNG, JPEG, WebP or GIF image up to 2 MB.",
+		"theme": "Theme",
+		"logo": "Logo",
+		"favicon": "Favicon",
+		"accent": "Accent color",
+		"pickAccent": "Pick accent color",
+		"apply": "Apply",
+		"reset": "Reset",
+		"hexRule": "Use a hex color like #2563eb.",
+		"preview": "{label} preview",
+		"uploadLabel": "Upload {label}",
+		"removeLabel": "Remove {label}",
+		"themeFailed": "Unable to update the site theme.",
+		"uploadFailed": "Unable to upload the image.",
+		"accentFailed": "Unable to update the accent color.",
+		"removeLogoFailed": "Unable to remove the logo.",
+		"removeFaviconFailed": "Unable to remove the favicon."
+	},
+	"search": {
+		"private": "Private",
+		"results": "Results",
+		"recentlyEdited": "Recently edited",
+		"title": "Search pages",
+		"description": "Search page titles and content in this workspace.",
+		"placeholder": "Search pages and content…",
+		"createdBy": "Created by",
+		"teamspace": "Teamspace",
+		"edited": "Edited",
+		"clear": "Clear",
+		"unavailable": "Search is unavailable right now.",
+		"noFilterMatch": "No pages match these filters.",
+		"empty": "No pages yet.",
+		"untitled": "Untitled",
+		"navigateHint": "to navigate ·",
+		"openHint": "to open",
+		"editedOptions": {
+			"1d": "Today",
+			"7d": "Last 7 days",
+			"30d": "Last 30 days"
+		},
+		"anyone": "Anyone",
+		"allTeamspaces": "All teamspaces",
+		"anyTime": "Any time",
+		"noMatch": "No pages match “{query}”."
+	},
+	"shareInvitation": {
+		"declinedTitle": "Invitation declined",
+		"acceptedTitle": "Invitation accepted",
+		"title": "You have been invited to this page",
+		"declined": "You declined this invitation.",
+		"checking": "Checking page access...",
+		"notReady": "Page access is not available yet. Please check again.",
+		"check": "Check access",
+		"access": "Access:",
+		"acceptFailed": "Unable to accept invitation. Please try again.",
+		"rejectFailed": "Unable to reject invitation. Please try again.",
+		"accepting": "Accepting...",
+		"accept": "Accept",
+		"rejecting": "Rejecting...",
+		"reject": "Reject",
+		"levels": {
+			"VIEWER": "Viewer",
+			"COMMENTER": "Commenter",
+			"EDITOR": "Editor",
+			"FULL_ACCESS": "Full access"
+		}
+	},
+	"blocks": {
+		"invalidView": "Invalid database view configuration",
+		"unsupported": "Unsupported block:",
+		"untitledSection": "Untitled section",
+		"toggle": "Toggle",
+		"databaseUnavailable": "This database is not available.",
+		"moveFailed": "Couldn't move the block. Please try again.",
+		"addAtEnd": "Add a block at the end",
+		"addBlock": "Add block",
+		"pressSlash": "Press '/' for commands",
+		"actions": "Block actions",
+		"dragHint": "Drag to move · click for options",
+		"emptyPage": "This page is empty",
+		"readOnlyHint": "You are viewing this page in read-only mode.",
+		"copyCode": "Copy code",
+		"copyLink": "Copy link to block",
+		"comment": "Comment",
+		"uploadAudio": "Upload audio file",
+		"pasteAudio": "Paste a link to an audio file...",
+		"embed": "Embed",
+		"addAudio": "Add audio",
+		"embedLink": "Embed link",
+		"noShareUpload": "File uploads are not supported through share links.",
+		"uploadAudioFailed": "Upload audio failed.",
+		"loadAudioFailed": "Unable to load audio.",
+		"addCaption": "Add a caption...",
+		"refreshFailed": "Unable to refresh link preview.",
+		"pasteLink": "Paste a link...",
+		"loading": "Loading...",
+		"bookmark": "Bookmark",
+		"refreshing": "Refreshing...",
+		"refresh": "Refresh",
+		"calloutStyle": "Change callout style",
+		"callout": "Callout",
+		"resizeColumns": "Resize columns",
+		"addBlockText": "Add a block",
+		"width": "Width",
+		"align": "Align",
+		"left": "Left",
+		"center": "Center",
+		"size": "Size",
+		"height": "Height",
+		"embedHeight": "Embed height",
+		"pasteEmbed": "Paste a Figma, Maps, Gist, tweet, Vimeo, Loom or Spotify link...",
+		"embedUnsupported": "Only Figma, Google Maps, GitHub Gist, X/Twitter, Vimeo, Loom and Spotify links can be embedded.",
+		"display": "Display",
+		"changeLink": "Change link",
+		"embedCaption": "Embed caption",
+		"addFile": "Add a file",
+		"uploadFileFailed": "Upload file failed.",
+		"hidePreview": "Hide preview",
+		"showPreview": "Show preview",
+		"downloadFile": "Download file",
+		"previewFailedDownload": "Could not load the preview. Use the download button instead.",
+		"pasteImage": "Paste an image URL...",
+		"addImage": "Add an image",
+		"uploading": "Uploading...",
+		"upload": "Upload",
+		"uploadImageFailed": "Upload image failed.",
+		"image": "Image",
+		"list": "List",
+		"numberedItem": "Numbered list item",
+		"bulletedItem": "Bulleted list item",
+		"preview": "Preview",
+		"code": "Code",
+		"noDiagram": "No diagram yet. Open the Code tab to write one.",
+		"quote": "Quote",
+		"collapseSection": "Collapse section",
+		"expandSection": "Expand section",
+		"sectionColor": "Change section color",
+		"addDescription": "Add a description",
+		"headerRow": "Header row",
+		"headerColumn": "Header column",
+		"deleteRow": "Delete row",
+		"deleteColumn": "Delete column",
+		"addColumn": "Add column",
+		"addRow": "Add row",
+		"untitled": "Untitled",
+		"inlineToolbar": {
+			"label": "Text formatting",
+			"bold": "Bold",
+			"italic": "Italic",
+			"strike": "Strikethrough",
+			"code": "Code",
+			"link": "Link"
+		},
+		"typeSlash": "Type '/' for commands",
+		"someoneTyping": "{name} is typing…",
+		"todo": "To-do",
+		"collapseToggle": "Collapse toggle",
+		"expandToggle": "Expand toggle",
+		"emptyToggle": "Empty toggle. Click or press Enter to add a block.",
+		"uploadProgress": "Upload progress",
+		"pasteVideo": "Paste a YouTube or video URL...",
+		"addVideo": "Add a video",
+		"uploadVideoFailed": "Upload video failed.",
+		"loadVideoFailed": "Unable to load video.",
+		"youtubeVideo": "YouTube video",
+		"unsupportedVideo": "Unsupported video URL.",
+		"noAccess": "No access",
+		"noFile": "No file",
+		"open": "Open",
+		"download": "Download",
+		"previewFailed": "Could not load the preview.",
+		"emptyText": "Empty text",
+		"heading2": "Heading 2",
+		"heading3": "Heading 3",
+		"heading1": "Heading 1",
+		"emptyTable": "Empty table",
+		"noImage": "No image",
+		"attachedAudio": "Attached audio",
+		"noAudio": "No audio",
+		"attachedVideo": "Attached video",
+		"noVideo": "No video",
+		"noBookmark": "No bookmark",
+		"openIn": "Open in",
+		"embedLinkUnsupported": "This embed link is not supported.",
+		"mermaid": "Mermaid diagram",
+		"emptyToc": "Add headings to this page to build a table of contents.",
+		"toc": "Table of contents",
+		"saveFailedShared": "Unable to save this block change. Please check your access and try again.",
+		"saveFailed": "Unable to save this block change. Please try again.",
+		"uploadingPercent": "Uploading {percent}%",
+		"processing": "Processing...",
+		"block": "Block",
+		"tones": {
+			"default": "Note",
+			"info": "Info",
+			"success": "Success",
+			"warning": "Warning",
+			"danger": "Danger"
+		},
+		"aspect": {
+			"auto": "Auto",
+			"custom": "Custom"
+		},
+		"headingLevel": "Heading {level}",
+		"plainText": "Plain text"
+	},
+	"blockMenu": {
+		"turnInto": "Turn into",
+		"searchBlocks": "Search blocks...",
+		"noResults": "No results.",
+		"current": "Current",
+		"searchActions": "Search actions...",
+		"noActions": "No actions found.",
+		"code": "Code",
+		"copyCode": "Copy code",
+		"copyLink": "Copy link to block",
+		"duplicate": "Duplicate",
+		"comment": "Comment",
+		"delete": "Delete",
+		"blockPrefix": "Block ·"
+	},
+	"commandMenu": {
+		"filter": "Type to filter...",
+		"noResults": "No results found.",
+		"basic": "Basic blocks",
+		"advanced": "Advanced",
+		"layout": "Layout",
+		"database": "Database",
+		"media": "Media",
+		"close": "Close menu",
+		"items": {
+			"text": {
+				"label": "Text",
+				"description": "Start writing with plain text."
+			},
+			"heading-1": {
+				"label": "Heading 1",
+				"description": "Big heading."
+			},
+			"heading-2": {
+				"label": "Heading 2",
+				"description": "Medium heading."
+			},
+			"heading-3": {
+				"label": "Heading 3",
+				"description": "Small heading."
+			},
+			"todo": {
+				"label": "To-do",
+				"description": "Track tasks with a checkbox."
+			},
+			"bulleted-list": {
+				"label": "Bulleted list",
+				"description": "Create a simple bulleted list."
+			},
+			"numbered-list": {
+				"label": "Numbered list",
+				"description": "Create a list with numbering."
+			},
+			"toggle": {
+				"label": "Toggle",
+				"description": "Hide content inside a toggle."
+			},
+			"quote": {
+				"label": "Quote",
+				"description": "Capture a quote."
+			},
+			"callout": {
+				"label": "Callout",
+				"description": "Make writing stand out."
+			},
+			"table-of-contents": {
+				"label": "Table of contents",
+				"description": "Show an outline of the headings on this page."
+			},
+			"divider": {
+				"label": "Divider",
+				"description": "Visually divide content."
+			},
+			"simple-table": {
+				"label": "Simple table",
+				"description": "Create a simple table."
+			},
+			"code": {
+				"label": "Code",
+				"description": "Write code with syntax highlighting."
+			},
+			"mermaid": {
+				"label": "Mermaid diagram",
+				"description": "Draw flowcharts and diagrams from text."
+			},
+			"section": {
+				"label": "Section",
+				"description": "A colored group with a title."
+			},
+			"columns-2": {
+				"label": "2 columns",
+				"description": "Two blocks side by side."
+			},
+			"columns-3": {
+				"label": "3 columns",
+				"description": "Three blocks side by side."
+			},
+			"database-table": {
+				"label": "Table view",
+				"description": "Rows and columns of a database."
+			},
+			"database-board": {
+				"label": "Board view",
+				"description": "Cards grouped into columns."
+			},
+			"database-list": {
+				"label": "List view",
+				"description": "A simple list of database items."
+			},
+			"database-calendar": {
+				"label": "Calendar view",
+				"description": "Database items on a calendar by date."
+			},
+			"image": {
+				"label": "Image",
+				"description": "Upload or embed an image."
+			},
+			"file": {
+				"label": "FIle",
+				"description": "Upload a file."
+			},
+			"video": {
+				"label": "Video",
+				"description": "Embed a video."
+			},
+			"audio": {
+				"label": "Audio",
+				"description": "Upload or link an audio file."
+			},
+			"bookmark": {
+				"label": "Bookmark",
+				"description": "Save a web link as a bookmark."
+			},
+			"embed": {
+				"label": "Embed",
+				"description": "Figma, Maps, Gist, tweet, Vimeo, Loom or Spotify."
+			}
+		}
+	},
+	"pageSurface": {
+		"untitled": "Untitled",
+		"loading": "Loading page"
+	},
+	"pageUnavailable": {
+		"backHome": "Back to home",
+		"no-access": {
+			"title": "You don't have access to this page",
+			"description": "This page may have been deleted, or it belongs to a workspace you're not part of. Ask the page owner to share it with you."
+		},
+		"not-found": {
+			"title": "Page not found",
+			"description": "This page may have been deleted or moved. Check the link and try again."
+		}
+	},
+	"createPage": {
+		"missingWorkspace": "Missing workspace",
+		"createFailed": "Unable to create page. Please try again.",
+		"moveFailed": "Unable to move page. Please try again.",
+		"templateFailed": "Unable to apply this template. Please try again.",
+		"titleFailed": "Unable to save the page title. Try again or rename the page.",
+		"untitled": "Untitled",
+		"private": "Private",
+		"title": "Create page",
+		"insidePage": "Inside page",
+		"teamspaces": "Teamspaces",
+		"fullPage": "Open as full page",
+		"newPage": "New page",
+		"creating": "Creating page...",
+		"startWriting": "Click here to start writing",
+		"startWith": "Start with",
+		"addTo": "Add to",
+		"addToLabel": "Add to {target}"
+	},
+	"mention": {
+		"untitled": "Untitled",
+		"label": "Mention a person, page or database",
+		"people": "People",
+		"pages": "Pages",
+		"databases": "Databases"
+	},
+	"ui": {
+		"more": "More",
+		"lightMode": "Switch to light mode",
+		"darkMode": "Switch to dark mode",
+		"close": "Close",
+		"invalidDiagram": "Invalid diagram",
+		"mermaid": "Mermaid diagram",
+		"hidePassword": "Hide password",
+		"showPassword": "Show password"
+	},
+	"accessMenu": {
+		"access": "Access",
+		"current": "Current access",
+		"unknown": "Unknown access",
+		"userAccess": "User access",
+		"remove": "Remove",
+		"levels": {
+			"full": "Full access",
+			"edit": "Can edit",
+			"comment": "Can comment",
+			"view": "Can view"
+		},
+		"descriptions": {
+			"full": "Edit and manage sharing",
+			"edit": "Edit page content",
+			"comment": "View and comment",
+			"view": "View only"
+		}
+	},
+	"db": {
+		"row": {
+			"partial": "Row added, but some values couldn't be set",
+			"addFailed": "Couldn't add row",
+			"actions": "Row actions",
+			"addSubtaskFailed": "Couldn't add sub-task",
+			"addSubtask": "Add sub-task",
+			"moveFailed": "Couldn't move row",
+			"topLevel": "Make top-level",
+			"deleteFailed": "Couldn't delete row",
+			"deleting": "Deleting...",
+			"delete": "Delete row",
+			"content": "Content",
+			"properties": "Properties",
+			"noProperties": "No other properties yet",
+			"untitled": "Untitled",
+			"detailsIn": "Row details in",
+			"openAsPage": "Open as page",
+			"breadcrumb": "Breadcrumb",
+			"sidePeek": "Open in side peek",
+			"subtasks": "Sub-tasks",
+			"rename": "Rename",
+			"resizePanel": "Resize panel",
+			"resizeHint": "Drag to resize · double-click to reset",
+			"showSubtasks": "Show sub-tasks",
+			"hideSubtasks": "Hide sub-tasks",
+			"subtasksDone": "Sub-tasks done",
+			"deleteWithSubtasks": "Delete with {count} sub-{count, plural, one {task} other {tasks}}?"
+		},
+		"block": {
+			"creating": "Creating...",
+			"add": "Add database"
+		},
+		"addView": {
+			"failed": "Couldn't create view",
+			"title": "Add a view",
+			"namePlaceholder": "View name (optional)",
+			"name": "View name",
+			"types": {
+				"TABLE": {
+					"label": "Table",
+					"description": "Rows and columns, like a spreadsheet"
+				},
+				"BOARD": {
+					"label": "Board",
+					"description": "Cards grouped by Status or Select"
+				},
+				"CALENDAR": {
+					"label": "Calendar",
+					"description": "Rows placed on a month by Date"
+				},
+				"LIST": {
+					"label": "List",
+					"description": "A clean, minimal list of rows"
+				}
+			}
+		},
+		"addProperty": {
+			"failed": "Couldn't add property",
+			"title": "Add property",
+			"name": "Property name",
+			"exists": "A property named \"{name}\" already exists"
+		},
+		"board": {
+			"needsProperty": "Board needs a Status or Select property",
+			"askEditor": "Ask someone who can edit this page to add one.",
+			"addPropertyFailed": "Couldn't add property",
+			"setupDescription": "Cards are grouped into columns by one of these properties. Add one to start using the board.",
+			"addStatus": "Add Status property",
+			"addSelect": "Add Select property",
+			"moveFailed": "Couldn't move card",
+			"orderFailed": "Couldn't save card order",
+			"groupedBy": "Grouped by",
+			"untitled": "Untitled",
+			"new": "New",
+			"draggable": "Draggable card",
+			"addGroupFailed": "Couldn't add group",
+			"newGroup": "New group",
+			"column": "{name} column",
+			"editColumn": "Edit {name}",
+			"columnOptions": "{name} options",
+			"addTo": "Add to {name}",
+			"exists": "\"{name}\" already exists",
+			"newOption": "New {name} option"
+		},
+		"calendar": {
+			"empty": "Empty",
+			"needsDate": "Calendar needs a Date property",
+			"askEditor": "Ask someone who can edit this page to add one.",
+			"setupDescription": "Rows are placed on the calendar by a Date property. Add one to start scheduling.",
+			"addPropertyFailed": "Couldn't add property",
+			"addDate": "Add Date property",
+			"updateFailed": "Couldn't update date",
+			"today": "Today",
+			"by": "By",
+			"previous": "Previous month",
+			"next": "Next month",
+			"dragToClear": "Drag an event here to clear its date",
+			"noDate": "No date",
+			"noUndated": "No undated rows",
+			"newRow": "New row",
+			"name": "Name",
+			"createHint": "Enter to create · Esc to cancel",
+			"cancel": "Cancel",
+			"creating": "Creating...",
+			"create": "Create",
+			"more": "+{count} more"
+		},
+		"table": {
+			"resizeHint": "Drag to resize · double-click to reset",
+			"noRowsYet": "No rows yet",
+			"adding": "Adding...",
+			"newRow": "New row",
+			"noRows": "No rows",
+			"widthFailed": "Couldn't save column width",
+			"moveFailed": "Couldn't move column",
+			"open": "Open",
+			"resizeColumn": "Resize {name} column",
+			"dragColumn": "Drag to move {name}"
+		},
+		"feed": {
+			"googleConnected": "Google Calendar connected. Pick a Date property to sync.",
+			"googleFailed": "Couldn't connect Google Calendar",
+			"createFailed": "Couldn't create the calendar link",
+			"copied": "Link copied",
+			"copyFailed": "Could not copy. Select the link and copy it manually.",
+			"resetFailed": "Couldn't reset the link",
+			"turnedOff": "Calendar link turned off",
+			"turnOffFailed": "Couldn't turn off the link",
+			"subscribe": "Subscribe in a calendar app",
+			"byDate": "Subscribe by date",
+			"ical": "iCal",
+			"needsDate": "Add a Date property to subscribe in a calendar app.",
+			"inUse": "In use",
+			"link": "Calendar link",
+			"googleHint": "In Google Calendar: Other calendars, then From URL. Anyone with this link can see these dates.",
+			"copyLink": "Copy link",
+			"resetLink": "Reset link",
+			"turnOffLink": "Turn off link"
+		},
+		"cell": {
+			"untitled": "Untitled",
+			"selectOption": "Select an option",
+			"noOptions": "No options",
+			"formatErrors": {
+				"URL": "Invalid URL",
+				"EMAIL": "Invalid email",
+				"PHONE": "Invalid phone number"
+			},
+			"openValue": "Open {value}"
+		},
+		"google": {
+			"signInFailed": "Couldn't open Google sign-in",
+			"started": "Syncing to Google Calendar",
+			"syncFailed": "Couldn't sync to Google Calendar",
+			"everyRow": "Syncing every dated row",
+			"mineOnly": "Syncing only rows assigned to you",
+			"changeFailed": "Couldn't change the sync",
+			"syncStarted": "Sync started",
+			"startFailed": "Couldn't start the sync",
+			"turnedOff": "Google Calendar sync turned off",
+			"turnOffFailed": "Couldn't turn off the sync",
+			"disconnected": "Google Calendar disconnected",
+			"disconnectFailed": "Couldn't disconnect Google",
+			"title": "Sync to Google Calendar",
+			"twoWay": "2-way",
+			"connected": "Connected",
+			"reconnect": "Reconnect Google Calendar",
+			"connect": "Connect Google Calendar",
+			"syncing": "Syncing",
+			"waiting": "Waiting for the first sync",
+			"on": "On",
+			"off": "Off",
+			"onlyMine": "Only rows assigned to me",
+			"syncNow": "Sync now",
+			"turnOff": "Turn off sync",
+			"disconnectGoogle": "Disconnect Google",
+			"disconnectTitle": "Disconnect Google Calendar?",
+			"disconnectDescription": "Every Taskmanly calendar created in your Google Calendar will be deleted, for all databases you sync. Your rows in Taskmanly stay as they are.",
+			"cancel": "Cancel",
+			"disconnecting": "Disconnecting...",
+			"disconnect": "Disconnect",
+			"lastSynced": "Last synced {time}",
+			"errors": {
+				"ACCESS_REVOKED": "Google access was revoked. Reconnect to keep syncing.",
+				"ACCESS_LOST": "You no longer have access to this database.",
+				"DATE_PROPERTY_MISSING": "The synced Date property was removed or changed. Pick another one.",
+				"CALENDAR_MISSING": "The Google calendar was deleted. Pick a Date property to create it again.",
+				"GOOGLE_ERROR": "Google did not respond. The next sync will retry.",
+				"RATE_LIMITED": "Google is limiting requests. Syncing will resume shortly."
+			}
+		},
+		"title": {
+			"renameFailed": "Couldn't rename database",
+			"untitled": "Untitled database",
+			"name": "Database name"
+		},
+		"view": {
+			"loadingDatabase": "Loading database...",
+			"notFound": "Database not found",
+			"noViews": "No database views",
+			"untitledDatabase": "Untitled database",
+			"importCsv": "Import CSV / Excel",
+			"loadingView": "Loading view..."
+		},
+		"export": {
+			"excelFailed": "Couldn't export to Excel",
+			"csv": "Export CSV",
+			"excel": "Export Excel"
+		},
+		"filter": {
+			"select": "Select…",
+			"noOptions": "No options",
+			"failed": "Couldn't update filters",
+			"by": "Filter by",
+			"noProperties": "No properties can be filtered.",
+			"allMatch": "Show rows where all conditions match",
+			"add": "Add filter",
+			"deleteAll": "Delete filters",
+			"title": "Filter",
+			"number": "Number",
+			"value": "Value",
+			"conditionFor": "Condition for {name}",
+			"removeOn": "Remove filter on {name}",
+			"activeCount": "Filter ({count} active)",
+			"valueFor": "Value for {name}",
+			"operators": {
+				"contains": "contains",
+				"not_contains": "does not contain",
+				"equals": "is",
+				"is": "is",
+				"is_not": "is not",
+				"before": "is before",
+				"after": "is after",
+				"on": "is on",
+				"is_empty": "is empty",
+				"is_not_empty": "is not empty",
+				"is_checked": "is checked",
+				"is_unchecked": "is unchecked"
+			}
+		},
+		"group": {
+			"failed": "Couldn't update grouping",
+			"title": "Group",
+			"boardFrom": "Board columns from",
+			"by": "Group by",
+			"none": "None",
+			"byName": "Group by {name}",
+			"groupedByName": "Grouped by {name}",
+			"needsBoard": "Add a Status, Select property to group rows.",
+			"needsAny": "Add a Status, Select or Checkbox property to group rows."
+		},
+		"import": {
+			"readFailed": "Couldn't read this file",
+			"tooLarge": "The file is larger than 5 MB",
+			"checkFailed": "Couldn't check this mapping",
+			"title": "Import CSV / Excel",
+			"reading": "Reading file...",
+			"choose": "Choose a .csv or .xlsx file",
+			"file": "CSV or Excel file",
+			"setup": "Set up columns",
+			"csvColumn": "File column",
+			"property": "Property",
+			"skip": "Don't import",
+			"newProperty": "+ New property",
+			"importing": "Importing...",
+			"checking": "Checking...",
+			"cancel": "Cancel",
+			"chooseColumn": "Choose at least one column to import.",
+			"newProperties": "New properties",
+			"newOptions": "New options",
+			"skippedRows": "Rows that will be skipped",
+			"problems": "Import problems",
+			"row": "Row",
+			"untitled": "Untitled",
+			"imported": "Imported {created} rows, skipped {skipped}",
+			"limits": "{description} (up to 1,000 rows, 5 MB).",
+			"chooseWhere": "Choose where each column of {file} goes.",
+			"theFile": "the file",
+			"propertyFor": "Property for {header}",
+			"typeFor": "Type for {header}",
+			"importRows": "Import {count} rows",
+			"ready": "{valid} of {total} rows are ready to import",
+			"willSkip": ", {count} will be skipped",
+			"more": "+{count} more",
+			"addRows": "Add rows to {name} from a .csv or .xlsx file (Excel: first sheet only)",
+			"createChild": "Create a page with a database inside {title} from a .csv or .xlsx file (Excel: first sheet only)",
+			"thisPage": "this page",
+			"appendDatabase": "Add a database to the end of this page from a .csv or .xlsx file (Excel: first sheet only)"
+		},
+		"settings": {
+			"visibilityFailed": "Couldn't update visibility",
+			"renameFailed": "Couldn't rename view",
+			"hide": "Hide",
+			"show": "Show",
+			"hideInView": "Hide in view",
+			"showInView": "Show in view",
+			"alwaysShown": "Always shown",
+			"visibility": "Property visibility",
+			"shownInView": "Shown in view",
+			"hiddenInView": "Hidden in view",
+			"importExport": "Import / Export",
+			"editProperties": "Edit properties",
+			"editProperty": "Edit property",
+			"title": "View settings",
+			"viewName": "View name",
+			"layout": "Layout",
+			"layouts": {
+				"TABLE": "Table",
+				"BOARD": "Board",
+				"CALENDAR": "Calendar",
+				"LIST": "List"
+			},
+			"shownCount": "{count} shown"
+		},
+		"sort": {
+			"failed": "Couldn't update sort",
+			"by": "Sort by",
+			"noMore": "No more properties to sort by.",
+			"sortedBy": "Sorted by",
+			"ascending": "Ascending",
+			"descending": "Descending",
+			"add": "Add sort",
+			"delete": "Delete sort",
+			"title": "Sort",
+			"sortDescending": "Sort {name} descending",
+			"sortAscending": "Sort {name} ascending",
+			"removeBy": "Remove sort by {name}",
+			"activeCount": "Sort ({count} active)"
+		},
+		"tab": {
+			"duplicateFailed": "Couldn't duplicate view",
+			"rename": "Rename",
+			"duplicate": "Duplicate",
+			"deleteView": "Delete view",
+			"deleteDescription": "This will permanently delete this database view. The database and its rows will not be deleted.",
+			"cancel": "Cancel",
+			"deleting": "Deleting...",
+			"delete": "Delete",
+			"deleteTitle": "Delete \"{name}\"?"
+		},
+		"date": {
+			"pick": "Pick a date",
+			"startDate": "Start date",
+			"date": "Date",
+			"endDate": "End date",
+			"startTime": "Start time",
+			"endTime": "End time",
+			"today": "Today",
+			"includeTime": "Include time",
+			"clear": "Clear"
+		},
+		"menu": {
+			"back": "Back"
+		},
+		"person": {
+			"add": "Add people",
+			"searchPlaceholder": "Search people...",
+			"search": "Search people",
+			"members": "Workspace members",
+			"loading": "Loading...",
+			"noMembers": "No members found",
+			"noMatch": "No matching people"
+		},
+		"option": {
+			"color": "Color",
+			"updateFailed": "Couldn't update option",
+			"name": "Option name",
+			"inUse": "Move the rows out of this option before deleting it",
+			"deleteFailed": "Couldn't delete option",
+			"delete": "Delete",
+			"exists": "\"{name}\" already exists",
+			"colors": {
+				"Default": "Default",
+				"Gray": "Gray",
+				"Brown": "Brown",
+				"Orange": "Orange",
+				"Yellow": "Yellow",
+				"Green": "Green",
+				"Blue": "Blue",
+				"Purple": "Purple",
+				"Pink": "Pink",
+				"Red": "Red"
+			}
+		},
+		"options": {
+			"addFailed": "Couldn't add option",
+			"title": "Options",
+			"add": "Add option",
+			"placeholder": "Type a new option",
+			"new": "New option",
+			"empty": "No options yet",
+			"exists": "\"{name}\" already exists"
+		},
+		"property": {
+			"edit": "Edit property",
+			"renameFailed": "Couldn't rename property",
+			"name": "Property name",
+			"hideFailed": "Couldn't hide property",
+			"hide": "Hide in view",
+			"deleteFailed": "Couldn't delete property",
+			"delete": "Delete property",
+			"optionCount": "{count} options"
+		},
+		"groups": {
+			"checked": "Checked",
+			"unchecked": "Unchecked",
+			"none": "No {name}"
+		},
+		"propertyTypes": {
+			"TEXT": {
+				"label": "Text",
+				"description": "Plain text notes"
+			},
+			"NUMBER": {
+				"label": "Number",
+				"description": "Amounts, scores, counts"
+			},
+			"SELECT": {
+				"label": "Select",
+				"description": "Pick one option from a list"
+			},
+			"MULTI_SELECT": {
+				"label": "Multi-select",
+				"description": "Tag with several options"
+			},
+			"STATUS": {
+				"label": "Status",
+				"description": "Not started, In progress, Done"
+			},
+			"DATE": {
+				"label": "Date",
+				"description": "Deadlines and events"
+			},
+			"PERSON": {
+				"label": "Person",
+				"description": "Assign workspace members"
+			},
+			"CHECKBOX": {
+				"label": "Checkbox",
+				"description": "Yes / no toggle"
+			},
+			"URL": {
+				"label": "URL",
+				"description": "Website or document link"
+			},
+			"EMAIL": {
+				"label": "Email",
+				"description": "Email address"
+			},
+			"PHONE": {
+				"label": "Phone",
+				"description": "Phone number"
+			}
+		},
+		"propertyGroups": {
+			"basic": "Basic",
+			"contact": "Contact & links"
+		}
+	},
+	"billing": {
+		"yearlySavings": "Save {amount} per year",
+		"planDescriptions": {
+			"FREE": "For individuals and small teams getting started.",
+			"PLUS": "For growing teams that need higher usage limits.",
+			"BUSINESS": "For larger teams that need expanded capacity."
+		},
+		"dialog": {
+			"description": "Choose a plan and payment method for the workspace <name>{workspace}</name>.",
+			"intervals": {
+				"MONTHLY": "Monthly",
+				"YEARLY": "Yearly"
+			},
+			"methods": {
+				"STRIPE": "Visa/Mastercard card"
+			},
+			"features": {
+				"MAX_MEMBERS": "Up to {value} members",
+				"MAX_TEAMSPACES": "Up to {value} teamspaces",
+				"MAX_STORAGE_MB": "{value} storage",
+				"MAX_FILE_SIZE_MB": "Up to {value} per file",
+				"publicPage": "Publish pages to the web",
+				"noPublicPage": "No public pages"
+			},
+			"yes": "Yes",
+			"no": "No",
+			"downgradeBlocked": "You can switch to a lower plan after {date}, when the current period ends.",
+			"creditBlocked": "Too many days are left on the current plan to change it. You can change it from {date}.",
+			"checkoutFailed": "Couldn't create the payment. Please try again.",
+			"credit": "{credit} off for your remaining days · You pay <amount>{total}</amount>",
+			"renewal": "Paying for your current plan adds one more period. The new period ends on {date}.",
+			"title": "Upgrade your plan",
+			"period": "Billing period",
+			"loadFailed": "Couldn't load the plans.",
+			"tryAgain": "Try again",
+			"current": "Current plan",
+			"free": "Free",
+			"perMonth": "/ month",
+			"perYear": "/ year",
+			"freeNote": "Free plan, no payment needed",
+			"noPrice": "No price for this billing period yet.",
+			"payWith": "Pay with",
+			"redirecting": "Redirecting to checkout..."
+		},
+		"planLimit": {
+			"titles": {
+				"MAX_MEMBERS": "Member limit reached",
+				"MAX_TEAMSPACES": "Teamspace limit reached",
+				"MAX_STORAGE_MB": "Storage limit reached",
+				"MAX_FILE_SIZE_MB": "File too large",
+				"MAX_FREE_WORKSPACES": "Workspace limit reached",
+				"publishing": "Publishing isn't included in your plan",
+				"other": "Plan limit reached"
+			},
+			"amounts": {
+				"MAX_MEMBERS": "{count, plural, one {# member} other {# members}}",
+				"MAX_TEAMSPACES": "{count, plural, one {# teamspace} other {# teamspaces}}",
+				"MAX_FREE_WORKSPACES": "{count, plural, one {# free workspace} other {# free workspaces}}",
+				"perFile": "{size} per file",
+				"other": "{count, number}"
+			},
+			"current": "Your plan includes {amount}. ",
+			"gainMore": "get more",
+			"gainPublishing": "publish pages to the web",
+			"gainUpTo": "get up to {amount}",
+			"higherPlan": "a higher plan",
+			"askOwner": "Only workspace owners can change the plan. Ask an owner to upgrade to {target} to {gain}.",
+			"upgradeTo": "Upgrade to {target} to {gain}.",
+			"upgradeToPlan": "Upgrade to {plan}",
+			"upgrade": "Upgrade",
+			"askHint": " You can request more for this workspace.",
+			"highestStorage": "This is the highest storage available. Delete files you no longer need to free up space.",
+			"manageStorage": "Manage storage",
+			"highestLimit": "This is the highest limit available on any plan.",
+			"videoHint": " For long videos, paste a YouTube link into the video block instead.",
+			"requestTitle": "Request a higher limit",
+			"requestDescription": "An administrator reviews the request. You'll get the result in Inbox.",
+			"notNow": "Not now",
+			"requestMore": "Request more",
+			"gotIt": "Got it"
+		},
+		"limitRequest": {
+			"amounts": {
+				"MAX_MEMBERS": "Members you need",
+				"MAX_TEAMSPACES": "Teamspaces you need",
+				"MAX_STORAGE_MB": "Storage you need",
+				"other": "Amount you need"
+			},
+			"currentLimit": "Current limit: {amount}",
+			"reasons": {
+				"growing": "Our team is growing",
+				"newProject": "We're starting a new project",
+				"moving": "We're moving existing work into Taskmanly"
+			},
+			"sent": "Request sent. You'll get an Inbox notification when it's reviewed.",
+			"pending": "A request for this limit is already pending review.",
+			"failed": "Couldn't send the request. Try again.",
+			"custom": "Custom",
+			"customAmountMb": "Custom amount (MB)",
+			"customAmount": "Custom amount",
+			"why": "Why do you need more?",
+			"other": "Other",
+			"reason": "Your reason",
+			"reasonPlaceholder": "Tell us how your team will use it",
+			"back": "Back",
+			"sending": "Sending...",
+			"send": "Send request"
+		},
+		"paymentResult": {
+			"views": {
+				"loading": {
+					"title": "Checking your payment",
+					"description": "Please wait while we check your order."
+				},
+				"pending": {
+					"title": "Confirming your payment",
+					"description": "Your order is waiting for confirmation. The result updates when we receive the payment notification."
+				},
+				"success": {
+					"title": "Payment successful",
+					"description": "Your payment has been recorded. You can go back to your workspace and keep working."
+				},
+				"failed": {
+					"title": "Payment failed",
+					"description": "The payment for this order failed. You can go back to the plans and try again."
+				},
+				"expired": {
+					"title": "Payment order expired",
+					"description": "This order has expired. Go back to the plans to create a new payment."
+				},
+				"canceled": {
+					"title": "Payment order canceled",
+					"description": "This order was canceled. You can choose a plan again whenever you want to continue."
+				},
+				"unknown": {
+					"title": "Couldn't confirm the payment",
+					"description": "We couldn't get the order status. This doesn't mean the payment failed."
+				}
+			},
+			"errors": {
+				"invalid": "The link doesn't include a valid order or workspace.",
+				"forbidden": "This account can't view orders in this workspace.",
+				"notFound": "We couldn't find this order in this workspace.",
+				"failed": "We couldn't get the result. Check your connection and check again."
+			},
+			"title": "Payment result",
+			"returned": "You came back from checkout. Your order is still waiting for confirmation.",
+			"orderCode": "Order code",
+			"amount": "Amount",
+			"method": "Payment method",
+			"card": "Card · Stripe",
+			"autoChecking": "Checking again automatically...",
+			"notConfirmed": "No confirmation yet. You can check again later; you don't need to pay again.",
+			"checkAgain": "Check again",
+			"continue": "Continue working",
+			"viewPlans": "View plans"
+		}
+	},
+	"marketplace": {
+		"categories": {
+			"education": "Education",
+			"esports": "Esports",
+			"gaming": "Gaming",
+			"business": "Business",
+			"productivity": "Productivity",
+			"finance": "Finance",
+			"technology": "Technology",
+			"design": "Design",
+			"marketing": "Marketing",
+			"personal": "Personal",
+			"projectManagement": "Project Management",
+			"healthFitness": "Health & Fitness",
+			"events": "Events",
+			"humanResources": "Human Resources",
+			"contentCreation": "Content Creation"
+		},
+		"gallery": {
+			"sort": {
+				"newest": "Newest",
+				"top_rated": "Top rated",
+				"most_liked": "Most liked"
+			},
+			"offers": {
+				"ANY": "Any price",
+				"FREE": "Free",
+				"PAID": "Paid"
+			},
+			"removeTag": "Remove tag filter {tag}",
+			"search": "Search templates",
+			"searchPlaceholder": "Search templates...",
+			"sortLabel": "Sort templates",
+			"filterPrice": "Filter by price",
+			"filterCategory": "Filter by category",
+			"all": "All",
+			"loadFailed": "Unable to load templates.",
+			"tryAgain": "Try again",
+			"empty": "No templates found",
+			"emptyFiltered": "Try another search keyword, category, price or tag.",
+			"emptyAll": "Templates appear here once creators publish them.",
+			"loadingMore": "Loading...",
+			"loadMore": "Load more"
+		},
+		"card": {
+			"free": "Free",
+			"viewNamed": "View template {name}",
+			"defaultDescription": "Explore and use this template in your workspace.",
+			"likes": "likes",
+			"view": "View template"
+		},
+		"detail": {
+			"interactivePreviewOf": "Interactive preview of {name}",
+			"version": "Version v{number}",
+			"updated": "Updated {date}",
+			"by": "By <creator>{name}</creator>",
+			"loadFailed": "Unable to load template",
+			"loadFailedText": "Unable to load template details.",
+			"tryAgain": "Try again",
+			"notFound": "Template not found",
+			"notFoundText": "The template you are looking for does not exist or has been removed.",
+			"back": "Back to templates",
+			"interactivePreview": "Interactive preview",
+			"claimed": "Claimed",
+			"tags": "Tags",
+			"benefitClaim": "Claim once, use across workspaces",
+			"benefitClone": "Full layout & database views cloning",
+			"benefitImport": "Non-destructive workspace import",
+			"about": "About this template"
+		},
+		"actions": {
+			"useTemplate": "Use template",
+			"signInToBuy": "Sign in to buy",
+			"tryDemo": "Try the demo",
+			"preview": "Preview",
+			"checkingAccess": "Checking access…",
+			"useFree": "Use your free version",
+			"versionToUse": "Version to use",
+			"latest": " · latest"
+		},
+		"feedback": {
+			"noRatings": "No ratings yet",
+			"likes": "{count, plural, one {{formatted} like} other {{formatted} likes}}",
+			"stars": "{count, plural, one {# star} other {# stars}}",
+			"signInToRate": "<link>Sign in</link> to rate this template.",
+			"verified": "Verified",
+			"outOfFive": "{rating} out of 5 stars",
+			"pageOf": "Page {page} of {total}",
+			"ownerOfTemplate": "owner of this template",
+			"ownLike": "You cannot like your own template",
+			"title": "Reviews",
+			"notPublic": "Reviews appear once this template is public on the marketplace.",
+			"loadFailed": "Unable to load reviews.",
+			"tryAgain": "Try again",
+			"distribution": "Rating distribution",
+			"ownTemplate": "You created this template, so you cannot rate it.",
+			"yourRating": "Your rating",
+			"rate": "Rate this template",
+			"rating": "Rating",
+			"yourReview": "Your review",
+			"optional": "(optional)",
+			"placeholder": "What did you like? What could be better?",
+			"writtenNote": "Anyone can rate. Written reviews are open to people who bought or claimed this template.",
+			"saveFailed": "Unable to save your review",
+			"saving": "Saving…",
+			"update": "Update review",
+			"submit": "Submit",
+			"delete": "Delete",
+			"empty": "No reviews yet. Be the first to rate this template.",
+			"deletedUser": "Deleted user",
+			"reviewerOwns": "This reviewer owns the template",
+			"pages": "Review pages",
+			"previous": "Previous",
+			"next": "Next"
+		},
+		"purchase": {
+			"underReview": "Your previous payment for this template is under review.",
+			"buy": "Buy template — {price}",
+			"checkoutFailed": "Couldn't start checkout. Please try again.",
+			"redirecting": "Redirecting to checkout…"
+		},
+		"use": {
+			"createFrom": "Create a new page from “{name}”",
+			"pickWorkspace": "Please select a destination workspace.",
+			"added": "Template added to workspace.",
+			"failed": "Unable to use template. Please try again.",
+			"forbidden": "You don't have permission to create pages in this workspace.",
+			"useTemplate": "Use template",
+			"version": "Version",
+			"versionToUse": "Version to use",
+			"latest": " · latest",
+			"destination": "Destination Workspace",
+			"noWorkspaces": "No workspaces available. Please create a workspace first.",
+			"select": "Select workspace...",
+			"note": "The template content and database snapshot will be cloned into this workspace.",
+			"cancel": "Cancel",
+			"creating": "Creating page..."
+		},
+		"library": {
+			"tabs": {
+				"all": "All",
+				"purchased": "Purchased",
+				"claimed": "Claimed",
+				"created": "Created",
+				"history": "Purchase history"
+			},
+			"empty": {
+				"all": {
+					"title": "Your library is empty",
+					"text": "Templates you get from the marketplace show up here."
+				},
+				"purchased": {
+					"title": "No purchased templates",
+					"text": "Paid templates you buy show up here."
+				},
+				"claimed": {
+					"title": "No claimed templates",
+					"text": "Free templates you use show up here."
+				},
+				"created": {
+					"title": "You have not created a template",
+					"text": "Save a page as a template, then manage it in Creator Studio."
+				}
+			},
+			"browse": "Browse the marketplace",
+			"openStudio": "Open Creator Studio",
+			"sources": {
+				"Purchased": "Purchased",
+				"Claimed": "Claimed",
+				"Created": "Created"
+			},
+			"statuses": {
+				"archived": "Archived · Unavailable",
+				"restricted": "Restricted · Unavailable",
+				"noVersion": "No published version available",
+				"unpublished": "Unpublished · In your library"
+			},
+			"restrictedName": "Restricted template",
+			"restrictedDescription": "This template is now private or workspace-only. Its details are hidden.",
+			"latest": "Latest v{number}",
+			"claimedOn": "Claimed {date}",
+			"updatedOn": "Updated {date}",
+			"unknownDate": "Unknown date",
+			"free": "FREE",
+			"noDescription": "No description provided.",
+			"details": "Details",
+			"useTemplate": "Use template",
+			"noRelease": "No release of this template is available for you to use.",
+			"recently": "Recently",
+			"restrictedTitle": "Restricted Template",
+			"archivedTitle": "Archived Template",
+			"private": "Private",
+			"workspace": "Workspace",
+			"public": "Public",
+			"notAccessible": "This template is no longer publicly accessible.",
+			"notAvailable": "This template is no longer available for use.",
+			"noTemplateDescription": "No description provided for this template.",
+			"information": "Template information",
+			"notListed": "This template is no longer listed on the public Marketplace.",
+			"previouslyClaimed": "You previously claimed this template.",
+			"publishedVersion": "Published version",
+			"overview": "Template Overview",
+			"standardFormat": "Standard Workspace Format",
+			"sourcePage": "Source Page",
+			"close": "Close",
+			"description": "Templates you purchased, claimed or created. Use them again in any workspace.",
+			"sections": "Library sections",
+			"loadFailed": "Unable to load your library.",
+			"tryAgain": "Try again",
+			"loadMoreFailed": "Unable to load more templates.",
+			"loadingMore": "Loading...",
+			"loadMore": "Load more",
+			"loading": "Loading your library"
+		},
+		"history": {
+			"statuses": {
+				"PENDING": "Pending",
+				"PAID": "Paid",
+				"FAILED": "Failed",
+				"EXPIRED": "Expired",
+				"RECONCILIATION_REQUIRED": "Under review",
+				"REFUNDED": "Refunded"
+			},
+			"unknownDate": "Unknown date",
+			"loading": "Loading purchase history",
+			"loadFailed": "Unable to load your purchase history.",
+			"tryAgain": "Try again",
+			"emptyTitle": "No purchases yet",
+			"emptyText": "Paid templates you buy show up here with their order status.",
+			"unavailable": "Unavailable template",
+			"loadingMore": "Loading...",
+			"loadMore": "Load more",
+			"loadMoreFailed": "Unable to load more purchases."
+		},
+		"header": {
+			"marketplace": "Marketplace",
+			"library": "Your library",
+			"description": "Browse templates published on the Taskmanly marketplace and add them to your workspace.",
+			"title": "Templates",
+			"manage": "Manage your own templates",
+			"sections": "Templates sections"
+		},
+		"creator": {
+			"notFound": "Creator not found",
+			"loadFailed": "Unable to load creator",
+			"tryAgain": "Try again",
+			"browse": "Browse templates",
+			"linksLabel": "Links",
+			"templates": "Templates",
+			"averageRating": "Average rating",
+			"likes": "Likes",
+			"joined": "Joined",
+			"sort": "Sort templates",
+			"templatesFailed": "Unable to load templates.",
+			"empty": "This creator has not published any templates yet.",
+			"loadingMore": "Loading...",
+			"loadMore": "Load more"
+		},
+		"checkout": {
+			"signInTitle": "Sign in to see your purchase",
+			"signInText": "Payments are linked to your account.",
+			"signIn": "Sign in",
+			"myTemplates": "Go to my templates",
+			"checking": "Checking your payment…",
+			"moment": "This only takes a moment.",
+			"badLink": "Payment link not recognised",
+			"badLinkText": "This checkout link is incomplete or not yours. Open the template page to check your purchase.",
+			"checkFailed": "Couldn't check your payment",
+			"retryLater": "Please try again in a moment.",
+			"tryAgain": "Try again",
+			"slow": "Payment is taking longer than expected",
+			"slowText": "You can check again. You don't need to pay again while we wait for confirmation.",
+			"checkAgain": "Check again",
+			"success": "Payment successful",
+			"successText": "The template is yours. You can use it in any workspace.",
+			"useTemplate": "Use template",
+			"cancelled": "Payment cancelled",
+			"cancelledText": "You weren't charged. You can try again from the template page.",
+			"confirming": "Your payment is being confirmed",
+			"confirmingText": "Waiting for confirmation from the payment provider…",
+			"expired": "Checkout session expired",
+			"expiredText": "No payment was taken. Start a new checkout to buy this template.",
+			"review": "Your payment is under review",
+			"reviewText": "We received a payment we need to check by hand. Please don't pay again; we'll resolve it, or contact support with this purchase.",
+			"refunded": "Payment refunded",
+			"refundedText": "This payment was refunded, so it doesn't include the template.",
+			"failed": "Payment failed",
+			"failedText": "No payment was taken. You can try again from the template page.",
+			"back": "Back to template"
+		},
+		"versionStatus": {
+			"draft": "Draft",
+			"published": "Published"
+		}
+	},
+	"templatePreview": {
+		"editNamed": "Edit {name}",
+		"emptyBlock": "empty block",
+		"unsupportedBlock": "Unsupported block: {type}",
+		"untitled": "Untitled",
+		"blockText": "Block text",
+		"typeSomething": "Type something…",
+		"database": "Database",
+		"tableView": "Table view",
+		"databaseUnavailable": "Database unavailable",
+		"unsupportedView": "This view type is not supported in preview yet.",
+		"noProperties": "No visible properties in this view",
+		"rowActions": "Row actions",
+		"deleteRow": "Delete row",
+		"noRows": "No rows",
+		"new": "New",
+		"emptyPage": "This page is empty."
+	},
+	"templateAnalytics": {
+		"periods": {
+			"7d": "7 days",
+			"30d": "30 days",
+			"90d": "90 days",
+			"all": "All time"
+		},
+		"grossCaption": "{gross} gross · after platform fee",
+		"perDay": "Views and uses per day",
+		"showTable": "Show as table",
+		"date": "Date",
+		"views": "Views",
+		"uses": "Uses",
+		"purchases": "Purchases",
+		"gross": "Gross",
+		"earnings": "Earnings",
+		"period": "Time period",
+		"usesCaption": "Pages created by other users",
+		"paidOrders": "Paid orders"
+	},
+	"creator": {
+		"layout": {
+			"nav": {
+				"overview": "Overview",
+				"templates": "My templates",
+				"analytics": "Analytics",
+				"profile": "Profile"
+			},
+			"comingSoon": "{title} · Coming soon",
+			"accountMenu": "Account menu",
+			"backToWorkspace": "Back to workspace",
+			"logOut": "Log out",
+			"template": "Template",
+			"listing": "Listing",
+			"subtitle": "Templates & marketplace",
+			"soon": "Soon"
+		},
+		"overview": {
+			"welcomeName": "Welcome back, {name}",
+			"steps": {
+				"create": {
+					"title": "Create from a page",
+					"description": "Open a page in your workspace, click ••• and choose Save as template."
+				},
+				"publish": {
+					"title": "Publish a version",
+					"description": "Lock a snapshot so everyone using your template gets a stable copy."
+				},
+				"list": {
+					"title": "List on the marketplace",
+					"description": "Add pricing, categories and a preview, then release it to the public."
+				}
+			},
+			"openWorkspace": "Open workspace",
+			"welcome": "Welcome back",
+			"title": "Overview",
+			"description": "Create templates from your pages and share them on the marketplace.",
+			"createFromPage": "Create from a page",
+			"getStarted": "Get started",
+			"threeSteps": "From page to marketplace in three steps.",
+			"recent": "Recent templates",
+			"viewAll": "View all",
+			"empty": "No templates yet",
+			"emptyText": "Save one of your pages as a template and it will show up here."
+		},
+		"analytics": {
+			"fromGuests": "{count} from guests",
+			"columns": {
+				"views": "Views",
+				"uniqueViewers": "Signed-in viewers",
+				"uses": "Uses",
+				"paidPurchases": "Purchases",
+				"grossRevenue": "Gross",
+				"earnings": "Earnings",
+				"rating": "Rating",
+				"likes": "Likes"
+			},
+			"ratingHint": "Average rating, all time",
+			"likesHint": "Likes, all time",
+			"pageOf": "Page {page} of {total}",
+			"viewersCaption": "{signedIn} signed-in · {guests} guests",
+			"latestSales": "Showing the latest {count} orders in this period.",
+			"performance": "Performance",
+			"last30": "Last 30 days · all your templates",
+			"view": "View analytics",
+			"loadFailed": "Unable to load analytics.",
+			"tryAgain": "Try again",
+			"title": "Analytics",
+			"description": "How your templates perform · Vietnam time · your own visits excluded",
+			"byTemplate": "By template",
+			"viewersNote": "Signed-in viewers are counted per template, so they are not added up above.",
+			"empty": "No templates yet. Analytics appear once you create one.",
+			"pagination": "Template analytics pagination",
+			"previous": "Previous",
+			"next": "Next",
+			"template": "Template",
+			"templateAnalytics": "Template analytics",
+			"panelNote": "Vietnam time · your own visits excluded · earnings after platform fee",
+			"notOwner": "Only the creator of this template can see its analytics.",
+			"byVersion": "By version",
+			"noVersions": "No published versions yet.",
+			"version": "Version",
+			"viewsNote": "Views are counted per template, not per version.",
+			"sales": "Sales",
+			"salesNote": "Each paid order keeps the platform fee rate it was created with.",
+			"noSales": "No paid orders in this period.",
+			"paidAt": "Paid at",
+			"order": "Order",
+			"fee": "Platform fee"
+		},
+		"profile": {
+			"images": {
+				"avatar": {
+					"tooLarge": "Avatar must be at most {size} MB.",
+					"upload": "Upload avatar",
+					"remove": "Remove avatar"
+				},
+				"cover": {
+					"tooLarge": "Cover image must be at most {size} MB.",
+					"upload": "Upload cover image",
+					"remove": "Remove cover image"
+				}
+			},
+			"title": "Profile",
+			"description": "Your public creator page on the marketplace. Only what you fill in here is shown.",
+			"viewPublic": "View public profile",
+			"loadFailed": "Unable to load your profile.",
+			"tryAgain": "Try again",
+			"imagesTitle": "Images",
+			"imagesHint": "PNG, JPEG or WebP. Avatar up to 2 MB, cover up to 5 MB.",
+			"avatar": "Avatar",
+			"avatarHint": "Square · max 2 MB",
+			"noCover": "No cover image",
+			"cover": "Cover image",
+			"coverHint": "Wide banner · max 5 MB",
+			"saveFirst": "Save your profile below first, then you can upload an avatar and a cover image.",
+			"uploadFailed": "Upload failed",
+			"uploading": "Uploading…",
+			"handle": "Handle",
+			"handleHint": "3–30 characters: lowercase letters, numbers and hyphens. Changing it changes your public link.",
+			"displayName": "Display name",
+			"displayNameHint": "Shown instead of your username",
+			"headline": "Headline",
+			"headlineHint": "e.g. Notion-style templates for product teams",
+			"bio": "Bio",
+			"bioHint": "Tell buyers who you are and what you build.",
+			"links": "Links",
+			"saveFailed": "Unable to save your profile",
+			"saved": "Saved",
+			"saving": "Saving…",
+			"save": "Save changes",
+			"create": "Create profile"
+		},
+		"blockTypes": {
+			"TEXT": "Text",
+			"HEADER": "Heading",
+			"QUOTE": "Quote",
+			"DIVIDER": "Divider",
+			"CODE": "Code",
+			"TODO": "To-do",
+			"BULLETED_LIST": "Bulleted list",
+			"NUMBERED_LIST": "Numbered list",
+			"CALLOUT": "Callout",
+			"TABLE_OF_CONTENTS": "Table of contents",
+			"IMAGE": "Image",
+			"VIDEO": "Video",
+			"AUDIO": "Audio",
+			"FILE": "File",
+			"BOOKMARK": "Bookmark",
+			"EMBED": "Embed",
+			"FIGMA": "Figma",
+			"GITHUB_GIST": "Gist",
+			"GOOGLE_MAPS": "Map",
+			"TWEET": "Tweet",
+			"DATABASE_VIEW": "Database",
+			"TABLE_SIMPLE": "Table",
+			"MERMAID": "Diagram",
+			"BUTTON": "Button",
+			"TOGGLE": "Toggle"
+		},
+		"status": {
+			"DRAFT": "Draft",
+			"PUBLISHED": "Published",
+			"ARCHIVED": "Archived"
+		},
+		"visibility": {
+			"PRIVATE": "Private",
+			"WORKSPACE": "Workspace",
+			"PUBLIC": "Public"
+		},
+		"visibilityHints": {
+			"PRIVATE": "Only you and workspace owners can view this template.",
+			"WORKSPACE": "All members of this workspace can view and use it.",
+			"PUBLIC": "Can be discovered and used globally after publishing."
+		},
+		"listingState": {
+			"NOT_LISTED": "Not listed",
+			"DRAFT": "Draft",
+			"UNPUBLISHED": "Unpublished",
+			"LIVE": "Live"
+		},
+		"templates": {
+			"visibilityChanged": "\"{name}\" is now {visibility}.",
+			"actionsFor": "Actions for {name}",
+			"updatedAgo": "Updated {date}",
+			"page": "Page {page}",
+			"versionCreatedText": "v{number} was created from the latest source page.",
+			"latest": "Latest v{number}",
+			"versionCreated": "Version created",
+			"noChanges": "No changes detected",
+			"noChangesText": "The source page has not changed since the latest version.",
+			"createFailed": "Failed to create version",
+			"createFailedText": "Failed to create a new template version.",
+			"restored": "Template restored",
+			"restoreFailed": "Failed to restore template",
+			"notFound": "Template not found",
+			"noAccess": "You don't have access to this template",
+			"loadOneFailed": "Unable to load template",
+			"title": "My templates",
+			"tryAgain": "Try again",
+			"editDetails": "Edit details",
+			"moreActions": "More actions",
+			"openSource": "Open source page",
+			"restore": "Restore",
+			"archive": "Archive",
+			"overview": "Overview",
+			"versions": "Versions",
+			"marketplace": "Marketplace",
+			"analytics": "Analytics",
+			"snapshotPreview": "Snapshot preview",
+			"previewVersion": "Preview version",
+			"published": "Published",
+			"draft": "Draft",
+			"loadingVersions": "Loading versions…",
+			"noVersions": "No versions yet",
+			"noVersionsText": "Create a version to snapshot the source page.",
+			"createVersion": "Create version",
+			"details": "Details",
+			"status": "Status",
+			"visibility": "Visibility",
+			"created": "Created",
+			"lastUpdated": "Last updated",
+			"name": "Name",
+			"version": "Version",
+			"views": "Views",
+			"uses": "Uses",
+			"revenue": "Revenue",
+			"actions": "Actions",
+			"loading": "Loading templates",
+			"loadFailed": "We couldn't load your templates.",
+			"description": "Manage versions and marketplace listings for templates you created.",
+			"createFromPage": "Create from a page",
+			"search": "Search templates",
+			"noMatch": "No templates match your search",
+			"empty": "No templates yet",
+			"noMatchText": "Try a different name.",
+			"emptyText": "Open a page in your workspace, click ••• and choose Save as template.",
+			"pagination": "Templates pagination",
+			"previous": "Previous",
+			"next": "Next",
+			"visibilityFailed": "Unable to change visibility.",
+			"open": "Open",
+			"metricHint": "All time, your own visits excluded"
+		},
+		"manage": {
+			"published": "Version v{number} published successfully.",
+			"makeAvailable": "Make version v{number} available for use.",
+			"draftToPublished": "v{number} Draft → Published",
+			"previewing": "Previewing version v{number}",
+			"publishedOn": "Published {date}",
+			"createdOn": "Created {date}",
+			"archived": "Template archived.",
+			"archiveFailed": "Unable to archive template. Please try again.",
+			"archiveForbidden": "You don't have permission to archive this template.",
+			"archiveTitle": "Archive template?",
+			"archiveText": "This template will no longer appear in active template lists. You can restore it later if needed.",
+			"cancel": "Cancel",
+			"archiving": "Archiving...",
+			"archive": "Archive",
+			"nameRequired": "Template name is required.",
+			"updated": "Template updated.",
+			"updateFailed": "Unable to update template. Please try again.",
+			"editForbidden": "You don't have permission to edit this template.",
+			"editTitle": "Edit details",
+			"editText": "Update template metadata and sharing settings.",
+			"templateName": "Template Name",
+			"namePlaceholder": "e.g. Team Wiki",
+			"description": "Description",
+			"descriptionPlaceholder": "Describe the purpose of this template...",
+			"visibility": "Visibility",
+			"saving": "Saving...",
+			"save": "Save changes",
+			"publishFailed": "Unable to publish version. Please try again.",
+			"publishForbidden": "You don't have permission to publish this template version.",
+			"publishTitle": "Publish this version?",
+			"publishText": "Once published, this version can be used by anyone who has access to this template.",
+			"template": "Template",
+			"version": "Version",
+			"publishing": "Publishing...",
+			"publish": "Publish",
+			"draftBadge": "Draft",
+			"publishedBadge": "Published",
+			"readOnly": "Read-only",
+			"versions": "Versions",
+			"versionsText": "Manage saved versions of this template.",
+			"creating": "Creating...",
+			"createVersion": "Create new version",
+			"noVersions": "No versions available",
+			"noVersionsText": "This template does not have any saved versions yet.",
+			"previewingNow": "Previewing",
+			"preview": "Preview"
+		},
+		"listing": {
+			"errors": {
+				"nameRequired": "Template name is required.",
+				"priceRequired": "Enter a price greater than 0.",
+				"demoVersionRequired": "Choose a version for the live demo.",
+				"demoBlocksRequired": "Choose at least one block to show in the demo."
+			},
+			"hideBlock": "Hide {name}",
+			"showBlock": "Show {name}",
+			"demoContentOf": "Demo content · {version}",
+			"editorSummary": "<b>{shownBlocks}</b>/{totalBlocks} blocks · <b>{shownRows}</b>/{totalRows} rows shown",
+			"hiddenContent": "{blocks, plural, one {# block} other {# blocks}} · {rows, plural, one {# row} other {# rows}} hidden",
+			"demoSummary": "{shownBlocks} of {totalBlocks} blocks · {shownRows} of {totalRows} rows shown",
+			"blocksShown": "<b>{count}</b> of {total} blocks shown",
+			"showTyped": "Show {type}: {name}",
+			"generatedFromDemo": "Generated automatically from the demo version.",
+			"generatedFromRelease": "Generated automatically from the released version.",
+			"buyersPay": "Buyers pay {price}. VND is the only supported currency.",
+			"separateDemoBlocked": "v{number} is set as your separate demo, so it can't be sold. In Preview, switch the demo to \"Limited preview\" to release it.",
+			"isLive": "v{number} is live on the marketplace",
+			"currentVersion": "Currently v{number}",
+			"publishFirst": "Publish a version first. You can do this from the <link>Versions</link> tab.",
+			"releaseVersion": "Release v{number}",
+			"releaseTitle": "Release v{number} to the marketplace?",
+			"removeTag": "Remove tag {tag}",
+			"summaryFailed": "We couldn't load the marketplace listing.",
+			"tryAgain": "Try again",
+			"title": "Marketplace listing",
+			"viewPublic": "View public page",
+			"edit": "Edit listing",
+			"setUp": "Set up listing",
+			"marketplaceVersion": "Marketplace version",
+			"price": "Price",
+			"free": "Free",
+			"preview": "Preview",
+			"screenshot": "Screenshot",
+			"limitedDemo": "Limited demo",
+			"liveDemo": "Live demo",
+			"listedOn": "Listed on",
+			"publishNote": "Publishing a version only locks a snapshot. Buyers get a version after you release it to the marketplace.",
+			"cancel": "Cancel",
+			"loadFailed": "Unable to load the listing",
+			"back": "Back to template",
+			"saved": "Listing saved",
+			"saveFailed": "Unable to save your changes.",
+			"notSaved": "Changes not saved",
+			"listingLive": "Listing is live",
+			"listingUnpublished": "Listing unpublished",
+			"publishFailed": "Unable to publish the listing.",
+			"unpublishFailed": "Unable to unpublish the listing.",
+			"unpublish": "Unpublish",
+			"publishListing": "Publish listing",
+			"archived": "This template is archived. Restore it before editing the listing.",
+			"basic": "Basic information",
+			"basicText": "Shown on the marketplace. Also updates the template itself.",
+			"name": "Name",
+			"description": "Description",
+			"descriptionHint": "What does this template help people do?",
+			"unsaved": "You have unsaved changes",
+			"discard": "Discard",
+			"save": "Save changes",
+			"unpublishTitle": "Unpublish this listing?",
+			"unpublishText": "It disappears from the marketplace. People who already have the template keep it.",
+			"republishTitle": "Publish this listing again?",
+			"republishText": "The listing returns to the marketplace with its current release and settings.",
+			"publish": "Publish",
+			"leaveTitle": "Leave without saving?",
+			"leaveText": "Your changes to this listing will be lost.",
+			"stay": "Stay",
+			"leave": "Leave",
+			"cardPreview": "Marketplace card preview",
+			"untitled": "Untitled template",
+			"noDescription": "No description yet.",
+			"emptyVersion": "This version is empty.",
+			"neverPublic": "Never public",
+			"shown": "Shown",
+			"hidden": "Hidden",
+			"editorHint": "Click blocks to show or hide them. Anything hidden never leaves the server.",
+			"editorView": "Demo editor view",
+			"editTab": "Edit",
+			"visitorTab": "Visitor view",
+			"done": "Done",
+			"reloadContent": "Reload content",
+			"demoPreview": "Demo preview",
+			"visitorsSee": "What visitors see",
+			"tickOne": "Tick at least one block to preview the demo.",
+			"previewFailed": "Unable to build the demo preview.",
+			"buildingPreview": "Building preview…",
+			"demoContent": "Demo content",
+			"nothingShown": "Nothing is shown yet.",
+			"previewAsVisitor": "Preview as visitor",
+			"chooseContent": "Choose content",
+			"editContent": "Edit demo content",
+			"selectAll": "Select all",
+			"clear": "Clear",
+			"noContent": "This version has no content yet.",
+			"private": "Private",
+			"columns": "Columns",
+			"clearColumns": "Clear columns",
+			"selectColumns": "Select all columns",
+			"privateColumn": "People and files are never public",
+			"titleColumn": "The title column is always shown",
+			"rows": "Rows",
+			"fewerRows": "Fewer rows",
+			"rowsShown": "Rows shown",
+			"moreRows": "More rows",
+			"limitedPreview": "Limited preview",
+			"limitedPreviewText": "Show chosen parts of a version, even the one you sell.",
+			"separateDemo": "Separate demo version",
+			"separateDemoText": "Show a lighter version in full.",
+			"versionToPreview": "Version to preview",
+			"demoVersion": "Demo version",
+			"publishAnother": "Publish another version to use as a demo, or use a limited preview instead.",
+			"publishVersionFirst": "Publish a version first.",
+			"chooseVersion": "Choose a version",
+			"onSale": " · on sale",
+			"openVersion": "Open version",
+			"separateNote": "Visitors can browse the whole demo version, so keep paid content out of it. A separate demo version can't be released for sale.",
+			"onlyVersion": "This is your only published version, so nothing would be left to sell. Use a limited preview to demo it instead.",
+			"previewText": "What visitors see before they get the template.",
+			"screenshotText": "Show an image of the template.",
+			"liveDemoText": "Let visitors browse a read-only copy.",
+			"liveDemoNote": "Visitors can browse a read-only copy of the version you release.",
+			"screenshotPending": "The screenshot isn't ready yet.",
+			"screenshotChoose": "Choose a demo version to see its screenshot.",
+			"screenshotLater": "A screenshot is generated after you publish a version.",
+			"screenshotAlt": "Template screenshot",
+			"pricing": "Pricing",
+			"pricingText": "Choose whether people get this template for free or pay for it.",
+			"freeText": "Anyone can claim and use it.",
+			"paid": "Paid",
+			"paidText": "Buyers pay once to get full access.",
+			"priceHint": "Whole Vietnamese đồng. VND is the only supported currency.",
+			"saveBeforeRelease": "Save your changes before releasing.",
+			"releaseFailed": "Release failed",
+			"releaseFailedText": "Unable to release this version.",
+			"releaseSection": "Marketplace release",
+			"releaseText": "Choose the version buyers get and where it appears.",
+			"notReleased": "Not released yet",
+			"versionToRelease": "Version to release",
+			"current": " · current",
+			"onlyPublished": "Only published versions can be released.",
+			"categories": "Categories",
+			"appliedOnRelease": "Applied when you release",
+			"reloadCategories": "Reload categories",
+			"noCategories": "No categories available.",
+			"releaseNote": "Releasing makes the template public and updates what new buyers get.",
+			"release": "Release",
+			"releaseConfirmText": "The template becomes public and the listing goes live with these settings.",
+			"version": "Version",
+			"offer": "Offer",
+			"none": "None",
+			"tags": "Tags",
+			"tagInvalid": "Use 2–32 letters, numbers or dashes.",
+			"listingTags": "Listing tags",
+			"tagLimit": "Tag limit reached",
+			"addTag": "Add a tag and press Enter",
+			"tagHint": "Buyers can search and filter by tag."
+		}
+	},
+	"landing": {
+		"header": {
+			"product": "Product",
+			"features": "Features",
+			"templates": "Templates",
+			"new": "New",
+			"pricing": "Pricing",
+			"logIn": "Log in",
+			"goToWorkspace": "Go to Workspace",
+			"openMenu": "Open Menu",
+			"menuTitle": "Menu",
+			"aiAssistant": "AI Assistant",
+			"webPublishing": "Web Publishing",
+			"theme": "Theme",
+			"menu": {
+				"pages": {
+					"title": "Pages & Notes",
+					"description": "Rich block documents with nested pages and markdown."
+				},
+				"database": {
+					"title": "Database & Views",
+					"description": "Relational data with Table, Board, List, and Calendar views."
+				},
+				"team": {
+					"title": "Team Collaboration",
+					"description": "Squad teamspaces with granular role-based permissions."
+				},
+				"templates": {
+					"title": "Starter Templates",
+					"description": "Curated workspace templates for docs, wikis, and databases."
+				},
+				"publish": {
+					"title": "Publish to Web",
+					"description": "Convert pages into public sites with custom subdomains."
+				},
+				"ai": {
+					"title": "AI Assistant",
+					"description": "Contextual AI to draft docs, summarize, and structure knowledge."
+				}
+			},
+			"language": "Language"
+		},
+		"footer": {
+			"tagline": "The connected workspace for flexible documents, structured databases, web publishing, and AI collaboration.",
+			"product": "Product",
+			"features": "Features",
+			"templates": "Templates",
+			"aiAssistant": "AI Assistant",
+			"webPublishing": "Web Publishing",
+			"resources": "Resources",
+			"pricingPlans": "Pricing Plans",
+			"templateGallery": "Template Gallery",
+			"databaseEngine": "Database Engine",
+			"teamspacesRoles": "Teamspaces & Roles",
+			"account": "Account",
+			"logIn": "Log in",
+			"getStartedFree": "Get started free",
+			"dashboard": "Workspace Dashboard",
+			"rights": "Taskmanly. All rights reserved.",
+			"privacy": "Privacy",
+			"terms": "Terms",
+			"security": "Security"
+		},
+		"hero": {
+			"badge": "Connected workspace with AI",
+			"title": "Organize your work, ideas and team",
+			"titleMuted": "in one powerful workspace.",
+			"description": "Taskmanly combines flexible documents, structured databases, web publishing, and AI in one collaborative workspace.",
+			"getStartedFree": "Get started free",
+			"viewFeatures": "View features",
+			"freePlan": "Free forever plan",
+			"noCard": "No credit card required",
+			"setup": "Instant setup in 30 seconds",
+			"mockupTitle": "Product Specs & Database Views"
+		},
+		"featuresGrid": {
+			"eyebrow": "Core Platform",
+			"title": "Everything you need in one place",
+			"description": "Stop switching between fragmented documentation tools and databases. Taskmanly brings your knowledge, structured views, permissions, and AI into one connected flow.",
+			"items": {
+				"pages-notes": {
+					"title": "Pages & Notes",
+					"description": "Rich block documents with markdown shortcuts, code snippets, nested pages, and comments.",
+					"badge": "Core Editor"
+				},
+				"database-views": {
+					"title": "Database & Views",
+					"description": "Structure information with custom properties and seamless Table, Board, List, and Calendar views.",
+					"badge": "Structured Data"
+				},
+				"workspace-teamspaces": {
+					"title": "Workspace & Teamspaces",
+					"description": "Organize squads into teamspaces — open or private, with owners, members, and invite links.",
+					"badge": "Team Hub"
+				},
+				"sharing-permissions": {
+					"title": "Sharing & Permissions",
+					"description": "Protect confidential records with workspace roles (owner, member, guest) and page access from view to full access.",
+					"badge": "Access Control"
+				},
+				"publish-to-web": {
+					"title": "Publish to Web",
+					"description": "Turn any page or documentation tree into a public website with unique subdomains in seconds.",
+					"badge": "Instant Sites"
+				},
+				"ai-assistant": {
+					"title": "AI Assistant",
+					"description": "Context-aware intelligence to draft documents, summarize notes, brainstorm, and answer questions.",
+					"badge": "Intelligence"
+				}
+			}
+		},
+		"cta": {
+			"eyebrow": "Start Building Faster Today",
+			"title": "Turn your ideas into",
+			"titleMuted": "real progress.",
+			"description": "Run your documents, structured databases, and workspace knowledge in one connected place. Set up your team workspace in less than a minute.",
+			"getStartedFree": "Get started free",
+			"signIn": "Sign in to account",
+			"freePlan": "Free forever plan",
+			"noCard": "No credit card required",
+			"collaboration": "Instant team collaboration",
+			"setup": "Workspace setup",
+			"views": "4 Views",
+			"viewsNote": "Table, Board, List & Cal",
+			"oneClick": "1-Click",
+			"publishNote": "Subdomain web publish",
+			"included": "Included in every workspace",
+			"allActive": "All modules active",
+			"modules": {
+				"pages": {
+					"title": "Pages & Nested Docs",
+					"subtitle": "Markdown, code blocks & callouts",
+					"status": "Ready"
+				},
+				"database": {
+					"title": "Relational Databases",
+					"subtitle": "Table, Board, List & Calendar views",
+					"status": "4 views"
+				},
+				"ai": {
+					"title": "Workspace AI Copilot",
+					"subtitle": "Draft pages, plans & summaries",
+					"status": "Context-aware"
+				},
+				"publish": {
+					"title": "Web Publishing",
+					"subtitle": "Instant custom subdomain sites",
+					"status": "Live SSL"
+				}
+			}
+		},
+		"homeTemplates": {
+			"eyebrow": "Curated Starter Frameworks",
+			"title": "Start faster with templates",
+			"description": "Jumpstart your workspace with curated setups for team wikis, meeting notes, knowledge bases, and structured databases.",
+			"exploreAll": "Explore all templates",
+			"preview": "Preview",
+			"use": "Use template",
+			"items": {
+				"team-wiki": {
+					"name": "Team Wiki",
+					"description": "Centralize team knowledge, guidelines, links, and shared documentation."
+				},
+				"meeting-notes": {
+					"name": "Meeting Notes",
+					"description": "Capture agendas, decisions, notes, and follow-up items in one place."
+				},
+				"knowledge-base": {
+					"name": "Knowledge Base",
+					"description": "Build an organized internal knowledge hub using pages and structured content."
+				}
+			},
+			"tags": {
+				"Team": "Team",
+				"Documentation": "Documentation",
+				"Wiki": "Wiki",
+				"Meetings": "Meetings",
+				"Notes": "Notes",
+				"Workspace": "Workspace",
+				"Guides": "Guides",
+				"Knowledge Base": "Knowledge Base"
+			}
+		},
+		"templatePreview": {
+			"sync": "Live Workspace Sync",
+			"weekly": "Weekly Sync",
+			"search": "Search across 24 docs"
+		},
+		"showcases": {
+			"pages": {
+				"eyebrow": "Pages & Notes",
+				"title": "Structured documents that adapt to your thoughts",
+				"description": "Combine markdown, flexible blocks, nested pages, and inline database embeds in an intuitive, distraction-free editor.",
+				"point1": "Create structured pages",
+				"point2": "Nested content hierarchy",
+				"point3": "Flexible blocks & code",
+				"point4": "Organize knowledge base",
+				"explore": "Explore Pages & Notes",
+				"mockTitle": "Product Architecture RFC",
+				"mockLive": "Live Editing",
+				"mockHeading": "System Architecture & State Flow",
+				"mockText": "Our unified workspace synchronizes state between collaborative note blocks and structured relational tables without layout lag.",
+				"mockDecision": "Key Decision:",
+				"mockDecisionText": "Single source of truth across database properties, team notes, and markdown checklists.",
+				"mockTask1": "Define recursive schema for nested blocks",
+				"mockTask2": "Implement AST parser for rich code snippets",
+				"mockTask3": "Enable drag-and-drop block reordering"
+			},
+			"database": {
+				"mockAll": "All Records",
+				"mockByPriority": "By Priority",
+				"mockCalendar": "Calendar",
+				"mockCount": "3 items",
+				"mockName": "Item Name",
+				"mockStatus": "Status",
+				"mockOwner": "Owner",
+				"mockPriority": "Priority",
+				"mockRow1": "Q4 Marketing Landing Website",
+				"mockInProgress": "In Progress",
+				"mockHigh": "High",
+				"mockRow2": "PostgreSQL Database Index Tuning",
+				"mockCompleted": "Completed",
+				"mockNormal": "Normal",
+				"mockRow3": "Template Clone Transaction Model",
+				"mockReview": "Review",
+				"mockUrgent": "Urgent",
+				"eyebrow": "Database & Views",
+				"title": "Databases that structure data exactly how you work",
+				"description": "Define custom properties, filter by dynamic criteria, and switch effortlessly between Table, Board, List, and Calendar layouts.",
+				"point1": "Custom property types",
+				"point2": "Dynamic multi-row views",
+				"point3": "Table, Board, List & Calendar",
+				"point4": "Sorting & multi-level filters",
+				"explore": "Explore Database"
+			},
+			"team": {
+				"eyebrow": "Team Collaboration",
+				"title": "Empower your entire company with granular access control",
+				"description": "Organize squads into dedicated Teamspaces. Protect private documents, share pages with the right people, and publish what should be public.",
+				"point1": "Squad Teamspaces",
+				"point2": "Owner, member & guest roles",
+				"point3": "Private & shared spaces",
+				"point4": "Share links & page invitations",
+				"explore": "Explore Collaboration",
+				"mockTitle": "Workspace Members & Roles",
+				"mockCount": "3 members",
+				"mockOwner": "Workspace Owner",
+				"mockMember": "Member",
+				"mockGuest": "Guest"
+			}
+		},
+		"homeAi": {
+			"eyebrow": "Workspace Intelligence",
+			"title": "Turn ideas into action with AI",
+			"description": "Taskmanly AI understands your workspace context and helps teams create, draft, and organize work with zero overhead.",
+			"assistant": "Taskmanly Assistant",
+			"assistantNote": "Document & Knowledge Copilot",
+			"liveContext": "Live Context",
+			"prompt": "Draft an architecture review page for our new database sync engine.",
+			"newDraft": "New Page Draft",
+			"draftTitle": "Architecture RFC: Database Sync Engine",
+			"blocks": "4 blocks",
+			"task1": "Define WebSocket connection lifecycle & heartbeat protocols",
+			"task2": "Implement client-side conflict resolution with CRDT timestamps",
+			"task3": "Add exponential backoff retry for network reconnects",
+			"task4": "Automated unit test suite for multi-client concurrent edits",
+			"applied": "Applied to Workspace",
+			"apply": "Apply to Workspace",
+			"applyNote": "Inserts 4 structured blocks into your page",
+			"sideTitle": "Context-aware intelligence across your workspace",
+			"sideDescription": "Unlike generic chatbots, Taskmanly AI connects directly to your databases and documents to eliminate repetitive manual setup and drafting.",
+			"explore": "Explore Taskmanly AI",
+			"capabilities": {
+				"draft": {
+					"title": "Draft specifications & docs",
+					"description": "Convert high-level requirements into structured PRDs, RFCs, and meeting agendas."
+				},
+				"actions": {
+					"title": "Extract action items & todos",
+					"description": "Identify actionable checklist items and follow-ups from meeting notes instantly."
+				},
+				"brainstorm": {
+					"title": "Brainstorm & organize ideas",
+					"description": "Structure unstructured thoughts into organized outlines and relational tables."
+				},
+				"summarize": {
+					"title": "Summarize information",
+					"description": "Extract key decisions and executive takeaways from long documents and wikis."
+				},
+				"answer": {
+					"title": "Answer workspace questions",
+					"description": "Query your workspace documents, notes, and team knowledge base naturally."
+				}
+			},
+			"composer": "Summarize the last 3 team standup decisions..."
+		},
+		"homePublish": {
+			"eyebrow": "Zero-Configuration Web Publishing",
+			"title": "Turn your pages into websites",
+			"description": "Publish your internal documentation, product guides, or engineering wikis to the live web in seconds.",
+			"step1": "Create a page",
+			"step1Text": "Draft your docs or handbook with blocks, checklists, and code snippets.",
+			"step2": "Click Publish",
+			"step2Text": "Toggle publish status and optionally include all child pages.",
+			"step3": "Share public link",
+			"step3Text": "Share your live subdomain URL with teammates or the global public.",
+			"mockTitle": "Public Web View",
+			"mockSite": "Acme Engineering Guide",
+			"mockVia": "Published via Taskmanly Web",
+			"mockPublic": "Public Site",
+			"mockReadOnly": "Read-only",
+			"mockHeading": "Welcome to Engineering at Acme Corp",
+			"mockText": "This documentation is published straight from our Taskmanly workspace. All subpages, diagrams, and code snippets are automatically formatted for the web.",
+			"mockSubpages": "Included Sub-pages:",
+			"mockPage1": "01. Local Development Setup",
+			"mockPage2": "02. API Authentication Keys",
+			"point1": "Publish root page",
+			"point2": "Include descendants",
+			"point3": "Public subdomain / URL",
+			"point4": "Instant republish updates",
+			"explore": "Discover Web Publishing"
+		},
+		"productPreview": {
+			"workspace": "Taskmanly Workspace",
+			"plan": "Pro Plan",
+			"active": "Active",
+			"documentPage": "Document Page",
+			"databaseTable": "Database Table",
+			"databaseBoard": "Database Board",
+			"aiAssistant": "AI Assistant",
+			"teamspaces": "Teamspaces",
+			"engineering": "Engineering",
+			"docs12": "12 docs",
+			"productSpecs": "Product Specs",
+			"docs8": "8 docs",
+			"handbook": "Company Handbook",
+			"docs6": "6 docs",
+			"synced": "Workspace Synced",
+			"live": "Live",
+			"upToDate": "All documents and views up to date",
+			"rfcTitle": "Architecture & System RFC",
+			"hubDatabase": "Knowledge Hub Database",
+			"boardTitle": "Database Board View",
+			"aiTitle": "Workspace AI Assistant",
+			"tabDocument": "Document",
+			"tabTable": "Table View",
+			"tabBoard": "Board View",
+			"rfcText": "This workspace document details our edge publishing proxy, block rendering architecture, and database relational indexing.",
+			"shared": "Shared with team:",
+			"sharedText": "Members can comment on blocks, tables, and nested pages.",
+			"milestones": "Documentation Milestones",
+			"milestone1": "Finalize workspace role & page access schema in database",
+			"milestone2": "Configure public subdomain routing with SSL certs",
+			"milestone3": "Deploy AI contextual assistant for workspace Q&A",
+			"colName": "Document Name",
+			"colCategory": "Category",
+			"colStatus": "Status",
+			"colAuthor": "Author",
+			"colUpdated": "Updated",
+			"onboarding": "Engineering Onboarding Guide",
+			"catHandbook": "Handbook",
+			"published": "Published",
+			"hours2": "2 hours ago",
+			"apiSpecs": "API Authentication Specs",
+			"catSpecs": "Specs",
+			"inReview": "In Review",
+			"yesterday": "Yesterday",
+			"subdomainDocs": "Public Subdomain Documentation",
+			"catPublishing": "Publishing",
+			"days3": "3 days ago",
+			"accessPolicy": "Team Access & Permission Policy",
+			"catSecurity": "Security",
+			"draft": "Draft",
+			"oct1": "Oct 01",
+			"drafting": "Drafting",
+			"rolePolicy": "Team Access & Role Policy",
+			"updatedToday": "Updated today",
+			"catSpecifications": "Specifications",
+			"apiSpecV2": "API Authentication Spec v2",
+			"reviewers": "2 reviewers",
+			"siteLive": "Public site live",
+			"sharedExternally": "Shared externally",
+			"aiPrompt": "Draft an architecture spec for public page publishing with subdomains.",
+			"aiSpec": "Architecture Spec: Public Site Publishing Engine",
+			"aiIntro": "Here is the structured document outline ready to insert into your engineering wiki:",
+			"aiOverview": "Overview:",
+			"aiOverviewText": "Edge proxy mapping hostnames to page records",
+			"aiSecurity": "Security:",
+			"aiSecurityText": "Read-only filter guaranteeing isolation from drafts",
+			"aiModel": "Data Model:",
+			"aiModelText": "Page publication state and recursive child flag",
+			"aiInsert": "Insert into Document",
+			"aiCopy": "Copy spec",
+			"aiPlaceholder": "Ask Taskmanly AI to draft, summarize or structure..."
+		},
+		"features": {
+			"eyebrow": "Product Capabilities",
+			"title": "Powerful features for",
+			"titleMuted": "modern teams.",
+			"description": "Discover how Taskmanly unites rich documentation, relational data views, teamspaces, web publishing, and contextual AI into one cohesive workspace.",
+			"pages": {
+				"title": "Pages & Notes",
+				"badge": "Core Editor",
+				"description": "Create rich documents that scale from quick personal meeting notes to multi-tiered company engineering wikis with block-level versatility.",
+				"point1": "Block-based editing with markdown shortcuts and rich formatting",
+				"point2": "Infinite nested page hierarchy for organized team knowledge",
+				"point3": "Code blocks with multi-language syntax highlighting",
+				"point4": "Comments and discussions on pages and blocks",
+				"cta": "Start writing free",
+				"mock": {
+					"path": "Engineering Wiki / Architecture",
+					"version": "v2.4 updated",
+					"title": "Payment Gateway Integration Spec",
+					"description": "Our architecture uses asynchronous webhooks to process payments with guaranteed idempotency keys.",
+					"task1": "Validate HMAC SHA256 header signature hash",
+					"task2": "Store incoming payload in idempotency audit log"
+				}
+			},
+			"nav": {
+				"databases": "Databases & Views",
+				"teamspaces": "Teamspaces & Roles",
+				"templates": "Starter Templates",
+				"publishing": "Web Publishing",
+				"ai": "AI Assistant"
+			},
+			"database": {
+				"mock": {
+					"title": "Workspace Database Views",
+					"views": "4 Views",
+					"feature": "Feature Spec",
+					"status": "Status",
+					"priority": "Priority",
+					"row1": "Workspace & Page Permissions",
+					"done": "Done",
+					"high": "High",
+					"row2": "Subdomain Web Routing",
+					"active": "Active",
+					"normal": "Normal",
+					"row3": "Formula Fields & Aggregations",
+					"review": "Review",
+					"urgent": "Urgent",
+					"owner": "Owner"
+				},
+				"badge": "Structured Data",
+				"title": "Database & Custom Views",
+				"description": "Structure business information with customizable properties, dynamic filters, and multi-view switches (Table, Board, List, and Calendar).",
+				"point1": "Rich property types: Status, Select, Date, Multi-select, Number",
+				"point2": "Seamless view toggles: Table, Board, List, and Calendar",
+				"point3": "Multi-criteria sorting and nested filter groups",
+				"point4": "Relational links between workspace pages and database items",
+				"cta": "Build a database"
+			},
+			"team": {
+				"mock": {
+					"owner": "Owner",
+					"title": "Workspace Access Control",
+					"people": "People",
+					"ownerDescription": "Full billing and member administration",
+					"member": "Member",
+					"memberDescription": "Can create pages, edit docs, and update records",
+					"guest": "Guest",
+					"guestDescription": "Can open only the pages shared with them"
+				},
+				"badge": "Workspace & Access",
+				"title": "Team Collaboration & Permissions",
+				"description": "Give departments their own Teamspaces while keeping sensitive documents secure with owner, member and guest roles, and page access from view to full access.",
+				"point1": "Squad Teamspaces for Engineering, Product, Marketing, and Ops",
+				"point2": "Workspace roles: owner, member and guest; page access from view to full access",
+				"point3": "Private personal drafts alongside shared organizational spaces",
+				"point4": "Instant workspace invite links and email invitations",
+				"cta": "Invite your team"
+			},
+			"templates": {
+				"mock": {
+					"title": "Company Wiki & Documentation Template",
+					"description": "Includes handbook, onboarding checklists, and team directory",
+					"preview": "Preview"
+				},
+				"title": "Pre-Built Workspace Templates",
+				"description": "Save hours of setup. Jumpstart your workspace with battle-tested frameworks for Engineering, Product Specs, Meeting Notes, and Knowledge Bases.",
+				"point1": "Curated templates across categories for fast adoption",
+				"point2": "Complete with sample data, tags, and pre-configured database views",
+				"point3": "One-click clone directly into your active workspace",
+				"point4": "Fully customizable after adding to your account",
+				"cta": "Browse template gallery"
+			},
+			"publish": {
+				"title": "Publish to Web",
+				"description": "Transform any document or entire documentation trees into blazing-fast public websites with custom Taskmanly subdomains in one click.",
+				"point1": "Publish root page and optionally all nested subpages",
+				"point2": "Custom public subdomains on the Taskmanly network",
+				"point3": "Share public guides, portfolios, or RFCs with anyone",
+				"point4": "Instant live updates whenever you republish changes",
+				"cta": "Learn more about publishing",
+				"mock": {
+					"title": "Live Public Site Preview",
+					"online": "Online",
+					"page": "Getting Started with Acme API",
+					"description": "Includes 4 nested pages, code samples, and public read access."
+				}
+			},
+			"ai": {
+				"mock": {
+					"prompt": "Break down 'Implement workspace & page permissions' into implementation steps.",
+					"result": "Generated 3 Action Items:",
+					"task1": "[P0] Define workspace role enum in Postgres schema",
+					"task2": "[P1] Add permission check middleware on API",
+					"task3": "[P2] Build team member roles management UI"
+				},
+				"badge": "AI Copilot",
+				"title": "Taskmanly AI Assistant",
+				"description": "An intelligent assistant built right into your workspace. Draft PRDs, extract action items, brainstorm ideas, and summarize meetings with full context.",
+				"point1": "Draft PRDs, technical specs, and executive summaries",
+				"point2": "Extract action items and todo checklists from notes",
+				"point3": "Organize unstructured thoughts into database schemas",
+				"point4": "Query your workspace documentation and team status naturally",
+				"cta": "Explore AI Capabilities"
+			}
+		},
+		"publish": {
+			"eyebrow": "Instant Web Publishing",
+			"title": "Turn your pages into",
+			"titleMuted": "beautiful websites.",
+			"description": "Publish your workspace pages and share them with anyone — no deployment, DNS configuration, or hosting setup required.",
+			"start": "Start publishing",
+			"seeHow": "See how it works",
+			"steps": {
+				"eyebrow": "3-Step Workflow",
+				"title": "How Web Publishing Works",
+				"description": "From internal scratchpad to live public website in three simple steps.",
+				"createTitle": "Create a page",
+				"createDescription": "Write documentation, product guides, or team policies using rich text blocks, code, and checklists.",
+				"publishTitle": "Click Publish",
+				"publishDescription": "Open page publication settings, set your preferred subdomain, and choose whether to include subpages.",
+				"shareTitle": "Share URL",
+				"shareDescription": "Your site is instantly accessible online with fast global caching and a clean, responsive layout.",
+				"step": "STEP {step}"
+			},
+			"reader": {
+				"title": "What Your Readers See",
+				"description": "Fast, elegant, distraction-free reading on desktop, tablet, and mobile.",
+				"frame": "Published Workspace Site",
+				"site": "Acme Engineering Handbook",
+				"published": "Published",
+				"heading": "Getting Started with Our Stack",
+				"body": "Welcome to the engineering onboarding handbook. This live site contains setup guides, code standards, and API specifications.",
+				"noteLabel": "Note for new engineers:",
+				"note": "Make sure your local environment has Node.js 20+ and Docker installed before proceeding.",
+				"children": "Included Child Pages:",
+				"child1": "Git Branching & PR Conventions",
+				"child2": "PostgreSQL Migrations Guide"
+			},
+			"capabilities": {
+				"eyebrow": "Edge Infrastructure",
+				"title": "Publishing Capabilities",
+				"description": "Built directly on Taskmanly's high-performance edge rendering proxy.",
+				"rootTitle": "Publish Root Page",
+				"rootDescription": "Turn any root workspace document into a standalone web page with custom title and styling.",
+				"childrenTitle": "Include Descendants",
+				"childrenDescription": "Optionally include all nested sub-pages and child links automatically as part of the public site.",
+				"subdomainTitle": "Custom Subdomain & URL",
+				"subdomainDescription": "Claim a unique public subdomain on Taskmanly (e.g. yourbrand.taskmanly.app) with automatic HTTPS.",
+				"shareTitle": "Share Outside Workspace",
+				"shareDescription": "Allow external clients, stakeholders, or public users to read your content without needing an account."
+			}
+		},
+		"ai": {
+			"assistant": "Taskmanly AI Assistant",
+			"title": "Get more done",
+			"titleMuted": "with AI.",
+			"description": "Taskmanly AI understands workspace context and helps users create, plan and organize work without tedious administrative overhead.",
+			"tryAi": "Try AI",
+			"explore": "Explore capabilities",
+			"connected": "Connected to active workspace context",
+			"modelReady": "Model Ready",
+			"samplePrompts": "Sample Prompts:",
+			"newDraft": "New Page Draft",
+			"draftDescription": "Structured proposal ready to commit directly into your workspace.",
+			"draftReady": "Draft Ready",
+			"applied": "Applied to workspace!",
+			"apply": "Apply to workspace",
+			"applyHint": "Instantly updates your tasks and notes",
+			"core": {
+				"eyebrow": "Core Capabilities",
+				"title": "Core AI Capabilities",
+				"description": "Engineered to remove friction across every step of your team's knowledge workflow.",
+				"generateTitle": "Generate Content",
+				"generateDescription": "Draft specifications, engineering RFCs, team meeting agendas, and documentation updates in seconds with structured formatting.",
+				"structureTitle": "Structure Knowledge",
+				"structureDescription": "Automatically organize messy notes into structured documents, assign properties, and arrange clear content hierarchies.",
+				"extractTitle": "Extract Action Items",
+				"extractDescription": "Break complex discussions into atomic, actionable checklist items with suggested priority levels and next steps.",
+				"summarizeTitle": "Summarize Information",
+				"summarizeDescription": "Condense lengthy documents, discussion threads, and research logs into digestible executive summaries.",
+				"answerTitle": "Answer Questions",
+				"answerDescription": "Ask contextual questions regarding workspace documents, member roles, meeting notes, and technical specifications.",
+				"applyTitle": "One-Click Apply",
+				"applyDescription": "Unlike standard chatbots, generated results can be added straight to your documents, tables, or checklist blocks."
+			},
+			"tryInWorkspace": "Try in Workspace",
+			"capabilities": {
+				"draft-specs": {
+					"title": "Draft Specs & Documents",
+					"prompt": "Draft an architecture spec for public page publishing with subdomains.",
+					"result": "Architecture Spec: Public Site Publishing Engine",
+					"item1": "Overview: Edge routing middleware mapping hostnames to public page records",
+					"item2": "Security: Read-only query filter guaranteeing isolation from private teamspaces",
+					"item3": "Data Model: Page publication state, subdomain slug, and recursive child flag",
+					"item4": "API: Endpoints for publish, republish, and unpublish with cache invalidation"
+				},
+				"summarize-notes": {
+					"title": "Summarize Information",
+					"prompt": "Summarize our weekly product review and extract key action items.",
+					"result": "Executive Summary & Key Takeaways",
+					"item1": "Decision: Adopt unified marketing container with standardized card anatomy",
+					"item2": "Takeaway: Database multi-views (Table, Board, Calendar) prioritized for release",
+					"item3": "Action: Update permission matrix in workspace settings modal",
+					"item4": "Action: Publish new developer handbook to public subdomain"
+				},
+				"structure-database": {
+					"title": "Organize Database Schemas",
+					"prompt": "Suggest a database structure for our team content calendar.",
+					"result": "Proposed Database Properties",
+					"item1": "Property 1: Title (Title) — Article or release headline",
+					"item2": "Property 2: Status (Select) — Idea, Drafting, Review, Published",
+					"item3": "Property 3: Author (Person) — Assigned team member",
+					"item4": "Property 4: Release Date (Date) — Target publication schedule"
+				},
+				"brainstorm-ideas": {
+					"title": "Brainstorm & Expand Ideas",
+					"prompt": "Brainstorm 4 high-impact use cases for our teamspace documentation.",
+					"result": "Teamspace Documentation Use Cases",
+					"item1": "Engineering: Microservice API contracts and architecture RFCs",
+					"item2": "Design: Component style guides, design tokens, and review notes",
+					"item3": "Operations: Onboarding roadmaps and standard operating procedures (SOPs)",
+					"item4": "Product: Customer research repository and quarterly feature briefs"
+				},
+				"answer-questions": {
+					"title": "Answer Workspace Questions",
+					"prompt": "What is our company policy on publishing public pages?",
+					"result": "Workspace Policy Summary",
+					"item1": "Permission: Only Workspace Owners and Admins can publish public sites",
+					"item2": "Scope: Public pages can include child pages via the recursive flag",
+					"item3": "Subdomains: Subdomain slugs must be unique across the Taskmanly network",
+					"item4": "Security: Private notes and unshared blocks remain completely protected"
+				}
+			}
+		},
+		"pricing": {
+			"eyebrow": "Transparent Pricing",
+			"title": "Choose the plan that",
+			"titleMuted": "fits your team.",
+			"description": "Start free forever and upgrade whenever your team needs structured databases, advanced teamspaces, and unlimited AI intelligence.",
+			"monthly": "Monthly Billing",
+			"yearly": "Yearly Billing",
+			"goToBilling": "Go to Billing",
+			"getStartedFree": "Get started free",
+			"popular": "Most popular",
+			"included": "What's included:",
+			"compare": {
+				"title": "Compare Plan Features",
+				"description": "Detailed breakdown of resource quotas and feature entitlements.",
+				"feature": "Feature",
+				"yes": "Included",
+				"no": "Not included"
+			},
+			"faq": {
+				"eyebrow": "Billing FAQ",
+				"title": "Frequently Asked Questions",
+				"description": "Everything you need to know about our plans and billing.",
+				"items": {
+					"tryFree": {
+						"question": "Can I try Taskmanly before committing to a paid plan?",
+						"answer": "Yes! The Free plan is completely free forever with no credit card required. Upgrade to Plus or Business whenever your workspace needs higher limits."
+					},
+					"publish": {
+						"question": "What happens when I publish a page to the web?",
+						"answer": "When you publish a page, Taskmanly generates a secure public subdomain URL. Anyone with the link can view your formatted page and its nested child pages with fast edge caching."
+					},
+					"ai": {
+						"question": "How does the AI Assistant work?",
+						"answer": "Taskmanly AI is integrated directly into your workspace. It can draft content, summarize documents, propose database schemas, and answer questions using your workspace context."
+					},
+					"changePlan": {
+						"question": "Can I change or cancel my plan at any time?",
+						"answer": "Yes. You can upgrade, downgrade, or cancel your subscription at any time directly in your Workspace Billing settings."
+					},
+					"payment": {
+						"question": "What payment methods are supported?",
+						"answer": "We support international credit cards via Stripe."
+					}
+				}
+			},
+			"rows": {
+				"MAX_MEMBERS": "Members",
+				"MAX_TEAMSPACES": "Teamspaces",
+				"MAX_STORAGE_MB": "File storage",
+				"MAX_FILE_SIZE_MB": "Max file size",
+				"PUBLIC_PAGE": "Publish pages to the web"
+			},
+			"planFeatures": {
+				"MAX_MEMBERS": "Up to {count, number} members",
+				"MAX_TEAMSPACES": "{count, plural, one {# teamspace} other {# teamspaces}}",
+				"MAX_STORAGE_MB": "{size} file storage",
+				"MAX_FILE_SIZE_MB": "Up to {size} per file",
+				"PUBLIC_PAGE": "Publish pages to the web"
+			},
+			"period": {
+				"forever": "forever",
+				"MONTHLY": "/ month",
+				"YEARLY": "/ year"
+			},
+			"getStartedWith": "Get started with {plan}"
+		},
+		"faq": {
+			"eyebrow": "Common Questions",
+			"title": "Frequently Asked Questions",
+			"description": "Everything you need to know about Taskmanly templates and workspaces.",
+			"cta": {
+				"eyebrow": "Start Building Today",
+				"title": "Ready to build your workspace?",
+				"description": "Start with any template or build from scratch. Collaborate on docs, databases, and wikis with zero setup friction.",
+				"start": "Get started free",
+				"explore": "Explore features"
+			},
+			"items": {
+				"item-1": {
+					"question": "What is Taskmanly and how does it help my team?",
+					"answer": "Taskmanly is an all-in-one collaborative workspace that unites flexible documents, structured databases, teamspaces, web publishing, and AI assistance into a single unified platform."
+				},
+				"item-2": {
+					"question": "Is Taskmanly suitable for remote and distributed squads?",
+					"answer": "Yes. Taskmanly provides comments, share links, instant workspace invitations, owner, member and guest roles, and dedicated teamspaces for every department."
+				},
+				"item-3": {
+					"question": "Can I use templates for personal and company workspaces?",
+					"answer": "Absolutely. Our curated template gallery includes ready-to-use setups for team wikis, meeting agendas, knowledge bases, content calendars, and personal planners."
+				},
+				"item-4": {
+					"question": "How secure is my data in Taskmanly?",
+					"answer": "We utilize encryption in transit and at rest, strict workspace role isolation (owner, member, guest), and token-based authentication."
+				},
+				"item-5": {
+					"question": "Can I publish pages to the public web?",
+					"answer": "Yes. With one click you can turn any document or nested subpage tree into a fast, public website hosted on a custom Taskmanly subdomain."
+				},
+				"item-6": {
+					"question": "How does Taskmanly AI assist my daily workflow?",
+					"answer": "Taskmanly AI understands your workspace context, drafting technical specs, summarizing long docs, extracting actionable checklist items, and organizing unstructured ideas."
+				}
+			}
+		},
+		"templatesPage": {
+			"eyebrow": "Curated Starter Frameworks",
+			"title": "Templates for every <muted>team and workflow.</muted>",
+			"description": "Jumpstart your setup with ready-to-use templates for docs, databases, knowledge bases, and team workflows."
+		},
+		"legal": {
+			"lastUpdated": "Last updated: {date}",
+			"projectNotice": "Taskmanly is a university course project, not a commercial service. Payments go through Stripe in test mode only, and no real money is charged.",
+			"privacy": {
+				"title": "Privacy Policy",
+				"intro": "This policy explains what data Taskmanly collects when you use the app, why we use it and the choices you have.",
+				"sections": {
+					"collect": {
+						"title": "Data we collect",
+						"body": "Account data: your email address, name and password (stored as a hash). If you sign in with Google, we receive your email address, name and profile picture.\nContent you create: workspaces, pages, databases, comments and files you upload.\nTechnical data: a sign-in cookie that keeps you logged in, and basic logs needed to run and secure the service."
+					},
+					"use": {
+						"title": "How we use your data",
+						"body": "We use your data only to provide Taskmanly: to sign you in, store and show your content, let you collaborate with your team, send notifications you turn on, and keep the service secure. We do not sell your data and do not use it for advertising."
+					},
+					"googleData": {
+						"title": "Google user data",
+						"body": "Taskmanly's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy (<link>https://developers.google.com/terms/api-services-user-data-policy</link>), including the Limited Use requirements. We use Google data only to provide the features you turn on, do not use it for advertising, do not sell it, and do not let people read it except with your permission, for security reasons or when required by law."
+					},
+					"googleCalendar": {
+						"title": "Google Calendar",
+						"body": "When you connect Google Calendar to a database, Taskmanly asks only for the calendar.app.created permission. It lets Taskmanly create one secondary calendar and manage the events in that calendar. Taskmanly cannot read or change your other calendars.\nFor each row with a date, Taskmanly creates an event with the row title, date, the values of the other columns and a link back to the row. Access tokens are stored encrypted on our server.\nYou can disconnect Google Calendar in the database settings at any time, and you can revoke access at <link>https://myaccount.google.com/permissions</link>."
+					},
+					"slack": {
+						"title": "Slack",
+						"body": "If you connect Slack, Taskmanly uses it to send notifications to the channel you choose and to show previews of Taskmanly links. You can disconnect Slack in the app at any time."
+					},
+					"payments": {
+						"title": "Payments",
+						"body": "Payments are handled by Stripe Checkout. Your card details go directly to Stripe and never reach Taskmanly's servers. We keep only the plan, amount and payment status."
+					},
+					"storage": {
+						"title": "Where data is stored",
+						"body": "Your data is stored in our database and cloud file storage used to run Taskmanly. Connections to Taskmanly use HTTPS."
+					},
+					"sharing": {
+						"title": "Sharing",
+						"body": "We share data only with the services needed to run Taskmanly (hosting, file storage, Stripe, and Google or Slack when you connect them), only for that purpose. Content you publish to the web or share with your team is visible to the people you choose."
+					},
+					"rights": {
+						"title": "Your choices",
+						"body": "You can view, edit and export your content in the app, and disconnect Google Calendar or Slack at any time. To delete your account and its data, email <mail>{email}</mail>. Requests are handled manually."
+					},
+					"contact": {
+						"title": "Contact",
+						"body": "Questions about this policy: <mail>{email}</mail>."
+					}
+				}
+			},
+			"terms": {
+				"title": "Terms of Service",
+				"intro": "By creating an account or using Taskmanly, you agree to these terms.",
+				"sections": {
+					"acceptance": {
+						"title": "Using Taskmanly",
+						"body": "Taskmanly is a workspace for documents, databases and team collaboration. You must provide accurate account information and be allowed to use the service under the laws that apply to you."
+					},
+					"account": {
+						"title": "Your account",
+						"body": "You are responsible for keeping your password safe and for activity under your account. Tell us at <mail>{email}</mail> if you think your account has been misused."
+					},
+					"content": {
+						"title": "Your content",
+						"body": "You keep ownership of the content you create. You give Taskmanly permission to store, process and show it only as needed to run the features you use. You are responsible for the content you create, share or publish."
+					},
+					"acceptableUse": {
+						"title": "Acceptable use",
+						"body": "Do not use Taskmanly to break the law, upload malware, access data that is not yours, overload the service, or publish content that infringes others' rights."
+					},
+					"integrations": {
+						"title": "Third-party services",
+						"body": "Features such as Google sign-in, Google Calendar, Slack and Stripe are provided by those companies and are also subject to their own terms. You can disconnect them at any time."
+					},
+					"payments": {
+						"title": "Plans and payments",
+						"body": "Paid plans and marketplace templates are paid through Stripe. While Taskmanly is a course project, payments run in test mode only and no real money is charged."
+					},
+					"termination": {
+						"title": "Ending your use",
+						"body": "You can stop using Taskmanly at any time and ask us to delete your account at <mail>{email}</mail>. We may suspend accounts that break these terms."
+					},
+					"liability": {
+						"title": "No warranty",
+						"body": "Taskmanly is provided \"as is\" without warranties. As a course project, it may change, be unavailable or lose data. Keep your own copies of important content; you can export it in the app."
+					},
+					"changes": {
+						"title": "Changes to these terms",
+						"body": "We may update these terms. The date at the top of the page shows the latest version."
+					},
+					"contact": {
+						"title": "Contact",
+						"body": "Questions about these terms: <mail>{email}</mail>."
+					}
+				}
+			}
+		}
+	},
+	"aiChat": {
+		"home": {
+			"title": "How can I help you today?",
+			"description": "Write, create a page, or update an existing page in your workspace.",
+			"stillResponding": "AI is still responding in your current chat.",
+			"openChat": "Open chat",
+			"recentChats": "Recent chats",
+			"empty": "No chats yet. Your conversations will appear here.",
+			"pageChanges": "Page changes",
+			"loadMore": "Load more chats"
+		},
+		"emptyState": {
+			"description": "Ask AI to improve your writing or create content for your workspace."
+		},
+		"quickActions": {
+			"create-page": {
+				"label": "Create a page",
+				"prompt": "Create a new page about [topic], including [sections]."
+			},
+			"improve-writing": {
+				"label": "Improve writing",
+				"prompt": "Improve the wording of the following text:\n[text to improve]"
+			},
+			"summarize": {
+				"label": "Summarize",
+				"prompt": "Summarize the following text:\n[text to summarize]"
+			},
+			"expand-writing": {
+				"label": "Expand writing",
+				"prompt": "Expand the following text while keeping its main ideas:\n[text to expand]"
+			}
+		},
+		"composer": {
+			"pagePlaceholder": "Ask AI what you'd like to do with this page...",
+			"placeholder": "Ask AI to write, create a page, or update a page...",
+			"count": "{count, number} / {limit, number}",
+			"hint": "Enter to send · Shift + Enter for new line",
+			"send": "Send message",
+			"externalNotice": "Some AI requests may be sent to Google Gemini, including your instruction, selected text and the page content the request needs. On the free plan, Google may use this data to improve its products. Avoid sharing sensitive information."
+		},
+		"instructionErrors": {
+			"empty": "Enter a request before sending.",
+			"tooLong": "Use {limit, number} characters or fewer. Your text has not been shortened.",
+			"placeholder": "Replace the template placeholders before sending."
+		},
+		"history": {
+			"trigger": "History",
+			"title": "Chat history",
+			"newChat": "New chat",
+			"loading": "Loading conversations...",
+			"loadFailed": "Unable to load chat history.",
+			"empty": "No saved conversations yet.",
+			"untitled": "Untitled chat",
+			"archived": "Archived",
+			"page": "Page",
+			"chat": "Chat",
+			"retry": "Retry chat history",
+			"loadingMore": "Loading...",
+			"loadMoreConversations": "Load more conversations",
+			"drafts": "Drafts in this chat",
+			"pageDraft": "Page draft",
+			"pageModification": "Page modification",
+			"loadMoreDrafts": "Load more drafts"
+		},
+		"status": {
+			"review": "Awaiting review",
+			"preview": "Preview",
+			"needs-info": "Needs more info",
+			"processing": "Generating",
+			"stale": "Outdated",
+			"applied": "Applied",
+			"discarded": "Discarded",
+			"failed": "Failed"
+		},
+		"chat": {
+			"loadingDraft": "Loading draft...",
+			"savedPreview": "Saved generation preview",
+			"closePreview": "Close preview",
+			"restoring": "Restoring conversation...",
+			"restoreFailed": "Unable to restore this conversation. Select another chat or start a new one.",
+			"loadingMessages": "Loading messages...",
+			"loadEarlier": "Load earlier messages"
+		},
+		"pending": {
+			"preparing": {
+				"title": "Preparing your request...",
+				"description": "Connecting to Taskmanly AI."
+			},
+			"writing": {
+				"title": "AI is writing a response...",
+				"description": "Processing your text and preparing an answer."
+			},
+			"composing-page": {
+				"title": "AI is creating a page draft...",
+				"description": "Generating page content for you to review."
+			},
+			"planning-modification": {
+				"title": "AI is generating a modification plan...",
+				"description": "Analyzing your request and preparing page changes."
+			},
+			"loading-preview": {
+				"title": "Loading your plan preview...",
+				"description": "Getting the generated plan ready for review."
+			}
+		},
+		"message": {
+			"inside": "Inside “{parent}”",
+			"subpage": "Subpage",
+			"topLevel": "Top-level page",
+			"teamspace": "Teamspace",
+			"unverified": "This draft could not be verified. Refresh history before taking any action.",
+			"retryPreview": "Retry loading preview",
+			"untitled": "Untitled",
+			"select": "Select",
+			"basedOn": "Dựa trên:"
+		},
+		"counts": {
+			"operations": "{count, plural, one {# operation} other {# operations}}",
+			"blocks": "{count, plural, one {# block} other {# blocks}}",
+			"databases": "{count, plural, one {# database} other {# databases}}",
+			"rows": "{count, plural, one {# row} other {# rows}}",
+			"todos": "{count, plural, one {# to-do} other {# to-dos}}",
+			"edits": "{count, plural, one {# edit} other {# edits}}",
+			"deletions": "{count, plural, one {# deletion} other {# deletions}}"
+		},
+		"dialog": {
+			"applyTitle": "Apply page changes?",
+			"discardTitle": "Discard AI draft?",
+			"applyDescription": "This action writes the proposed changes to the target Page. Review the target and operations before continuing.",
+			"discardDescription": "This discards the saved draft without changing the Page.",
+			"target": "Target Page:",
+			"loading": "Loading…",
+			"untitled": "Untitled page",
+			"verifying": "Verifying draft...",
+			"verifyFailed": "Unable to verify this draft. Refresh your chat and try again.",
+			"deleteWarning": "{count, plural, one {# block} other {# blocks}}{nested, plural, =0 {} one { (and # nested block)} other { (and # nested blocks)}} will be removed. You can undo this for 24 hours.",
+			"processing": "Processing request...",
+			"cancel": "Cancel",
+			"confirmApply": "Confirm apply",
+			"confirmDiscard": "Confirm discard"
+		},
+		"plan": {
+			"emptyValue": "Empty",
+			"yes": "Yes",
+			"no": "No",
+			"noFields": "No fields provided.",
+			"missingOption": "{id} (không còn trong bảng)",
+			"blockTypes": {
+				"TEXT": "Text",
+				"HEADER": "Heading",
+				"QUOTE": "Quote",
+				"TODO": "To-do",
+				"TOGGLE": "Toggle",
+				"CALLOUT": "Callout",
+				"BULLETED_LIST": "Bulleted list",
+				"NUMBERED_LIST": "Numbered list",
+				"DIVIDER": "Divider"
+			},
+			"existingBlock": "an existing block",
+			"insideAfter": "Inside <parent></parent>, after <after></after>",
+			"endOf": "At the end of <parent></parent>",
+			"after": "After <after></after>",
+			"endOfPage": "At the end of the page",
+			"noContent": "This block has no content fields.",
+			"emptyBlock": "Empty block",
+			"checked": "Checked:",
+			"notChecked": "Not checked:",
+			"addBlocks": "Add {count, plural, one {# block} other {# blocks}}",
+			"addRows": "Add {count, plural, one {# row} other {# rows}}",
+			"addDatabase": "Add a database",
+			"deleteBlocks": "Delete {count, plural, one {# block} other {# blocks}}",
+			"editBlocks": "Edit {count, plural, one {# block} other {# blocks}}",
+			"updateTodos": "Update {count, plural, one {# to-do} other {# to-dos}}",
+			"toDatabase": "To database <name></name>",
+			"loadingDatabase": "Loading database...",
+			"toUnknownDatabase": "To a database",
+			"metadataFailed": "Unable to load database metadata. Property IDs are shown instead of names. Review the proposed values carefully.",
+			"loadingProperties": "Loading database properties...",
+			"row": "Row {number}",
+			"emptyRow": "This row has no property values.",
+			"untitledBlock": "Untitled block",
+			"nestedBlocks": "+ {count, plural, one {# nested block} other {# nested blocks}}",
+			"more": "and {count} more",
+			"deleteSubtitle": "Removed from the page; can be undone for 24 hours",
+			"delete": "Delete",
+			"undoNotice": "Deleted blocks can be restored for 24 hours.",
+			"restored": "Restored {count, plural, one {# block} other {# blocks}}.",
+			"nothingToRestore": "Nothing to restore: these blocks are already back.",
+			"undoFailed": "Unable to undo these changes.",
+			"undone": "Undone",
+			"undo": "Undo",
+			"editSubtitle": "Only the text changes",
+			"edit": "Edit",
+			"todoSubtitle": "Only the checkbox changes",
+			"willCheck": "Not done → Done",
+			"willUncheck": "Done → Not done",
+			"check": "Check",
+			"uncheck": "Uncheck",
+			"title": "Page modification plan",
+			"openPage": "Open page",
+			"proposedChanges": "Proposed changes",
+			"noOperations": "No operations were proposed.",
+			"needsInfo": "AI needs more information to continue",
+			"nothingChanges": "Nothing changes until you apply.",
+			"orDiscard": "Or discard this draft.",
+			"discard": "Discard",
+			"apply": "Apply changes",
+			"previewOnly": "Preview only. No changes have been applied."
+		},
+		"composition": {
+			"noRows": "No rows",
+			"title": "New page draft",
+			"reviewContent": "Review full generated content",
+			"reviewDescription": "Read-only page content, including all blocks, databases and row values. Check any details AI may have inferred.",
+			"reviewed": "I have reviewed the generated content and want to create this page.",
+			"notice": "The page is created only after you confirm.",
+			"confirm": "Confirm"
+		},
+		"errors": {
+			"outcomeUnknown": "The outcome is unknown. The server may still save a draft. Check conversation history before sending again.",
+			"badRequest": "The request could not be accepted. Check the instruction and conversation scope, then choose another chat if needed.",
+			"askNotFound": "The conversation or page is unavailable. Check your selection or start a new chat.",
+			"askFailed": "Unable to complete this AI request.",
+			"sessionExpired": "Your session has expired. Please sign in again.",
+			"forbidden": "You don't have permission to access this page or workspace.",
+			"notFound": "This conversation, page or draft is no longer available. Select another chat or start a new one.",
+			"conflict": "This AI draft is no longer current, or it has already been handled. Generate a new modification plan before applying changes.",
+			"dailyLimit": "You have used today's AI requests. Please try again tomorrow.",
+			"rateLimit": "Too many AI requests. Please wait a minute and try again.",
+			"unavailable": "The AI service is temporarily unavailable. Please try again.",
+			"resourceAccess": "Unable to access this AI resource.",
+			"pageAccess": "Unable to access this page.",
+			"pagePreview": "Unable to generate a preview for that page.",
+			"noResponse": "Unable to get a response from AI.",
+			"noWorkspace": "No workspace available.",
+			"createPage": "Unable to create the page.",
+			"applyChanges": "Unable to apply the page changes.",
+			"discardDraft": "Unable to discard the AI draft.",
+			"openDraft": "Unable to open AI draft.",
+			"alreadyHandled": "This AI draft has already been handled.",
+			"stale": "The page changed after this draft was created. Send your request again to get a new draft."
+		},
+		"actionErrors": {
+			"otherWorkspace": "This draft belongs to another workspace. Switch back to its original workspace.",
+			"otherPage": "This modification plan belongs to another page. Open its original page to continue.",
+			"notReady": "This AI draft is not ready for this action. Refresh your chat and create a new plan if needed.",
+			"conversationUnavailable": "This conversation is unavailable.",
+			"wrongContext": "This conversation cannot continue in the current context. Select another conversation or start a new chat.",
+			"draftMismatch": "The draft did not match this request.",
+			"draftAccess": "Unable to access this AI draft.",
+			"pageMismatch": "The draft does not match the current Page.",
+			"notActionable": "This draft does not belong to the current conversation/context, or is no longer actionable.",
+			"unverifiedDraft": "This page draft could not be verified.",
+			"unverifiedResult": "The action completed, but its result could not be verified. Refresh history before trying again.",
+			"malformed": "This modification draft is malformed.",
+			"noTarget": "The draft has no valid target Page. Refresh your chat."
+		},
+		"success": {
+			"pageCreated": "Page created successfully.",
+			"changesApplied": "Page changes applied successfully.",
+			"draftDiscarded": "AI draft discarded."
+		},
+		"feedback": {
+			"conversationSwitched": "Started a new conversation for this request. Your previous conversation is still in History.",
+			"reviewPlan": "Review the proposed changes before applying. No changes have been applied.",
+			"needsContext": "More context is needed. Submit a complete instruction with the additional details.",
+			"previewFailed": "The draft was created, but its preview could not be loaded or verified. Retry loading the preview; do not resend the request.",
+			"unverifiedResponse": "This AI response could not be verified. No draft actions are available. Check conversation history before sending again.",
+			"scopeMismatch": "The returned draft does not match this conversation scope or page. Select the appropriate conversation before continuing.",
+			"draftNotReady": "The draft is not ready. Check conversation history for its latest status.",
+			"pageDraftReady": "A page draft is ready for review. The page has not been created.",
+			"changesPrepared": "I've prepared changes for this page. Review them before applying.",
+			"moreContext": "I need more context before I can safely modify this page.",
+			"pagePrepared": "I've prepared a page draft. Review it before creating the page.",
+			"requestFailed": "I couldn't complete your request. {reason}"
+		},
+		"instruction": {
+			"unsupported": "Only adding blocks or database rows is currently supported.",
+			"notModification": "This request does not modify an existing page. Choose Create page or a Writing action instead.",
+			"missingItems": "Which items should the checklist have? Send the full request with the items, for example: “Thêm checklist gồm in tài liệu, đặt phòng vào trang Kế hoạch Q4”.",
+			"missingPage": "Which page do you want to edit? Include its name, for example: “Thêm checklist vào page Release 2.0”.",
+			"unresolvedPage": "I couldn't determine which page you meant. Please specify its exact name.",
+			"unclear": "Could you clarify what changes you want to make to an existing page?",
+			"pageNotFound": "I couldn't find a page with that name that you can access in this workspace. Check the name and try again.",
+			"ambiguousPage": "Multiple pages match that name. Choose the page you want to modify:",
+			"planReady": "Preview for “{title}” is ready. No changes have been applied.",
+			"planNeedsContext": "More information is needed before editing “{title}”."
+		}
+	},
+	"templateDemo": {
+		"loading": "Loading template preview...",
+		"notFound": "Template preview not found.",
+		"loadFailed": "Unable to load template preview.",
+		"back": "Back to template",
+		"reset": "Reset demo",
+		"get": "Get template",
+		"limited": "Limited preview · {hidden} hidden. Get the template to see everything.",
+		"demoVersion": "You're viewing a demo version of this template.",
+		"someContent": "some content",
+		"sections": "{count, plural, one {# section} other {# sections}}",
+		"rows": "{count, plural, one {# row} other {# rows}}",
+		"sectionsAndRows": "{sections} and {rows}"
+	},
+	"publicSite": {
+		"notFound": "Page not found",
+		"notFoundDescription": "The page may be unavailable or no longer published.",
+		"loadFailed": "Unable to load page",
+		"loadFailedDescription": "Check your connection and try again.",
+		"retry": "Retry",
+		"retrying": "Retrying...",
+		"untitled": "Untitled",
+		"closeSidebar": "Close sidebar",
+		"resizeNavigation": "Resize page navigation",
+		"navigationMenu": "Site navigation menu",
+		"toggleNavigation": "Toggle navigation",
+		"editing": "Editing",
+		"openInApp": "Open in app",
+		"lastUpdated": "Last updated {date}",
+		"madeWith": "Made with Taskmanly",
+		"loadingPage": "Loading public page",
+		"loadingEditor": "Loading editor",
+		"loadingNavigation": "Loading navigation",
+		"pagesFailed": "Unable to load pages",
+		"navigation": "Public site navigation",
+		"pages": "Pages",
+		"collapse": "Collapse {title}",
+		"expand": "Expand {title}",
+		"editAccess": {
+			"signInTitle": "Sign in to edit",
+			"signInDescription": "This page can be edited by members with permission. Sign in to continue.",
+			"signIn": "Sign in",
+			"requested": "Edit access requested",
+			"pendingDescription": "Your request is waiting for approval from the page owner.",
+			"request": "Request edit access",
+			"description": "You can only view this page. Ask the page owner for edit access?",
+			"requestFailed": "Could not request edit access.",
+			"requestSent": "Request sent",
+			"requesting": "Requesting...",
+			"close": "Close",
+			"cancel": "Cancel"
+		}
+	},
+	"userGuide": {
+		"title": "Guide",
+		"description": "Pick a topic to see it step by step.",
+		"search": "Search topics...",
+		"empty": "No topics match.",
+		"back": "Back to topics",
+		"showMe": "Show me",
+		"hasTour": "Live tour",
+		"stepCount": "{count, plural, one {# step} other {# steps}}",
+		"tourHint": "The tour highlights each button on your screen. You do the clicking.",
+		"related": "More in this group",
+		"groups": {
+			"start": "Getting started",
+			"ai": "AI",
+			"collaborate": "Collaboration",
+			"database": "Database",
+			"pages": "Managing pages",
+			"creator": "Creator"
+		},
+		"topics": {
+			"createPage": {
+				"title": "Create a page and a to-do list",
+				"steps": {
+					"step1": "On Home, click \"New page\".",
+					"step2": "Type a title, then click the content area to start writing.",
+					"step3": "Type \"/\" and choose \"To-do\" to add a checklist.",
+					"step4": "Type \"@\" to mention a person, page or database."
+				}
+			},
+			"createDatabase": {
+				"title": "Create a database and add columns",
+				"steps": {
+					"step1": "Inside a page, type \"/\" and choose \"Table view\".",
+					"step2": "Click the database name to rename it.",
+					"step3": "Click \"Add property\" at the end of the header row, then choose \"Person\" to assign work or \"Date\" to set deadlines.",
+					"step4": "Click \"New row\" to add data."
+				}
+			},
+			"inviteWorkspace": {
+				"title": "Invite members to the workspace",
+				"steps": {
+					"step1": "Click the workspace name at the top of the sidebar.",
+					"step2": "Choose \"Invite members\". If it is missing, you do not have permission to invite.",
+					"step3": "Search by name or email, then select the people to invite.",
+					"step4": "Pick a role and click \"Send invite\"."
+				}
+			},
+			"teamspace": {
+				"title": "Create a teamspace and invite members",
+				"steps": {
+					"step1": "Hover over \"Teamspaces\" in the sidebar and click +.",
+					"step2": "Name it, pick a \"Visibility\" option and click \"Create teamspace\".",
+					"step3": "Hover over the teamspace, click … and choose \"Members\".",
+					"step4": "Click \"Invite a workspace member...\" and select who to invite."
+				}
+			},
+			"sharePage": {
+				"title": "Share a page",
+				"steps": {
+					"step1": "Open the page and click \"Share\" in the top right corner.",
+					"step2": "Search people by name or email, choose an access level and click \"Share\".",
+					"step3": "Under \"General access\", choose who can open the page with the link.",
+					"step4": "Click \"Copy link\" to send it to others."
+				}
+			},
+			"comment": {
+				"title": "Comment and mention people",
+				"steps": {
+					"step1": "Hover over a block and click the comment icon on the right.",
+					"step2": "Write your comment and type \"@\" to mention someone.",
+					"step3": "Click \"Comment\" to send it. Mentioned people get a notification in their Inbox."
+				}
+			},
+			"inbox": {
+				"title": "Check notifications in your Inbox",
+				"steps": {
+					"step1": "Click \"Inbox\" in the sidebar. The number next to it counts unread notifications.",
+					"step2": "Switch between \"All\" and \"Unread\" to narrow the list.",
+					"step3": "Click a notification to open the related content."
+				}
+			},
+			"activity": {
+				"title": "See the activity of a page",
+				"steps": {
+					"step1": "Open the page, click … in the top right corner and choose \"Activity\".",
+					"step2": "See who changed what and when, grouped by day."
+				}
+			},
+			"databaseViews": {
+				"title": "Switch views, filter and sort",
+				"steps": {
+					"step1": "Click + next to the view names to add a \"Board\" or \"Calendar\" view.",
+					"step2": "Click a view name to switch. The data stays the same, only the layout changes.",
+					"step3": "Click the \"Filter\" icon to show only the rows that match.",
+					"step4": "Click the \"Sort\" icon to change the order of the rows."
+				}
+			},
+			"subtasks": {
+				"title": "Break work into sub-tasks",
+				"steps": {
+					"step1": "Hover over a database row and click \"Open\".",
+					"step2": "Under \"Sub-tasks\", click \"Add sub-task\" and type a name.",
+					"step3": "In the table, click the arrow next to the parent row to show or hide its sub-tasks."
+				}
+			},
+			"importExport": {
+				"title": "Import and export data",
+				"steps": {
+					"step1": "Import into a database: open \"View settings\", choose \"Import / Export\", then \"Import CSV / Excel\".",
+					"step2": "Export a database: in the same \"Import / Export\" menu, choose \"Export CSV\" or \"Export Excel\".",
+					"step3": "For a page: click … in the top corner and choose \"Import / Export\" to import or export Markdown."
+				}
+			},
+			"template": {
+				"title": "Create a page from a template",
+				"steps": {
+					"step1": "Click \"Templates\" in the sidebar and find one that fits.",
+					"step2": "Open the template to see its details, then click \"Use template\".",
+					"step3": "Choose the destination workspace and confirm. The content is copied into a new page."
+				}
+			},
+			"favorites": {
+				"title": "Add a page to Favorites",
+				"steps": {
+					"step1": "Open the page and click the star in the top right corner.",
+					"step2": "The page appears under \"Favorites\" in the sidebar. Click the star again to remove it."
+				}
+			},
+			"trash": {
+				"title": "Delete and restore a page",
+				"steps": {
+					"step1": "Click … on the page and choose \"Move to trash\".",
+					"step2": "Click \"Trash\" in the sidebar and find the page you want back.",
+					"step3": "Click \"Restore\" on that page."
+				}
+			},
+			"lockPage": {
+				"title": "Lock a page to prevent edits",
+				"steps": {
+					"step1": "Open the page and click … in the top right corner.",
+					"step2": "Choose \"Lock page\". If it is missing, you do not have permission to lock it.",
+					"step3": "To edit again, choose \"Unlock page\" in the same menu."
+				}
+			},
+			"publishSite": {
+				"title": "Publish a page as a site",
+				"steps": {
+					"step1": "Open the page, click \"Share\" and switch to the \"Publish\" tab.",
+					"step2": "Click the \"Publish\" button. Anyone with the link can view the page.",
+					"step3": "Click \"View site\" to check it, or \"Unpublish\" to make it private again."
+				}
+			},
+			"askAi": {
+				"title": "Ask AI to create a page",
+				"steps": {
+					"step1": "Click \"Ask AI\" in the sidebar.",
+					"step2": "Describe the page you want, for example \"Create a weekly plan page with a to-do list\", then press Enter.",
+					"step3": "Read the \"New page draft\" carefully. The page has not been created yet.",
+					"step4": "Tick the box to say you have reviewed it, then click \"Confirm\"."
+				}
+			},
+			"createTemplate": {
+				"title": "Create a template from a page",
+				"steps": {
+					"step1": "Open the page you want to reuse, click … in the top right corner and choose \"Save as template\".",
+					"step2": "Enter a name and description, pick a \"Visibility\" option, then click \"Save template\".",
+					"step3": "Click the workspace name at the top of the sidebar, choose \"Creator Studio\" and open \"My templates\" to review it.",
+					"step4": "If you edit the source page later, open the \"Versions\" tab of the template and click \"Create new version\" to update it."
+				}
+			},
+			"publishTemplate": {
+				"title": "List a template on the marketplace",
+				"steps": {
+					"step1": "In \"Creator Studio\", open the template, go to the \"Versions\" tab and click \"Publish\" on the version you want to release.",
+					"step2": "Switch to the \"Marketplace\" tab and click \"Set up listing\".",
+					"step3": "Fill in the details, choose a preview and a price, then click \"Save changes\".",
+					"step4": "Under \"Marketplace release\", pick a version and categories, then click the \"Release\" button.",
+					"step5": "Review the summary and confirm. The template is now public. To take it down, click \"Unpublish\"."
+				}
+			},
+			"creatorProfile": {
+				"title": "Creator profile and analytics",
+				"steps": {
+					"step1": "In \"Creator Studio\", open \"Profile\", fill in \"Handle\" and \"Display name\", then click \"Create profile\".",
+					"step2": "Upload an avatar and a cover image. Both unlock after the profile is created.",
+					"step3": "Click \"View public profile\" to see the page other people see.",
+					"step4": "Open \"Analytics\" to see views, uses, purchases and earnings for each template."
+				}
+			}
+		},
+		"tour": {
+			"next": "Next",
+			"previous": "Back",
+			"done": "Done",
+			"close": "Close",
+			"cancel": "Cancel",
+			"progress": "Step '{{current}}' of '{{total}}'"
+		},
+		"tours": {
+			"inviteWorkspace": {
+				"missing": "The workspace menu is not on screen. Open the sidebar and try again.",
+				"steps": {
+					"menu": {
+						"title": "Workspace menu",
+						"description": "Everything about your workspace lives here.",
+						"instruction": "Click the workspace name."
+					},
+					"invite": {
+						"title": "Invite members",
+						"description": "This opens the dialog to invite people.",
+						"instruction": "Click \"Invite members\"."
+					},
+					"form": {
+						"title": "Pick people and a role",
+						"description": "Search by name or email, pick a role, then click \"Send invite\". The tour never sends it for you."
+					}
+				}
+			},
+			"teamspace": {
+				"missing": "The Teamspaces section is not on screen. Open the sidebar and try again.",
+				"steps": {
+					"create": {
+						"title": "Create a teamspace",
+						"description": "Hover here and click + to create one. Already have a teamspace? Click Next."
+					},
+					"form": {
+						"title": "Name your teamspace",
+						"description": "Open teamspaces can be joined by workspace members. Private ones need an invitation.",
+						"instruction": "Type a name and click \"Create teamspace\"."
+					},
+					"options": {
+						"title": "Teamspace options",
+						"description": "The buttons appear when you hover over this row.",
+						"instruction": "Hover here and click …"
+					},
+					"members": {
+						"title": "Members",
+						"description": "This opens the list of teamspace members.",
+						"instruction": "Click \"Members\"."
+					},
+					"invite": {
+						"title": "Invite to the teamspace",
+						"description": "Click \"Invite a workspace member...\" and select who to invite."
+					}
+				}
+			},
+			"databaseViews": {
+				"waiting": "Open a page with a database. The tour starts there.",
+				"missing": "This page has no database you can edit. Go back to Guide and try another page.",
+				"steps": {
+					"views": {
+						"title": "Views",
+						"description": "Each tab is a different look at the same data. Click a tab to switch."
+					},
+					"add": {
+						"title": "Add a view",
+						"description": "Click + to add a Board, Calendar or List view."
+					},
+					"filter": {
+						"title": "Filter",
+						"description": "Show only the rows that match, such as your own tasks."
+					},
+					"sort": {
+						"title": "Sort",
+						"description": "Change the order of the rows, such as nearest deadline first."
+					}
+				}
+			},
+			"sharePage": {
+				"waiting": "Open the page you want to share. The tour starts there.",
+				"missing": "You cannot share this page. Go back to Guide and try another page.",
+				"steps": {
+					"open": {
+						"title": "Share the page",
+						"description": "Invite people or get the page link here.",
+						"instruction": "Click \"Share\"."
+					},
+					"access": {
+						"title": "General access",
+						"description": "Choose who can open the page with the link: invited people, the whole workspace, or anyone."
+					},
+					"link": {
+						"title": "Copy link",
+						"description": "Click this button to get the link and send it to others."
+					}
+				}
+			}
+		}
+	}
+}

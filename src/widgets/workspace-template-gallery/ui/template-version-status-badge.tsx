@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { TemplateVersionStatus } from "@/entities/template";
 import { Badge } from "@/shared/ui/badge";
 import { cn } from "@/shared/lib/utils";
@@ -13,6 +14,7 @@ export function TemplateVersionStatusBadge({
 	versionNumber,
 	className,
 }: TemplateVersionStatusBadgeProps) {
+	const t = useTranslations("marketplace.versionStatus");
 	const prefix = typeof versionNumber === "number" ? `v${versionNumber} ` : "";
 	switch (status) {
 		case "DRAFT":
@@ -24,7 +26,7 @@ export function TemplateVersionStatusBadge({
 						className,
 					)}
 				>
-					{prefix}Draft
+					{prefix}{t("draft")}
 				</Badge>
 			);
 		case "PUBLISHED":
@@ -36,7 +38,7 @@ export function TemplateVersionStatusBadge({
 						className,
 					)}
 				>
-					{prefix}Published
+					{prefix}{t("published")}
 				</Badge>
 			);
 		default:

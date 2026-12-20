@@ -18,10 +18,49 @@ import type {
 	ActivityTarget,
 } from "../model/activity.types";
 
+const ACTIVITY_TEXT = {
+	pageCreated: "created the page",
+	pageMoved: "moved the page",
+	pagePreset: "applied a page preset",
+	pageEdited: "edited the page",
+	pageTrashed: "moved the page to trash",
+	pageRestored: "restored the page",
+	blockRestored: "restored a block",
+	blockAdded: "added a block",
+	blockEdited: "edited a block",
+	blockDeleted: "deleted a block",
+	blocksReordered: "reordered blocks",
+	databaseCreated: "created a database",
+	databaseRenamed: "renamed a database",
+	propertyAddedNamed: "added property",
+	propertyAdded: "added a property",
+	optionAdded: "added an option to a property",
+	optionUpdated: "edited an option of a property",
+	optionDeleted: "removed an option from a property",
+	propertyEdited: "edited a property",
+	propertyDeleted: "deleted a property",
+	rowAdded: "added",
+	rowAddedUnnamed: "added a row",
+	rowEdited: "edited",
+	rowEditedUnnamed: "edited a row",
+	rowDeleted: "deleted a row",
+	rowParentChanged: "changed the parent of",
+	rowParentChangedUnnamed: "changed the parent of a row",
+	rowMoved: "moved",
+	rowMovedUnnamed: "moved a row",
+	madeChange: "made a change",
+} as const;
+
+export type ActivityTextKey = keyof typeof ACTIVITY_TEXT;
+
+export type ActivitySubjectKey = "deletedRow" | "untitled";
+
 export interface ActivityPresentation {
 	icon: typeof History;
 	text: string;
+	textKey: ActivityTextKey;
 	subject?: string;
+	subjectKey?: ActivitySubjectKey;
 }
 
 export interface ActivityValueChange {
@@ -33,22 +72,34 @@ export interface ActivityValueChange {
 	people: string[];
 }
 
-function rowSubject(activity: ActivityItem): string | undefined {
+function present(
+	icon: typeof History,
+	textKey: ActivityTextKey,
+	subject?: Pick<ActivityPresentation, "subject" | "subjectKey">,
+): ActivityPresentation {
+	return { icon, text: ACTIVITY_TEXT[textKey], textKey, ...subject };
+}
+
+function rowSubject(
+	activity: ActivityItem,
+): Pick<ActivityPresentation, "subject" | "subjectKey"> | undefined {
 	const target = activity.target;
 	if (!target) return undefined;
-	if (target.rowTitle === null) return "a deleted row";
-	return target.rowTitle.trim() || "Untitled";
+	if (target.rowTitle === null)
+		return { subject: "a deleted row", subjectKey: "deletedRow" };
+	const title = target.rowTitle.trim();
+	return title ? { subject: title } : { subject: "Untitled", subjectKey: "untitled" };
 }
 
 function rowPresentation(
 	icon: typeof History,
-	verb: string,
+	textKey: "rowAdded" | "rowEdited" | "rowParentChanged" | "rowMoved",
 	activity: ActivityItem,
 ): ActivityPresentation {
 	const subject = rowSubject(activity);
 	return subject
-		? { icon, text: verb, subject }
-		: { icon, text: `${verb} a row` };
+		? present(icon, textKey, subject)
+		: present(icon, `${textKey}Unnamed`);
 }
 
 export function getActivityValueChange(
@@ -68,14 +119,17 @@ export function getActivityValueChange(
 	};
 }
 
-const OPTION_TEXT: Record<string, string> = {
-	OPTION_ADDED: "added an option to a property",
-	OPTION_UPDATED: "edited an option of a property",
-	OPTION_DELETED: "removed an option from a property",
+const OPTION_TEXT_KEYS: Record<string, ActivityTextKey> = {
+	OPTION_ADDED: "optionAdded",
+	OPTION_UPDATED: "optionUpdated",
+	OPTION_DELETED: "optionDeleted",
 };
 
-export function getActivityActorName(actor?: ActivityActor | null): string {
-	return actor?.username?.trim() || actor?.email?.trim() || "System";
+export function getActivityActorName(
+	actor?: ActivityActor | null,
+	fallback = "System",
+): string {
+	return actor?.username?.trim() || actor?.email?.trim() || fallback;
 }
 
 export function getActivityPresentation(
@@ -86,64 +140,59 @@ export function getActivityPresentation(
 
 	switch (activity.action) {
 		case "PAGE_CREATED":
-			return { icon: FilePlus, text: "created the page" };
+			return present(FilePlus, "pageCreated");
 		case "PAGE_UPDATED":
-			if (kind === "MOVED")
-				return { icon: ArrowRightLeft, text: "moved the page" };
-			if (kind === "PRESET")
-				return { icon: FilePen, text: "applied a page preset" };
-			return { icon: FilePen, text: "edited the page" };
+			if (kind === "MOVED") return present(ArrowRightLeft, "pageMoved");
+			if (kind === "PRESET") return present(FilePen, "pagePreset");
+			return present(FilePen, "pageEdited");
 		case "PAGE_DELETED":
-			return { icon: Trash2, text: "moved the page to trash" };
+			return present(Trash2, "pageTrashed");
 		case "PAGE_RESTORED":
-			return { icon: RotateCcw, text: "restored the page" };
+			return present(RotateCcw, "pageRestored");
 		case "PAGE_BLOCK_CREATED":
-			return {
-				icon: Blocks,
-				text: kind === "RESTORED" ? "restored a block" : "added a block",
-			};
+			return present(Blocks, kind === "RESTORED" ? "blockRestored" : "blockAdded");
 		case "PAGE_BLOCK_UPDATED":
-			return { icon: PenLine, text: "edited a block" };
+			return present(PenLine, "blockEdited");
 		case "PAGE_BLOCK_DELETED":
-			return { icon: Trash2, text: "deleted a block" };
+			return present(Trash2, "blockDeleted");
 		case "PAGE_BLOCK_REORDERED":
-			return { icon: ArrowRightLeft, text: "reordered blocks" };
+			return present(ArrowRightLeft, "blocksReordered");
 		case "DATABASE_CREATED":
-			return { icon: Table2, text: "created a database" };
+			return present(Table2, "databaseCreated");
 		case "DATABASE_RENAMED":
-			return { icon: Table2, text: "renamed a database" };
+			return present(Table2, "databaseRenamed");
 		case "DATABASE_PROPERTY_ADDED":
 			return activity.target?.propertyName
-				? {
-						icon: Columns3,
-						text: "added property",
+				? present(Columns3, "propertyAddedNamed", {
 						subject: activity.target.propertyName,
-					}
-				: { icon: Columns3, text: "added a property" };
+					})
+				: present(Columns3, "propertyAdded");
 		case "DATABASE_PROPERTY_UPDATED":
-			return {
-				icon: Columns3,
-				text: (kind && OPTION_TEXT[kind]) || "edited a property",
-			};
+			return present(
+				Columns3,
+				(kind && OPTION_TEXT_KEYS[kind]) || "propertyEdited",
+			);
 		case "DATABASE_PROPERTY_DELETED":
-			return { icon: Columns3, text: "deleted a property" };
+			return present(Columns3, "propertyDeleted");
 		case "DATABASE_ROW_CREATED":
-			return rowPresentation(ListPlus, "added", activity);
+			return rowPresentation(ListPlus, "rowAdded", activity);
 		case "DATABASE_ROW_UPDATED":
-			return rowPresentation(PenLine, "edited", activity);
+			return rowPresentation(PenLine, "rowEdited", activity);
 		case "DATABASE_ROW_DELETED":
-			return { icon: Trash2, text: "deleted a row" };
+			return present(Trash2, "rowDeleted");
 		case "DATABASE_ROW_MOVED":
 			return kind === "PARENT_CHANGED"
-				? rowPresentation(ArrowRightLeft, "changed the parent of", activity)
-				: rowPresentation(ArrowRightLeft, "moved", activity);
+				? rowPresentation(ArrowRightLeft, "rowParentChanged", activity)
+				: rowPresentation(ArrowRightLeft, "rowMoved", activity);
 		default:
-			return { icon: History, text: "made a change" };
+			return present(History, "madeChange");
 	}
 }
 
 export interface ActivityDayGroup {
 	label: string;
+	day: Date;
+	relativeDay?: "today" | "yesterday";
 	items: ActivityItem[];
 }
 
@@ -166,17 +215,23 @@ export function groupActivitiesByDay(
 		let group = groups.get(key);
 
 		if (!group) {
-			const label =
+			const relativeDay =
 				key === dayKey(now)
-					? "Today"
+					? "today"
 					: key === dayKey(yesterday)
+						? "yesterday"
+						: undefined;
+			const label =
+				relativeDay === "today"
+					? "Today"
+					: relativeDay === "yesterday"
 						? "Yesterday"
 						: date.toLocaleDateString("en-US", {
 								month: "short",
 								day: "numeric",
 								year: "numeric",
 							});
-			group = { label, items: [] };
+			group = { label, day: date, relativeDay, items: [] };
 			groups.set(key, group);
 		}
 

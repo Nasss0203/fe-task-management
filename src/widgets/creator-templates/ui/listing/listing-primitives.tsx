@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { cn } from "@/shared/lib/utils";
@@ -92,10 +93,11 @@ export function OptionCard({
 }
 
 export function FieldMessage({ message }: { message?: string }) {
+	const t = useTranslations("creator.listing.errors");
 	if (!message) return null;
 	return (
 		<p role='alert' className='text-xs text-destructive'>
-			{message}
+			{t(message as "nameRequired")}
 		</p>
 	);
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 import { useCreatePageBlock } from "@/entities/page-block/model/page-block.mutations";
 import { PageBlockType } from "@/entities/page-block/model/page-block.types";
@@ -22,6 +23,7 @@ export function AddBlockBelow({
 	blocks,
 	shareToken,
 }: AddBlockBelowProps) {
+	const t = useTranslations("blocks");
 	const createBlock = useCreatePageBlock(shareToken);
 	const { requestFocus } = usePageBlockEditor();
 	const last = blocks.at(-1);
@@ -45,7 +47,7 @@ export function AddBlockBelow({
 	return (
 		<button
 			type='button'
-			aria-label='Add a block at the end'
+			aria-label={t("addAtEnd")}
 			disabled={createBlock.isPending}
 			onClick={() => void addLine()}
 			className='block h-24 w-full cursor-text'

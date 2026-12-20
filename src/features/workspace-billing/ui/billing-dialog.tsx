@@ -4,18 +4,24 @@ import { isAxiosError } from "axios";
 import {
 	Check,
 	ChevronRight,
-	CreditCard,
 	Loader2,
-	QrCode,
+	Minus,
 	RotateCw,
 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { SiStripe } from "react-icons/si";
 import { toast } from "sonner";
 
 import {
 	createBillingCheckout,
 	navigateToBillingCheckout,
 } from "@/entities/billing/api/billing.api";
+import {
+	getPlanDescription,
+	getYearlySavings,
+	sortPlanFeatures,
+} from "@/entities/billing/lib/plan-display";
 import {
 	useBillingPlans,
 	useCheckoutQuotes,
@@ -28,6 +34,7 @@ import type {
 	CheckoutQuote,
 	WorkspaceSubscription,
 } from "@/entities/billing/model/billing.types";
+import { formatMoney } from "@/shared/lib/currency";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import {
@@ -48,77 +55,61 @@ import {
 
 const HIDDEN_FEATURE_CODES = new Set(["AI_REQUESTS_MONTHLY"]);
 
-const PAYMENT_METHODS = {
-	SEPAY: { label: "Chuyển khoản QR", provider: "SePay", Icon: QrCode },
-	STRIPE: { label: "Thẻ Visa/Mastercard", provider: "Stripe test", Icon: CreditCard },
-} as const;
-
-const PROVIDER_ORDER = ["SEPAY", "STRIPE"];
-
-function pricesFor(plan: BillingPlan, interval: BillingInterval): BillingPrice[] {
-	return plan.prices
-		.filter((price) => price.billingInterval === interval)
-		.sort(
-			(a, b) =>
-				PROVIDER_ORDER.indexOf(a.provider) - PROVIDER_ORDER.indexOf(b.provider),
-		);
+function priceFor(
+	plan: BillingPlan,
+	interval: BillingInterval,
+): BillingPrice | undefined {
+	return plan.prices.find((price) => price.billingInterval === interval);
 }
 
-function lowestOf(prices: BillingPrice[]): BillingPrice | null {
-	return prices.reduce<BillingPrice | null>(
-		(lowest, price) => (!lowest || price.amount < lowest.amount ? price : lowest),
-		null,
-	);
-}
+type BillingTranslator = ReturnType<typeof useTranslations<"billing.dialog">>;
 
-function formatPrice(amount: number, currency: string): string {
-	return new Intl.NumberFormat("vi-VN", {
-		style: "currency",
-		currency,
-		maximumFractionDigits: 0,
-	}).format(amount);
-}
-
-function formatPeriodDate(date: Date): string {
-	return date.toLocaleDateString("vi-VN", {
-		day: "2-digit",
-		month: "2-digit",
+function formatPeriodDate(date: Date, locale: string): string {
+	return date.toLocaleDateString(locale === "vi" ? "vi-VN" : "en-GB", {
+		day: locale === "vi" ? "2-digit" : "numeric",
+		month: locale === "vi" ? "2-digit" : "short",
 		year: "numeric",
 		timeZone: "Asia/Ho_Chi_Minh",
 	});
 }
 
-export function formatFeature(feature: BillingFeature): string {
+function formatFeature(feature: BillingFeature, t: BillingTranslator): string {
 	const value = feature.value;
 
 	switch (feature.code) {
 		case "MAX_MEMBERS":
-			return `Tối đa ${value} thành viên`;
 		case "MAX_TEAMSPACES":
-			return `Tối đa ${value} teamspace`;
+			return t(`features.${feature.code}`, { value: String(value) });
 		case "MAX_STORAGE_MB":
-			return `${formatMegabytes(Number(value))} lưu trữ`;
 		case "MAX_FILE_SIZE_MB":
-			return `Tối đa ${formatMegabytes(Number(value))} mỗi file`;
+			return t(`features.${feature.code}`, {
+				value: formatMegabytes(Number(value)),
+			});
 		case "PUBLIC_PAGE":
-			return value
-				? "Cho phép xuất bản trang công khai"
-				: "Không hỗ trợ trang công khai";
+			return value ? t("features.publicPage") : t("features.noPublicPage");
 		default:
 			return `${feature.name}: ${
-				typeof value === "boolean" ? (value ? "Có" : "Không") : value
+				typeof value === "boolean" ? (value ? t("yes") : t("no")) : value
 			}`;
 	}
 }
 
-function blockedMessage(blocked: NonNullable<CheckoutQuote["blocked"]>): string {
-	const date = formatPeriodDate(new Date(blocked.availableFrom));
+function blockedMessage(
+	blocked: NonNullable<CheckoutQuote["blocked"]>,
+	t: BillingTranslator,
+	locale: string,
+): string {
+	const date = formatPeriodDate(new Date(blocked.availableFrom), locale);
 	return blocked.code === "PLAN_DOWNGRADE_NOT_ALLOWED"
-		? `Đổi sang gói thấp hơn được sau ngày ${date}, khi kỳ hiện tại kết thúc.`
-		: `Số ngày còn lại của gói hiện tại quá nhiều để đổi gói. Đổi được từ ngày ${date}.`;
+		? t("downgradeBlocked", { date })
+		: t("creditBlocked", { date });
 }
 
-function getErrorMessage(error: unknown): string {
+function getErrorMessage(
+	error: unknown,
+	t: BillingTranslator,
+	locale: string,
+): string {
 	if (
 		isAxiosError<{
 			message?: string | string[];
@@ -132,24 +123,23 @@ function getErrorMessage(error: unknown): string {
 				data?.code === "PLAN_CHANGE_CREDIT_TOO_HIGH") &&
 			data.details?.availableFrom
 		) {
-			return blockedMessage({
-				code: data.code,
-				availableFrom: data.details.availableFrom,
-			});
+			return blockedMessage(
+				{
+					code: data.code,
+					availableFrom: data.details.availableFrom,
+				},
+				t,
+				locale,
+			);
 		}
 		const message = data?.message;
 		if (Array.isArray(message)) return message.join(", ");
 		if (message) return message;
 	}
-	return error instanceof Error
-		? error.message
-		: "Không thể tạo thanh toán. Vui lòng thử lại.";
+	return isAxiosError(error) ? error.message : t("checkoutFailed");
 }
 
-const INTERVALS = [
-	["MONTHLY", "Theo tháng"],
-	["YEARLY", "Theo năm"],
-] as const;
+const INTERVALS = ["MONTHLY", "YEARLY"] as const;
 
 interface BillingDialogProps {
 	workspaceId: string;
@@ -164,6 +154,7 @@ export function BillingDialog({
 	workspaceName,
 	subscription,
 }: BillingDialogProps) {
+	const t = useTranslations("billing.dialog");
 	const open = useBillingDialog((state) => state.open);
 	const setOpen = useBillingDialog((state) => state.setOpen);
 	const [busy, setBusy] = useState(false);
@@ -181,11 +172,14 @@ export function BillingDialog({
 		<Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
 			<DialogContent className='flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-5xl flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl'>
 				<DialogHeader className='gap-1 border-b px-6 py-5 text-left'>
-					<DialogTitle className='text-xl'>Nâng cấp gói dịch vụ</DialogTitle>
+					<DialogTitle className='text-xl'>{t("title")}</DialogTitle>
 					<DialogDescription>
-						Chọn gói và phương thức thanh toán cho workspace{" "}
-						<span className='font-medium text-foreground'>{workspaceName}</span>
-						.
+						{t.rich("description", {
+							name: (chunks) => (
+								<span className='font-medium text-foreground'>{chunks}</span>
+							),
+							workspace: workspaceName,
+						})}
 					</DialogDescription>
 				</DialogHeader>
 				{/* Mounted only while open, so plans are fetched on demand. */}
@@ -208,6 +202,10 @@ function BillingPlans({
 }: Omit<BillingDialogProps, "workspaceName"> & {
 	onBusyChange: (busy: boolean) => void;
 }) {
+	const t = useTranslations("billing.dialog");
+	const tBilling = useTranslations("billing");
+	const tDescription = useTranslations("billing.planDescriptions");
+	const locale = useLocale();
 	const [interval, setInterval] = useState<BillingInterval>("MONTHLY");
 	const [openedAt] = useState(Date.now);
 	const currentPlanCode = subscription?.plan.code;
@@ -228,8 +226,8 @@ function BillingPlans({
 	const quotePriceIds = canChangePlan
 		? (data?.items ?? []).flatMap((plan) => {
 				if (plan.code === "FREE" || plan.code === currentPlanCode) return [];
-				const lowest = lowestOf(pricesFor(plan, interval));
-				return lowest ? [lowest.id] : [];
+				const price = priceFor(plan, interval);
+				return price ? [price.id] : [];
 			})
 		: [];
 	const quoteByPriceId = new Map(
@@ -252,7 +250,7 @@ function BillingPlans({
 			navigateToBillingCheckout(checkout);
 			// Keep the lock while the browser leaves for the payment page.
 		} catch (error: unknown) {
-			toast.error(getErrorMessage(error));
+			toast.error(getErrorMessage(error, t, locale));
 			checkoutLock.current = false;
 			setLoadingPriceId(null);
 			onBusyChange(false);
@@ -261,13 +259,13 @@ function BillingPlans({
 
 	return (
 		<div className='flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 py-5'>
-			<div className='flex flex-wrap items-center justify-between gap-3'>
+			<div className='flex'>
 				<div
 					role='group'
-					aria-label='Kỳ thanh toán'
+					aria-label={t("period")}
 					className='inline-flex rounded-lg bg-muted p-0.5'
 				>
-					{INTERVALS.map(([value, label]) => (
+					{INTERVALS.map((value) => (
 						<button
 							key={value}
 							type='button'
@@ -281,14 +279,10 @@ function BillingPlans({
 									: "text-muted-foreground hover:text-foreground",
 							)}
 						>
-							{label}
+							{t(`intervals.${value}`)}
 						</button>
 					))}
 				</div>
-				<p className='text-xs text-muted-foreground'>
-					Môi trường thử nghiệm: thẻ Stripe chỉ dùng thẻ test, không nhập thẻ
-					thật.
-				</p>
 			</div>
 
 			{isPending ? (
@@ -303,25 +297,23 @@ function BillingPlans({
 					className='flex flex-col items-center gap-3 rounded-xl border py-12 text-center'
 				>
 					<p className='text-sm text-muted-foreground'>
-						Không tải được danh sách gói.
+						{t("loadFailed")}
 					</p>
 					<Button variant='outline' size='sm' onClick={() => void refetch()}>
 						<RotateCw className='size-3.5' />
-						Thử lại
+						{t("tryAgain")}
 					</Button>
 				</div>
 			) : (
 				<div className='grid gap-4 lg:grid-cols-3'>
 					{data?.items.map((plan) => {
-						const prices = pricesFor(plan, interval);
+						const price = priceFor(plan, interval);
 						const isFree = plan.code === "FREE";
 						const isCurrent = plan.code === currentPlanCode;
-						const lowestPrice = lowestOf(prices);
-						const quote = lowestPrice
-							? quoteByPriceId.get(lowestPrice.id)
-							: undefined;
+						const quote = price ? quoteByPriceId.get(price.id) : undefined;
 						const hasCredit = Boolean(quote && quote.creditAmount > 0);
-						const pricesDiffer = new Set(prices.map((price) => price.amount)).size > 1;
+						const savings = getYearlySavings(plan, price);
+						const isLoading = price !== undefined && loadingPriceId === price.id;
 
 						return (
 							<section
@@ -336,12 +328,12 @@ function BillingPlans({
 									<h3 className='text-lg font-semibold'>{plan.name}</h3>
 									{isCurrent && (
 										<span className='rounded-full border border-border bg-secondary px-2 py-0.5 text-xs font-medium text-foreground'>
-											Gói hiện tại
+											{t("current")}
 										</span>
 									)}
 								</div>
 								<p className='mt-1 text-sm text-muted-foreground'>
-									{plan.description}
+									{getPlanDescription(plan, tDescription)}
 								</p>
 
 								<p className='mt-4 flex items-baseline gap-1'>
@@ -352,102 +344,119 @@ function BillingPlans({
 										)}
 									>
 										{isFree
-											? "Miễn phí"
-											: lowestPrice
-												? `${pricesDiffer ? "Từ " : ""}${formatPrice(lowestPrice.amount, lowestPrice.currency)}`
+											? t("free")
+											: price
+												? formatMoney(price.amount, price.currency, locale)
 												: "—"}
 									</span>
-									{!isFree && lowestPrice && (
+									{!isFree && price && (
 										<span className='text-sm text-muted-foreground'>
-											{interval === "MONTHLY" ? "/ tháng" : "/ năm"}
+											{interval === "MONTHLY" ? t("perMonth") : t("perYear")}
 										</span>
 									)}
 								</p>
+								{!isFree && price && savings > 0 && (
+									<p className='mt-1 text-sm font-medium text-emerald-600 dark:text-emerald-400'>
+										{tBilling("yearlySavings", {
+											amount: formatMoney(savings, price.currency, locale),
+										})}
+									</p>
+								)}
 								{quote && hasCredit && (
 									<p className='mt-1 text-sm'>
-										Trừ {formatPrice(quote.creditAmount, quote.currency)} từ số
-										ngày còn lại · Còn{" "}
-										<span className='font-semibold'>
-											{formatPrice(quote.amount, quote.currency)}
-										</span>
+										{t.rich("credit", {
+											credit: formatMoney(
+												quote.creditAmount,
+												quote.currency,
+												locale,
+											),
+											total: formatMoney(quote.amount, quote.currency, locale),
+											amount: (chunks) => (
+												<span className='font-semibold'>{chunks}</span>
+											),
+										})}
 									</p>
 								)}
 
 								<ul className='my-5 flex flex-col gap-2 text-sm'>
-									{plan.features
+									{sortPlanFeatures(plan.features)
 										.filter((feature) => !HIDDEN_FEATURE_CODES.has(feature.code))
-										.map((feature) => (
-										<li key={feature.id} className='flex gap-2'>
-											<Check
-												aria-hidden
-												className='mt-0.5 size-4 shrink-0 text-emerald-500'
-											/>
-											{formatFeature(feature)}
-										</li>
-									))}
+										.map((feature) => {
+											const included = feature.value !== false;
+											const Icon = included ? Check : Minus;
+											return (
+												<li
+													key={feature.id}
+													className={cn("flex gap-2", !included && "text-muted-foreground")}
+												>
+													<Icon
+														aria-hidden
+														className={cn(
+															"mt-0.5 size-4 shrink-0",
+															included ? "text-emerald-500" : "text-muted-foreground",
+														)}
+													/>
+													{formatFeature(feature, t)}
+												</li>
+											);
+										})}
 								</ul>
 
 								<div className='mt-auto flex flex-col gap-2'>
 									{isFree ? (
 										<p className='rounded-lg bg-muted px-3 py-2.5 text-center text-sm text-muted-foreground'>
-											Gói miễn phí, không cần thanh toán
+											{t("freeNote")}
 										</p>
-									) : prices.length === 0 ? (
+									) : !price ? (
 										<p className='text-sm text-muted-foreground'>
-											Chưa có giá cho kỳ hạn này.
+											{t("noPrice")}
 										</p>
 									) : (
 										<>
 											{isCurrent && renewFrom && (
 												<p className='rounded-lg bg-muted px-3 py-2.5 text-sm'>
-													Thanh toán gói hiện tại sẽ cộng thêm một kỳ. Kỳ mới kết
-													thúc ngày{" "}
-													{formatPeriodDate(addBillingPeriod(renewFrom, interval))}.
+													{t("renewal", {
+														date: formatPeriodDate(
+															addBillingPeriod(renewFrom, interval),
+															locale,
+														),
+													})}
 												</p>
 											)}
 											{quote?.blocked && (
 												<p className='rounded-lg bg-muted px-3 py-2.5 text-sm'>
-													{blockedMessage(quote.blocked)}
+													{blockedMessage(quote.blocked, t, locale)}
 												</p>
 											)}
 											<p className='text-xs font-medium text-muted-foreground'>
-												Thanh toán bằng
+												{t("payWith")}
 											</p>
-											{prices.map((price) => {
-												const method = PAYMENT_METHODS[price.provider];
-												const isLoading = loadingPriceId === price.id;
-												return (
-													<button
-														key={price.id}
-														type='button'
-														disabled={loadingPriceId !== null || Boolean(quote?.blocked)}
-														onClick={() => void handleCheckout(price)}
-														className='group flex h-14 w-full items-center gap-3 rounded-lg border px-3 text-left transition-colors hover:border-foreground/30 hover:bg-secondary/60 disabled:cursor-not-allowed disabled:opacity-50'
-													>
-														<span className='flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground'>
-															{isLoading ? (
-																<Loader2 className='size-4 animate-spin' />
-															) : (
-																<method.Icon aria-hidden className='size-4' />
-															)}
-														</span>
-														<span className='min-w-0 flex-1'>
-															<span className='block truncate text-sm font-medium'>
-																{isLoading ? "Đang chuyển đến thanh toán..." : method.label}
-															</span>
-															<span className='block truncate text-xs text-muted-foreground'>
-																{method.provider}
-																{pricesDiffer &&
-																	` · ${formatPrice(price.amount, price.currency)}`}
-															</span>
-														</span>
-														<ChevronRight
-															aria-hidden
-															className='size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5'
-														/>
-													</button>
-												);
-											})}
+											<button
+												type='button'
+												disabled={loadingPriceId !== null || Boolean(quote?.blocked)}
+												onClick={() => void handleCheckout(price)}
+												className='group flex h-14 w-full items-center gap-3 rounded-lg border px-3 text-left transition-colors hover:border-foreground/30 hover:bg-secondary/60 disabled:cursor-not-allowed disabled:opacity-50'
+											>
+												<span className='flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground'>
+													{isLoading ? (
+														<Loader2 className='size-4 animate-spin' />
+													) : (
+														<SiStripe aria-hidden className='size-4 text-[#635BFF]' />
+													)}
+												</span>
+												<span className='min-w-0 flex-1'>
+													<span className='block truncate text-sm font-medium'>
+														{isLoading ? t("redirecting") : t("methods.STRIPE")}
+													</span>
+													<span className='block truncate text-xs text-muted-foreground'>
+														Stripe
+													</span>
+												</span>
+												<ChevronRight
+													aria-hidden
+													className='size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5'
+												/>
+											</button>
 										</>
 									)}
 								</div>

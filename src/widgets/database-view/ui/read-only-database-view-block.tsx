@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	PropertyType,
 	type DatabaseProperty,
@@ -102,6 +103,7 @@ export function ReadOnlyDatabaseTable({
 	viewProperties,
 	rows,
 }: ReadOnlyDatabaseTableProps) {
+	const t = useTranslations("db.table");
 	const viewPropertiesByPropertyId = new Map(
 		viewProperties.map((viewProperty) => [
 			viewProperty.propertyId,
@@ -182,7 +184,7 @@ export function ReadOnlyDatabaseTable({
 									)}
 									className='h-20 text-center text-muted-foreground'
 								>
-									No rows
+									{t("noRows")}
 								</td>
 							</tr>
 						)}

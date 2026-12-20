@@ -1,5 +1,6 @@
+import { renderWithIntl as render } from "../../utils/render-with-intl";
 import { StrictMode } from "react";
-import { render, waitFor } from "@testing-library/react";
+import { waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AuthCallbackPage from "@/features/auth/ui/auth-callback-page";
 import { AuthBootstrap } from "@/features/auth/ui/auth-bootstrap";
@@ -15,6 +16,7 @@ let searchParams = new URLSearchParams();
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/callback",
+  useSelectedLayoutSegments: () => ["(auth)", "callback"],
   useRouter: () => ({ replace: mocks.replace }),
   useSearchParams: () => searchParams,
 }));

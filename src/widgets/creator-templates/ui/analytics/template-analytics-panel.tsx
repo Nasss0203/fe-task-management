@@ -1,10 +1,10 @@
 "use client";
 
 import axios from "axios";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
-	analyticsCountFormatter,
 	EMPTY_ANALYTICS_TOTALS,
 	TemplateAnalyticsDaily,
 	TemplateAnalyticsPeriodPicker,
@@ -15,22 +15,15 @@ import {
 import type { TemplateAnalyticsSale } from "@/entities/template/model/template.types";
 import { TemplateReviewsSection } from "@/features/template-feedback";
 import { formatVnd } from "@/shared/lib/currency";
+import { formatCompactNumber, toIntlLocale } from "@/shared/lib/locale-format";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 const SALES_LIMIT = 100;
 
-const paidAtFormatter = new Intl.DateTimeFormat("vi-VN", {
-	dateStyle: "short",
-	timeStyle: "short",
-	timeZone: "Asia/Ho_Chi_Minh",
-});
-
-const rateFormatter = new Intl.NumberFormat("vi-VN", {
-	maximumFractionDigits: 2,
-});
-
 export function TemplateAnalyticsPanel({ templateId }: { templateId: string }) {
+	const t = useTranslations("creator.analytics");
+	const locale = useLocale();
 	const [period, setPeriod] = useState<TemplateAnalyticsPeriod>("30d");
 	const query = useCreatorTemplateAnalytics({ templateId, period });
 	const totals = query.data?.totals ?? EMPTY_ANALYTICS_TOTALS;
@@ -42,17 +35,17 @@ export function TemplateAnalyticsPanel({ templateId }: { templateId: string }) {
 		axios.isAxiosError(query.error) && query.error.response?.status === 404;
 
 	return (
-		<section aria-label='Template analytics' className='flex flex-col gap-6'>
+		<section aria-label={t("templateAnalytics")} className='flex flex-col gap-6'>
 			<div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
 				<p className='text-xs text-muted-foreground'>
-					Vietnam time · your own visits excluded · earnings after platform fee
+					{t("panelNote")}
 				</p>
 				<TemplateAnalyticsPeriodPicker value={period} onChange={setPeriod} />
 			</div>
 
 			{isNotOwner ? (
 				<p className='rounded-xl border bg-card p-5 text-sm text-muted-foreground'>
-					Only the creator of this template can see its analytics.
+					{t("notOwner")}
 				</p>
 			) : query.isError ? (
 				<div
@@ -60,17 +53,20 @@ export function TemplateAnalyticsPanel({ templateId }: { templateId: string }) {
 					className='flex flex-col items-start gap-3 rounded-xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between'
 				>
 					<p className='text-sm text-muted-foreground'>
-						Unable to load analytics.
+						{t("loadFailed")}
 					</p>
 					<Button variant='outline' size='sm' onClick={() => query.refetch()}>
-						Try again
+						{t("tryAgain")}
 					</Button>
 				</div>
 			) : (
 				<>
 					<TemplateAnalyticsStats
 						totals={totals}
-						viewsCaption={`${analyticsCountFormatter.format(totals.uniqueViewers)} signed-in · ${analyticsCountFormatter.format(totals.guestViews)} guests`}
+						viewsCaption={t("viewersCaption", {
+							signedIn: formatCompactNumber(totals.uniqueViewers, locale),
+							guests: formatCompactNumber(totals.guestViews, locale),
+						})}
 						isLoading={query.isPending}
 						isStale={query.isPlaceholderData}
 					/>
@@ -85,7 +81,7 @@ export function TemplateAnalyticsPanel({ templateId }: { templateId: string }) {
 							id='template-versions-title'
 							className='text-[15px] font-semibold'
 						>
-							By version
+							{t("byVersion")}
 						</h2>
 						<div className='overflow-hidden rounded-[12px] border bg-card'>
 							{query.isPending ? (
@@ -94,22 +90,22 @@ export function TemplateAnalyticsPanel({ templateId }: { templateId: string }) {
 								</div>
 							) : versions.length === 0 ? (
 								<p className='px-4 py-6 text-sm text-muted-foreground'>
-									No published versions yet.
+									{t("noVersions")}
 								</p>
 							) : (
 								<table className='w-full text-sm'>
 									<thead className='border-b bg-muted/30 text-xs text-muted-foreground'>
 										<tr>
-											<th className='px-4 py-2 text-left font-medium'>Version</th>
-											<th className='px-4 py-2 text-right font-medium'>Uses</th>
+											<th className='px-4 py-2 text-left font-medium'>{t("version")}</th>
+											<th className='px-4 py-2 text-right font-medium'>{t("columns.uses")}</th>
 											<th className='px-4 py-2 text-right font-medium'>
-												Purchases
+												{t("columns.paidPurchases")}
 											</th>
 											<th className='px-4 py-2 text-right font-medium'>
-												Gross
+												{t("columns.grossRevenue")}
 											</th>
 											<th className='px-4 py-2 text-right font-medium'>
-												Earnings
+												{t("columns.earnings")}
 											</th>
 										</tr>
 									</thead>
@@ -126,10 +122,10 @@ export function TemplateAnalyticsPanel({ templateId }: { templateId: string }) {
 													{version.paidPurchases}
 												</td>
 												<td className='px-4 py-2.5 text-right tabular-nums text-muted-foreground'>
-													{formatVnd(version.grossRevenue)}
+													{formatVnd(version.grossRevenue, locale)}
 												</td>
 												<td className='px-4 py-2.5 text-right font-medium tabular-nums'>
-													{formatVnd(version.earnings)}
+													{formatVnd(version.earnings, locale)}
 												</td>
 											</tr>
 										))}
@@ -138,7 +134,7 @@ export function TemplateAnalyticsPanel({ templateId }: { templateId: string }) {
 							)}
 							{/* Views happen on the listing, before anyone picks a version. */}
 							<p className='border-t px-4 py-2.5 text-xs text-muted-foreground'>
-								Views are counted per template, not per version.
+								{t("viewsNote")}
 							</p>
 						</div>
 					</section>
@@ -159,6 +155,17 @@ function TemplateSalesTable({
 	sales: TemplateAnalyticsSale[];
 	isLoading: boolean;
 }) {
+	const t = useTranslations("creator.analytics");
+	const locale = useLocale();
+	const paidAtFormatter = new Intl.DateTimeFormat(toIntlLocale(locale), {
+		dateStyle: locale === "vi" ? "short" : "medium",
+		timeStyle: "short",
+		timeZone: "Asia/Ho_Chi_Minh",
+	});
+	const rateFormatter = new Intl.NumberFormat(toIntlLocale(locale), {
+		maximumFractionDigits: 2,
+	});
+
 	return (
 		<section
 			aria-labelledby='template-sales-title'
@@ -166,10 +173,10 @@ function TemplateSalesTable({
 		>
 			<div className='flex flex-col gap-0.5'>
 				<h2 id='template-sales-title' className='text-[15px] font-semibold'>
-					Sales
+					{t("sales")}
 				</h2>
 				<p className='text-xs text-muted-foreground'>
-					Each paid order keeps the platform fee rate it was created with.
+					{t("salesNote")}
 				</p>
 			</div>
 			<div className='overflow-hidden rounded-[12px] border bg-card'>
@@ -179,21 +186,21 @@ function TemplateSalesTable({
 					</div>
 				) : sales.length === 0 ? (
 					<p className='px-4 py-6 text-sm text-muted-foreground'>
-						No paid orders in this period.
+						{t("noSales")}
 					</p>
 				) : (
 					<div className='overflow-x-auto'>
 						<table className='w-full min-w-[640px] text-sm'>
 							<thead className='border-b bg-muted/30 text-xs text-muted-foreground'>
 								<tr>
-									<th className='px-4 py-2 text-left font-medium'>Paid at</th>
-									<th className='px-4 py-2 text-left font-medium'>Order</th>
-									<th className='px-4 py-2 text-left font-medium'>Version</th>
-									<th className='px-4 py-2 text-right font-medium'>Gross</th>
+									<th className='px-4 py-2 text-left font-medium'>{t("paidAt")}</th>
+									<th className='px-4 py-2 text-left font-medium'>{t("order")}</th>
+									<th className='px-4 py-2 text-left font-medium'>{t("version")}</th>
+									<th className='px-4 py-2 text-right font-medium'>{t("columns.grossRevenue")}</th>
 									<th className='px-4 py-2 text-right font-medium'>
-										Platform fee
+										{t("fee")}
 									</th>
-									<th className='px-4 py-2 text-right font-medium'>Earnings</th>
+									<th className='px-4 py-2 text-right font-medium'>{t("columns.earnings")}</th>
 								</tr>
 							</thead>
 							<tbody className='divide-y'>
@@ -211,16 +218,16 @@ function TemplateSalesTable({
 												: `v${sale.versionNumber}`}
 										</td>
 										<td className='px-4 py-2.5 text-right tabular-nums whitespace-nowrap text-muted-foreground'>
-											{formatVnd(sale.amount)}
+											{formatVnd(sale.amount, locale)}
 										</td>
 										<td className='px-4 py-2.5 text-right tabular-nums whitespace-nowrap text-muted-foreground'>
-											{formatVnd(sale.platformFeeAmount)}
+											{formatVnd(sale.platformFeeAmount, locale)}
 											<span className='ml-1 text-xs text-muted-foreground'>
 												({rateFormatter.format(sale.commissionRateBps / 100)}%)
 											</span>
 										</td>
 										<td className='px-4 py-2.5 text-right font-medium tabular-nums whitespace-nowrap'>
-											{formatVnd(sale.earnings)}
+											{formatVnd(sale.earnings, locale)}
 										</td>
 									</tr>
 								))}
@@ -228,7 +235,7 @@ function TemplateSalesTable({
 						</table>
 						{sales.length === SALES_LIMIT && (
 							<p className='border-t px-4 py-2.5 text-xs text-muted-foreground'>
-								Showing the latest {SALES_LIMIT} orders in this period.
+								{t("latestSales", { count: SALES_LIMIT })}
 							</p>
 						)}
 					</div>

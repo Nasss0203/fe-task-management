@@ -1,6 +1,7 @@
 "use client";
 
 import { Archive, Check, Globe2, Lock } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import {
@@ -40,6 +41,7 @@ export function BrowseTeamspacesDialog({
 	open,
 	onOpenChange,
 }: BrowseTeamspacesDialogProps) {
+	const t = useTranslations("teamspace.browse");
 	const discoverQuery = useDiscoverTeamspaces(workspaceId, open);
 
 	const joinMutation = useJoinTeamspace();
@@ -63,20 +65,20 @@ export function BrowseTeamspacesDialog({
 
 	const handleRestore = (teamspace: Teamspace) => {
 		restoreMutation.mutate(teamspace.id, {
-			onSuccess: () => toast.success(`${teamspace.name} restored`),
+			onSuccess: () => toast.success(t("restored", { name: teamspace.name })),
 			onError: (error) =>
 				toast.error(
-					getApiErrorMessage(error, "Could not restore the teamspace."),
+					getApiErrorMessage(error, t("restoreFailed")),
 				),
 		});
 	};
 
 	const handleJoin = (teamspace: DiscoverTeamspaceItem) => {
 		joinMutation.mutate(teamspace.id, {
-			onSuccess: () => toast.success(`You joined ${teamspace.name}`),
+			onSuccess: () => toast.success(t("joined", { name: teamspace.name })),
 			onError: (error) =>
 				toast.error(
-					getApiErrorMessage(error, "Could not join the teamspace."),
+					getApiErrorMessage(error, t("joinFailed")),
 				),
 		});
 	};
@@ -85,18 +87,17 @@ export function BrowseTeamspacesDialog({
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className='flex max-h-[min(85vh,640px)] flex-col sm:max-w-lg'>
 				<DialogHeader>
-					<DialogTitle>Browse teamspaces</DialogTitle>
+					<DialogTitle>{t("title")}</DialogTitle>
 
 					<DialogDescription>
-						Open teamspaces in this workspace. Private ones need an
-						invitation.
+						{t("description")}
 					</DialogDescription>
 				</DialogHeader>
 
 				<div className='-mx-1 min-h-0 flex-1 overflow-y-auto px-1'>
 					{discoverQuery.isLoading ? (
 						<div className='flex flex-col gap-3 py-2' aria-busy='true'>
-							<span className='sr-only'>Loading teamspaces</span>
+							<span className='sr-only'>{t("loading")}</span>
 							<Skeleton className='h-12 w-full' />
 							<Skeleton className='h-12 w-full' />
 						</div>
@@ -105,7 +106,7 @@ export function BrowseTeamspacesDialog({
 							role='alert'
 							className='py-8 text-center text-sm text-muted-foreground'
 						>
-							Unable to load teamspaces.
+							{t("loadFailed")}
 						</p>
 					) : teamspaces.length === 0 ? (
 						<div className='flex flex-col items-center gap-2 py-10 text-center'>
@@ -113,10 +114,10 @@ export function BrowseTeamspacesDialog({
 								<Globe2 className='size-5 text-muted-foreground' />
 							</span>
 
-							<p className='text-sm font-medium'>No open teamspaces</p>
+							<p className='text-sm font-medium'>{t("emptyTitle")}</p>
 
 							<p className='max-w-xs text-xs text-muted-foreground'>
-								Teamspaces set to Open will show up here.
+								{t("emptyDescription")}
 							</p>
 						</div>
 					) : (
@@ -150,7 +151,7 @@ export function BrowseTeamspacesDialog({
 										{teamspace.isMember ? (
 											<span className='inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground'>
 												<Check className='size-3.5' />
-												Joined
+												{t("joinedLabel")}
 											</span>
 										) : (
 											<Button
@@ -159,7 +160,7 @@ export function BrowseTeamspacesDialog({
 												disabled={joinMutation.isPending}
 												onClick={() => handleJoin(teamspace)}
 											>
-												{isJoining ? "Joining..." : "Join"}
+												{isJoining ? t("joining") : t("join")}
 											</Button>
 										)}
 									</li>
@@ -171,12 +172,11 @@ export function BrowseTeamspacesDialog({
 					{privateTeamspaces.length > 0 && (
 						<section className='mt-4 border-t pt-4'>
 							<h3 className='mb-1 text-xs font-medium text-muted-foreground'>
-								Private
+								{t("private")}
 							</h3>
 
 							<p className='mb-1 text-xs text-muted-foreground'>
-								You are not a member. Ask an owner to invite you to see the
-								pages.
+								{t("privateDescription")}
 							</p>
 
 							<ul className='divide-y'>
@@ -199,16 +199,14 @@ export function BrowseTeamspacesDialog({
 
 											<p className='truncate text-xs text-muted-foreground'>
 												{teamspace.ownerNames.length > 0
-													? `Owner: ${teamspace.ownerNames.join(", ")}`
-													: "No owner"}
-												{` · ${teamspace.memberCount} ${
-													teamspace.memberCount === 1 ? "member" : "members"
-												}`}
+													? t("owners", { names: teamspace.ownerNames.join(", ") })
+													: t("noOwner")}
+												{` · ${t("memberCount", { count: teamspace.memberCount })}`}
 											</p>
 										</div>
 
 										<span className='shrink-0 text-xs text-muted-foreground'>
-											Invite only
+											{t("inviteOnly")}
 										</span>
 									</li>
 								))}
@@ -219,7 +217,7 @@ export function BrowseTeamspacesDialog({
 					{archived.length > 0 && (
 						<section className='mt-4 border-t pt-4'>
 							<h3 className='mb-1 text-xs font-medium text-muted-foreground'>
-								Archived
+								{t("archived")}
 							</h3>
 
 							<ul className='divide-y'>
@@ -251,7 +249,7 @@ export function BrowseTeamspacesDialog({
 												disabled={restoreMutation.isPending}
 												onClick={() => handleRestore(teamspace)}
 											>
-												{isRestoring ? "Restoring..." : "Restore"}
+												{isRestoring ? t("restoring") : t("restore")}
 											</Button>
 										</li>
 									);

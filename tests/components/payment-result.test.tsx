@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { useSyncExternalStore } from "react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,6 +10,8 @@ import {
 	PaymentResultDialog,
 	useBillingDialog,
 } from "@/features/workspace-billing";
+
+import { renderWithIntl } from "../utils/render-with-intl";
 
 const paymentOrderId = "11111111-1111-4111-8111-111111111111";
 const workspaceId = "22222222-2222-4222-8222-222222222222";
@@ -53,7 +55,7 @@ function paymentOrder(status: string) {
 				workspaceId,
 				planPriceId: "33333333-3333-4333-8333-333333333333",
 				orderCode: "ORDER-PAID-1",
-				provider: "SEPAY",
+				provider: "STRIPE",
 				amount: 99_000,
 				currency: "VND",
 				status,
@@ -71,10 +73,11 @@ function renderDialog() {
 	});
 	const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries");
 
-	render(
+	renderWithIntl(
 		<QueryClientProvider client={queryClient}>
 			<PaymentResultDialog />
 		</QueryClientProvider>,
+		{ locale: "vi" },
 	);
 
 	return { invalidateQueries };
@@ -114,6 +117,23 @@ describe("PaymentResultDialog", () => {
 				queryKey: billingKeys.workspaceSubscription(workspaceId),
 			});
 		});
+	});
+
+	it("shows Stripe without a test label or an accessibility warning", async () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		const error = vi.spyOn(console, "error").mockImplementation(() => {});
+		postPaymentStatus.mockResolvedValue(paymentOrder("PAID"));
+		renderDialog();
+
+		const dialog = await screen.findByRole("dialog", { name: "Kết quả thanh toán" });
+		expect(await within(dialog).findByText("Thẻ · Stripe")).toBeInTheDocument();
+		expect(dialog).not.toHaveTextContent(/sepay|thử nghiệm|\btest\b/i);
+		expect(dialog).not.toHaveAttribute("aria-describedby");
+		expect([...warn.mock.calls, ...error.mock.calls].flat().join(" ")).not.toContain(
+			"Missing `Description`",
+		);
+		warn.mockRestore();
+		error.mockRestore();
 	});
 
 	it("removes the provider params when closed", async () => {

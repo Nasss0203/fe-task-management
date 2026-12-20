@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Check, Rows3 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -44,6 +45,7 @@ export function DatabaseViewGroupPopover({
 	properties,
 	groupBy,
 }: DatabaseViewGroupPopoverProps) {
+	const t = useTranslations("db.group");
 	const [open, setOpen] = useState(false);
 	const groupMutation = useSetViewGroup(databaseId, viewId);
 	const candidates = getGroupCandidates(properties, viewType);
@@ -54,7 +56,7 @@ export function DatabaseViewGroupPopover({
 		setOpen(false);
 		if (propertyId === (active?.id ?? null)) return;
 		groupMutation.mutate(propertyId, {
-			onError: () => toast.error("Couldn't update grouping"),
+			onError: () => toast.error(t("failed")),
 		});
 	};
 
@@ -86,8 +88,8 @@ export function DatabaseViewGroupPopover({
 			<PopoverTrigger asChild>
 				<button
 					type='button'
-					aria-label={active ? `Group by ${active.name}` : "Group"}
-					title={active ? `Grouped by ${active.name}` : "Group"}
+					aria-label={active ? t("byName", { name: active.name }) : t("title")}
+					title={active ? t("groupedByName", { name: active.name }) : t("title")}
 					className={toolbarIconButtonClass(Boolean(active) && !isBoard)}
 				>
 					<Rows3 className='size-4' />
@@ -96,15 +98,15 @@ export function DatabaseViewGroupPopover({
 
 			<PopoverContent align='end' className='w-64 p-[5px]'>
 				<div className='px-2 pb-1 pt-1.5 text-xs font-medium text-muted-foreground'>
-					{isBoard ? "Board columns from" : "Group by"}
+					{isBoard ? t("boardFrom") : t("by")}
 				</div>
 				{candidates.length === 0 ? (
 					<p className='px-2 py-2 text-[13px] text-muted-foreground'>
-						Add a Status, Select{isBoard ? "" : " or Checkbox"} property to group rows.
+						{isBoard ? t("needsBoard") : t("needsAny")}
 					</p>
 				) : (
 					<>
-						{!isBoard && row("none", "None", !active, () => choose(null))}
+						{!isBoard && row("none", t("none"), !active, () => choose(null))}
 						{candidates.map((property) =>
 							row(
 								property.id,

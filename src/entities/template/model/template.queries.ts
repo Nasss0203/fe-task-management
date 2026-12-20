@@ -106,7 +106,7 @@ export const templateKeys = {
 		[...templateKeys.detail(templateId), "preview", versionId] as const,
 
 	thumbnail: (templateId: string, versionId: string) =>
-		[...templateKeys.detail(templateId), "thumbnail", versionId] as const,
+		[...templateKeys.all, "thumbnail", templateId, versionId] as const,
 
 	listing: (templateId: string) =>
 		[...templateKeys.detail(templateId), "listing"] as const,
@@ -380,14 +380,21 @@ export function useTemplateListing(
 ) {
 	return useQuery({
 		queryKey: templateKeys.listing(templateId),
-		queryFn: ({ signal }) => templateApi.getListing(templateId, signal),
+		queryFn: async ({ signal }) => {
+			try {
+				return await templateApi.getListing(templateId, signal);
+			} catch (error) {
+				if (axios.isAxiosError(error) && error.response?.status === 404) {
+					return null;
+				}
+				throw error;
+			}
+		},
 		enabled: Boolean(templateId) && (options?.enabled ?? true),
 		retry: (failureCount, error) => {
 			if (
 				axios.isAxiosError(error) &&
-				(error.response?.status === 404 ||
-					error.response?.status === 403 ||
-					error.response?.status === 401)
+				(error.response?.status === 403 || error.response?.status === 401)
 			) {
 				return false;
 			}

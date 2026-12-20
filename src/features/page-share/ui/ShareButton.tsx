@@ -1,8 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { SquareArrowOutUpRight } from "lucide-react";
 
 import {
+	useRemovePageShare,
 	useUpdatePageShareAccess,
 	useUpdatePageShareSetting,
 } from "@/entities/page-share/model/page-share.mutations";
@@ -35,6 +37,7 @@ interface ShareButtonProps {
 }
 
 export default function ShareButton({ pageId }: ShareButtonProps) {
+	const t = useTranslations("share");
 	const { data: pageAccess } = usePageAccess(pageId);
 
 	const effectiveAccessLevel = pageAccess?.effectiveAccessLevel ?? null;
@@ -62,6 +65,8 @@ export default function ShareButton({ pageId }: ShareButtonProps) {
 	} = usePageShareSetting(pageId, canReadShares);
 
 	const updateShareAccess = useUpdatePageShareAccess(pageId);
+
+	const removeShare = useRemovePageShare();
 
 	const updateSetting = useUpdatePageShareSetting(pageId);
 
@@ -93,10 +98,11 @@ export default function ShareButton({ pageId }: ShareButtonProps) {
 			<PopoverTrigger asChild>
 				<button
 					type='button'
+					data-tour='page-share'
 					className='flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-secondary-foreground hover:bg-accent hover:text-accent-foreground'
 				>
 					<SquareArrowOutUpRight className='size-3.5' />
-					Share
+					{t("share")}
 				</button>
 			</PopoverTrigger>
 
@@ -126,13 +132,20 @@ export default function ShareButton({ pageId }: ShareButtonProps) {
 								canManage={canManageShares}
 								isPending={isSharesPending}
 								isError={isSharesError}
-								isUpdating={updateShareAccess.isPending}
-								isUpdateError={updateShareAccess.isError}
+								isUpdating={
+									updateShareAccess.isPending || removeShare.isPending
+								}
+								isUpdateError={
+									updateShareAccess.isError || removeShare.isError
+								}
 								onChangeAccess={(shareId, accessLevel) => {
 									updateShareAccess.mutate({
 										shareId,
 										accessLevel,
 									});
+								}}
+								onRemove={(shareId) => {
+									removeShare.mutate({ shareId, pageId });
 								}}
 							/>
 							{/* General Access */}

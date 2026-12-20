@@ -26,11 +26,16 @@ function valueOf(row: DatabaseRow, propertyId: string) {
 export function groupRows(
 	rows: DatabaseRow[],
 	property: DatabaseProperty,
+	labels = {
+		checked: "Checked",
+		unchecked: "Unchecked",
+		none: (name: string) => `No ${name}`,
+	},
 ): RowGroup[] {
 	if (property.type === PropertyType.CHECKBOX) {
 		return [
-			{ id: "checked", name: "Checked", color: null, rows: [] as DatabaseRow[] },
-			{ id: "unchecked", name: "Unchecked", color: null, rows: [] as DatabaseRow[] },
+			{ id: "checked", name: labels.checked, color: null, rows: [] as DatabaseRow[] },
+			{ id: "unchecked", name: labels.unchecked, color: null, rows: [] as DatabaseRow[] },
 		].map((group) => ({
 			...group,
 			rows: rows.filter(
@@ -55,7 +60,7 @@ export function groupRows(
 			name: option.name,
 			color: option.color,
 		})),
-		{ id: NO_GROUP_ID, name: `No ${property.name}`, color: null },
+		{ id: NO_GROUP_ID, name: labels.none(property.name), color: null },
 	]
 		.map((group) => ({
 			...group,

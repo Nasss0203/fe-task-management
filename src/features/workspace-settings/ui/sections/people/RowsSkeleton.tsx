@@ -1,8 +1,10 @@
+import { useTranslations } from "next-intl";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 export function RowsSkeleton() {
+	const t = useTranslations("settings.people");
 	return (
-		<div aria-label='Loading'>
+		<div aria-label={t("loading")}>
 			{[0, 1, 2].map((item) => (
 				<div key={item} className='flex min-h-14 items-center gap-3 border-b py-2'>
 					<Skeleton className='size-8 rounded-full' />

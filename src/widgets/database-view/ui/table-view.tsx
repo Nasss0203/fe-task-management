@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	DatabaseHeaderCell,
 	DatabaseTableSurface,
@@ -45,10 +46,12 @@ import { SubtaskProgress, SubtaskToggle } from "./subtask-toggle";
 import { moveViewProperty } from "../lib/reorder-properties";
 import { flattenRowTree, getSubtaskProgress } from "../lib/row-tree";
 import { getRowValueMap, getVisibleProperties } from "../lib/view-properties";
+import { useIncrementalRows } from "../model/use-incremental-rows";
 import { useQuickAddRow } from "../model/use-quick-add-row";
 import type { OpenRowHandler } from "./database-view-renderer";
 import { DatabaseCell } from "./database-cell";
 import { DatabasePropertyHeader } from "./database-property-header";
+import { LoadMoreRows } from "./load-more-rows";
 import { SortableHeaderCell } from "./sortable-header-cell";
 
 type DatabaseValueChangeInput = {
@@ -83,6 +86,7 @@ export function TableView({
 	onOpenRow,
 	onDatabaseValueChange,
 }: TableViewProps) {
+	const t = useTranslations("db.table");
 	const editable = mode === "editable";
 	const setWidthMutation = useSetViewPropertyWidth(database.id, viewId);
 	const reorderMutation = useReorderViewProperties(database.id, viewId);
@@ -99,6 +103,15 @@ export function TableView({
 			return next;
 		});
 	const treeRows = flattenRowTree(rows, allRows, collapsedIds);
+	const {
+		visibleItems: visibleTreeRows,
+		hasMore,
+		showMore,
+	} = useIncrementalRows(
+		treeRows,
+		viewDetail.id,
+		treeRows.findIndex((item) => item.row.id === focusRowId),
+	);
 	const [draftWidths, setDraftWidths] = useState<
 		Record<string, number | null>
 	>({});
@@ -131,7 +144,7 @@ export function TableView({
 				onSuccess: () => clearDraft(propertyId),
 				onError: () => {
 					clearDraft(propertyId);
-					toast.error("Couldn't save column width");
+					toast.error(t("widthFailed"));
 				},
 			},
 		);
@@ -146,7 +159,7 @@ export function TableView({
 		);
 		if (!next) return;
 		reorderMutation.mutate(next, {
-			onError: () => toast.error("Couldn't move column"),
+			onError: () => toast.error(t("moveFailed")),
 		});
 	};
 
@@ -256,7 +269,7 @@ export function TableView({
 				</thead>
 
 				<tbody>
-					{treeRows.map((item) => {
+					{visibleTreeRows.map((item) => {
 						const { row } = item;
 						const valueMap = getRowValueMap(row);
 
@@ -285,7 +298,7 @@ export function TableView({
 													className='absolute right-1 top-1/2 z-10 flex h-6 -translate-y-1/2 items-center gap-1 rounded-sm border bg-background px-1.5 text-xs font-medium text-muted-foreground opacity-0 shadow-xs hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover/row:opacity-100 [@media(hover:none)]:opacity-100'
 												>
 													<PanelRightOpen className='size-3.5' />
-													Open
+													{t("open")}
 												</button>
 											)}
 										{(() => {
@@ -346,13 +359,14 @@ export function TableView({
 								colSpan={visibleProperties.length + (editable ? 1 : 0)}
 								className='h-16 border-b border-border px-2 text-sm text-muted-foreground'
 							>
-								No rows yet
+								{t("noRowsYet")}
 							</td>
 						</tr>
 					)}
 				</tbody>
 			</DatabaseTableSurface>
 			</DndContext>
+			{hasMore && <LoadMoreRows onLoadMore={showMore} />}
 			{editable && (
 				<button
 					type='button'
@@ -362,7 +376,7 @@ export function TableView({
 				>
 					<Plus className='size-3.5' />
 
-					{isAddingRow ? "Adding..." : "New row"}
+					{isAddingRow ? t("adding") : t("newRow")}
 				</button>
 			)}
 		</div>

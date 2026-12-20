@@ -2,6 +2,7 @@
 
 import { MoreHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { buildPageTree } from "@/entities/page/lib/build-page-tree";
@@ -33,6 +34,8 @@ export function NavFavorites({
 	pages,
 	teamspaces,
 }: NavFavoritesProps) {
+	const t = useTranslations("sidebar");
+
 	const router = useRouter();
 
 	const { data: favorites = [], isLoading } = usePageFavorites(workspaceId);
@@ -134,7 +137,7 @@ export function NavFavorites({
 	return (
 		<>
 			<SidebarPageSection
-				title='Favorites'
+				title={t("favorites")}
 				className='group-data-[collapsible=icon]:hidden'
 			>
 				<PageTree
@@ -156,7 +159,7 @@ export function NavFavorites({
 						>
 							<button
 								type='button'
-								aria-label='More page actions'
+								aria-label={t("morePageActions")}
 								className={[
 									"flex size-6 shrink-0 items-center justify-center rounded-sm",
 									"text-muted-foreground",

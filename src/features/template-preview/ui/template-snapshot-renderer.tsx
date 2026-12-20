@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import type { TemplatePreviewInteractions } from "../model/template-preview-interactions";
@@ -34,6 +35,7 @@ export function TemplateSnapshotRenderer({
 	mode = "readonly",
 	...interactions
 }: TemplateSnapshotRendererProps) {
+	const t = useTranslations("templatePreview");
 	const blockTree = buildTemplateBlockTree(blocks);
 	const [editingId, setEditingId] = useState<string | null>(null);
 	const editing = useMemo(() => ({ editingId, setEditingId }), [editingId]);
@@ -63,7 +65,7 @@ export function TemplateSnapshotRenderer({
 						</div>
 					) : (
 						<div className='min-h-32 py-10 text-sm text-muted-foreground'>
-							This page is empty.
+							{t("emptyPage")}
 						</div>
 					)}
 				</PageContent>

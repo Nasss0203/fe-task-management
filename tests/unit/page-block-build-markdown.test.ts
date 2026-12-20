@@ -179,14 +179,13 @@ describe("buildPageMarkdown", () => {
 		expect(markdown).toContain("[https://example.com](https://example.com)");
 	});
 
-	it("flattens columns, quotes callouts and skips buttons, forms and unknown types", () => {
+	it("flattens columns, quotes callouts and skips buttons and unknown types", () => {
 		const markdown = render([
 			block(PageBlockType.COLUMN_LIST, null, { id: "cl" }),
 			block(PageBlockType.COLUMN, null, { id: "c1", parent_block_id: "cl" }),
 			block(PageBlockType.TEXT, { text: "Cột trái" }, { parent_block_id: "c1" }),
 			block(PageBlockType.CALLOUT, { text: "Chú ý" }, { style_config: { tone: "warning" } }),
 			block(PageBlockType.BUTTON, { text: "Bấm" }),
-			block(PageBlockType.FORM_FIELD, { text: "Câu hỏi" }),
 			block("UNKNOWN" as PageBlockType, { text: "?" }),
 		]);
 

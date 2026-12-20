@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 import {
 	Fragment,
@@ -36,6 +37,7 @@ export function ColumnListBlockEditor({
 	block,
 	shareToken,
 }: ColumnListBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const columns = block.children;
 	const updateBlock = useUpdatePageBlock(shareToken);
 	// Ratios being dragged, shown until the saved ones come back.
@@ -130,7 +132,7 @@ export function ColumnListBlockEditor({
 							<div
 								role='separator'
 								aria-orientation='vertical'
-								aria-label='Resize columns'
+								aria-label={t("resizeColumns")}
 								tabIndex={0}
 								onPointerDown={(event) =>
 									startResize(
@@ -208,6 +210,7 @@ function EmptyColumn({
 	column: PageBlockNode;
 	shareToken?: string;
 }) {
+	const t = useTranslations("blocks");
 	const createBlock = useCreatePageBlock(shareToken);
 	const { requestFocus } = usePageBlockEditor();
 
@@ -227,7 +230,7 @@ function EmptyColumn({
 			className='ml-14 flex min-h-7 items-center gap-1.5 rounded-md px-1 text-[13px] text-faint opacity-0 transition-opacity hover:bg-accent hover:opacity-100 focus-visible:opacity-100'
 		>
 			<Plus className='size-3.5' />
-			Add a block
+			{t("addBlockText")}
 		</button>
 	);
 }

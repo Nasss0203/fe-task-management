@@ -15,13 +15,14 @@ export function resolvePublicSitePath(path?: string[]): string {
 export function buildPublicSiteMetadata(
 	sitePage: PublicSitePage | null,
 	pageUrl?: string,
+	fallbackTitles = { notFound: "Page not found", untitled: "Untitled" },
 ): Metadata {
 	if (!sitePage) {
-		return { title: "Page not found", description: null, robots: HIDDEN_FROM_SEARCH };
+		return { title: fallbackTitles.notFound, description: null, robots: HIDDEN_FROM_SEARCH };
 	}
 
 	const { seo } = sitePage;
-	const pageTitle = sitePage.page.title || "Untitled";
+	const pageTitle = sitePage.page.title || fallbackTitles.untitled;
 	const title =
 		sitePage.path === "/"
 			? seo.title ?? pageTitle

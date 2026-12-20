@@ -1,7 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
+import { useLiveBlockText } from "@/entities/page-block/model/use-live-block-text";
+import { BlockDraftAuthor } from "@/entities/page-block/ui/block-draft-author";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 import {
 	useCreatePageBlock,
@@ -35,6 +38,7 @@ export function CalloutBlockEditor({
 	block,
 	shareToken,
 }: CalloutBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const [value, setValue] = useState(
 		() => tokensToDisplay(getString(getContent(block), "text")).text,
 	);
@@ -71,9 +75,6 @@ export function CalloutBlockEditor({
 		element.style.height = `${element.scrollHeight}px`;
 	};
 
-	useEffect(() => {
-		setValue(tokensToDisplay(getString(getContent(block), "text")).text);
-	}, [block]);
 
 	useEffect(() => {
 		resizeTextarea();
@@ -94,15 +95,26 @@ export function CalloutBlockEditor({
 		});
 	};
 
-	const handleBlur = () => {
-		if (mentions.toStored(value) === getString(getContent(block), "text"))
-			return;
-
+	const saveText = () => {
 		updateBlock.mutate({
 			blockId: block.id,
 			pageId: block.page_id,
 			content: { ...getContent(block), text: mentions.toStored(value) },
 		});
+	};
+
+	const live = useLiveBlockText({
+		block,
+		enabled: !shareToken,
+		stored: mentions.toStored(value),
+		serverStored: getString(getContent(block), "text"),
+		elementRef: textareaRef,
+		apply: (stored) => setValue(tokensToDisplay(stored).text),
+		save: saveText,
+	});
+
+	const handleBlur = () => {
+		live.onBlur();
 	};
 
 	const handleKeyDown = async (
@@ -150,7 +162,7 @@ export function CalloutBlockEditor({
 				<PopoverTrigger asChild>
 					<button
 						type='button'
-						aria-label='Change callout style'
+						aria-label={t("calloutStyle")}
 						className='flex size-6 shrink-0 items-center justify-center rounded-md text-lg hover:bg-foreground/10'
 					>
 						{getCalloutIcon(block)}
@@ -171,7 +183,7 @@ export function CalloutBlockEditor({
 							>
 								{CALLOUT_TONES[key].icon}
 							</span>
-							{CALLOUT_TONES[key].label}
+							{t(`tones.${key}`)}
 						</button>
 					))}
 				</PopoverContent>
@@ -182,11 +194,12 @@ export function CalloutBlockEditor({
 					"text-[15px] leading-6 text-secondary-foreground dark:text-foreground",
 					!inlineMarks.textareaClassName,
 				)}
+				<BlockDraftAuthor name={live.author} />
 				<textarea
 					ref={textareaRef}
 					value={value}
 					rows={1}
-					placeholder='Callout'
+					placeholder={t("callout")}
 					onChange={(event) => {
 						setValue(event.target.value);
 						mentions.track(event.target);

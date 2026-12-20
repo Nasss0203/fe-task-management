@@ -81,7 +81,7 @@ export function canReuseVerifiedAiConversation(
 	if (verification.status !== "verified" || verification.userId !== context.userId) return false;
 	const conversation = verification.conversation;
 	if (context.currentPageId && conversation.scope === "PAGE" && conversation.page_id !== context.currentPageId) return false;
-	if (intent === "CREATE_PAGE" || (intent === "WRITING" && conversation.scope === "GLOBAL")) {
+	if (intent === "CREATE_PAGE" || conversation.scope === "GLOBAL") {
 		return shouldReuseAiConversation(conversation, context.workspaceId, "GLOBAL");
 	}
 	return shouldReuseAiConversation(

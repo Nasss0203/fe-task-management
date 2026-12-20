@@ -1,10 +1,11 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { DatabaseValueControl } from "@/entities/database/ui/database-value-control";
 import { formatDatabaseValue } from "@/entities/database/ui/database-visuals";
 
 import { ExternalLink, Mail, Phone } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -68,11 +69,18 @@ export function DatabaseCell({
 	autoFocus = false,
 	onValueChange,
 }: DatabaseCellProps) {
+	const t = useTranslations("db.cell");
+	const locale = useLocale();
 	const [inputValue, setInputValue] = useState(toInputText(value));
+	const inputRef = useRef<HTMLInputElement>(null);
+	const editingRef = useRef(false);
 
 	const setValueMutation = useSetDatabaseRowValue(databaseId);
 
 	useEffect(() => {
+		if (editingRef.current && inputRef.current === document.activeElement) {
+			return;
+		}
 		setInputValue(toInputText(value));
 	}, [value]);
 
@@ -105,6 +113,7 @@ export function DatabaseCell({
 	};
 
 	const saveText = () => {
+		editingRef.current = false;
 		const trimmed = inputValue.trim();
 
 		if (trimmed === toInputText(value)) {
@@ -132,7 +141,7 @@ export function DatabaseCell({
 
 		if (formatError && !isValidContactValue(property.type, trimmed)) {
 			setInputValue(toInputText(value));
-			toast.error(formatError);
+			toast.error(t(`formatErrors.${property.type}` as "formatErrors.URL"));
 			return;
 		}
 
@@ -159,16 +168,18 @@ export function DatabaseCell({
 			return (
 				<div className='group/text relative flex items-center'>
 					<input
+						ref={inputRef}
 						type={TEXT_INPUT_TYPES[property.type] ?? "text"}
 						aria-label={property.name}
 						value={inputValue}
-						onChange={(event) =>
+						onChange={(event) => {
+							editingRef.current = true;
 							setInputValue(
 								(event.nativeEvent as InputEvent).isComposing
 									? event.target.value
 									: filterContactInput(property.type, event.target.value),
-							)
-						}
+							);
+						}}
 						onCompositionEnd={(event) =>
 							setInputValue(
 								filterContactInput(property.type, event.currentTarget.value),
@@ -181,6 +192,7 @@ export function DatabaseCell({
 							}
 
 							if (event.key === "Escape") {
+								editingRef.current = false;
 								setInputValue(toInputText(value));
 								// Reset first so the blur that follows has nothing to save.
 								requestAnimationFrame(() =>
@@ -188,7 +200,7 @@ export function DatabaseCell({
 								);
 							}
 						}}
-						placeholder={isTitle ? "Untitled" : ""}
+						placeholder={isTitle ? t("untitled") : ""}
 						autoFocus={autoFocus}
 						readOnly={!interactive}
 						disabled={disabled}
@@ -205,7 +217,7 @@ export function DatabaseCell({
 							href={href}
 							target={property.type === PropertyType.URL ? "_blank" : undefined}
 							rel='noopener noreferrer'
-							aria-label={`Open ${inputValue}`}
+							aria-label={t("openValue", { value: inputValue })}
 							className='absolute right-1.5 flex size-[22px] items-center justify-center rounded-[5px] bg-muted text-muted-foreground opacity-0 transition-colors hover:bg-sidebar-accent hover:text-foreground group-hover/text:opacity-100 focus-visible:opacity-100'
 						>
 							<LinkIcon className='size-3' />
@@ -266,7 +278,7 @@ export function DatabaseCell({
 		default:
 			return (
 				<span className='block cursor-default truncate px-1.5 text-[13.5px] text-muted-foreground'>
-					{formatDatabaseValue(value)}
+					{formatDatabaseValue(value, locale === "vi" ? "vi-VN" : "en-US")}
 				</span>
 			);
 	}

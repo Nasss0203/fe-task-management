@@ -1,13 +1,15 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
+import { useLiveBlockText } from "@/entities/page-block/model/use-live-block-text";
+import { BlockDraftAuthor } from "@/entities/page-block/ui/block-draft-author";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 import {
 	useCreatePageBlock,
 	useCreatePageBlockColumns,
 	useDeletePageBlock,
-	useCreateForm,
 	useWrapInSection,
 	useTransformToDatabaseBlock,
 	useUpdatePageBlock,
@@ -50,12 +52,12 @@ function getText(block: PageBlockNode): string {
 }
 
 export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const transformToDatabaseBlock = useTransformToDatabaseBlock();
 	const deleteBlock = useDeletePageBlock(shareToken);
 	const createBlock = useCreatePageBlock(shareToken);
 	const createColumns = useCreatePageBlockColumns(shareToken);
 	const wrapInSection = useWrapInSection(shareToken);
-	const createForm = useCreateForm();
 
 	const [value, setValue] = useState(
 		() => tokensToDisplay(getText(block)).text,
@@ -92,9 +94,6 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 		element.style.height = `${element.scrollHeight}px`;
 	};
 
-	useEffect(() => {
-		setValue(tokensToDisplay(getText(block)).text);
-	}, [block]);
 
 	useEffect(() => {
 		resizeTextarea();
@@ -157,32 +156,8 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 		styleConfig,
 		viewType,
 		columnCount,
-		isForm,
-		isQuiz,
 	}: PageBlockCommand) => {
 		if (slashIndex === null) {
-			return;
-		}
-
-		if (isForm) {
-			setCommandOpen(false);
-			setSlashIndex(null);
-			const text = value.slice(0, slashIndex) + value.slice(slashIndex + 1);
-			setValue(text);
-			if (mentions.toStored(text) !== getText(block)) {
-				await updateBlock.mutateAsync({
-					blockId: block.id,
-					pageId: block.page_id,
-					content: { text: mentions.toStored(text) },
-				});
-			}
-			const { section } = await createForm.mutateAsync({
-				pageId: block.page_id,
-				parentBlockId: block.parent_block_id,
-				afterBlockId: block.id,
-				quiz: isQuiz,
-			});
-			requestFocus(section.id);
 			return;
 		}
 
@@ -241,7 +216,7 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 			await transformToDatabaseBlock.mutateAsync({
 				blockId: block.id,
 				pageId: block.page_id,
-				name: "Untitled",
+				name: t("untitled"),
 				viewType,
 			});
 
@@ -269,17 +244,7 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 		}
 	};
 
-	const handleBlur = () => {
-		if (commandOpen) {
-			return;
-		}
-
-		const oldValue = getText(block);
-
-		if (mentions.toStored(value) === oldValue) {
-			return;
-		}
-
+	const saveText = () => {
 		updateBlock.mutate({
 			blockId: block.id,
 			pageId: block.page_id,
@@ -288,6 +253,24 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 				text: mentions.toStored(value),
 			},
 		});
+	};
+
+	const live = useLiveBlockText({
+		block,
+		enabled: !shareToken,
+		stored: mentions.toStored(value),
+		serverStored: getText(block),
+		elementRef: textareaRef,
+		apply: (stored) => setValue(tokensToDisplay(stored).text),
+		save: saveText,
+	});
+
+	const handleBlur = () => {
+		if (commandOpen) {
+			return;
+		}
+
+		live.onBlur();
 	};
 
 	const handleKeyDown = async (
@@ -400,11 +383,12 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 						"text-[15px] leading-6 text-secondary-foreground dark:text-foreground",
 						!inlineMarks.textareaClassName,
 					)}
+					<BlockDraftAuthor name={live.author} />
 					<textarea
 						ref={textareaRef}
 						value={value}
 						rows={1}
-						placeholder="Type '/' for commands"
+						placeholder={t("typeSlash")}
 						onChange={handleChange}
 						onKeyDown={handleKeyDown}
 				{...mentions.comboboxProps}

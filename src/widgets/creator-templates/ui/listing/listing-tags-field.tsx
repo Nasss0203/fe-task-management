@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { useState, type KeyboardEvent } from "react";
 
@@ -34,6 +35,7 @@ export function ListingTagsField({
 	disabled,
 	changed,
 }: ListingTagsFieldProps) {
+	const t = useTranslations("creator.listing");
 	const [draft, setDraft] = useState("");
 	const [error, setError] = useState<string | null>(null);
 	const full = tags.length >= MAX_LISTING_TAGS;
@@ -42,7 +44,7 @@ export function ListingTagsField({
 		if (!draft.trim()) return;
 		const tag = normalizeListingTag(draft);
 		if (!tag) {
-			setError("Use 2–32 letters, numbers or dashes.");
+			setError(t("tagInvalid"));
 			return;
 		}
 		if (!tags.includes(tag)) onChange([...tags, tag]);
@@ -67,11 +69,11 @@ export function ListingTagsField({
 						htmlFor='listing-tags-input'
 						className='text-[13px] leading-none font-medium'
 					>
-						Tags
+						{t("tags")}
 					</label>
 					{changed && (
 						<span className='text-xs text-amber-600 dark:text-amber-400'>
-							Applied when you release
+							{t("appliedOnRelease")}
 						</span>
 					)}
 				</div>
@@ -80,7 +82,7 @@ export function ListingTagsField({
 				</span>
 			</div>
 			{tags.length > 0 && (
-				<ul aria-label='Listing tags' className='flex flex-wrap gap-1.5'>
+				<ul aria-label={t("listingTags")} className='flex flex-wrap gap-1.5'>
 					{tags.map((tag) => (
 						<li
 							key={tag}
@@ -90,7 +92,7 @@ export function ListingTagsField({
 							<button
 								type='button'
 								disabled={disabled}
-								aria-label={`Remove tag ${tag}`}
+								aria-label={t("removeTag", { tag })}
 								onClick={() => onChange(tags.filter((value) => value !== tag))}
 								className='inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50'
 							>
@@ -110,7 +112,7 @@ export function ListingTagsField({
 				}}
 				onKeyDown={onKeyDown}
 				onBlur={add}
-				placeholder={full ? "Tag limit reached" : "Add a tag and press Enter"}
+				placeholder={full ? t("tagLimit") : t("addTag")}
 				aria-invalid={Boolean(error)}
 				aria-describedby='listing-tags-help'
 				className='w-full sm:w-80'
@@ -119,7 +121,7 @@ export function ListingTagsField({
 				id='listing-tags-help'
 				className={error ? "text-xs text-destructive" : "text-xs text-muted-foreground"}
 			>
-				{error ?? "Buyers can search and filter by tag."}
+				{error ?? t("tagHint")}
 			</p>
 		</div>
 	);

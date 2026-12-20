@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { EMBED_BLOCK_TYPES } from "@/entities/page-block/lib/resolve-embed";
@@ -31,11 +32,6 @@ import {
 } from "@/entities/page-block/ui/read-only-block-content";
 import { Separator } from "@/shared/ui/separator";
 import { columnRatio } from "@/widgets/page-block-renderer/lib/column-widths";
-import {
-	getSectionForm,
-	getSectionQuiz,
-} from "@/widgets/page-block-renderer/lib/form-config";
-import { FormFill, useFormDatabase } from "@/widgets/page-block-renderer/ui/form-fill";
 import type { PublicDatabase } from "@/entities/public-site/model/public-site.types";
 import {
 	ReadOnlyDatabaseTable,
@@ -67,65 +63,14 @@ function ReadOnlySectionBlock({
 	shareToken,
 	disableDatabaseView,
 }: ReadOnlyPageBlockRendererProps) {
+	const t = useTranslations("blocks");
 	const [isOpen, setIsOpen] = useState(block.is_open);
-	const form = getSectionForm(block.data_config);
-	const { data: formDatabase, isError: formUnavailable } = useFormDatabase(
-		block,
-		form,
-		shareToken,
-	);
-	const renderChild = (child: ReadOnlyPageBlockNode) => (
-		<ReadOnlyPageBlockRenderer
-			block={child}
-			shareToken={shareToken}
-			disableDatabaseView={disableDatabaseView}
-		/>
-	);
 	const title = getString(getContent(block), "title");
 	const description = getString(getContent(block), "description");
-	const quiz = form ? getSectionQuiz(block.data_config) : null;
-
-	if (form && formDatabase) {
-		return (
-			<section
-				aria-label={title || "Form"}
-				className={`w-full rounded-xl border border-border/60 px-4 py-8 sm:px-8 ${CALLOUT_TONES[getCalloutTone(block.style_config)].className}`}
-			>
-				<div className='mx-auto mb-6 max-w-xl'>
-					<div className='flex flex-wrap items-center gap-2.5'>
-						{title && <h2 className='text-xl font-semibold'>{title}</h2>}
-						{quiz && (
-							<span className='inline-flex items-center gap-1.5 rounded-full bg-[#5e6ad2]/12 px-2.5 py-0.5 text-xs font-medium text-[#5e6ad2] dark:bg-indigo-500/15 dark:text-indigo-300'>
-								<span
-									aria-hidden='true'
-									className='size-1.5 rounded-full bg-[#5e6ad2] dark:bg-indigo-400'
-								/>
-								Quiz
-							</span>
-						)}
-					</div>
-					{description && (
-						<p className='mt-1 text-sm leading-6 text-muted-foreground'>
-							{description}
-						</p>
-					)}
-				</div>
-				<div data-read-only-allowed>
-					<FormFill
-						section={block}
-						form={form}
-						database={formDatabase}
-						shareToken={shareToken}
-						renderBlock={(child) => renderChild(child as ReadOnlyPageBlockNode)}
-					/>
-				</div>
-			</section>
-		);
-	}
 
 	return (
 		<section
-			aria-label={title || "Untitled section"}
+			aria-label={title || t("untitledSection")}
 			className={`w-full rounded-lg border border-border/60 px-3 py-2 ${CALLOUT_TONES[getCalloutTone(block.style_config)].className}`}
 		>
 			<button
@@ -143,7 +88,7 @@ function ReadOnlySectionBlock({
 					)}
 				</span>
 				<span className='min-w-0 flex-1 text-base font-semibold leading-7'>
-					{title || <EmptyValue>Untitled section</EmptyValue>}
+					{title || <EmptyValue>{t("untitledSection")}</EmptyValue>}
 				</span>
 				{!isOpen && block.children.length > 0 && (
 					<span className='shrink-0 text-xs text-muted-foreground'>
@@ -158,11 +103,6 @@ function ReadOnlySectionBlock({
 					{description && (
 						<p className='ml-8 text-sm leading-6 text-muted-foreground'>
 							{description}
-						</p>
-					)}
-					{form && formUnavailable && (
-						<p className='ml-8 mt-1 text-[13.5px] text-destructive'>
-							This form is not available right now.
 						</p>
 					)}
 					<div className='ml-8 mt-1'>
@@ -226,6 +166,7 @@ function ReadOnlyToggleBlock({
 	shareToken,
 	disableDatabaseView,
 }: ReadOnlyPageBlockRendererProps) {
+	const t = useTranslations("blocks");
 	const text = getString(getContent(block), "text");
 	const [isOpen, setIsOpen] = useState(block.is_open);
 
@@ -247,7 +188,7 @@ function ReadOnlyToggleBlock({
 				</span>
 
 				<p className='min-h-6 whitespace-pre-wrap text-[15px] font-medium leading-6'>
-					{text || <EmptyValue>Toggle</EmptyValue>}
+					{text || <EmptyValue>{t("toggle")}</EmptyValue>}
 				</p>
 			</button>
 
@@ -277,6 +218,7 @@ export function ReadOnlyPageBlockRenderer({
 	shareToken,
 	disableDatabaseView = false,
 }: ReadOnlyPageBlockRendererProps) {
+	const t = useTranslations("blocks");
 	if (EMBED_BLOCK_TYPES.includes(block.type)) {
 		return <ReadOnlyEmbedBlock block={block} />;
 	}
@@ -303,9 +245,6 @@ export function ReadOnlyPageBlockRenderer({
 			return <TableOfContentsBlock headings={block.toc_headings ?? []} />;
 		case PageBlockType.MERMAID:
 			return <ReadOnlyMermaidBlock block={block} />;
-		// Questions only exist inside FormFill: without the form there is nothing to show.
-		case PageBlockType.FORM_FIELD:
-			return null;
 		case PageBlockType.SECTION:
 			return (
 				<ReadOnlySectionBlock
@@ -361,7 +300,7 @@ export function ReadOnlyPageBlockRenderer({
 
 				return (
 					<div className='rounded-md border border-dashed border-input p-3 text-sm text-muted-foreground'>
-						This database is not available.
+						{t("databaseUnavailable")}
 					</div>
 				);
 			}
@@ -371,7 +310,7 @@ export function ReadOnlyPageBlockRenderer({
 			if (!config) {
 				return (
 					<div className='text-sm text-destructive'>
-						Invalid database view configuration
+						{t("invalidView")}
 					</div>
 				);
 			}
@@ -387,7 +326,7 @@ export function ReadOnlyPageBlockRenderer({
 		default:
 			return (
 				<div className='min-h-7 text-sm text-muted-foreground'>
-					Unsupported block: {block.type}
+					{t("unsupported")} {block.type}
 				</div>
 			);
 	}

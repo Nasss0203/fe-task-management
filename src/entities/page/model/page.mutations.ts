@@ -55,6 +55,33 @@ export function useUpdatePage() {
 	});
 }
 
+interface SetPageLockInput {
+	pageId: string;
+	workspaceId: string;
+	locked: boolean;
+}
+
+export function useSetPageLock() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: ({ pageId, locked }: SetPageLockInput) =>
+			pageApi.setLock(pageId, locked),
+
+		onSuccess: async (_, variables) => {
+			await Promise.all([
+				queryClient.invalidateQueries({
+					queryKey: pageKeys.detail(variables.pageId),
+				}),
+
+				queryClient.invalidateQueries({
+					queryKey: pageKeys.byWorkspace(variables.workspaceId),
+				}),
+			]);
+		},
+	});
+}
+
 interface MovePageToTrashInput {
 	pageId: string;
 	workspaceId: string;

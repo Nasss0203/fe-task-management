@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
 import type { ReactNode } from "react";
 
 import {
-	getActivityActorName,
-	getActivityPresentation,
 	getActivityValueChange,
 	groupActivitiesByDay,
 } from "@/entities/activity/lib/activity-presentation";
+import { useActivityLabels } from "@/entities/activity/lib/use-activity-labels";
 import { usePageActivities } from "@/entities/activity/model/activity.queries";
 import type { ActivityItem } from "@/entities/activity/model/activity.types";
 import {
@@ -16,7 +17,7 @@ import {
 	PropertyIcon,
 	PropertyOptionBadge,
 } from "@/entities/database/ui/database-visuals";
-import { formatRelativeTime } from "@/shared/lib/format-relative-time";
+import { useFormatRelativeTime } from "@/shared/lib/format-relative-time";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import {
@@ -42,12 +43,14 @@ export function PageActivityButton({
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 }) {
+	const t = useTranslations("activity");
+
 	return (
 		<Sheet open={open} onOpenChange={setOpen}>
 			<SheetContent side='right' className='w-full gap-0 sm:max-w-sm'>
 				<SheetHeader className='border-b'>
-					<SheetTitle>Activity</SheetTitle>
-					<SheetDescription>Changes made on this page.</SheetDescription>
+					<SheetTitle>{t("title")}</SheetTitle>
+					<SheetDescription>{t("description")}</SheetDescription>
 				</SheetHeader>
 
 				{open && (
@@ -67,6 +70,9 @@ function PageActivityList({
 	pageId,
 	onNavigate,
 }: PageActivityButtonProps & { onNavigate: () => void }) {
+	const t = useTranslations("activity");
+	const tCommon = useTranslations("common");
+	const locale = useLocale();
 	const {
 		data,
 		isPending,
@@ -90,9 +96,9 @@ function PageActivityList({
 	if (isError) {
 		return (
 			<div className='flex flex-col items-center gap-2 p-6 text-sm text-muted-foreground'>
-				<p>Could not load activity.</p>
+				<p>{t("loadError")}</p>
 				<Button variant='outline' size='sm' onClick={() => refetch()}>
-					Try again
+					{tCommon("tryAgain")}
 				</Button>
 			</div>
 		);
@@ -103,7 +109,7 @@ function PageActivityList({
 	if (items.length === 0) {
 		return (
 			<p className='p-6 text-center text-sm text-muted-foreground'>
-				No changes on this page yet.
+				{t("empty")}
 			</p>
 		);
 	}
@@ -113,7 +119,12 @@ function PageActivityList({
 			{groupActivitiesByDay(items).map((group) => (
 				<section key={group.label} className='mb-4'>
 					<h3 className='mb-2 text-xs font-medium text-muted-foreground'>
-						{group.label}
+						{group.relativeDay
+							? t(group.relativeDay)
+							: group.day.toLocaleDateString(
+									locale === "vi" ? "vi-VN" : "en-US",
+									{ month: "short", day: "numeric", year: "numeric" },
+								)}
 					</h3>
 					<ul className='space-y-2.5'>
 						{group.items.map((item) => (
@@ -136,7 +147,7 @@ function PageActivityList({
 					disabled={isFetchingNextPage}
 					onClick={() => fetchNextPage()}
 				>
-					{isFetchingNextPage ? "Loading…" : "Load more"}
+					{isFetchingNextPage ? tCommon("loadingEllipsis") : tCommon("loadMore")}
 				</Button>
 			)}
 		</div>
@@ -152,12 +163,13 @@ function rowLink(activity: ActivityItem, pageId: string): string | null {
 }
 
 function PageActivityValue({ activity }: { activity: ActivityItem }) {
+	const t = useTranslations("activity");
 	const change = getActivityValueChange(activity);
 	if (!change) return null;
 
 	let value: ReactNode = null;
 	if (change.cleared) {
-		value = <span className='text-faint'>Cleared</span>;
+		value = <span className='text-faint'>{t("cleared")}</span>;
 	} else if (change.options.length > 0) {
 		value = change.options.map((option) => (
 			<PropertyOptionBadge
@@ -169,7 +181,7 @@ function PageActivityValue({ activity }: { activity: ActivityItem }) {
 	} else if (change.people.length > 0) {
 		value = <span>{change.people.join(", ")}</span>;
 	} else if (typeof change.value === "boolean") {
-		value = <span>{change.value ? "Checked" : "Unchecked"}</span>;
+		value = <span>{change.value ? t("checked") : t("unchecked")}</span>;
 	} else if (change.value !== null && !Array.isArray(change.value)) {
 		value = (
 			<span className='truncate'>{formatDatabaseValue(change.value)}</span>
@@ -203,8 +215,10 @@ function PageActivityRow({
 	pageId: string;
 	onNavigate: () => void;
 }) {
-	const name = getActivityActorName(activity.actor);
-	const { icon: Icon, text, subject } = getActivityPresentation(activity);
+	const labels = useActivityLabels();
+	const formatRelativeTime = useFormatRelativeTime();
+	const name = labels.actorName(activity.actor);
+	const { icon: Icon, text, subject } = labels.presentation(activity);
 	const href = rowLink(activity, pageId);
 
 	const body = (

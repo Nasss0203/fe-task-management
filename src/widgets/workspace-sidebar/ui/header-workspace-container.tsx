@@ -2,6 +2,7 @@
 
 import { Plus } from "lucide-react";
 import { useParams, usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 import { useAiHistoryConversations } from "@/entities/ai-assistant/model/ai-assistant.queries";
 import { buildPageBreadcrumbs } from "@/entities/page/lib/build-page-breadcrumbs";
@@ -14,6 +15,7 @@ import {
 	useWorkspaces,
 } from "@/entities/workspace/model/workspace.queries";
 import { useUser } from "@/features/auth";
+import { GUIDE_TOPICS } from "@/features/user-guide";
 import { Button } from "@/shared/ui/button";
 
 import {
@@ -29,6 +31,9 @@ import {
 import { HeaderWorkspace } from "./header-workspace";
 
 export function HeaderWorkspaceContainer() {
+	const t = useTranslations("sidebar.header");
+	const tCommon = useTranslations("common");
+	const tGuide = useTranslations("userGuide");
 	const pathname = usePathname();
 	const router = useRouter();
 
@@ -51,6 +56,11 @@ export function HeaderWorkspaceContainer() {
 		pathname === "/dashboard/templates/library";
 	const isTemplateDetailRoute =
 		pathname.startsWith("/dashboard/templates/") && !isTemplatesGalleryRoute;
+
+	const isGuideRoute = pathname === "/dashboard/guide";
+	const guideTopic = GUIDE_TOPICS.find(
+		(topic) => pathname === `/dashboard/guide/${topic.id}`,
+	);
 
 	const pageId = isPageRoute ? params.pageId : undefined;
 
@@ -107,16 +117,19 @@ export function HeaderWorkspaceContainer() {
 	const pageTitle = isPageRoute
 		? page?.title
 		: isAiRoute
-			? "Ask AI"
+			? t("askAi")
 			: isTemplatesGalleryRoute
-				? "Templates"
+				? t("templates")
 				: isDashboardRoute
-					? "Home"
-					: undefined;
+					? t("home")
+					: isGuideRoute
+						? tGuide("title")
+						: undefined;
 
 	const customBreadcrumbs = isPageRoute && page
 		? buildPageBreadcrumbs(page, workspacePages, {
 				workspaceName: workspace?.name,
+				untitled: tCommon("untitled"),
 				teamspaceName: teamspaces.find(
 					(teamspace) => teamspace.id === page.teamspace_id,
 				)?.name,
@@ -125,20 +138,26 @@ export function HeaderWorkspaceContainer() {
 		? [
 				...(workspace?.name ? [{ label: workspace.name }] : []),
 				{
-					label: "Templates",
+					label: t("templates"),
 					href: "/dashboard/templates",
 				},
 				{
-					label: templateDetail?.name || "Template",
+					label: templateDetail?.name || t("template"),
 				},
 			]
 		: isAiChatRoute
 			? [
 					...(workspace?.name ? [{ label: workspace.name }] : []),
-					{ label: "Ask AI", href: "/dashboard/ai" },
-					{ label: chatTitle || "New chat" },
+					{ label: t("askAi"), href: "/dashboard/ai" },
+					{ label: chatTitle || t("newChat") },
 				]
-			: undefined;
+			: guideTopic
+				? [
+						...(workspace?.name ? [{ label: workspace.name }] : []),
+						{ label: tGuide("title"), href: "/dashboard/guide" },
+						{ label: tGuide(`topics.${guideTopic.id}.title`) },
+					]
+				: undefined;
 
 	/**
 	 * Read only the Global AI Chat thread.
@@ -168,7 +187,7 @@ export function HeaderWorkspaceContainer() {
 			className='h-7 gap-1.5 px-2 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent/50 disabled:opacity-40'
 		>
 			<Plus className='size-3.5' />
-			<span>New chat</span>
+			<span>{t("newChat")}</span>
 		</Button>
 	) : undefined;
 

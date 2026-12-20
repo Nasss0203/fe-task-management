@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCreateDatabaseBlock } from "@/entities/page-block/model/page-block.mutations";
 import { Plus } from "lucide-react";
 
@@ -10,6 +11,7 @@ interface AddDatabaseBlockButtonProps {
 export function AddDatabaseBlockButton({
 	pageId,
 }: AddDatabaseBlockButtonProps) {
+	const t = useTranslations("db.block");
 	const createDatabaseBlock = useCreateDatabaseBlock();
 
 	return (
@@ -26,7 +28,7 @@ export function AddDatabaseBlockButton({
 		>
 			<Plus className='size-4' />
 
-			{createDatabaseBlock.isPending ? "Creating..." : "Add database"}
+			{createDatabaseBlock.isPending ? t("creating") : t("add")}
 		</button>
 	);
 }

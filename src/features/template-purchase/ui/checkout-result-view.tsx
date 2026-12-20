@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	AlertTriangle,
 	CheckCircle2,
@@ -26,6 +27,7 @@ export function CheckoutResultView({
 	purchaseId,
 	outcome,
 }: CheckoutResultViewProps) {
+	const t = useTranslations("marketplace.checkout");
 	const { user, isBootstrapped, isAuthenticated } = useUser();
 	const result = useCheckoutResult(purchaseId, user?.id, {
 		poll: outcome === "success",
@@ -37,11 +39,11 @@ export function CheckoutResultView({
 				? "/templates"
 				: window.location.pathname + window.location.search;
 		return (
-			<ResultCard icon={Clock} title='Sign in to see your purchase'>
-				<p>Payments are linked to your account.</p>
+			<ResultCard icon={Clock} title={t("signInTitle")}>
+				<p>{t("signInText")}</p>
 				<Actions>
 					<Button asChild>
-						<Link href={`/sign-in?next=${encodeURIComponent(here)}`}>Sign in</Link>
+						<Link href={`/sign-in?next=${encodeURIComponent(here)}`}>{t("signIn")}</Link>
 					</Button>
 				</Actions>
 			</ResultCard>
@@ -50,46 +52,44 @@ export function CheckoutResultView({
 
 	const libraryLink = (
 		<Button asChild variant='outline'>
-			<Link href='/dashboard/templates/library'>Go to my templates</Link>
+			<Link href='/dashboard/templates/library'>{t("myTemplates")}</Link>
 		</Button>
 	);
 
 	switch (result.kind) {
 		case "loading":
 			return (
-				<ResultCard icon={Loader2} spin title='Checking your payment…'>
-					<p>This only takes a moment.</p>
+				<ResultCard icon={Loader2} spin title={t("checking")}>
+					<p>{t("moment")}</p>
 				</ResultCard>
 			);
 		case "invalid":
 			return (
-				<ResultCard icon={AlertTriangle} title='Payment link not recognised'>
+				<ResultCard icon={AlertTriangle} title={t("badLink")}>
 					<p>
-						This checkout link is incomplete or not yours. Open the template
-						page to check your purchase.
+						{t("badLinkText")}
 					</p>
 					<Actions>{libraryLink}</Actions>
 				</ResultCard>
 			);
 		case "error":
 			return (
-				<ResultCard icon={AlertTriangle} title="Couldn't check your payment">
-					<p>Please try again in a moment.</p>
+				<ResultCard icon={AlertTriangle} title={t("checkFailed")}>
+					<p>{t("retryLater")}</p>
 					<Actions>
-						<Button onClick={result.retry}>Try again</Button>
+						<Button onClick={result.retry}>{t("tryAgain")}</Button>
 						<BackToTemplate href={result.returnPath} />
 					</Actions>
 				</ResultCard>
 			);
 		case "timeout":
 			return (
-				<ResultCard icon={Clock} title='Payment is taking longer than expected'>
+				<ResultCard icon={Clock} title={t("slow")}>
 					<p>
-						You can check again. You don&apos;t need to pay again while we
-						wait for confirmation.
+						{t("slowText")}
 					</p>
 					<Actions>
-						<Button onClick={result.retry}>Check again</Button>
+						<Button onClick={result.retry}>{t("checkAgain")}</Button>
 						<BackToTemplate href={result.returnPath} />
 					</Actions>
 				</ResultCard>
@@ -101,54 +101,53 @@ export function CheckoutResultView({
 	switch (result.purchase.status) {
 		case "PAID":
 			return (
-				<ResultCard icon={CheckCircle2} tone='success' title='Payment successful'>
-					<p>The template is yours. You can use it in any workspace.</p>
+				<ResultCard icon={CheckCircle2} tone='success' title={t("success")}>
+					<p>{t("successText")}</p>
 					<Actions>
 						<Button asChild>
-							<Link href={result.returnPath}>Use template</Link>
+							<Link href={result.returnPath}>{t("useTemplate")}</Link>
 						</Button>
 					</Actions>
 				</ResultCard>
 			);
 		case "PENDING":
 			return outcome === "cancelled" ? (
-				<ResultCard icon={XCircle} title='Payment cancelled'>
-					<p>You weren&apos;t charged. You can try again from the template page.</p>
+				<ResultCard icon={XCircle} title={t("cancelled")}>
+					<p>{t("cancelledText")}</p>
 					<Actions>{back}</Actions>
 				</ResultCard>
 			) : (
-				<ResultCard icon={Loader2} spin title='Your payment is being confirmed'>
-					<p>Waiting for confirmation from the payment provider…</p>
+				<ResultCard icon={Loader2} spin title={t("confirming")}>
+					<p>{t("confirmingText")}</p>
 				</ResultCard>
 			);
 		case "EXPIRED":
 			return (
-				<ResultCard icon={Clock} title='Checkout session expired'>
-					<p>No payment was taken. Start a new checkout to buy this template.</p>
+				<ResultCard icon={Clock} title={t("expired")}>
+					<p>{t("expiredText")}</p>
 					<Actions>{back}</Actions>
 				</ResultCard>
 			);
 		case "RECONCILIATION_REQUIRED":
 			return (
-				<ResultCard icon={AlertTriangle} tone='warning' title='Your payment is under review'>
+				<ResultCard icon={AlertTriangle} tone='warning' title={t("review")}>
 					<p>
-						We received a payment we need to check by hand. Please don&apos;t pay
-						again; we&apos;ll resolve it, or contact support with this purchase.
+						{t("reviewText")}
 					</p>
 					<Actions>{back}</Actions>
 				</ResultCard>
 			);
 		case "REFUNDED":
 			return (
-				<ResultCard icon={XCircle} title='Payment refunded'>
-					<p>This payment was refunded, so it doesn&apos;t include the template.</p>
+				<ResultCard icon={XCircle} title={t("refunded")}>
+					<p>{t("refundedText")}</p>
 					<Actions>{back}</Actions>
 				</ResultCard>
 			);
 		case "FAILED":
 			return (
-				<ResultCard icon={XCircle} tone='destructive' title='Payment failed'>
-					<p>No payment was taken. You can try again from the template page.</p>
+				<ResultCard icon={XCircle} tone='destructive' title={t("failed")}>
+					<p>{t("failedText")}</p>
 					<Actions>{back}</Actions>
 				</ResultCard>
 			);
@@ -202,9 +201,10 @@ function Actions({ children }: { children: ReactNode }) {
 }
 
 function BackToTemplate({ href }: { href: string }) {
+	const t = useTranslations("marketplace.checkout");
 	return (
 		<Button asChild variant='outline'>
-			<Link href={href}>Back to template</Link>
+			<Link href={href}>{t("back")}</Link>
 		</Button>
 	);
 }

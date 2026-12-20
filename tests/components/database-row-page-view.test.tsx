@@ -28,6 +28,9 @@ vi.mock("@/entities/database/model/database.queries", () => ({
 	useDatabase: () => ({ data: state.database, isLoading: false }),
 	useDatabaseRows: () => ({ data: state.rows, isLoading: false }),
 }));
+vi.mock("@/entities/database/model/database.realtime", () => ({
+	useDatabaseRealtime: vi.fn(),
+}));
 vi.mock("@/widgets/database-view/ui/row-detail-body", () => ({
 	RowDetailBody: (props: { row: DatabaseRow; readOnly: boolean }) => (
 		<div data-testid='body' data-row={props.row.id} data-readonly={String(props.readOnly)} />

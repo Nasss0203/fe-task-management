@@ -1,0 +1,4650 @@
+{
+	"common": {
+		"language": "Ngôn ngữ",
+		"localeChangeFailed": "Không thể đổi ngôn ngữ. Vui lòng thử lại.",
+		"errorTitle": "Đã có lỗi xảy ra",
+		"errorSubtitle": "Hệ thống gặp sự cố không mong muốn",
+		"errorDescription": "Xin lỗi vì sự bất tiện này. Chúng tôi đã ghi nhận lỗi và sẽ khắc phục sớm nhất có thể. Bạn có thể thử tải lại trang hoặc quay về trang chủ.",
+		"status": "Trạng thái:",
+		"unavailable": "Không thể tải nội dung lúc này. Vui lòng thử lại sau ít phút.",
+		"retry": "Thử lại ngay",
+		"home": "Về Trang chủ",
+		"notFound": "Không tìm thấy trang",
+		"notFoundDescription": "Trang bạn đang tìm không tồn tại hoặc đã được di chuyển.",
+		"signIn": "Đăng nhập",
+		"notFoundCode": "404",
+		"untitled": "Không có tiêu đề",
+		"cancel": "Huỷ",
+		"relativeTime": {
+			"justNow": "vừa xong",
+			"minutesAgo": "{count} phút trước",
+			"hoursAgo": "{count} giờ trước",
+			"yesterday": "hôm qua",
+			"daysAgo": "{count} ngày trước"
+		},
+		"tryAgain": "Thử lại",
+		"loadingEllipsis": "Đang tải…",
+		"loadMore": "Tải thêm",
+		"edited": "Sửa {time}",
+		"accessLevels": {
+			"VIEWER": "Người xem",
+			"COMMENTER": "Người bình luận",
+			"EDITOR": "Người chỉnh sửa",
+			"FULL_ACCESS": "Toàn quyền"
+		}
+	},
+	"errors": {
+		"AUTH_INVALID_CREDENTIALS": "Sai email hoặc mật khẩu.",
+		"USER_INACTIVE": "Tài khoản của bạn đã bị khoá. Liên hệ quản trị viên để được hỗ trợ.",
+		"WORKSPACE_PURGE_PAID_PLAN_ACTIVE": "Gói trả phí của workspace vẫn còn hiệu lực. Hãy chờ hết kỳ thanh toán rồi xoá vĩnh viễn.",
+		"WORKSPACE_PURGE_MARKETPLACE_TEMPLATE": "Workspace có template đã đưa lên Marketplace nên không xoá vĩnh viễn được."
+	},
+	"auth": {
+		"signIn": "Đăng nhập",
+		"signUp": "Đăng ký",
+		"password": "Mật khẩu",
+		"email": "Email",
+		"invalidEmail": "Email không hợp lệ.",
+		"invalidEmailShort": "Email không hợp lệ",
+		"emailMin": "Email phải có ít nhất 5 ký tự.",
+		"emailMax": "Email không được vượt quá 255 ký tự.",
+		"passwordMin": "Mật khẩu phải có ít nhất 6 ký tự.",
+		"passwordMax": "Mật khẩu không được vượt quá 100 ký tự.",
+		"passwordMinReset": "Mật khẩu phải chứa ít nhất 6 ký tự.",
+		"passwordMinAdmin": "Mật khẩu phải chứa ít nhất 8 ký tự.",
+		"passwordLower": "Mật khẩu phải chứa ít nhất 1 chữ cái thường.",
+		"passwordUpper": "Mật khẩu phải chứa ít nhất 1 chữ cái hoa.",
+		"passwordNumber": "Mật khẩu phải chứa ít nhất 1 số.",
+		"passwordSpecial": "Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt.",
+		"passwordMismatch": "Mật khẩu không khớp",
+		"usernameMin": "Tên đăng nhập phải có ít nhất 5 ký tự.",
+		"usernameMax": "Tên đăng nhập không được vượt quá 32 ký tự.",
+		"notVerified": "Tài khoản chưa được xác minh",
+		"verifyInstructions": "Vui lòng kiểm tra email của bạn để xác minh tài khoản.",
+		"resendEmail": "Gửi lại email",
+		"emailResent": "Đã gửi lại email xác nhận",
+		"checkInbox": "Vui lòng kiểm tra hộp thư của bạn.",
+		"resendFailed": "Có lỗi xảy ra khi gửi lại email",
+		"signInFailed": "Đăng nhập thất bại",
+		"invalidCredentials": "Sai email hoặc mật khẩu.",
+		"welcome": "Chào mừng trở lại! Vui lòng nhập thông tin để tiếp tục với workspace của bạn.",
+		"noAccount": "Bạn chưa có tài khoản?",
+		"google": "Tiếp tục với Google",
+		"emailOrUsername": "Email hoặc tên đăng nhập",
+		"loginExample": "VD: member6 hoặc member6@gmail.com",
+		"forgotLink": "Quên mật khẩu?",
+		"enterPassword": "Nhập mật khẩu",
+		"signUpFailed": "Đăng ký thất bại",
+		"signUpFallback": "Không thể đăng ký tài khoản. Vui lòng kiểm tra lại thông tin.",
+		"createAccount": "Tạo tài khoản mới",
+		"signUpDescription": "Nhập thông tin bên dưới để bắt đầu workspace của bạn.",
+		"hasAccount": "Đã có tài khoản?",
+		"emailExample": "VD: user@example.com",
+		"username": "Tên đăng nhập",
+		"usernameExample": "VD: username123",
+		"passwordHint": "Nhập mật khẩu (tối thiểu 6 ký tự)",
+		"backSignIn": "Quay lại đăng nhập",
+		"forgotTitle": "Quên mật khẩu",
+		"forgotDescription": "Nhập email để nhận liên kết đặt lại mật khẩu cho tài khoản của bạn.",
+		"requestReceived": "Yêu cầu đã được ghi nhận",
+		"requestDescription": "Nếu email tồn tại, bạn sẽ nhận được liên kết đặt lại mật khẩu trong vài phút.",
+		"anotherEmail": "Thử email khác",
+		"enterEmail": "Nhập email của bạn",
+		"sendRequest": "Gửi yêu cầu",
+		"invalidLink": "Liên kết không hợp lệ",
+		"resetFallback": "Không thể đặt lại mật khẩu. Vui lòng thử lại.",
+		"resetInvalid": "Liên kết đặt lại mật khẩu không tồn tại hoặc đã hết hạn.",
+		"resendRequest": "Gửi lại yêu cầu",
+		"passwordUpdated": "Mật khẩu đã được cập nhật!",
+		"resetSuccess": "Mật khẩu của bạn đã được đặt lại thành công. Bạn có thể đăng nhập ngay bây giờ.",
+		"signInNow": "Đăng nhập ngay",
+		"resetTitle": "Đặt lại mật khẩu",
+		"resetDescription": "Tạo mật khẩu mới cho tài khoản của bạn.",
+		"newPassword": "Mật khẩu mới",
+		"enterNewPassword": "Nhập mật khẩu mới",
+		"confirmPassword": "Xác nhận mật khẩu",
+		"reenterPassword": "Nhập lại mật khẩu",
+		"updatePassword": "Cập nhật mật khẩu",
+		"activateToast": "Kích hoạt tài khoản thành công!",
+		"activateFallback": "Không thể kích hoạt tài khoản. Vui lòng thử lại.",
+		"activateInvalid": "Liên kết kích hoạt tài khoản admin này không chính xác hoặc đã hết hạn (48 giờ). Vui lòng liên hệ với Super Admin của bạn để gửi lại lời mời mới.",
+		"activateSuccess": "Kích hoạt thành công!",
+		"activateSuccessDescription": "Tài khoản quản trị đã sẵn sàng. Đăng nhập trang quản trị bằng email và mật khẩu vừa đặt.",
+		"openAdmin": "Mở trang quản trị",
+		"activateTitle": "Kích hoạt tài khoản",
+		"passwordRequirements": "Yêu cầu: Tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.",
+		"activateSubmit": "Kích hoạt tài khoản",
+		"verifyFallback": "Không thể xác nhận email. Liên kết có thể đã hết hạn.",
+		"verifyTitle": "Xác nhận Email",
+		"verifyInbox": "Vui lòng kiểm tra hộp thư email của bạn.",
+		"verifyBody": "Chúng tôi đã gửi một liên kết xác thực đến địa chỉ email của bạn. Vui lòng kiểm tra hộp thư (bao gồm cả thư rác/spam) và bấm vào liên kết để kích hoạt tài khoản.",
+		"verifying": "Đang xác nhận email...",
+		"pleaseWait": "Vui lòng chờ trong giây lát.",
+		"verifySuccess": "Xác nhận thành công!",
+		"verifySuccessDescription": "Tài khoản của bạn đã được kích hoạt thành công. Bạn có thể đăng nhập ngay bây giờ.",
+		"verifySuccessSignedInDescription": "Tài khoản của bạn đã được kích hoạt và bạn đã được đăng nhập.",
+		"openApp": "Vào Taskmanly",
+		"verifyFailed": "Xác nhận thất bại",
+		"orContinue": "Hoặc tiếp tục với",
+		"signingIn": "Đang đăng nhập...",
+		"processing": "Đang xử lý...",
+		"googleFailed": "Đăng nhập Google thất bại",
+		"tagline": "Không gian làm việc kết nối",
+		"brand": "Taskmanly",
+		"activateDescription": "Chào mừng {username}! Hãy thiết lập mật khẩu mạnh để bảo mật tài khoản quản trị hệ thống của bạn (tài khoản: {email}).",
+		"emailMax100": "Email không được vượt quá 100 ký tự.",
+		"signUpSuccess": "Đăng ký thành công!"
+	},
+	"settings": {
+		"preferences": {
+			"title": "Tuỳ chọn",
+			"description": "Tuỳ chọn cá nhân trên thiết bị này.",
+			"group": "Ngôn ngữ",
+			"language": "Ngôn ngữ",
+			"languageDescription": "Chọn ngôn ngữ cho menu và thông báo."
+		},
+		"profile": {
+			"nameUpdated": "Đã cập nhật tên hiển thị",
+			"nameFailed": "Không thể cập nhật tên của bạn.",
+			"imageType": "Hãy dùng ảnh PNG, JPEG hoặc WebP.",
+			"imageSize": "Ảnh không được vượt quá 2 MB.",
+			"photoUpdated": "Đã cập nhật ảnh",
+			"uploadFailed": "Không thể tải ảnh lên.",
+			"title": "Hồ sơ",
+			"description": "Thông tin tài khoản cá nhân của bạn.",
+			"changePhoto": "Đổi ảnh",
+			"removePhoto": "Xoá ảnh",
+			"removeFailed": "Không thể xoá ảnh.",
+			"remove": "Xoá",
+			"uploading": "Đang tải lên...",
+			"account": "Tài khoản",
+			"name": "Tên hiển thị",
+			"nameDescription": "Hiển thị với mọi người trong workspace của bạn. Bạn cũng có thể dùng tên này để đăng nhập.",
+			"email": "Email",
+			"emailDescription": "Dùng để đăng nhập và nhận thông báo.",
+			"memberSince": "Thành viên từ",
+			"security": "Bảo mật",
+			"forgot": "Quên mật khẩu?",
+			"forgotDescription": "Chúng tôi sẽ gửi email chứa liên kết đặt mật khẩu mới.",
+			"resetEmail": "Đặt lại qua email",
+			"logout": "Đăng xuất",
+			"logoutDescription": "Đăng xuất khỏi Taskmanly trên thiết bị này.",
+			"loggingOut": "Đang đăng xuất...",
+			"passwordMin": "Mật khẩu mới phải có ít nhất 6 ký tự.",
+			"passwordMismatch": "Mật khẩu không khớp.",
+			"passwordChanged": "Đã đổi mật khẩu",
+			"passwordSet": "Đã đặt mật khẩu",
+			"passwordFailed": "Không thể đổi mật khẩu.",
+			"password": "Mật khẩu",
+			"passwordDescription": "Đổi mật khẩu dùng để đăng nhập.",
+			"googlePasswordDescription": "Bạn đăng nhập bằng Google. Đặt mật khẩu để có thể đăng nhập bằng email.",
+			"changePassword": "Đổi mật khẩu",
+			"setPassword": "Đặt mật khẩu",
+			"currentPassword": "Mật khẩu hiện tại",
+			"newPassword": "Mật khẩu mới (ít nhất 6 ký tự)",
+			"confirmPassword": "Xác nhận mật khẩu mới",
+			"saving": "Đang lưu...",
+			"savePassword": "Lưu mật khẩu",
+			"cancel": "Huỷ"
+		},
+		"navigation": {
+			"profile": "Hồ sơ",
+			"preferences": "Tuỳ chọn",
+			"workspace": "Workspace",
+			"members": "Thành viên",
+			"billing": "Thanh toán",
+			"storage": "Lưu trữ",
+			"connections": "Kết nối",
+			"title": "Cài đặt",
+			"description": "Quản lý tài khoản và cài đặt workspace tại đây.",
+			"close": "Đóng cài đặt",
+			"sections": "Các mục cài đặt"
+		},
+		"slack": {
+			"connected": "Đã kết nối Slack",
+			"connectFailed": "Không kết nối được Slack"
+		},
+		"common": {
+			"retry": "Thử lại"
+		},
+		"workspace": {
+			"renamed": "Đã đổi tên workspace",
+			"renameFailed": "Không đổi được tên workspace.",
+			"iconFailed": "Không cập nhật được icon.",
+			"copyFailed": "Không sao chép được",
+			"trashFailed": "Không chuyển được workspace vào thùng rác.",
+			"trashed": "Đã chuyển workspace vào thùng rác",
+			"title": "Workspace",
+			"description": "Quản lý tên và thông tin của workspace này.",
+			"general": "Chung",
+			"name": "Tên",
+			"nameHint": "Nhấn Enter hoặc bấm ra ngoài để lưu.",
+			"nameOwnerOnly": "Chỉ chủ workspace mới đổi được tên.",
+			"nameLabel": "Tên workspace",
+			"icon": "Icon",
+			"iconDescription": "Hiện cạnh tên workspace trong sidebar.",
+			"changeIcon": "Đổi icon workspace",
+			"pickIcon": "Chọn icon",
+			"reset": "Đặt lại",
+			"details": "Thông tin",
+			"id": "ID workspace",
+			"idDescription": "Dùng khi liên hệ hỗ trợ.",
+			"copyId": "Sao chép ID workspace",
+			"created": "Ngày tạo",
+			"lastUpdated": "Cập nhật lần cuối",
+			"trashLabel": "Chuyển workspace vào thùng rác",
+			"trashDescription": "Mọi người mất quyền truy cập. Workspace nằm trong thùng rác và có thể khôi phục sau.",
+			"moveToTrash": "Chuyển vào thùng rác",
+			"confirmTitle": "Chuyển “{name}” vào thùng rác?",
+			"confirmDescription": "Mọi thành viên mất quyền truy cập cho tới khi khôi phục. Gõ tên workspace để xác nhận.",
+			"confirmLabel": "Gõ tên workspace để xác nhận",
+			"moving": "Đang chuyển...",
+			"deletedWorkspaces": "Workspace đã xoá",
+			"deletedOn": "Xoá ngày {date}",
+			"restore": "Khôi phục",
+			"restored": "Đã khôi phục {name}",
+			"restoreFailed": "Không khôi phục được workspace.",
+			"removeFromTrash": "Gỡ khỏi thùng rác",
+			"removeTitle": "Gỡ \"{name}\" khỏi thùng rác?",
+			"removeDescription": "Workspace chỉ biến mất khỏi danh sách của bạn và bạn không khôi phục được nữa. Dữ liệu của workspace không bị xoá.",
+			"removed": "Đã gỡ {name} khỏi thùng rác",
+			"removeFailed": "Không gỡ được workspace khỏi thùng rác.",
+			"purge": "Xoá vĩnh viễn",
+			"purgeTitle": "Xoá vĩnh viễn \"{name}\"?",
+			"purgeDescription": "Toàn bộ page, database, file và thành viên của workspace sẽ bị xoá cho mọi người và không khôi phục được. Lịch sử thanh toán vẫn được giữ lại.",
+			"purgeConfirmLabel": "Gõ \"{name}\" để xác nhận",
+			"purged": "Đã xoá vĩnh viễn {name}",
+			"purgeFailed": "Không xoá vĩnh viễn được workspace."
+		},
+		"connections": {
+			"openSignInFailed": "Không mở được trang đăng nhập Slack",
+			"disconnected": "Đã ngắt kết nối Slack",
+			"disconnectFailed": "Không ngắt kết nối được Slack",
+			"notConnected": "Nhận thông báo Taskmanly qua tin nhắn riêng trên Slack.",
+			"revoked": "Quyền truy cập Slack đã bị thu hồi. Kết nối lại để tiếp tục nhận tin.",
+			"sendingTo": "Đang gửi thông báo tới {team}.",
+			"lastFailedRateLimited": "Không gửi được tin gần nhất: Slack đang giới hạn yêu cầu.",
+			"lastFailed": "Không gửi được tin gần nhất.",
+			"lastSent": "Tin gần nhất gửi {time}.",
+			"needsScopes": "Kết nối lại để bật tìm kiếm và xem trước link.",
+			"title": "Kết nối",
+			"description": "Kết nối ứng dụng khác với tài khoản Taskmanly của bạn.",
+			"notifications": "Thông báo",
+			"reconnect": "Kết nối lại",
+			"connect": "Kết nối",
+			"viewLog": "Xem nhật ký gửi",
+			"disconnect": "Ngắt kết nối"
+		},
+		"slackLog": {
+			"reasons": {
+				"RATE_LIMITED": "Slack đang giới hạn yêu cầu",
+				"DELIVERY_FAILED": "Slack không nhận tin nhắn",
+				"ACCESS_REVOKED": "Quyền truy cập Slack đã bị thu hồi"
+			},
+			"afterAttempts": " sau {count} lần thử",
+			"failed": "Thất bại",
+			"sent": "Đã gửi",
+			"title": "Nhật ký gửi Slack",
+			"description": "Tin đã gửi tới Slack của bạn trong 30 ngày qua.",
+			"loading": "Đang tải nhật ký gửi",
+			"loadFailed": "Không tải được nhật ký gửi.",
+			"empty": "Chưa gửi tin nào tới Slack.",
+			"loadingMore": "Đang tải..."
+		},
+		"storage": {
+			"types": {
+				"image": "Ảnh",
+				"document": "Tài liệu",
+				"other": "Khác"
+			},
+			"statuses": {
+				"IN_USE": "Đang dùng",
+				"IN_TRASH": "Trong thùng rác",
+				"ORPHANED": "Không dùng"
+			},
+			"sorts": {
+				"size_desc": "Lớn nhất trước",
+				"created_desc": "Mới nhất trước",
+				"created_asc": "Cũ nhất trước"
+			},
+			"deleted": "Đã xoá {count} file",
+			"deleteFailed": "Không xoá được file",
+			"title": "Lưu trữ",
+			"descriptionDefault": "File đã tải lên workspace này.",
+			"descriptionAll": "File mọi thành viên đã tải lên workspace này.",
+			"descriptionMine": "File bạn đã tải lên workspace này.",
+			"usage": "Dung lượng workspace",
+			"ofLimit": " / {limit}",
+			"fileCount": "{count} file",
+			"usedOfLimit": "Dung lượng đã dùng so với hạn mức gói",
+			"mine": "Bạn đã tải lên {size} ({count} file).",
+			"search": "Tìm tên file",
+			"fileType": "Loại file",
+			"allTypes": "Mọi loại",
+			"fileStatus": "Trạng thái file",
+			"allStatuses": "Mọi trạng thái",
+			"sortFiles": "Sắp xếp file",
+			"selected": "Đã chọn {count} · {size}",
+			"deleteCount": "Xoá {count} file",
+			"loadFailed": "Không tải được danh sách file.",
+			"empty": "Không tìm thấy file.",
+			"selectAll": "Chọn tất cả file",
+			"selectFile": "Chọn {name}",
+			"columns": {
+				"name": "Tên",
+				"size": "Dung lượng",
+				"location": "Vị trí",
+				"uploadedBy": "Người tải lên",
+				"date": "Ngày",
+				"status": "Trạng thái"
+			},
+			"pageOf": "Trang {page}/{total}",
+			"previous": "Trước",
+			"next": "Sau",
+			"confirmTitle": "Xoá {count} file?",
+			"confirmDescription": "Thao tác này giải phóng {size} và không thể hoàn tác.",
+			"confirmInUse": " {count} file vẫn đang dùng trong page và sẽ không hiện ở đó nữa.",
+			"deleting": "Đang xoá...",
+			"delete": "Xoá"
+		},
+		"export": {
+			"statuses": {
+				"QUEUED": "Đang chờ",
+				"RUNNING": "Đang chuẩn bị",
+				"SUCCEEDED": "Sẵn sàng",
+				"FAILED": "Thất bại",
+				"EXPIRED": "Hết hạn"
+			},
+			"failed": "Xuất thất bại.",
+			"collecting": "Đang gom page, database và file…",
+			"expired": "File đã bị xoá sau 7 ngày.",
+			"pages": "{count} page",
+			"databases": "{count} database",
+			"files": "{count} file",
+			"skipped": "bỏ qua {count} file",
+			"availableUntil": "tải được tới {date}",
+			"started": "Đã bắt đầu xuất. Chúng tôi sẽ báo khi xong.",
+			"startFailed": "Không bắt đầu xuất được.",
+			"downloadFailed": "Không tải được file xuất.",
+			"title": "Xuất dữ liệu",
+			"label": "Xuất workspace",
+			"description": "File zip gồm các page bạn xem được dạng Markdown, mọi database dạng CSV và file đính kèm. File được giữ 7 ngày.",
+			"exporting": "Đang xuất...",
+			"export": "Xuất",
+			"loadFailed": "Không tải được danh sách bản xuất.",
+			"recent": "Bản xuất gần đây",
+			"downloadFrom": "Tải bản xuất lúc {time}",
+			"download": "Tải về"
+		},
+		"billing": {
+			"statuses": {
+				"ACTIVE": "Đang hoạt động",
+				"PENDING": "Đang chờ",
+				"PAST_DUE": "Quá hạn",
+				"CANCELED": "Đã huỷ",
+				"EXPIRED": "Hết hạn"
+			},
+			"orderStatuses": {
+				"PAID": "Đã thanh toán",
+				"PENDING": "Đang chờ",
+				"FAILED": "Thất bại",
+				"EXPIRED": "Hết hạn",
+				"CANCELED": "Đã huỷ"
+			},
+			"features": {
+				"MAX_MEMBERS": "Thành viên",
+				"MAX_TEAMSPACES": "Teamspace",
+				"MAX_STORAGE_MB": "Lưu trữ",
+				"MAX_FILE_SIZE_MB": "Dung lượng file tối đa",
+				"PUBLIC_PAGE": "Page công khai"
+			},
+			"included": "Có",
+			"notIncluded": "Không có",
+			"usageOf": "Mức dùng {label}",
+			"title": "Thanh toán",
+			"description": "Gói, hạn mức và thanh toán của workspace.",
+			"loadFailed": "Không tải được thông tin thanh toán.",
+			"cancelScheduled": "Gói sẽ kết thúc vào cuối kỳ thanh toán",
+			"resumed": "Gói sẽ gia hạn như bình thường",
+			"cancelFailed": "Không huỷ được gói",
+			"resumeFailed": "Không tiếp tục được gói",
+			"currentPlan": "Gói hiện tại",
+			"freeForever": "Miễn phí mãi mãi. Nâng cấp bất cứ lúc nào để có thêm thành viên và dung lượng.",
+			"year": "năm",
+			"month": "tháng",
+			"renew": "Gia hạn",
+			"upgradePlan": "Nâng cấp gói",
+			"changePlan": "Đổi gói",
+			"expiredOn": "Gói đã hết hạn ngày {date}.",
+			"movesToFreeOn": " Workspace chuyển về Free ngày {date}.",
+			"endsOn": "Gói kết thúc ngày {date}. Sau đó workspace chuyển về Free.",
+			"resumePlan": "Tiếp tục gói",
+			"usage": "Mức dùng",
+			"usageFailed": "Không tải được mức dùng của gói.",
+			"noLimits": "Gói không có hạn mức nào.",
+			"subscription": "Đăng ký",
+			"billingPeriod": "Kỳ thanh toán",
+			"expiredOnLabel": "Hết hạn ngày",
+			"endsOnLabel": "Kết thúc ngày",
+			"expiresOnLabel": "Hết hạn ngày",
+			"paymentMethod": "Phương thức thanh toán",
+			"cardStripe": "Thẻ (Stripe)",
+			"cancelPlan": "Huỷ gói",
+			"resumeTitle": "Tiếp tục gói của bạn?",
+			"cancelTitle": "Huỷ gói của bạn?",
+			"resumeDescription": "{plan} vẫn hoạt động và gia hạn ngày {date}.",
+			"cancelDescription": "Bạn giữ {plan} tới ngày {date}. Sau đó workspace chuyển về Free và áp dụng hạn mức của Free.",
+			"notNow": "Để sau",
+			"keepPlan": "Giữ gói",
+			"saving": "Đang lưu...",
+			"paymentHistory": "Lịch sử thanh toán",
+			"historyFailed": "Không tải được lịch sử thanh toán.",
+			"historyEmpty": "Chưa có thanh toán. Thanh toán sẽ hiện ở đây sau khi bạn nâng cấp.",
+			"columns": {
+				"date": "Ngày",
+				"plan": "Gói",
+				"method": "Phương thức",
+				"amount": "Số tiền",
+				"status": "Trạng thái"
+			},
+			"yearly": "Theo năm",
+			"monthly": "Theo tháng",
+			"card": "Thẻ",
+			"prorated": "Trừ theo tỉ lệ −{amount} {currency}"
+		},
+		"people": {
+			"roles": {
+				"owner": "Chủ workspace",
+				"member": "Thành viên"
+			},
+			"guest": "Khách",
+			"you": "(Bạn)",
+			"roleFor": "Vai trò của {name}",
+			"leaveWorkspace": "Rời workspace",
+			"removeFromWorkspace": "Xoá khỏi workspace",
+			"leaveDeleteTitle": "Rời và xoá workspace?",
+			"leaveTitle": "Rời workspace?",
+			"lastOwnerDescription": "Bạn là chủ cuối cùng của workspace này. Rời đi sẽ xoá workspace.",
+			"leaveDescription": "Bạn sẽ mất quyền truy cập workspace này và nội dung của nó.",
+			"leaving": "Đang rời...",
+			"leaveAndDelete": "Rời và xoá",
+			"thisPerson": "Người này",
+			"removeTitle": "Xoá khỏi workspace?",
+			"removeDescription": "{name} sẽ mất quyền truy cập workspace này và nội dung của nó.",
+			"removeOwnerNote": " Người này là chủ workspace nên cũng mất quyền chủ.",
+			"removing": "Đang xoá...",
+			"removeMember": "Xoá thành viên",
+			"revokeTitle": "Thu hồi lời mời?",
+			"revokeDescription": "Lời mời đang chờ gửi tới {email} sẽ bị thu hồi. Người đó không thể dùng lời mời này để tham gia nữa.",
+			"thisEmail": "email này",
+			"revokeInvitation": "Thu hồi lời mời",
+			"downgradeTitle": "Hạ vai trò của bạn trong workspace?",
+			"downgradeDescription": "Bạn sẽ mất quyền chủ trong workspace này và có thể không còn quản lý được thành viên, cài đặt workspace hay các thao tác chỉ dành cho chủ.",
+			"downgrading": "Đang hạ quyền...",
+			"downgradeToMember": "Hạ xuống thành viên",
+			"loading": "Đang tải",
+			"emailUnavailable": "Không có email",
+			"resending": "Đang gửi lại...",
+			"resend": "Gửi lại",
+			"revoking": "Đang thu hồi...",
+			"revoke": "Thu hồi",
+			"pendingLoadFailed": "Không tải được lời mời đang chờ.",
+			"noPending": "Không có lời mời đang chờ.",
+			"peopleLoadFailed": "Không tải được danh sách người trong workspace.",
+			"resendFailed": "Không gửi lại được lời mời.",
+			"revokeFailed": "Không thu hồi được lời mời.",
+			"roleChangeFailed": "Không đổi được vai trò của thành viên này.",
+			"leaveFailed": "Không rời được workspace. Vui lòng thử lại.",
+			"removeFailed": "Không xoá được người này khỏi workspace.",
+			"title": "Thành viên",
+			"description": "Quản lý người trong workspace và vai trò của họ.",
+			"addMembers": "Thêm thành viên",
+			"search": "Tìm người",
+			"searchLabel": "Tìm người trong workspace",
+			"tabs": {
+				"members": "Thành viên ({count})",
+				"guests": "Khách ({count})",
+				"pending": "Đang chờ ({count})"
+			},
+			"noMembers": "Không tìm thấy thành viên.",
+			"noGuests": "Chưa có khách."
+		}
+	},
+	"inbox": {
+		"title": "Hộp thư",
+		"tabs": {
+			"all": "Tất cả",
+			"unread": "Chưa đọc"
+		},
+		"categories": {
+			"page": "Page",
+			"workspace": "Workspace",
+			"teamspace": "Teamspace",
+			"comment": "Bình luận",
+			"system": "Hệ thống"
+		},
+		"filter": "Lọc thông báo",
+		"showFrom": "Hiện thông báo từ",
+		"everything": "Tất cả",
+		"markAllRead": "Đánh dấu tất cả đã đọc",
+		"close": "Đóng hộp thư",
+		"notifications": "Thông báo",
+		"clearFilter": "Bỏ lọc {label}",
+		"loadError": "Không tải được thông báo",
+		"tryAgain": "Thử lại",
+		"caughtUp": "Bạn đã xem hết",
+		"noUnread": "Không có thông báo chưa đọc.",
+		"empty": "Chưa có thông báo",
+		"emptyDescription": "Hoạt động mới sẽ hiện ở đây.",
+		"loading": "Đang tải...",
+		"loadMore": "Tải thêm",
+		"loadingNotifications": "Đang tải thông báo",
+		"groups": {
+			"today": "Hôm nay",
+			"yesterday": "Hôm qua",
+			"week": "Tuần này",
+			"older": "Cũ hơn"
+		}
+	},
+	"sidebar": {
+		"favorites": "Yêu thích",
+		"private": "Riêng tư",
+		"sharedWithMe": "Được chia sẻ với tôi",
+		"morePageActions": "Thêm thao tác page",
+		"teamspaces": {
+			"title": "Teamspace",
+			"options": "Tuỳ chọn teamspace",
+			"itemOptions": "Tuỳ chọn {name}",
+			"browse": "Duyệt teamspace",
+			"yourInvitations": "Lời mời của bạn",
+			"empty": "Workspace này chưa có teamspace nào.",
+			"create": "Tạo teamspace",
+			"pendingInvitations": "{count} lời mời đang chờ",
+			"joined": "Bạn đã tham gia {name}",
+			"joinFailed": "Không tham gia được teamspace.",
+			"joining": "Đang tham gia...",
+			"join": "Tham gia",
+			"members": "Thành viên",
+			"inviteLinks": "Link mời",
+			"access": "Quyền truy cập",
+			"leave": "Rời teamspace"
+		},
+		"switcher": {
+			"plan": "Gói {name}",
+			"guest": "Khách",
+			"workspace": "Workspace",
+			"upgrade": "Nâng cấp",
+			"settings": "Cài đặt",
+			"inviteMembers": "Mời thành viên",
+			"addAccount": "Thêm tài khoản",
+			"newWorkspace": "Workspace mới",
+			"creatorStudio": "Creator Studio",
+			"manageTemplates": "Quản lý template của bạn",
+			"logOut": "Đăng xuất"
+		},
+		"nav": {
+			"search": "Tìm kiếm",
+			"askAi": "Hỏi AI",
+			"home": "Trang chủ",
+			"inbox": "Hộp thư",
+			"templates": "Template",
+			"trash": "Thùng rác",
+			"guide": "Hướng dẫn"
+		},
+		"openWorkspaceFailed": "Không mở được workspace này.",
+		"loadingWorkspace": "Đang tải workspace",
+		"noWorkspace": "Chưa có workspace nào.",
+		"accessLoadFailed": "Không tải được quyền truy cập workspace.",
+		"header": {
+			"askAi": "Hỏi AI",
+			"templates": "Template",
+			"home": "Trang chủ",
+			"template": "Template",
+			"newChat": "Cuộc trò chuyện mới"
+		},
+		"planExpired": {
+			"title": "Gói {plan} đã hết hạn.",
+			"renewBefore": "Gia hạn trước {date} để giữ hạn mức.",
+			"renew": "Gia hạn để giữ hạn mức."
+		},
+		"resize": "Đổi độ rộng sidebar",
+		"resizeHint": "Kéo để đổi độ rộng sidebar, nhấp đúp để đặt lại",
+		"mobileTitle": "Sidebar",
+		"mobileDescription": "Hiện sidebar trên di động.",
+		"toggle": "Ẩn/hiện sidebar",
+		"leaveSharedPage": "Rời page",
+		"leaveSharedPageTitle": "Rời \"{title}\"?",
+		"leaveSharedPageDescription": "Bạn sẽ mất quyền truy cập page này và các page con cho tới khi có người chia sẻ lại.",
+		"leaveSharedPageFailed": "Không rời được page này.",
+		"untitledPage": "Không có tiêu đề",
+		"cancel": "Huỷ"
+	},
+	"notifications": {
+		"unread": "Chưa đọc",
+		"markRead": "Đánh dấu đã đọc",
+		"accessLevel": "Mức quyền",
+		"accessLevels": {
+			"VIEWER": "Người xem",
+			"COMMENTER": "Người bình luận",
+			"EDITOR": "Người chỉnh sửa",
+			"FULL_ACCESS": "Toàn quyền"
+		},
+		"requestedAccess": "Đã yêu cầu quyền truy cập một page.",
+		"requestedEditAccess": "Đã yêu cầu quyền chỉnh sửa một page.",
+		"approving": "Đang duyệt...",
+		"approve": "Duyệt",
+		"rejecting": "Đang từ chối...",
+		"reject": "Từ chối",
+		"approved": "Đã duyệt",
+		"rejected": "Đã từ chối",
+		"allowEditing": "Cho phép chỉnh sửa",
+		"reviewFailed": "Không xử lý được yêu cầu.",
+		"accepting": "Đang chấp nhận...",
+		"accept": "Chấp nhận",
+		"declining": "Đang từ chối...",
+		"decline": "Từ chối",
+		"joinedWorkspace": "Đã tham gia workspace",
+		"invitationDeclined": "Đã từ chối lời mời",
+		"open": "Mở"
+	},
+	"pageActions": {
+		"copyLink": "Sao chép link",
+		"openInNewTab": "Mở trong tab mới",
+		"activity": "Hoạt động",
+		"importExport": "Nhập / Xuất",
+		"importCsv": "Nhập CSV / Excel",
+		"moveToTrash": "Chuyển vào thùng rác",
+		"addToFavorites": "Thêm vào Yêu thích",
+		"removeFromFavorites": "Bỏ khỏi Yêu thích",
+		"favoriteFailed": "Không cập nhật được Yêu thích. Vui lòng thử lại.",
+		"duplicating": "Đang nhân bản...",
+		"duplicate": "Nhân bản",
+		"rename": "Đổi tên",
+		"lockFailed": "Không đổi được trạng thái khoá page.",
+		"lock": "Khoá page",
+		"unlock": "Mở khoá page",
+		"exportFailed": "Không xuất được page này",
+		"exporting": "Đang xuất...",
+		"exportMarkdown": "Xuất Markdown",
+		"imported": "Đã nhập {title}",
+		"importWarnings": "{count} cảnh báo: {message}",
+		"importFailed": "Không nhập được file này",
+		"markdownFile": "File Markdown",
+		"importing": "Đang nhập...",
+		"importMarkdown": "Nhập Markdown",
+		"saveAsTemplate": "Lưu thành template",
+		"moveTo": "Chuyển tới",
+		"moveFailed": "Không chuyển được page. Vui lòng thử lại.",
+		"movePlaceholder": "Chuyển page tới...",
+		"searchDestinations": "Tìm nơi chuyển page",
+		"suggested": "Gợi ý",
+		"privatePages": "Page riêng tư",
+		"noPages": "Không tìm thấy page",
+		"teamspaces": "Teamspace"
+	},
+	"saveTemplate": {
+		"visibility": {
+			"PRIVATE": "Riêng tư",
+			"PRIVATEDescription": "Chỉ bạn và quản lý workspace được phép mới truy cập được.",
+			"WORKSPACE": "Workspace",
+			"WORKSPACEDescription": "Thành viên workspace này đều dùng được.",
+			"PUBLIC": "Công khai",
+			"PUBLICDescription": "Sau khi xuất bản, người ngoài workspace có thể tìm và dùng."
+		},
+		"nameRequired": "Cần nhập tên template.",
+		"saved": "Đã lưu template.",
+		"manage": "Quản lý template",
+		"saveFailed": "Không lưu được template. Vui lòng thử lại.",
+		"forbidden": "Bạn không có quyền lưu page này thành template.",
+		"pageNotFound": "Không tìm thấy page.",
+		"title": "Lưu thành template",
+		"description": "Lưu page này cùng nội dung được hỗ trợ thành template để dùng lại.",
+		"name": "Tên template",
+		"descriptionLabel": "Mô tả",
+		"descriptionPlaceholder": "Mô tả template này dùng để làm gì...",
+		"visibilityLabel": "Phạm vi hiển thị",
+		"snapshotNote": "Nội dung page và các view database được hỗ trợ sẽ có trong template.",
+		"saving": "Đang lưu...",
+		"save": "Lưu template"
+	},
+	"home": {
+		"greeting": {
+			"morning": "Chào buổi sáng",
+			"afternoon": "Chào buổi chiều",
+			"evening": "Chào buổi tối"
+		},
+		"defaultUserName": "bạn",
+		"workspace": "Workspace",
+		"favorites": "Yêu thích",
+		"favoritesError": "Không tải được page yêu thích.",
+		"favoritesEmpty": "Chưa có page yêu thích. Gắn sao cho page để tìm nhanh ở đây.",
+		"newPage": "Page mới",
+		"askAi": "Hỏi AI",
+		"recentActivity": "Hoạt động gần đây",
+		"recentActivityError": "Không tải được hoạt động gần đây.",
+		"recentActivityEmpty": "Chưa có hoạt động nào.",
+		"showMore": "Xem thêm",
+		"in": "trong",
+		"recentlyUpdated": "Cập nhật gần đây",
+		"recentlyUpdatedError": "Không tải được page gần đây.",
+		"recentlyUpdatedEmpty": "Gần đây chưa có page nào được cập nhật.",
+		"recentlyVisited": "Xem gần đây",
+		"recentlyVisitedError": "Không tải được page đã xem gần đây.",
+		"recentlyVisitedEmpty": "Page bạn mở sẽ hiện ở đây.",
+		"visited": "Xem {time}",
+		"sharedWithMe": "Được chia sẻ với tôi",
+		"sharedError": "Không tải được page được chia sẻ.",
+		"sharedEmpty": "Chưa có page nào được chia sẻ với bạn.",
+		"overview": "Tổng quan",
+		"metrics": {
+			"pages": "Page",
+			"databases": "Database",
+			"members": "Thành viên",
+			"updatedThisWeek": "Cập nhật tuần này"
+		}
+	},
+	"activity": {
+		"system": "Hệ thống",
+		"title": "Hoạt động",
+		"description": "Các thay đổi trên page này.",
+		"loadError": "Không tải được hoạt động.",
+		"empty": "Page này chưa có thay đổi nào.",
+		"today": "Hôm nay",
+		"yesterday": "Hôm qua",
+		"cleared": "Đã xoá giá trị",
+		"checked": "Đã chọn",
+		"unchecked": "Bỏ chọn",
+		"created": "Tạo {date}",
+		"subject": {
+			"deletedRow": "một dòng đã xoá",
+			"untitled": "Không có tiêu đề"
+		},
+		"text": {
+			"pageCreated": "đã tạo page",
+			"pageMoved": "đã chuyển page",
+			"pagePreset": "đã áp dụng preset cho page",
+			"pageEdited": "đã sửa page",
+			"pageTrashed": "đã chuyển page vào thùng rác",
+			"pageRestored": "đã khôi phục page",
+			"blockRestored": "đã khôi phục một block",
+			"blockAdded": "đã thêm một block",
+			"blockEdited": "đã sửa một block",
+			"blockDeleted": "đã xoá một block",
+			"blocksReordered": "đã sắp xếp lại block",
+			"databaseCreated": "đã tạo một database",
+			"databaseRenamed": "đã đổi tên một database",
+			"propertyAddedNamed": "đã thêm property",
+			"propertyAdded": "đã thêm một property",
+			"optionAdded": "đã thêm lựa chọn cho một property",
+			"optionUpdated": "đã sửa lựa chọn của một property",
+			"optionDeleted": "đã xoá lựa chọn khỏi một property",
+			"propertyEdited": "đã sửa một property",
+			"propertyDeleted": "đã xoá một property",
+			"rowAdded": "đã thêm",
+			"rowAddedUnnamed": "đã thêm một dòng",
+			"rowEdited": "đã sửa",
+			"rowEditedUnnamed": "đã sửa một dòng",
+			"rowDeleted": "đã xoá một dòng",
+			"rowParentChanged": "đã đổi dòng cha của",
+			"rowParentChangedUnnamed": "đã đổi dòng cha của một dòng",
+			"rowMoved": "đã chuyển",
+			"rowMovedUnnamed": "đã chuyển một dòng",
+			"madeChange": "đã thay đổi"
+		}
+	},
+	"comments": {
+		"deletedUser": "Người dùng đã xoá",
+		"onBlock": "Bình luận block",
+		"title": "Bình luận",
+		"cancel": "Huỷ",
+		"editedSuffix": " · đã sửa",
+		"reply": "Trả lời",
+		"reopenThread": "Mở lại chủ đề",
+		"resolveThread": "Đánh dấu đã giải quyết",
+		"reopen": "Mở lại",
+		"resolve": "Giải quyết",
+		"actions": "Thao tác bình luận",
+		"edit": "Sửa",
+		"delete": "Xoá",
+		"editPlaceholder": "Sửa bình luận",
+		"you": "Bạn",
+		"hideResolved": "Ẩn mục đã giải quyết",
+		"showLess": "Thu gọn",
+		"replyPlaceholder": "Trả lời…",
+		"addPlaceholder": "Thêm bình luận…",
+		"pageComments": "Bình luận của page",
+		"add": "Thêm bình luận",
+		"count": "{count} bình luận",
+		"showResolved": "Hiện {count} mục đã giải quyết",
+		"earlierComments": "Hiện {count} bình luận trước đó",
+		"earlierReplies": "Hiện {count} câu trả lời trước đó",
+		"resolvedCount": "{count} đã giải quyết",
+		"save": "Lưu",
+		"submit": "Bình luận",
+		"saveFailed": "Không lưu được bình luận."
+	},
+	"metadata": {
+		"home": {
+			"title": "Trang chủ - Taskmanly",
+			"description": "Tổng quan workspace, thao tác nhanh, page gần đây và page yêu thích."
+		},
+		"templateLibrary": {
+			"title": "Thư viện template của bạn — Taskmanly",
+			"description": "Các template bạn đã nhận từ marketplace."
+		},
+		"templates": {
+			"title": "Template — Taskmanly",
+			"description": "Duyệt template trên marketplace và thêm vào workspace của bạn."
+		},
+		"workspaceInvitation": {
+			"title": "Lời mời workspace — Taskmanly"
+		},
+		"joinTeamspace": {
+			"title": "Tham gia teamspace — Taskmanly"
+		},
+		"teamspaceInvitations": {
+			"title": "Lời mời teamspace — Taskmanly",
+			"description": "Xem và trả lời các lời mời vào teamspace."
+		},
+		"creator": {
+			"title": "Creator Studio · Taskmanly"
+		},
+		"creatorAnalytics": {
+			"title": "Phân tích · Creator Studio"
+		},
+		"creatorProfile": {
+			"title": "Hồ sơ · Creator Studio"
+		},
+		"creatorTemplates": {
+			"title": "Template của tôi · Creator Studio"
+		},
+		"landingHome": {
+			"title": "Taskmanly — Workspace cộng tác cho page, database và AI",
+			"description": "Taskmanly kết hợp tài liệu linh hoạt, database quan hệ có cấu trúc, teamspace, xuất bản web và AI trong một workspace liền mạch."
+		},
+		"landingFeatures": {
+			"title": "Tính năng — Khả năng của workspace Taskmanly",
+			"description": "Khám phá trọn bộ công cụ của Taskmanly: page và ghi chú, các view database, teamspace, chia sẻ và phân quyền, template, xuất bản web và trợ lý AI."
+		},
+		"landingPricing": {
+			"title": "Bảng giá — Giá đơn giản, minh bạch | Taskmanly",
+			"description": "Chọn gói Taskmanly phù hợp với nhóm của bạn: Free miễn phí mãi mãi, Pro cho nhóm đang phát triển hoặc Team cho tổ chức lớn. Bắt đầu miễn phí ngay hôm nay."
+		},
+		"landingPublish": {
+			"title": "Xuất bản web — Biến page thành website | Taskmanly",
+			"description": "Xuất bản page trong workspace, tài liệu kỹ thuật và sổ tay sản phẩm lên web với subdomain riêng chỉ bằng một cú nhấp."
+		},
+		"landingAi": {
+			"title": "Trợ lý AI — Trí tuệ của workspace Taskmanly",
+			"description": "Taskmanly AI hiểu ngữ cảnh của workspace, giúp bạn dễ dàng tạo tài liệu, rút ra việc cần làm, tóm tắt thông tin và sắp xếp kiến thức."
+		},
+		"landingContact": {
+			"title": "Liên hệ và hỏi đáp — Taskmanly",
+			"description": "Liên hệ đội ngũ Taskmanly hoặc xem câu trả lời cho các câu hỏi thường gặp về nền tảng workspace cộng tác."
+		},
+		"askAi": {
+			"title": "Hỏi AI - Taskmanly",
+			"description": "Trợ lý AI của workspace để ghi chú, tìm ý tưởng và tạo ảnh."
+		},
+		"landingTemplates": {
+			"title": "Template khởi đầu — Wiki nhóm, ghi chú và view database | Taskmanly",
+			"description": "Khám phá các template chọn lọc cho wiki kỹ thuật, ghi chú cuộc họp, kho kiến thức và kế hoạch nội dung để khởi động workspace Taskmanly."
+		},
+		"landingTemplateDetail": {
+			"title": "Chi tiết template — Taskmanly",
+			"description": "Xem chi tiết template, dùng thử bố cục tương tác và khởi động workspace Taskmanly."
+		},
+		"landingCreator": {
+			"title": "Tác giả — Taskmanly",
+			"description": "Các template tác giả này đã xuất bản trên marketplace của Taskmanly."
+		},
+		"checkoutSuccess": {
+			"title": "Thanh toán — Taskmanly"
+		},
+		"checkoutCancel": {
+			"title": "Đã huỷ thanh toán — Taskmanly"
+		},
+		"landingPrivacy": {
+			"title": "Chính sách quyền riêng tư — Taskmanly",
+			"description": "Cách Taskmanly thu thập, sử dụng và bảo vệ dữ liệu của bạn, gồm dữ liệu từ đăng nhập Google và Google Calendar."
+		},
+		"landingTerms": {
+			"title": "Điều khoản sử dụng — Taskmanly",
+			"description": "Các điều khoản áp dụng khi bạn sử dụng Taskmanly."
+		}
+	},
+	"share": {
+		"invalidLink": "Link chia sẻ không hợp lệ hoặc không còn dùng được.",
+		"checkingAccess": "Đang kiểm tra quyền truy cập...",
+		"checkAccessFailed": "Không kiểm tra được quyền truy cập page. Vui lòng thử lại.",
+		"loadFailed": "Không tải được page này.",
+		"generalAccess": "Quyền truy cập chung",
+		"loadingGeneral": "Đang tải quyền truy cập chung...",
+		"loadGeneralFailed": "Không tải được quyền truy cập chung.",
+		"onlyInvited": "Chỉ người được mời",
+		"everyone": "Mọi người trong workspace",
+		"anyone": "Bất kỳ ai có link",
+		"notInEffect": "Không có hiệu lực: page này nằm trong teamspace riêng tư.",
+		"updateGeneralFailed": "Không cập nhật được quyền truy cập chung.",
+		"you": "Bạn",
+		"people": "Người có quyền truy cập",
+		"youSuffix": "(Bạn)",
+		"loadingPeople": "Đang tải người có quyền...",
+		"loadPeopleFailed": "Không tải được người có quyền.",
+		"noPeople": "Chưa chia sẻ trực tiếp cho ai.",
+		"updateFailed": "Không cập nhật được quyền.",
+		"share": "Chia sẻ",
+		"searchPeople": "Tìm người theo tên hoặc email",
+		"newAccessLevel": "Mức quyền khi chia sẻ",
+		"levels": {
+			"VIEWER": "Được xem",
+			"EDITOR": "Được sửa",
+			"FULL_ACCESS": "Toàn quyền",
+			"COMMENTER": "Được bình luận"
+		},
+		"searching": "Đang tìm...",
+		"searchFailed": "Không tìm được người.",
+		"noAvailable": "Không tìm thấy người phù hợp.",
+		"chooseFirst": "Hãy chọn người trong danh sách trước",
+		"sharing": "Đang chia sẻ...",
+		"advanced": "Nâng cao",
+		"copied": "Đã sao chép",
+		"copying": "Đang sao chép...",
+		"copyLink": "Sao chép link",
+		"publish": "Xuất bản",
+		"learn": "Tìm hiểu về chia sẻ",
+		"shareFailed": "Không chia sẻ được page này.",
+		"copyFailed": "Không sao chép được link chia sẻ. Vui lòng thử lại."
+	},
+	"workspaceCreate": {
+		"created": "Đã tạo workspace \"{name}\".",
+		"createFailed": "Không tạo được workspace. Vui lòng thử lại.",
+		"freeLimit": "Bạn chỉ sở hữu được tối đa {limit} workspace miễn phí. Nâng cấp một workspace hoặc xoá bớt để tạo mới.",
+		"title": "Tạo workspace mới",
+		"description": "Chọn điểm bắt đầu. Bạn có thể đổi mọi thứ sau.",
+		"name": "Tên workspace",
+		"optional": "(không bắt buộc)",
+		"namePlaceholder": "Workspace mới",
+		"startWith": "Bắt đầu với",
+		"creating": "Đang tạo...",
+		"create": "Tạo workspace",
+		"startersFailed": "Không tải được mẫu khởi đầu.",
+		"preview": "Xem trước",
+		"previewPages": "Các page xem trước",
+		"emptyPage": "Một page trống, sẵn sàng cho mọi thứ."
+	},
+	"workspaceInvitation": {
+		"title": "Bạn được mời vào workspace",
+		"description": "Chấp nhận để tham gia workspace và cộng tác cùng mọi người.",
+		"accept": "Chấp nhận",
+		"accepting": "Đang chấp nhận...",
+		"decline": "Từ chối",
+		"declining": "Đang từ chối...",
+		"acceptedTitle": "Bạn đã tham gia workspace",
+		"acceptedDescription": "Workspace giờ đã có trong menu workspace ở sidebar.",
+		"declinedTitle": "Đã từ chối lời mời",
+		"declinedDescription": "Bạn sẽ không tham gia workspace này.",
+		"invalidTitle": "Link mời này không hợp lệ",
+		"invalidDescription": "Kiểm tra bạn đã mở đúng link trong email, hoặc xin lời mời mới.",
+		"unavailableTitle": "Không dùng được lời mời này",
+		"wrongAccount": "Lời mời này được gửi cho email khác. Hãy đăng nhập bằng đúng tài khoản được mời.",
+		"notFound": "Lời mời này không tồn tại.",
+		"noLongerValid": "Lời mời đã hết hạn, đã bị thu hồi hoặc đã được trả lời, hoặc bạn đã là thành viên.",
+		"failed": "Không gửi được câu trả lời. Vui lòng thử lại.",
+		"goToDashboard": "Về trang chủ"
+	},
+	"workspaceInvite": {
+		"title": "Thêm thành viên",
+		"description": "Tìm theo tên hoặc email để mời người vào workspace này.",
+		"removeRecipient": "Bỏ {email}",
+		"addAnother": "Thêm người khác...",
+		"search": "Tìm tên hoặc email",
+		"searching": "Đang tìm...",
+		"searchFailed": "Không tìm được người dùng.",
+		"noUsers": "Không tìm thấy người dùng.",
+		"selectRole": "Chọn vai trò",
+		"sendFailed": "Không gửi được lời mời. Vui lòng thử lại.",
+		"send": "Gửi lời mời",
+		"owner": "Chủ workspace",
+		"member": "Thành viên",
+		"ownerDescription": "Quản lý được cài đặt workspace và mời thành viên mới.",
+		"memberDescription": "Cộng tác được trong workspace.",
+		"selected": "Đã chọn",
+		"guest": "Khách",
+		"alreadyMember": "Đã là thành viên",
+		"invitePending": "Đang chờ lời mời"
+	},
+	"teamspace": {
+		"unknownMember": "Thành viên không rõ",
+		"join": {
+			"invalidTitle": "Link mời này không hợp lệ",
+			"invalidDescription": "Kiểm tra bạn đã sao chép đủ link, hoặc xin link mới.",
+			"successTitle": "Bạn đã tham gia",
+			"successDescription": "Teamspace giờ đã hiện trong sidebar của workspace.",
+			"title": "Tham gia teamspace",
+			"description": "Bạn được mời vào teamspace qua link. Tham gia để xem các page.",
+			"failed": "Không tham gia được bằng link này.",
+			"joining": "Đang tham gia...",
+			"goToDashboard": "Về trang chủ"
+		},
+		"settings": {
+			"description": "Quản lý ai ở trong teamspace này và cách mọi người tham gia.",
+			"tabs": {
+				"members": "Thành viên",
+				"links": "Link mời",
+				"access": "Quyền truy cập",
+				"general": "Chung"
+			}
+		},
+		"access": {
+			"OPEN": "Công khai",
+			"OPENDescription": "Mọi người trong workspace đều tìm thấy và tham gia được teamspace này.",
+			"PRIVATE": "Riêng tư",
+			"PRIVATEDescription": "Chỉ người được mời hoặc có link mời mới tham gia được.",
+			"nowOpen": "Teamspace đã chuyển sang mở",
+			"nowPrivate": "Teamspace đã chuyển sang riêng tư",
+			"updateFailed": "Không cập nhật được quyền truy cập.",
+			"whoCanJoin": "Ai được tham gia",
+			"ownersOnly": "Chỉ chủ teamspace mới đổi được ai được tham gia."
+		},
+		"leave": {
+			"mustChooseOwner": "Bạn là chủ cuối cùng của {name}. Chọn người làm chủ trước khi rời.",
+			"lastMember": "Bạn là thành viên cuối cùng của {name}. Rời đi sẽ lưu trữ teamspace; bạn có thể khôi phục từ Thùng rác.",
+			"loseAccess": "Bạn sẽ mất quyền vào các page trong {name} trừ khi có người mời lại.",
+			"transferAndLeave": "Chuyển quyền và rời",
+			"leaveAndArchive": "Rời và lưu trữ",
+			"leave": "Rời teamspace",
+			"left": "Bạn đã rời {name}",
+			"chooseOwnerFirst": "Chọn chủ mới trước khi rời teamspace này.",
+			"failed": "Không rời được teamspace.",
+			"title": "Rời teamspace?",
+			"newOwner": "Chủ mới",
+			"leaving": "Đang rời..."
+		},
+		"general": {
+			"archived": "Đã lưu trữ {name}",
+			"archiveFailed": "Không lưu trữ được teamspace.",
+			"updated": "Đã cập nhật teamspace",
+			"updateFailed": "Không cập nhật được teamspace.",
+			"changeIcon": "Đổi icon",
+			"pickIcon": "Chọn icon",
+			"removeIcon": "Bỏ",
+			"typeEmoji": "Hoặc gõ emoji bất kỳ",
+			"name": "Tên teamspace",
+			"nameEmpty": "Tên không được để trống.",
+			"description": "Mô tả",
+			"descriptionPlaceholder": "Teamspace này dùng để làm gì? Ai nên tham gia?",
+			"unsaved": "Bạn có thay đổi chưa lưu",
+			"discard": "Huỷ thay đổi",
+			"saving": "Đang lưu...",
+			"save": "Lưu thay đổi",
+			"ownersOnly": "Chỉ chủ teamspace mới sửa được các thông tin này.",
+			"archiveTitle": "Lưu trữ teamspace",
+			"archiveDescription": "Ẩn teamspace và các page khỏi mọi người. Chủ teamspace có thể khôi phục ở Duyệt teamspace.",
+			"archive": "Lưu trữ",
+			"archiveConfirmTitle": "Lưu trữ teamspace?",
+			"archiveConfirmDescription": "{name} và các page sẽ bị ẩn khỏi sidebar và tìm kiếm. Không có gì bị xoá, chủ teamspace có thể khôi phục sau.",
+			"archiving": "Đang lưu trữ..."
+		},
+		"links": {
+			"expiresIn": "Hết hạn sau {days} ngày",
+			"noLimit": "Không giới hạn",
+			"uses": "{count} lượt",
+			"status": {
+				"ACTIVE": "Đang dùng",
+				"EXPIRED": "Hết hạn",
+				"EXHAUSTED": "Hết lượt",
+				"REVOKED": "Đã thu hồi"
+			},
+			"ownersOnly": "Chỉ chủ teamspace mới tạo được link mời.",
+			"createFailed": "Không tạo được link mời.",
+			"copied": "Đã sao chép link",
+			"copyFailed": "Không sao chép được. Hãy chọn link và sao chép thủ công.",
+			"revoked": "Đã thu hồi link mời",
+			"revokeFailed": "Không thu hồi được link mời.",
+			"createTitle": "Tạo link mời",
+			"createDescription": "Bất kỳ ai trong workspace có link đều tham gia được teamspace.",
+			"expiresAfter": "Link hết hạn sau",
+			"maxUses": "Số lượt tối đa",
+			"creating": "Đang tạo...",
+			"create": "Tạo link",
+			"newLink": "Link mời mới",
+			"copy": "Sao chép",
+			"shownOnce": "Hãy sao chép ngay. Vì bảo mật, link chỉ hiện một lần.",
+			"count": "Link · {count}",
+			"empty": "Chưa có link mời nào.",
+			"expires": "Hết hạn {date}",
+			"created": "Tạo {date}",
+			"used": "Đã dùng {count} lần",
+			"usedOf": "Đã dùng {count}/{max} lần",
+			"revoke": "Thu hồi",
+			"revokeTitle": "Thu hồi link mời?",
+			"revokeDescription": "Người có link sẽ không thể dùng nó để tham gia nữa.",
+			"revokeConfirm": "Thu hồi link",
+			"revoking": "Đang thu hồi..."
+		},
+		"members": {
+			"roles": {
+				"OWNER": "Chủ",
+				"MEMBER": "Thành viên"
+			},
+			"invitationSent": "Đã gửi lời mời tới {name}",
+			"inviteFailed": "Không gửi được lời mời.",
+			"roleUpdated": "Đã cập nhật vai trò",
+			"roleFailed": "Không cập nhật được vai trò.",
+			"removed": "Đã gỡ thành viên",
+			"removeFailed": "Không gỡ được thành viên.",
+			"invitationRevoked": "Đã thu hồi lời mời",
+			"revokeFailed": "Không thu hồi được lời mời.",
+			"invitationResent": "Đã gửi lại lời mời",
+			"resendFailed": "Không gửi lại được lời mời.",
+			"loadFailed": "Không tải được thành viên.",
+			"count": "Thành viên · {count}",
+			"you": "(bạn)",
+			"roleFor": "Vai trò của {name}",
+			"removeFromTeamspace": "Gỡ khỏi teamspace",
+			"pendingCount": "Lời mời đang chờ · {count}",
+			"expires": "Hết hạn {date}",
+			"resend": "Gửi lại",
+			"revoke": "Thu hồi",
+			"removeTitle": "Gỡ khỏi teamspace?",
+			"removeDescription": "{name} sẽ mất quyền vào các page của teamspace này.",
+			"removeConfirm": "Gỡ thành viên",
+			"removing": "Đang gỡ...",
+			"revokeTitle": "Thu hồi lời mời?",
+			"revokeDescription": "Link mời trong hộp thư và email của họ sẽ không dùng được nữa.",
+			"revokeConfirm": "Thu hồi lời mời",
+			"revoking": "Đang thu hồi...",
+			"sending": "Đang gửi lời mời...",
+			"everyoneHere": "Mọi người trong workspace đều đã ở đây",
+			"invitePlaceholder": "Mời thành viên workspace...",
+			"search": "Tìm theo tên hoặc email",
+			"noPeople": "Không tìm thấy ai.",
+			"loading": "Đang tải thành viên"
+		},
+		"create": {
+			"OPENDescription": "Thành viên workspace có thể tìm thấy teamspace này.",
+			"PRIVATEDescription": "Chỉ thành viên teamspace mới truy cập được.",
+			"title": "Tạo teamspace",
+			"namePlaceholder": "Teamspace mới",
+			"descriptionPlaceholder": "Thêm mô tả...",
+			"visibility": "Hiển thị",
+			"creating": "Đang tạo..."
+		},
+		"browse": {
+			"restored": "Đã khôi phục {name}",
+			"restoreFailed": "Không khôi phục được teamspace.",
+			"joined": "Bạn đã tham gia {name}",
+			"joinFailed": "Không tham gia được teamspace.",
+			"title": "Duyệt teamspace",
+			"description": "Các teamspace mở trong workspace này. Teamspace riêng tư cần lời mời.",
+			"loading": "Đang tải teamspace",
+			"loadFailed": "Không tải được teamspace.",
+			"emptyTitle": "Chưa có teamspace mở",
+			"emptyDescription": "Teamspace đặt ở chế độ Mở sẽ hiện ở đây.",
+			"joinedLabel": "Đã tham gia",
+			"joining": "Đang tham gia...",
+			"join": "Tham gia",
+			"private": "Riêng tư",
+			"privateDescription": "Bạn chưa là thành viên. Hãy nhờ chủ teamspace mời để xem các page.",
+			"owners": "Chủ: {names}",
+			"noOwner": "Chưa có chủ",
+			"memberCount": "{count} thành viên",
+			"inviteOnly": "Chỉ qua lời mời",
+			"archived": "Đã lưu trữ",
+			"restoring": "Đang khôi phục...",
+			"restore": "Khôi phục"
+		}
+	},
+	"teamspaceInvitations": {
+		"status": {
+			"ACCEPTED": "Đã tham gia",
+			"DECLINED": "Đã từ chối",
+			"EXPIRED": "Hết hạn",
+			"REVOKED": "Đã thu hồi"
+		},
+		"joined": "Bạn đã tham gia {name}",
+		"findIt": "Xem trong sidebar của {workspace}.",
+		"acceptFailed": "Không chấp nhận được lời mời.",
+		"declined": "Đã từ chối {name}",
+		"declineFailed": "Không từ chối được lời mời.",
+		"title": "Lời mời teamspace",
+		"description": "Tham gia các teamspace bạn được mời, hoặc từ chối những teamspace không cần.",
+		"loadFailed": "Không tải được lời mời của bạn.",
+		"pending": "Đang chờ",
+		"emptyTitle": "Không có lời mời đang chờ",
+		"emptyDescription": "Khi có người mời bạn vào teamspace, lời mời sẽ hiện ở đây.",
+		"history": "Lịch sử",
+		"invitedBy": " · Được mời bởi ",
+		"expires": "Hết hạn",
+		"declining": "Đang từ chối...",
+		"decline": "Từ chối",
+		"accepting": "Đang chấp nhận...",
+		"accept": "Chấp nhận",
+		"loading": "Đang tải lời mời"
+	},
+	"databasePage": {
+		"in": "Trong"
+	},
+	"pageTree": {
+		"collapse": "Thu gọn page",
+		"expand": "Mở rộng page",
+		"icon": "Icon page",
+		"createChild": "Tạo page con"
+	},
+	"pageLocked": {
+		"title": "Page này đang bị khoá",
+		"unlockFailed": "Không mở khoá được page.",
+		"unlock": "Mở khoá"
+	},
+	"trash": {
+		"cancel": "Huỷ",
+		"deleting": "Đang xoá...",
+		"deletePermanently": "Xoá vĩnh viễn",
+		"teamspace": "Teamspace",
+		"private": "Riêng tư",
+		"restoreFailed": "Không khôi phục được.",
+		"search": "Tìm page và database trong Thùng rác",
+		"deletedBy": "Người xoá",
+		"all": "Tất cả",
+		"inPage": "Trong page khác",
+		"otherPerson": "Người khác",
+		"in": "Trong",
+		"teamspaces": "Teamspace",
+		"loading": "Đang tải Thùng rác...",
+		"empty": "Thùng rác trống",
+		"restore": "Khôi phục",
+		"footerOwner": "Page và database trong Thùng rác có thể khôi phục hoặc xoá vĩnh viễn.",
+		"footerMember": "Page và database trong Thùng rác có thể khôi phục. Chỉ chủ workspace mới xoá vĩnh viễn được.",
+		"deleteTitle": "Xoá vĩnh viễn {kind, select, database {database} teamspace {teamspace} other {page}}?",
+		"deleteDescription": "\"{title}\" sẽ bị xoá vĩnh viễn. Không thể hoàn tác.",
+		"restored": "Đã khôi phục {title}",
+		"deletedAt": " · Xoá ngày {date}"
+	},
+	"pageTitle": {
+		"renameFailed": "Không đổi tên được page này.",
+		"untitled": "Không có tiêu đề",
+		"label": "Tiêu đề page"
+	},
+	"pageAccess": {
+		"title": "Bạn cần quyền truy cập",
+		"description": "Page này chỉ dành cho người được cấp quyền.",
+		"requestSent": "Đã gửi yêu cầu",
+		"waiting": "Đang chờ duyệt",
+		"checking": "Đang kiểm tra quyền...",
+		"check": "Kiểm tra quyền",
+		"requestFailed": "Không gửi được yêu cầu. Vui lòng thử lại.",
+		"requesting": "Đang gửi...",
+		"request": "Xin quyền truy cập"
+	},
+	"editAccess": {
+		"requested": "Đã xin quyền chỉnh sửa",
+		"request": "Xin quyền chỉnh sửa",
+		"pendingDescription": "Bạn vẫn chỉ có quyền xem page này. Yêu cầu chỉnh sửa đang chờ chủ page duyệt.",
+		"description": "Hiện bạn chỉ có quyền xem page này. Gửi yêu cầu xin quyền chỉnh sửa?",
+		"close": "Đóng",
+		"sending": "Đang gửi...",
+		"remind": "Nhắc chủ page",
+		"cancel": "Huỷ",
+		"requesting": "Đang gửi..."
+	},
+	"publish": {
+		"loading": "Đang tải thông tin xuất bản",
+		"loadFailed": "Không tải được thông tin xuất bản.",
+		"retry": "Thử lại",
+		"publish": "Xuất bản",
+		"settings": "Cài đặt",
+		"siteAddress": "Địa chỉ site",
+		"notConfigured": "Chưa cấu hình",
+		"copyLink": "Sao chép link",
+		"copied": "Đã sao chép",
+		"isPublic": "Page này đã được xuất bản trên site.",
+		"isPrivate": "Page này hiện chưa công khai.",
+		"publishing": "Đang xuất bản...",
+		"unpublish": "Gỡ xuất bản",
+		"viewSite": "Xem site",
+		"unpublishTitle": "Gỡ xuất bản page này?",
+		"unpublishDescription": "Người có link công khai sẽ không còn truy cập được page.",
+		"cancel": "Huỷ",
+		"visibilityFailed": "Không cập nhật được chế độ hiển thị của page.",
+		"publishFailed": "Không xuất bản được page này.",
+		"unpublishFailed": "Không gỡ xuất bản được page này."
+	},
+	"publishSettings": {
+		"seoSaved": "Đã lưu cài đặt SEO.",
+		"title": "Cài đặt xuất bản",
+		"description": "Cấu hình nội dung và quyền cho site đã xuất bản.",
+		"content": "Nội dung",
+		"includeSubpages": "Gồm cả page con",
+		"includeSubpagesDescription": "Xuất bản các page con cùng với site này.",
+		"savingIncludeSubpages": "Đang lưu Gồm cả page con",
+		"permissions": "Quyền",
+		"allowUpdates": "Cho phép cập nhật",
+		"allowUpdatesDescription": "Cho phép người đã đăng nhập và có quyền cập nhật nội dung từ site này.",
+		"savingAllowUpdates": "Đang lưu Cho phép cập nhật",
+		"seo": "SEO",
+		"siteTitle": "Tiêu đề site",
+		"siteTitleHint": "Hiện trên tab trình duyệt và kết quả tìm kiếm",
+		"siteDescription": "Mô tả",
+		"siteDescriptionHint": "Hiện dưới tiêu đề trong kết quả tìm kiếm và bản xem trước link",
+		"saving": "Đang lưu...",
+		"save": "Lưu",
+		"indexing": "Cho công cụ tìm kiếm index",
+		"indexingDescription": "Cho phép Google và công cụ tìm kiếm khác hiện site trong kết quả.",
+		"savingIndexing": "Đang lưu Cho công cụ tìm kiếm index",
+		"done": "Xong",
+		"subpagesFailed": "Không cập nhật được cài đặt xuất bản page con.",
+		"permissionsFailed": "Không cập nhật được quyền xuất bản.",
+		"seoFailed": "Không lưu được cài đặt SEO.",
+		"indexingFailed": "Không cập nhật được cài đặt index."
+	},
+	"publishTheme": {
+		"uploading": "Đang tải lên...",
+		"replace": "Thay",
+		"upload": "Tải lên",
+		"remove": "Gỡ",
+		"imageRules": "Dùng ảnh PNG, JPEG, WebP hoặc GIF tối đa 2 MB.",
+		"theme": "Giao diện",
+		"logo": "Logo",
+		"favicon": "Favicon",
+		"accent": "Màu nhấn",
+		"pickAccent": "Chọn màu nhấn",
+		"apply": "Áp dụng",
+		"reset": "Đặt lại",
+		"hexRule": "Dùng mã màu hex như #2563eb.",
+		"preview": "Xem trước {label}",
+		"uploadLabel": "Tải lên {label}",
+		"removeLabel": "Gỡ {label}",
+		"themeFailed": "Không cập nhật được giao diện site.",
+		"uploadFailed": "Không tải ảnh lên được.",
+		"accentFailed": "Không cập nhật được màu nhấn.",
+		"removeLogoFailed": "Không gỡ được logo.",
+		"removeFaviconFailed": "Không gỡ được favicon."
+	},
+	"search": {
+		"private": "Riêng tư",
+		"results": "Kết quả",
+		"recentlyEdited": "Sửa gần đây",
+		"title": "Tìm page",
+		"description": "Tìm theo tiêu đề và nội dung page trong workspace này.",
+		"placeholder": "Tìm page và nội dung…",
+		"createdBy": "Người tạo",
+		"teamspace": "Teamspace",
+		"edited": "Thời gian sửa",
+		"clear": "Xoá lọc",
+		"unavailable": "Hiện không tìm kiếm được.",
+		"noFilterMatch": "Không có page nào khớp bộ lọc.",
+		"empty": "Chưa có page nào.",
+		"untitled": "Không có tiêu đề",
+		"navigateHint": "để di chuyển ·",
+		"openHint": "để mở",
+		"editedOptions": {
+			"1d": "Hôm nay",
+			"7d": "7 ngày qua",
+			"30d": "30 ngày qua"
+		},
+		"anyone": "Bất kỳ ai",
+		"allTeamspaces": "Mọi teamspace",
+		"anyTime": "Mọi lúc",
+		"noMatch": "Không có page nào khớp “{query}”."
+	},
+	"shareInvitation": {
+		"declinedTitle": "Đã từ chối lời mời",
+		"acceptedTitle": "Đã chấp nhận lời mời",
+		"title": "Bạn được mời vào page này",
+		"declined": "Bạn đã từ chối lời mời này.",
+		"checking": "Đang kiểm tra quyền vào page...",
+		"notReady": "Chưa có quyền vào page. Vui lòng kiểm tra lại.",
+		"check": "Kiểm tra quyền",
+		"access": "Quyền:",
+		"acceptFailed": "Không chấp nhận được lời mời. Vui lòng thử lại.",
+		"rejectFailed": "Không từ chối được lời mời. Vui lòng thử lại.",
+		"accepting": "Đang chấp nhận...",
+		"accept": "Chấp nhận",
+		"rejecting": "Đang từ chối...",
+		"reject": "Từ chối",
+		"levels": {
+			"VIEWER": "Người xem",
+			"COMMENTER": "Người bình luận",
+			"EDITOR": "Người sửa",
+			"FULL_ACCESS": "Toàn quyền"
+		}
+	},
+	"blocks": {
+		"invalidView": "Cấu hình view database không hợp lệ",
+		"unsupported": "Block không được hỗ trợ:",
+		"untitledSection": "Section chưa đặt tên",
+		"toggle": "Toggle",
+		"databaseUnavailable": "Database này không khả dụng.",
+		"moveFailed": "Không di chuyển được block. Vui lòng thử lại.",
+		"addAtEnd": "Thêm block ở cuối",
+		"addBlock": "Thêm block",
+		"pressSlash": "Gõ ‘/’ để mở lệnh",
+		"actions": "Thao tác block",
+		"dragHint": "Kéo để di chuyển · bấm để mở tuỳ chọn",
+		"emptyPage": "Trang này chưa có nội dung",
+		"readOnlyHint": "Bạn đang xem trang ở chế độ chỉ đọc.",
+		"copyCode": "Sao chép code",
+		"copyLink": "Sao chép link tới block",
+		"comment": "Bình luận",
+		"uploadAudio": "Tải file âm thanh lên",
+		"pasteAudio": "Dán link file âm thanh...",
+		"embed": "Nhúng",
+		"addAudio": "Thêm âm thanh",
+		"embedLink": "Nhúng link",
+		"noShareUpload": "Link chia sẻ không hỗ trợ tải file lên.",
+		"uploadAudioFailed": "Tải âm thanh lên thất bại.",
+		"loadAudioFailed": "Không tải được âm thanh.",
+		"addCaption": "Thêm chú thích...",
+		"refreshFailed": "Không làm mới được bản xem trước link.",
+		"pasteLink": "Dán link...",
+		"loading": "Đang tải...",
+		"bookmark": "Bookmark",
+		"refreshing": "Đang làm mới...",
+		"refresh": "Làm mới",
+		"calloutStyle": "Đổi kiểu callout",
+		"callout": "Callout",
+		"resizeColumns": "Đổi độ rộng cột",
+		"addBlockText": "Thêm block",
+		"width": "Chiều rộng",
+		"align": "Căn lề",
+		"left": "Trái",
+		"center": "Giữa",
+		"size": "Kích thước",
+		"height": "Chiều cao",
+		"embedHeight": "Chiều cao khung nhúng",
+		"pasteEmbed": "Dán link Figma, Maps, Gist, tweet, Vimeo, Loom hoặc Spotify...",
+		"embedUnsupported": "Chỉ nhúng được link Figma, Google Maps, GitHub Gist, X/Twitter, Vimeo, Loom và Spotify.",
+		"display": "Hiển thị",
+		"changeLink": "Đổi link",
+		"embedCaption": "Chú thích khung nhúng",
+		"addFile": "Thêm file",
+		"uploadFileFailed": "Tải file lên thất bại.",
+		"hidePreview": "Ẩn xem trước",
+		"showPreview": "Hiện xem trước",
+		"downloadFile": "Tải file về",
+		"previewFailedDownload": "Không tải được bản xem trước. Hãy dùng nút tải về.",
+		"pasteImage": "Dán URL ảnh...",
+		"addImage": "Thêm ảnh",
+		"uploading": "Đang tải lên...",
+		"upload": "Tải lên",
+		"uploadImageFailed": "Tải ảnh lên thất bại.",
+		"image": "Ảnh",
+		"list": "Danh sách",
+		"numberedItem": "Mục danh sách số",
+		"bulletedItem": "Mục danh sách chấm",
+		"preview": "Xem trước",
+		"code": "Code",
+		"noDiagram": "Chưa có sơ đồ. Mở tab Code để viết.",
+		"quote": "Trích dẫn",
+		"collapseSection": "Thu gọn section",
+		"expandSection": "Mở rộng section",
+		"sectionColor": "Đổi màu section",
+		"addDescription": "Thêm mô tả",
+		"headerRow": "Hàng tiêu đề",
+		"headerColumn": "Cột tiêu đề",
+		"deleteRow": "Xoá hàng",
+		"deleteColumn": "Xoá cột",
+		"addColumn": "Thêm cột",
+		"addRow": "Thêm hàng",
+		"untitled": "Không có tiêu đề",
+		"inlineToolbar": {
+			"label": "Định dạng chữ",
+			"bold": "Đậm",
+			"italic": "Nghiêng",
+			"strike": "Gạch ngang",
+			"code": "Mã",
+			"link": "Liên kết"
+		},
+		"typeSlash": "Gõ '/' để mở lệnh",
+		"someoneTyping": "{name} đang gõ…",
+		"todo": "Việc cần làm",
+		"collapseToggle": "Thu gọn toggle",
+		"expandToggle": "Mở rộng toggle",
+		"emptyToggle": "Toggle trống. Bấm hoặc nhấn Enter để thêm block.",
+		"uploadProgress": "Tiến độ tải lên",
+		"pasteVideo": "Dán URL YouTube hoặc video...",
+		"addVideo": "Thêm video",
+		"uploadVideoFailed": "Tải video lên thất bại.",
+		"loadVideoFailed": "Không tải được video.",
+		"youtubeVideo": "Video YouTube",
+		"unsupportedVideo": "URL video không được hỗ trợ.",
+		"noAccess": "Không có quyền",
+		"noFile": "Không có file",
+		"open": "Mở",
+		"download": "Tải về",
+		"previewFailed": "Không tải được bản xem trước.",
+		"emptyText": "Đoạn trống",
+		"heading2": "Tiêu đề 2",
+		"heading3": "Tiêu đề 3",
+		"heading1": "Tiêu đề 1",
+		"emptyTable": "Bảng trống",
+		"noImage": "Không có ảnh",
+		"attachedAudio": "Âm thanh đính kèm",
+		"noAudio": "Không có âm thanh",
+		"attachedVideo": "Video đính kèm",
+		"noVideo": "Không có video",
+		"noBookmark": "Không có bookmark",
+		"openIn": "Mở trong",
+		"embedLinkUnsupported": "Link nhúng này không được hỗ trợ.",
+		"mermaid": "Sơ đồ Mermaid",
+		"emptyToc": "Thêm tiêu đề vào page để tạo mục lục.",
+		"toc": "Mục lục",
+		"saveFailedShared": "Không lưu được thay đổi block. Vui lòng kiểm tra quyền và thử lại.",
+		"saveFailed": "Không lưu được thay đổi block. Vui lòng thử lại.",
+		"uploadingPercent": "Đang tải lên {percent}%",
+		"processing": "Đang xử lý...",
+		"block": "Block",
+		"tones": {
+			"default": "Ghi chú",
+			"info": "Thông tin",
+			"success": "Thành công",
+			"warning": "Cảnh báo",
+			"danger": "Nguy hiểm"
+		},
+		"aspect": {
+			"auto": "Tự động",
+			"custom": "Tuỳ chỉnh"
+		},
+		"headingLevel": "Tiêu đề {level}",
+		"plainText": "Văn bản thường"
+	},
+	"blockMenu": {
+		"turnInto": "Đổi thành",
+		"searchBlocks": "Tìm block...",
+		"noResults": "Không có kết quả.",
+		"current": "Hiện tại",
+		"searchActions": "Tìm thao tác...",
+		"noActions": "Không tìm thấy thao tác.",
+		"code": "Code",
+		"copyCode": "Sao chép code",
+		"copyLink": "Sao chép link tới block",
+		"duplicate": "Nhân bản",
+		"comment": "Bình luận",
+		"delete": "Xoá",
+		"blockPrefix": "Block ·"
+	},
+	"commandMenu": {
+		"filter": "Gõ để lọc...",
+		"noResults": "Không tìm thấy kết quả.",
+		"basic": "Block cơ bản",
+		"advanced": "Nâng cao",
+		"layout": "Bố cục",
+		"database": "Database",
+		"media": "Media",
+		"close": "Đóng menu",
+		"items": {
+			"text": {
+				"label": "Văn bản",
+				"description": "Viết văn bản thường."
+			},
+			"heading-1": {
+				"label": "Tiêu đề 1",
+				"description": "Tiêu đề lớn."
+			},
+			"heading-2": {
+				"label": "Tiêu đề 2",
+				"description": "Tiêu đề vừa."
+			},
+			"heading-3": {
+				"label": "Tiêu đề 3",
+				"description": "Tiêu đề nhỏ."
+			},
+			"todo": {
+				"label": "Việc cần làm",
+				"description": "Theo dõi việc bằng checkbox."
+			},
+			"bulleted-list": {
+				"label": "Danh sách chấm",
+				"description": "Tạo danh sách dấu chấm."
+			},
+			"numbered-list": {
+				"label": "Danh sách số",
+				"description": "Tạo danh sách đánh số."
+			},
+			"toggle": {
+				"label": "Toggle",
+				"description": "Giấu nội dung trong toggle."
+			},
+			"quote": {
+				"label": "Trích dẫn",
+				"description": "Ghi một câu trích dẫn."
+			},
+			"callout": {
+				"label": "Callout",
+				"description": "Làm đoạn viết nổi bật."
+			},
+			"table-of-contents": {
+				"label": "Mục lục",
+				"description": "Hiện dàn ý các tiêu đề của page."
+			},
+			"divider": {
+				"label": "Đường kẻ",
+				"description": "Ngăn cách nội dung."
+			},
+			"simple-table": {
+				"label": "Bảng đơn giản",
+				"description": "Tạo bảng đơn giản."
+			},
+			"code": {
+				"label": "Code",
+				"description": "Viết code có tô màu cú pháp."
+			},
+			"mermaid": {
+				"label": "Sơ đồ Mermaid",
+				"description": "Vẽ lưu đồ, sơ đồ bằng chữ."
+			},
+			"section": {
+				"label": "Section",
+				"description": "Nhóm có màu và tiêu đề."
+			},
+			"columns-2": {
+				"label": "2 cột",
+				"description": "Hai block cạnh nhau."
+			},
+			"columns-3": {
+				"label": "3 cột",
+				"description": "Ba block cạnh nhau."
+			},
+			"database-table": {
+				"label": "View bảng",
+				"description": "Hàng và cột của database."
+			},
+			"database-board": {
+				"label": "View board",
+				"description": "Thẻ chia theo cột."
+			},
+			"database-list": {
+				"label": "View danh sách",
+				"description": "Danh sách đơn giản các mục database."
+			},
+			"database-calendar": {
+				"label": "View lịch",
+				"description": "Mục database trên lịch theo ngày."
+			},
+			"image": {
+				"label": "Ảnh",
+				"description": "Tải lên hoặc nhúng ảnh."
+			},
+			"file": {
+				"label": "File",
+				"description": "Tải file lên."
+			},
+			"video": {
+				"label": "Video",
+				"description": "Nhúng video."
+			},
+			"audio": {
+				"label": "Âm thanh",
+				"description": "Tải lên hoặc dán link file âm thanh."
+			},
+			"bookmark": {
+				"label": "Bookmark",
+				"description": "Lưu link web thành bookmark."
+			},
+			"embed": {
+				"label": "Nhúng",
+				"description": "Figma, Maps, Gist, tweet, Vimeo, Loom hoặc Spotify."
+			}
+		}
+	},
+	"pageSurface": {
+		"untitled": "Không có tiêu đề",
+		"loading": "Đang tải page"
+	},
+	"pageUnavailable": {
+		"backHome": "Về trang chủ",
+		"no-access": {
+			"title": "Bạn không có quyền vào page này",
+			"description": "Page có thể đã bị xoá, hoặc thuộc workspace bạn không tham gia. Hãy nhờ chủ page chia sẻ cho bạn."
+		},
+		"not-found": {
+			"title": "Không tìm thấy page",
+			"description": "Page có thể đã bị xoá hoặc di chuyển. Kiểm tra link rồi thử lại."
+		}
+	},
+	"createPage": {
+		"missingWorkspace": "Thiếu workspace",
+		"createFailed": "Không tạo được page. Vui lòng thử lại.",
+		"moveFailed": "Không di chuyển được page. Vui lòng thử lại.",
+		"templateFailed": "Không áp dụng được mẫu này. Vui lòng thử lại.",
+		"titleFailed": "Không lưu được tiêu đề page. Hãy thử lại hoặc đổi tên page.",
+		"untitled": "Không có tiêu đề",
+		"private": "Riêng tư",
+		"title": "Tạo page",
+		"insidePage": "Bên trong page",
+		"teamspaces": "Teamspace",
+		"fullPage": "Mở toàn trang",
+		"newPage": "Page mới",
+		"creating": "Đang tạo page...",
+		"startWriting": "Bấm vào đây để bắt đầu viết",
+		"startWith": "Bắt đầu với",
+		"addTo": "Thêm vào",
+		"addToLabel": "Thêm vào {target}"
+	},
+	"mention": {
+		"untitled": "Không có tiêu đề",
+		"label": "Nhắc người, page hoặc database",
+		"people": "Người",
+		"pages": "Page",
+		"databases": "Database"
+	},
+	"ui": {
+		"more": "Thêm",
+		"lightMode": "Chuyển sang giao diện sáng",
+		"darkMode": "Chuyển sang giao diện tối",
+		"close": "Đóng",
+		"invalidDiagram": "Sơ đồ không hợp lệ",
+		"mermaid": "Sơ đồ Mermaid",
+		"hidePassword": "Ẩn mật khẩu",
+		"showPassword": "Hiện mật khẩu"
+	},
+	"accessMenu": {
+		"access": "Quyền",
+		"current": "Quyền hiện tại",
+		"unknown": "Quyền không rõ",
+		"userAccess": "Quyền người dùng",
+		"remove": "Gỡ",
+		"levels": {
+			"full": "Toàn quyền",
+			"edit": "Được sửa",
+			"comment": "Được bình luận",
+			"view": "Được xem"
+		},
+		"descriptions": {
+			"full": "Sửa và quản lý chia sẻ",
+			"edit": "Sửa nội dung page",
+			"comment": "Xem và bình luận",
+			"view": "Chỉ xem"
+		}
+	},
+	"db": {
+		"row": {
+			"partial": "Đã thêm hàng, nhưng một số giá trị không đặt được",
+			"addFailed": "Không thêm được hàng",
+			"actions": "Thao tác hàng",
+			"addSubtaskFailed": "Không thêm được việc con",
+			"addSubtask": "Thêm việc con",
+			"moveFailed": "Không chuyển được hàng",
+			"topLevel": "Đưa lên cấp trên cùng",
+			"deleteFailed": "Không xoá được hàng",
+			"deleting": "Đang xoá...",
+			"delete": "Xoá hàng",
+			"content": "Nội dung",
+			"properties": "Property",
+			"noProperties": "Chưa có property nào khác",
+			"untitled": "Không có tiêu đề",
+			"detailsIn": "Chi tiết hàng trong",
+			"openAsPage": "Mở thành trang",
+			"breadcrumb": "Đường dẫn",
+			"sidePeek": "Mở ở khung bên",
+			"subtasks": "Việc con",
+			"rename": "Đổi tên",
+			"resizePanel": "Đổi độ rộng khung",
+			"resizeHint": "Kéo để đổi độ rộng · bấm đúp để đặt lại",
+			"showSubtasks": "Hiện việc con",
+			"hideSubtasks": "Ẩn việc con",
+			"subtasksDone": "Việc con đã xong",
+			"deleteWithSubtasks": "Xoá cùng {count} việc con?"
+		},
+		"block": {
+			"creating": "Đang tạo...",
+			"add": "Thêm database"
+		},
+		"addView": {
+			"failed": "Không tạo được view",
+			"title": "Thêm view",
+			"namePlaceholder": "Tên view (không bắt buộc)",
+			"name": "Tên view",
+			"types": {
+				"TABLE": {
+					"label": "Bảng",
+					"description": "Hàng và cột như bảng tính"
+				},
+				"BOARD": {
+					"label": "Board",
+					"description": "Thẻ nhóm theo Status hoặc Select"
+				},
+				"CALENDAR": {
+					"label": "Lịch",
+					"description": "Hàng đặt lên tháng theo Date"
+				},
+				"LIST": {
+					"label": "Danh sách",
+					"description": "Danh sách hàng gọn gàng"
+				}
+			}
+		},
+		"addProperty": {
+			"failed": "Không thêm được property",
+			"title": "Thêm property",
+			"name": "Tên property",
+			"exists": "Đã có property tên \"{name}\""
+		},
+		"board": {
+			"needsProperty": "Board cần property Status hoặc Select",
+			"askEditor": "Hãy nhờ người có quyền sửa page thêm vào.",
+			"addPropertyFailed": "Không thêm được property",
+			"setupDescription": "Thẻ được chia cột theo một trong các property này. Thêm một property để bắt đầu dùng board.",
+			"addStatus": "Thêm property Status",
+			"addSelect": "Thêm property Select",
+			"moveFailed": "Không chuyển được thẻ",
+			"orderFailed": "Không lưu được thứ tự thẻ",
+			"groupedBy": "Nhóm theo",
+			"untitled": "Không có tiêu đề",
+			"new": "Mới",
+			"draggable": "Thẻ kéo được",
+			"addGroupFailed": "Không thêm được nhóm",
+			"newGroup": "Nhóm mới",
+			"column": "Cột {name}",
+			"editColumn": "Sửa {name}",
+			"columnOptions": "Tuỳ chọn {name}",
+			"addTo": "Thêm vào {name}",
+			"exists": "\"{name}\" đã tồn tại",
+			"newOption": "Lựa chọn {name} mới"
+		},
+		"calendar": {
+			"empty": "Trống",
+			"needsDate": "Lịch cần property Date",
+			"askEditor": "Hãy nhờ người có quyền sửa page thêm vào.",
+			"setupDescription": "Hàng được đặt lên lịch theo property Date. Thêm một property để bắt đầu lên lịch.",
+			"addPropertyFailed": "Không thêm được property",
+			"addDate": "Thêm property Date",
+			"updateFailed": "Không cập nhật được ngày",
+			"today": "Hôm nay",
+			"by": "Theo",
+			"previous": "Tháng trước",
+			"next": "Tháng sau",
+			"dragToClear": "Kéo sự kiện vào đây để xoá ngày",
+			"noDate": "Chưa có ngày",
+			"noUndated": "Không có hàng chưa đặt ngày",
+			"newRow": "Hàng mới",
+			"name": "Tên",
+			"createHint": "Enter để tạo · Esc để huỷ",
+			"cancel": "Huỷ",
+			"creating": "Đang tạo...",
+			"create": "Tạo",
+			"more": "+{count} mục nữa"
+		},
+		"table": {
+			"resizeHint": "Kéo để đổi độ rộng · bấm đúp để đặt lại",
+			"noRowsYet": "Chưa có hàng nào",
+			"adding": "Đang thêm...",
+			"newRow": "Hàng mới",
+			"noRows": "Không có hàng",
+			"widthFailed": "Không lưu được độ rộng cột",
+			"moveFailed": "Không chuyển được cột",
+			"open": "Mở",
+			"resizeColumn": "Đổi độ rộng cột {name}",
+			"dragColumn": "Kéo để di chuyển {name}"
+		},
+		"feed": {
+			"googleConnected": "Đã kết nối Google Calendar. Chọn property Date để đồng bộ.",
+			"googleFailed": "Không kết nối được Google Calendar",
+			"createFailed": "Không tạo được link lịch",
+			"copied": "Đã sao chép link",
+			"copyFailed": "Không sao chép được. Hãy chọn link và sao chép thủ công.",
+			"resetFailed": "Không đặt lại được link",
+			"turnedOff": "Đã tắt link lịch",
+			"turnOffFailed": "Không tắt được link",
+			"subscribe": "Đăng ký trong ứng dụng lịch",
+			"byDate": "Đăng ký theo ngày",
+			"ical": "iCal",
+			"needsDate": "Thêm property Date để đăng ký trong ứng dụng lịch.",
+			"inUse": "Đang dùng",
+			"link": "Link lịch",
+			"googleHint": "Trong Google Calendar: Other calendars, rồi From URL. Ai có link này cũng xem được các ngày.",
+			"copyLink": "Sao chép link",
+			"resetLink": "Đặt lại link",
+			"turnOffLink": "Tắt link"
+		},
+		"cell": {
+			"untitled": "Không có tiêu đề",
+			"selectOption": "Chọn một mục",
+			"noOptions": "Không có lựa chọn",
+			"formatErrors": {
+				"URL": "URL không hợp lệ",
+				"EMAIL": "Email không hợp lệ",
+				"PHONE": "Số điện thoại không hợp lệ"
+			},
+			"openValue": "Mở {value}"
+		},
+		"google": {
+			"signInFailed": "Không mở được đăng nhập Google",
+			"started": "Đang đồng bộ lên Google Calendar",
+			"syncFailed": "Không đồng bộ được lên Google Calendar",
+			"everyRow": "Đồng bộ mọi hàng có ngày",
+			"mineOnly": "Chỉ đồng bộ hàng giao cho bạn",
+			"changeFailed": "Không đổi được đồng bộ",
+			"syncStarted": "Đã bắt đầu đồng bộ",
+			"startFailed": "Không bắt đầu được đồng bộ",
+			"turnedOff": "Đã tắt đồng bộ Google Calendar",
+			"turnOffFailed": "Không tắt được đồng bộ",
+			"disconnected": "Đã ngắt kết nối Google Calendar",
+			"disconnectFailed": "Không ngắt được kết nối Google",
+			"title": "Đồng bộ lên Google Calendar",
+			"twoWay": "2 chiều",
+			"connected": "Đã kết nối",
+			"reconnect": "Kết nối lại Google Calendar",
+			"connect": "Kết nối Google Calendar",
+			"syncing": "Đang đồng bộ",
+			"waiting": "Đang chờ lần đồng bộ đầu",
+			"on": "Bật",
+			"off": "Tắt",
+			"onlyMine": "Chỉ hàng giao cho tôi",
+			"syncNow": "Đồng bộ ngay",
+			"turnOff": "Tắt đồng bộ",
+			"disconnectGoogle": "Ngắt kết nối Google",
+			"disconnectTitle": "Ngắt kết nối Google Calendar?",
+			"disconnectDescription": "Mọi lịch Taskmanly đã tạo trong Google Calendar của bạn sẽ bị xoá, với tất cả database bạn đồng bộ. Các hàng trong Taskmanly vẫn giữ nguyên.",
+			"cancel": "Huỷ",
+			"disconnecting": "Đang ngắt...",
+			"disconnect": "Ngắt kết nối",
+			"lastSynced": "Đồng bộ lần cuối {time}",
+			"errors": {
+				"ACCESS_REVOKED": "Quyền Google đã bị thu hồi. Kết nối lại để tiếp tục đồng bộ.",
+				"ACCESS_LOST": "Bạn không còn quyền vào database này.",
+				"DATE_PROPERTY_MISSING": "Property Date đang đồng bộ đã bị xoá hoặc đổi. Hãy chọn property khác.",
+				"CALENDAR_MISSING": "Lịch Google đã bị xoá. Chọn property Date để tạo lại.",
+				"GOOGLE_ERROR": "Google không phản hồi. Lần đồng bộ sau sẽ thử lại.",
+				"RATE_LIMITED": "Google đang giới hạn yêu cầu. Đồng bộ sẽ chạy lại sớm."
+			}
+		},
+		"title": {
+			"renameFailed": "Không đổi tên được database",
+			"untitled": "Database chưa đặt tên",
+			"name": "Tên database"
+		},
+		"view": {
+			"loadingDatabase": "Đang tải database...",
+			"notFound": "Không tìm thấy database",
+			"noViews": "Database chưa có view",
+			"untitledDatabase": "Database chưa đặt tên",
+			"importCsv": "Nhập CSV / Excel",
+			"loadingView": "Đang tải view..."
+		},
+		"export": {
+			"excelFailed": "Không xuất được ra Excel",
+			"csv": "Xuất CSV",
+			"excel": "Xuất Excel"
+		},
+		"filter": {
+			"select": "Chọn…",
+			"noOptions": "Không có lựa chọn",
+			"failed": "Không cập nhật được bộ lọc",
+			"by": "Lọc theo",
+			"noProperties": "Không có property nào lọc được.",
+			"allMatch": "Hiện hàng thoả mọi điều kiện",
+			"add": "Thêm điều kiện lọc",
+			"deleteAll": "Xoá bộ lọc",
+			"title": "Lọc",
+			"number": "Số",
+			"value": "Giá trị",
+			"conditionFor": "Điều kiện cho {name}",
+			"removeOn": "Bỏ lọc theo {name}",
+			"activeCount": "Lọc (đang dùng {count})",
+			"valueFor": "Giá trị cho {name}",
+			"operators": {
+				"contains": "chứa",
+				"not_contains": "không chứa",
+				"equals": "là",
+				"is": "là",
+				"is_not": "không là",
+				"before": "trước",
+				"after": "sau",
+				"on": "vào ngày",
+				"is_empty": "trống",
+				"is_not_empty": "không trống",
+				"is_checked": "đã chọn",
+				"is_unchecked": "chưa chọn"
+			}
+		},
+		"group": {
+			"failed": "Không cập nhật được cách nhóm",
+			"title": "Nhóm",
+			"boardFrom": "Cột board theo",
+			"by": "Nhóm theo",
+			"none": "Không",
+			"byName": "Nhóm theo {name}",
+			"groupedByName": "Đang nhóm theo {name}",
+			"needsBoard": "Thêm property Status hoặc Select để nhóm hàng.",
+			"needsAny": "Thêm property Status, Select hoặc Checkbox để nhóm hàng."
+		},
+		"import": {
+			"readFailed": "Không đọc được file này",
+			"tooLarge": "File lớn hơn 5 MB",
+			"checkFailed": "Không kiểm tra được cách ghép này",
+			"title": "Nhập CSV / Excel",
+			"reading": "Đang đọc file...",
+			"choose": "Chọn file .csv hoặc .xlsx",
+			"file": "File CSV hoặc Excel",
+			"setup": "Thiết lập cột",
+			"csvColumn": "Cột trong file",
+			"property": "Property",
+			"skip": "Không nhập",
+			"newProperty": "+ Property mới",
+			"importing": "Đang nhập...",
+			"checking": "Đang kiểm tra...",
+			"cancel": "Huỷ",
+			"chooseColumn": "Chọn ít nhất một cột để nhập.",
+			"newProperties": "Property mới",
+			"newOptions": "Lựa chọn mới",
+			"skippedRows": "Các hàng sẽ bị bỏ qua",
+			"problems": "Lỗi khi nhập",
+			"row": "Hàng",
+			"untitled": "Không có tiêu đề",
+			"imported": "Đã nhập {created} hàng, bỏ qua {skipped}",
+			"limits": "{description} (tối đa 1.000 hàng, 5 MB).",
+			"chooseWhere": "Chọn nơi đến cho từng cột của {file}.",
+			"theFile": "file",
+			"propertyFor": "Property cho {header}",
+			"typeFor": "Kiểu cho {header}",
+			"importRows": "Nhập {count} hàng",
+			"ready": "{valid}/{total} hàng sẵn sàng để nhập",
+			"willSkip": ", {count} hàng sẽ bị bỏ qua",
+			"more": "+{count} mục nữa",
+			"addRows": "Thêm hàng vào {name} từ file .csv hoặc .xlsx (Excel: chỉ lấy sheet đầu tiên)",
+			"createChild": "Tạo page con có database trong {title} từ file .csv hoặc .xlsx (Excel: chỉ lấy sheet đầu tiên)",
+			"thisPage": "page này",
+			"appendDatabase": "Thêm database vào cuối page này từ file .csv hoặc .xlsx (Excel: chỉ lấy sheet đầu tiên)"
+		},
+		"settings": {
+			"visibilityFailed": "Không cập nhật được ẩn/hiện",
+			"renameFailed": "Không đổi tên được view",
+			"hide": "Ẩn",
+			"show": "Hiện",
+			"hideInView": "Ẩn trong view",
+			"showInView": "Hiện trong view",
+			"alwaysShown": "Luôn hiện",
+			"visibility": "Ẩn/hiện property",
+			"shownInView": "Đang hiện trong view",
+			"hiddenInView": "Đang ẩn trong view",
+			"importExport": "Nhập / Xuất",
+			"editProperties": "Sửa property",
+			"editProperty": "Sửa property",
+			"title": "Cài đặt view",
+			"viewName": "Tên view",
+			"layout": "Kiểu hiển thị",
+			"layouts": {
+				"TABLE": "Bảng",
+				"BOARD": "Board",
+				"CALENDAR": "Lịch",
+				"LIST": "Danh sách"
+			},
+			"shownCount": "Hiện {count}"
+		},
+		"sort": {
+			"failed": "Không cập nhật được sắp xếp",
+			"by": "Sắp xếp theo",
+			"noMore": "Không còn property để sắp xếp.",
+			"sortedBy": "Đang sắp theo",
+			"ascending": "Tăng dần",
+			"descending": "Giảm dần",
+			"add": "Thêm sắp xếp",
+			"delete": "Xoá sắp xếp",
+			"title": "Sắp xếp",
+			"sortDescending": "Sắp {name} giảm dần",
+			"sortAscending": "Sắp {name} tăng dần",
+			"removeBy": "Bỏ sắp xếp theo {name}",
+			"activeCount": "Sắp xếp (đang dùng {count})"
+		},
+		"tab": {
+			"duplicateFailed": "Không nhân bản được view",
+			"rename": "Đổi tên",
+			"duplicate": "Nhân bản",
+			"deleteView": "Xoá view",
+			"deleteDescription": "View này sẽ bị xoá vĩnh viễn. Database và các hàng không bị xoá.",
+			"cancel": "Huỷ",
+			"deleting": "Đang xoá...",
+			"delete": "Xoá",
+			"deleteTitle": "Xoá \"{name}\"?"
+		},
+		"date": {
+			"pick": "Chọn ngày",
+			"startDate": "Ngày bắt đầu",
+			"date": "Ngày",
+			"endDate": "Ngày kết thúc",
+			"startTime": "Giờ bắt đầu",
+			"endTime": "Giờ kết thúc",
+			"today": "Hôm nay",
+			"includeTime": "Kèm giờ",
+			"clear": "Xoá"
+		},
+		"menu": {
+			"back": "Quay lại"
+		},
+		"person": {
+			"add": "Thêm người",
+			"searchPlaceholder": "Tìm người...",
+			"search": "Tìm người",
+			"members": "Thành viên workspace",
+			"loading": "Đang tải...",
+			"noMembers": "Không có thành viên",
+			"noMatch": "Không ai khớp"
+		},
+		"option": {
+			"color": "Màu",
+			"updateFailed": "Không cập nhật được lựa chọn",
+			"name": "Tên lựa chọn",
+			"inUse": "Chuyển các hàng ra khỏi lựa chọn này trước khi xoá",
+			"deleteFailed": "Không xoá được lựa chọn",
+			"delete": "Xoá",
+			"exists": "\"{name}\" đã tồn tại",
+			"colors": {
+				"Default": "Mặc định",
+				"Gray": "Xám",
+				"Brown": "Nâu",
+				"Orange": "Cam",
+				"Yellow": "Vàng",
+				"Green": "Xanh lá",
+				"Blue": "Xanh dương",
+				"Purple": "Tím",
+				"Pink": "Hồng",
+				"Red": "Đỏ"
+			}
+		},
+		"options": {
+			"addFailed": "Không thêm được lựa chọn",
+			"title": "Lựa chọn",
+			"add": "Thêm lựa chọn",
+			"placeholder": "Gõ lựa chọn mới",
+			"new": "Lựa chọn mới",
+			"empty": "Chưa có lựa chọn",
+			"exists": "\"{name}\" đã tồn tại"
+		},
+		"property": {
+			"edit": "Sửa property",
+			"renameFailed": "Không đổi tên được property",
+			"name": "Tên property",
+			"hideFailed": "Không ẩn được property",
+			"hide": "Ẩn trong view",
+			"deleteFailed": "Không xoá được property",
+			"delete": "Xoá property",
+			"optionCount": "{count} lựa chọn"
+		},
+		"groups": {
+			"checked": "Đã chọn",
+			"unchecked": "Chưa chọn",
+			"none": "Không có {name}"
+		},
+		"propertyTypes": {
+			"TEXT": {
+				"label": "Văn bản",
+				"description": "Ghi chú bằng chữ"
+			},
+			"NUMBER": {
+				"label": "Số",
+				"description": "Số tiền, điểm, số lượng"
+			},
+			"SELECT": {
+				"label": "Chọn một",
+				"description": "Chọn một mục trong danh sách"
+			},
+			"MULTI_SELECT": {
+				"label": "Chọn nhiều",
+				"description": "Gắn nhiều lựa chọn"
+			},
+			"STATUS": {
+				"label": "Trạng thái",
+				"description": "Chưa bắt đầu, Đang làm, Xong"
+			},
+			"DATE": {
+				"label": "Ngày",
+				"description": "Hạn chót và sự kiện"
+			},
+			"PERSON": {
+				"label": "Người",
+				"description": "Giao cho thành viên workspace"
+			},
+			"CHECKBOX": {
+				"label": "Checkbox",
+				"description": "Bật / tắt có không"
+			},
+			"URL": {
+				"label": "URL",
+				"description": "Link web hoặc tài liệu"
+			},
+			"EMAIL": {
+				"label": "Email",
+				"description": "Địa chỉ email"
+			},
+			"PHONE": {
+				"label": "Điện thoại",
+				"description": "Số điện thoại"
+			}
+		},
+		"propertyGroups": {
+			"basic": "Cơ bản",
+			"contact": "Liên hệ & link"
+		}
+	},
+	"billing": {
+		"yearlySavings": "Tiết kiệm {amount} mỗi năm",
+		"planDescriptions": {
+			"FREE": "Dành cho cá nhân và nhóm nhỏ mới bắt đầu.",
+			"PLUS": "Dành cho nhóm đang phát triển, cần giới hạn sử dụng cao hơn.",
+			"BUSINESS": "Dành cho nhóm lớn cần thêm dung lượng và giới hạn cao hơn."
+		},
+		"dialog": {
+			"description": "Chọn gói và phương thức thanh toán cho workspace <name>{workspace}</name>.",
+			"intervals": {
+				"MONTHLY": "Theo tháng",
+				"YEARLY": "Theo năm"
+			},
+			"methods": {
+				"STRIPE": "Thẻ Visa/Mastercard"
+			},
+			"features": {
+				"MAX_MEMBERS": "Tối đa {value} thành viên",
+				"MAX_TEAMSPACES": "Tối đa {value} teamspace",
+				"MAX_STORAGE_MB": "{value} lưu trữ",
+				"MAX_FILE_SIZE_MB": "Tối đa {value} mỗi file",
+				"publicPage": "Xuất bản page lên web",
+				"noPublicPage": "Không xuất bản được page lên web"
+			},
+			"yes": "Có",
+			"no": "Không",
+			"downgradeBlocked": "Đổi sang gói thấp hơn được sau ngày {date}, khi kỳ hiện tại kết thúc.",
+			"creditBlocked": "Số ngày còn lại của gói hiện tại quá nhiều để đổi gói. Đổi được từ ngày {date}.",
+			"checkoutFailed": "Không thể tạo thanh toán. Vui lòng thử lại.",
+			"credit": "Trừ {credit} từ số ngày còn lại · Còn <amount>{total}</amount>",
+			"renewal": "Thanh toán gói hiện tại sẽ cộng thêm một kỳ. Kỳ mới kết thúc ngày {date}.",
+			"title": "Nâng cấp gói dịch vụ",
+			"period": "Kỳ thanh toán",
+			"loadFailed": "Không tải được danh sách gói.",
+			"tryAgain": "Thử lại",
+			"current": "Gói hiện tại",
+			"free": "Miễn phí",
+			"perMonth": "/ tháng",
+			"perYear": "/ năm",
+			"freeNote": "Gói miễn phí, không cần thanh toán",
+			"noPrice": "Chưa có giá cho kỳ hạn này.",
+			"payWith": "Thanh toán bằng",
+			"redirecting": "Đang chuyển đến thanh toán..."
+		},
+		"planLimit": {
+			"titles": {
+				"MAX_MEMBERS": "Đã đạt giới hạn thành viên",
+				"MAX_TEAMSPACES": "Đã đạt giới hạn teamspace",
+				"MAX_STORAGE_MB": "Đã đạt giới hạn dung lượng",
+				"MAX_FILE_SIZE_MB": "File quá lớn",
+				"MAX_FREE_WORKSPACES": "Đã đạt giới hạn workspace",
+				"publishing": "Gói của bạn không có tính năng xuất bản",
+				"other": "Đã đạt giới hạn của gói"
+			},
+			"amounts": {
+				"MAX_MEMBERS": "{count, plural, other {# thành viên}}",
+				"MAX_TEAMSPACES": "{count, plural, other {# teamspace}}",
+				"MAX_FREE_WORKSPACES": "{count, plural, other {# workspace miễn phí}}",
+				"perFile": "{size} mỗi file",
+				"other": "{count, number}"
+			},
+			"current": "Gói của bạn có {amount}. ",
+			"gainMore": "có thêm",
+			"gainPublishing": "xuất bản page lên web",
+			"gainUpTo": "có tới {amount}",
+			"higherPlan": "gói cao hơn",
+			"askOwner": "Chỉ chủ workspace mới đổi được gói. Hãy nhờ chủ workspace nâng lên {target} để {gain}.",
+			"upgradeTo": "Nâng lên {target} để {gain}.",
+			"upgradeToPlan": "Nâng lên {plan}",
+			"upgrade": "Nâng cấp",
+			"askHint": " Bạn có thể xin thêm cho workspace này.",
+			"highestStorage": "Đây là mức dung lượng cao nhất. Hãy xoá file không cần nữa để có thêm chỗ trống.",
+			"manageStorage": "Quản lý dung lượng",
+			"highestLimit": "Đây là giới hạn cao nhất trong tất cả các gói.",
+			"videoHint": " Với video dài, hãy dán link YouTube vào block video.",
+			"requestTitle": "Xin tăng giới hạn",
+			"requestDescription": "Quản trị viên sẽ duyệt yêu cầu. Kết quả sẽ được gửi vào Hộp thư của bạn.",
+			"notNow": "Để sau",
+			"requestMore": "Xin thêm",
+			"gotIt": "Đã hiểu"
+		},
+		"limitRequest": {
+			"amounts": {
+				"MAX_MEMBERS": "Số thành viên bạn cần",
+				"MAX_TEAMSPACES": "Số teamspace bạn cần",
+				"MAX_STORAGE_MB": "Dung lượng bạn cần",
+				"other": "Số lượng bạn cần"
+			},
+			"currentLimit": "Giới hạn hiện tại: {amount}",
+			"reasons": {
+				"growing": "Nhóm của chúng tôi đang lớn lên",
+				"newProject": "Chúng tôi sắp bắt đầu dự án mới",
+				"moving": "Chúng tôi đang chuyển công việc hiện có sang Taskmanly"
+			},
+			"sent": "Đã gửi yêu cầu. Bạn sẽ nhận thông báo trong Hộp thư khi yêu cầu được duyệt.",
+			"pending": "Đã có yêu cầu cho giới hạn này đang chờ duyệt.",
+			"failed": "Không gửi được yêu cầu. Hãy thử lại.",
+			"custom": "Tuỳ chọn",
+			"customAmountMb": "Số lượng tuỳ chọn (MB)",
+			"customAmount": "Số lượng tuỳ chọn",
+			"why": "Vì sao bạn cần thêm?",
+			"other": "Khác",
+			"reason": "Lý do của bạn",
+			"reasonPlaceholder": "Cho biết nhóm của bạn sẽ dùng như thế nào",
+			"back": "Quay lại",
+			"sending": "Đang gửi...",
+			"send": "Gửi yêu cầu"
+		},
+		"paymentResult": {
+			"views": {
+				"loading": {
+					"title": "Đang kiểm tra thanh toán",
+					"description": "Vui lòng đợi trong khi hệ thống kiểm tra đơn hàng."
+				},
+				"pending": {
+					"title": "Đang xác nhận thanh toán",
+					"description": "Đơn hàng đang chờ xác nhận. Kết quả sẽ được cập nhật khi hệ thống nhận được thông báo thanh toán."
+				},
+				"success": {
+					"title": "Thanh toán thành công",
+					"description": "Hệ thống đã ghi nhận thanh toán của bạn. Bạn có thể quay lại workspace để tiếp tục làm việc."
+				},
+				"failed": {
+					"title": "Thanh toán thất bại",
+					"description": "Đơn hàng được ghi nhận thanh toán thất bại. Bạn có thể quay lại trang gói dịch vụ để thử lại."
+				},
+				"expired": {
+					"title": "Đơn thanh toán đã hết hạn",
+					"description": "Đơn hàng này đã hết hạn. Vui lòng quay lại trang gói dịch vụ để tạo thanh toán mới."
+				},
+				"canceled": {
+					"title": "Đơn thanh toán đã hủy",
+					"description": "Hệ thống đã ghi nhận đơn hàng bị hủy. Bạn có thể chọn lại gói khi muốn tiếp tục."
+				},
+				"unknown": {
+					"title": "Chưa thể xác nhận thanh toán",
+					"description": "Chưa lấy được trạng thái đơn hàng. Điều này không có nghĩa là thanh toán thất bại."
+				}
+			},
+			"errors": {
+				"invalid": "Liên kết thiếu thông tin đơn hàng hoặc workspace hợp lệ.",
+				"forbidden": "Tài khoản hiện tại không có quyền xem đơn của workspace này.",
+				"notFound": "Không tìm thấy đơn hàng trong workspace này.",
+				"failed": "Không lấy được kết quả. Hãy kiểm tra kết nối và thử kiểm tra lại."
+			},
+			"title": "Kết quả thanh toán",
+			"returned": "Bạn đã quay về từ bước thanh toán. Trạng thái đơn trong hệ thống vẫn đang chờ xác nhận.",
+			"orderCode": "Mã đơn",
+			"amount": "Số tiền",
+			"method": "Phương thức",
+			"card": "Thẻ · Stripe",
+			"autoChecking": "Hệ thống đang tự động kiểm tra lại...",
+			"notConfirmed": "Chưa nhận được xác nhận. Bạn có thể kiểm tra lại sau; chưa cần thanh toán thêm.",
+			"checkAgain": "Kiểm tra lại",
+			"continue": "Tiếp tục làm việc",
+			"viewPlans": "Xem lại gói dịch vụ"
+		}
+	},
+	"marketplace": {
+		"categories": {
+			"education": "Giáo dục",
+			"esports": "Thể thao điện tử",
+			"gaming": "Trò chơi",
+			"business": "Kinh doanh",
+			"productivity": "Năng suất",
+			"finance": "Tài chính",
+			"technology": "Công nghệ",
+			"design": "Thiết kế",
+			"marketing": "Marketing",
+			"personal": "Cá nhân",
+			"projectManagement": "Quản lý dự án",
+			"healthFitness": "Sức khoẻ & Thể hình",
+			"events": "Sự kiện",
+			"humanResources": "Nhân sự",
+			"contentCreation": "Sáng tạo nội dung"
+		},
+		"gallery": {
+			"sort": {
+				"newest": "Mới nhất",
+				"top_rated": "Đánh giá cao",
+				"most_liked": "Nhiều lượt thích"
+			},
+			"offers": {
+				"ANY": "Mọi mức giá",
+				"FREE": "Miễn phí",
+				"PAID": "Trả phí"
+			},
+			"removeTag": "Bỏ lọc theo thẻ {tag}",
+			"search": "Tìm template",
+			"searchPlaceholder": "Tìm template...",
+			"sortLabel": "Sắp xếp template",
+			"filterPrice": "Lọc theo giá",
+			"filterCategory": "Lọc theo danh mục",
+			"all": "Tất cả",
+			"loadFailed": "Không tải được template.",
+			"tryAgain": "Thử lại",
+			"empty": "Không tìm thấy template",
+			"emptyFiltered": "Hãy thử từ khoá, danh mục, mức giá hoặc thẻ khác.",
+			"emptyAll": "Template sẽ hiện ở đây khi tác giả xuất bản.",
+			"loadingMore": "Đang tải...",
+			"loadMore": "Tải thêm"
+		},
+		"card": {
+			"free": "Miễn phí",
+			"viewNamed": "Xem template {name}",
+			"defaultDescription": "Khám phá và dùng template này trong workspace của bạn.",
+			"likes": "lượt thích",
+			"view": "Xem template"
+		},
+		"detail": {
+			"interactivePreviewOf": "Xem thử tương tác {name}",
+			"version": "Phiên bản v{number}",
+			"updated": "Cập nhật {date}",
+			"by": "Tác giả: <creator>{name}</creator>",
+			"loadFailed": "Không tải được template",
+			"loadFailedText": "Không tải được chi tiết template.",
+			"tryAgain": "Thử lại",
+			"notFound": "Không tìm thấy template",
+			"notFoundText": "Template bạn tìm không tồn tại hoặc đã bị gỡ.",
+			"back": "Quay lại danh sách template",
+			"interactivePreview": "Xem thử tương tác",
+			"claimed": "Đã nhận",
+			"tags": "Thẻ",
+			"benefitClaim": "Nhận một lần, dùng ở mọi workspace",
+			"benefitClone": "Sao chép đầy đủ bố cục và các view database",
+			"benefitImport": "Thêm vào workspace mà không ảnh hưởng dữ liệu hiện có",
+			"about": "Về template này"
+		},
+		"actions": {
+			"useTemplate": "Dùng template",
+			"signInToBuy": "Đăng nhập để mua",
+			"tryDemo": "Dùng thử bản demo",
+			"preview": "Xem trước",
+			"checkingAccess": "Đang kiểm tra quyền truy cập…",
+			"useFree": "Dùng phiên bản miễn phí của bạn",
+			"versionToUse": "Phiên bản sẽ dùng",
+			"latest": " · mới nhất"
+		},
+		"feedback": {
+			"noRatings": "Chưa có đánh giá",
+			"likes": "{formatted} lượt thích",
+			"stars": "{count} sao",
+			"signInToRate": "<link>Đăng nhập</link> để đánh giá template này.",
+			"verified": "Đã xác minh",
+			"outOfFive": "{rating} trên 5 sao",
+			"pageOf": "Trang {page} / {total}",
+			"ownerOfTemplate": "chủ sở hữu của template này",
+			"ownLike": "Bạn không thể thích template của chính mình",
+			"title": "Đánh giá",
+			"notPublic": "Đánh giá sẽ hiện khi template này được công khai trên marketplace.",
+			"loadFailed": "Không tải được đánh giá.",
+			"tryAgain": "Thử lại",
+			"distribution": "Phân bố điểm đánh giá",
+			"ownTemplate": "Bạn là người tạo template này nên không thể đánh giá.",
+			"yourRating": "Đánh giá của bạn",
+			"rate": "Đánh giá template này",
+			"rating": "Điểm đánh giá",
+			"yourReview": "Nhận xét của bạn",
+			"optional": "(không bắt buộc)",
+			"placeholder": "Bạn thích điều gì? Điều gì có thể tốt hơn?",
+			"writtenNote": "Ai cũng có thể chấm điểm. Chỉ người đã mua hoặc nhận template này mới viết được nhận xét.",
+			"saveFailed": "Không lưu được đánh giá của bạn",
+			"saving": "Đang lưu…",
+			"update": "Cập nhật đánh giá",
+			"submit": "Gửi",
+			"delete": "Xoá",
+			"empty": "Chưa có đánh giá nào. Hãy là người đầu tiên đánh giá template này.",
+			"deletedUser": "Người dùng đã xoá",
+			"reviewerOwns": "Người đánh giá này sở hữu template",
+			"pages": "Các trang đánh giá",
+			"previous": "Trước",
+			"next": "Sau"
+		},
+		"purchase": {
+			"underReview": "Khoản thanh toán trước của bạn cho template này đang được xem xét.",
+			"buy": "Mua template — {price}",
+			"checkoutFailed": "Không thể bắt đầu thanh toán. Vui lòng thử lại.",
+			"redirecting": "Đang chuyển đến thanh toán…"
+		},
+		"use": {
+			"createFrom": "Tạo page mới từ “{name}”",
+			"pickWorkspace": "Vui lòng chọn workspace đích.",
+			"added": "Đã thêm template vào workspace.",
+			"failed": "Không dùng được template. Vui lòng thử lại.",
+			"forbidden": "Bạn không có quyền tạo page trong workspace này.",
+			"useTemplate": "Dùng template",
+			"version": "Phiên bản",
+			"versionToUse": "Phiên bản sẽ dùng",
+			"latest": " · mới nhất",
+			"destination": "Workspace đích",
+			"noWorkspaces": "Chưa có workspace nào. Vui lòng tạo workspace trước.",
+			"select": "Chọn workspace...",
+			"note": "Nội dung và bản chụp database của template sẽ được sao chép vào workspace này.",
+			"cancel": "Huỷ",
+			"creating": "Đang tạo page..."
+		},
+		"library": {
+			"tabs": {
+				"all": "Tất cả",
+				"purchased": "Đã mua",
+				"claimed": "Đã nhận",
+				"created": "Đã tạo",
+				"history": "Lịch sử mua"
+			},
+			"empty": {
+				"all": {
+					"title": "Thư viện của bạn đang trống",
+					"text": "Template bạn lấy từ marketplace sẽ hiện ở đây."
+				},
+				"purchased": {
+					"title": "Chưa mua template nào",
+					"text": "Template trả phí bạn mua sẽ hiện ở đây."
+				},
+				"claimed": {
+					"title": "Chưa nhận template nào",
+					"text": "Template miễn phí bạn dùng sẽ hiện ở đây."
+				},
+				"created": {
+					"title": "Bạn chưa tạo template nào",
+					"text": "Lưu một page thành template rồi quản lý trong Creator Studio."
+				}
+			},
+			"browse": "Duyệt marketplace",
+			"openStudio": "Mở Creator Studio",
+			"sources": {
+				"Purchased": "Đã mua",
+				"Claimed": "Đã nhận",
+				"Created": "Đã tạo"
+			},
+			"statuses": {
+				"archived": "Đã lưu trữ · Không dùng được",
+				"restricted": "Bị hạn chế · Không dùng được",
+				"noVersion": "Chưa có phiên bản đã xuất bản",
+				"unpublished": "Đã gỡ xuất bản · Trong thư viện của bạn"
+			},
+			"restrictedName": "Template bị hạn chế",
+			"restrictedDescription": "Template này hiện là riêng tư hoặc chỉ dành cho workspace. Thông tin chi tiết đã bị ẩn.",
+			"latest": "Mới nhất v{number}",
+			"claimedOn": "Đã nhận {date}",
+			"updatedOn": "Cập nhật {date}",
+			"unknownDate": "Không rõ ngày",
+			"free": "MIỄN PHÍ",
+			"noDescription": "Chưa có mô tả.",
+			"details": "Chi tiết",
+			"useTemplate": "Dùng template",
+			"noRelease": "Không có bản phát hành nào của template này để bạn dùng.",
+			"recently": "gần đây",
+			"restrictedTitle": "Template bị hạn chế",
+			"archivedTitle": "Template đã lưu trữ",
+			"private": "Riêng tư",
+			"workspace": "Workspace",
+			"public": "Công khai",
+			"notAccessible": "Template này không còn truy cập công khai được.",
+			"notAvailable": "Template này không còn dùng được.",
+			"noTemplateDescription": "Template này chưa có mô tả.",
+			"information": "Thông tin template",
+			"notListed": "Template này không còn trên Marketplace công khai.",
+			"previouslyClaimed": "Bạn đã nhận template này trước đây.",
+			"publishedVersion": "Phiên bản đã xuất bản",
+			"overview": "Tổng quan template",
+			"standardFormat": "Định dạng workspace chuẩn",
+			"sourcePage": "Page nguồn",
+			"close": "Đóng",
+			"description": "Template bạn đã mua, đã nhận hoặc đã tạo. Có thể dùng lại trong mọi workspace.",
+			"sections": "Các mục trong thư viện",
+			"loadFailed": "Không tải được thư viện của bạn.",
+			"tryAgain": "Thử lại",
+			"loadMoreFailed": "Không tải thêm được template.",
+			"loadingMore": "Đang tải...",
+			"loadMore": "Tải thêm",
+			"loading": "Đang tải thư viện của bạn"
+		},
+		"history": {
+			"statuses": {
+				"PENDING": "Đang chờ",
+				"PAID": "Đã thanh toán",
+				"FAILED": "Thất bại",
+				"EXPIRED": "Hết hạn",
+				"RECONCILIATION_REQUIRED": "Đang xem xét",
+				"REFUNDED": "Đã hoàn tiền"
+			},
+			"unknownDate": "Không rõ ngày",
+			"loading": "Đang tải lịch sử mua",
+			"loadFailed": "Không tải được lịch sử mua của bạn.",
+			"tryAgain": "Thử lại",
+			"emptyTitle": "Chưa mua gì",
+			"emptyText": "Template trả phí bạn mua sẽ hiện ở đây kèm trạng thái đơn.",
+			"unavailable": "Template không còn khả dụng",
+			"loadingMore": "Đang tải...",
+			"loadMore": "Tải thêm",
+			"loadMoreFailed": "Không tải thêm được đơn mua."
+		},
+		"header": {
+			"marketplace": "Marketplace",
+			"library": "Thư viện của bạn",
+			"description": "Xem các template trên marketplace của Taskmanly và thêm vào workspace của bạn.",
+			"title": "Template",
+			"manage": "Quản lý template của bạn",
+			"sections": "Các mục template"
+		},
+		"creator": {
+			"notFound": "Không tìm thấy tác giả",
+			"loadFailed": "Không tải được tác giả",
+			"tryAgain": "Thử lại",
+			"browse": "Xem template",
+			"linksLabel": "Liên kết",
+			"templates": "Template",
+			"averageRating": "Đánh giá trung bình",
+			"likes": "Lượt thích",
+			"joined": "Tham gia",
+			"sort": "Sắp xếp template",
+			"templatesFailed": "Không tải được template.",
+			"empty": "Tác giả này chưa xuất bản template nào.",
+			"loadingMore": "Đang tải...",
+			"loadMore": "Tải thêm"
+		},
+		"checkout": {
+			"signInTitle": "Đăng nhập để xem đơn mua",
+			"signInText": "Thanh toán được gắn với tài khoản của bạn.",
+			"signIn": "Đăng nhập",
+			"myTemplates": "Đến template của tôi",
+			"checking": "Đang kiểm tra thanh toán…",
+			"moment": "Chỉ mất một chút thời gian.",
+			"badLink": "Không nhận ra liên kết thanh toán",
+			"badLinkText": "Liên kết thanh toán này thiếu thông tin hoặc không phải của bạn. Hãy mở trang template để kiểm tra đơn mua.",
+			"checkFailed": "Không kiểm tra được thanh toán",
+			"retryLater": "Vui lòng thử lại sau giây lát.",
+			"tryAgain": "Thử lại",
+			"slow": "Thanh toán mất nhiều thời gian hơn dự kiến",
+			"slowText": "Bạn có thể kiểm tra lại. Không cần thanh toán lại trong lúc chờ xác nhận.",
+			"checkAgain": "Kiểm tra lại",
+			"success": "Thanh toán thành công",
+			"successText": "Template đã là của bạn. Bạn có thể dùng trong mọi workspace.",
+			"useTemplate": "Dùng template",
+			"cancelled": "Đã huỷ thanh toán",
+			"cancelledText": "Bạn chưa bị trừ tiền. Bạn có thể thử lại từ trang template.",
+			"confirming": "Thanh toán của bạn đang được xác nhận",
+			"confirmingText": "Đang chờ xác nhận từ bên thanh toán…",
+			"expired": "Phiên thanh toán đã hết hạn",
+			"expiredText": "Chưa có khoản nào được thanh toán. Hãy bắt đầu phiên mới để mua template này.",
+			"review": "Thanh toán của bạn đang được xem xét",
+			"reviewText": "Chúng tôi đã nhận một khoản thanh toán cần kiểm tra thủ công. Vui lòng không thanh toán lại; chúng tôi sẽ xử lý, hoặc bạn có thể liên hệ hỗ trợ kèm đơn mua này.",
+			"refunded": "Đã hoàn tiền",
+			"refundedText": "Khoản thanh toán này đã được hoàn tiền nên không còn kèm template.",
+			"failed": "Thanh toán thất bại",
+			"failedText": "Chưa có khoản nào được thanh toán. Bạn có thể thử lại từ trang template.",
+			"back": "Quay lại template"
+		},
+		"versionStatus": {
+			"draft": "Bản nháp",
+			"published": "Đã xuất bản"
+		}
+	},
+	"templatePreview": {
+		"editNamed": "Sửa {name}",
+		"emptyBlock": "block trống",
+		"unsupportedBlock": "Block chưa được hỗ trợ: {type}",
+		"untitled": "Chưa có tiêu đề",
+		"blockText": "Nội dung block",
+		"typeSomething": "Nhập nội dung…",
+		"database": "Database",
+		"tableView": "View bảng",
+		"databaseUnavailable": "Database không khả dụng",
+		"unsupportedView": "Chưa hỗ trợ xem trước loại view này.",
+		"noProperties": "View này không có property nào đang hiện",
+		"rowActions": "Thao tác với hàng",
+		"deleteRow": "Xoá hàng",
+		"noRows": "Không có hàng nào",
+		"new": "Mới",
+		"emptyPage": "Page này đang trống."
+	},
+	"templateAnalytics": {
+		"periods": {
+			"7d": "7 ngày",
+			"30d": "30 ngày",
+			"90d": "90 ngày",
+			"all": "Toàn bộ thời gian"
+		},
+		"grossCaption": "Tổng thu {gross} · đã trừ phí nền tảng",
+		"perDay": "Lượt xem và lượt dùng theo ngày",
+		"showTable": "Xem dạng bảng",
+		"date": "Ngày",
+		"views": "Lượt xem",
+		"uses": "Lượt dùng",
+		"purchases": "Lượt mua",
+		"gross": "Tổng thu",
+		"earnings": "Thu nhập",
+		"period": "Khoảng thời gian",
+		"usesCaption": "Page do người khác tạo",
+		"paidOrders": "Đơn đã thanh toán"
+	},
+	"creator": {
+		"layout": {
+			"nav": {
+				"overview": "Tổng quan",
+				"templates": "Template của tôi",
+				"analytics": "Phân tích",
+				"profile": "Hồ sơ"
+			},
+			"comingSoon": "{title} · Sắp ra mắt",
+			"accountMenu": "Menu tài khoản",
+			"backToWorkspace": "Quay lại workspace",
+			"logOut": "Đăng xuất",
+			"template": "Template",
+			"listing": "Niêm yết",
+			"subtitle": "Template & marketplace",
+			"soon": "Sắp có"
+		},
+		"overview": {
+			"welcomeName": "Chào mừng trở lại, {name}",
+			"steps": {
+				"create": {
+					"title": "Tạo từ một page",
+					"description": "Mở một page trong workspace, bấm ••• rồi chọn Lưu thành template."
+				},
+				"publish": {
+					"title": "Xuất bản một phiên bản",
+					"description": "Khoá một bản chụp để mọi người dùng template đều nhận bản ổn định."
+				},
+				"list": {
+					"title": "Đưa lên marketplace",
+					"description": "Thêm giá, danh mục và bản xem trước, rồi phát hành công khai."
+				}
+			},
+			"openWorkspace": "Mở workspace",
+			"welcome": "Chào mừng trở lại",
+			"title": "Tổng quan",
+			"description": "Tạo template từ page của bạn và chia sẻ trên marketplace.",
+			"createFromPage": "Tạo từ một page",
+			"getStarted": "Bắt đầu",
+			"threeSteps": "Từ page đến marketplace trong ba bước.",
+			"recent": "Template gần đây",
+			"viewAll": "Xem tất cả",
+			"empty": "Chưa có template nào",
+			"emptyText": "Lưu một page của bạn thành template, nó sẽ hiện ở đây."
+		},
+		"analytics": {
+			"fromGuests": "{count} từ khách",
+			"columns": {
+				"views": "Lượt xem",
+				"uniqueViewers": "Người xem đã đăng nhập",
+				"uses": "Lượt dùng",
+				"paidPurchases": "Lượt mua",
+				"grossRevenue": "Tổng thu",
+				"earnings": "Thu nhập",
+				"rating": "Đánh giá",
+				"likes": "Lượt thích"
+			},
+			"ratingHint": "Đánh giá trung bình, toàn bộ thời gian",
+			"likesHint": "Lượt thích, toàn bộ thời gian",
+			"pageOf": "Trang {page} / {total}",
+			"viewersCaption": "{signedIn} đã đăng nhập · {guests} khách",
+			"latestSales": "Đang hiện {count} đơn mới nhất trong khoảng thời gian này.",
+			"performance": "Hiệu quả",
+			"last30": "30 ngày qua · tất cả template của bạn",
+			"view": "Xem phân tích",
+			"loadFailed": "Không tải được số liệu phân tích.",
+			"tryAgain": "Thử lại",
+			"title": "Phân tích",
+			"description": "Hiệu quả của các template · giờ Việt Nam · không tính lượt truy cập của bạn",
+			"byTemplate": "Theo template",
+			"viewersNote": "Người xem đã đăng nhập được tính riêng cho từng template nên không cộng dồn ở trên.",
+			"empty": "Chưa có template nào. Số liệu sẽ hiện khi bạn tạo template.",
+			"pagination": "Phân trang số liệu template",
+			"previous": "Trước",
+			"next": "Sau",
+			"template": "Template",
+			"templateAnalytics": "Phân tích template",
+			"panelNote": "Giờ Việt Nam · không tính lượt truy cập của bạn · thu nhập đã trừ phí nền tảng",
+			"notOwner": "Chỉ người tạo template này mới xem được số liệu phân tích.",
+			"byVersion": "Theo phiên bản",
+			"noVersions": "Chưa có phiên bản nào được xuất bản.",
+			"version": "Phiên bản",
+			"viewsNote": "Lượt xem được tính theo template, không theo phiên bản.",
+			"sales": "Đơn bán",
+			"salesNote": "Mỗi đơn đã thanh toán giữ nguyên tỷ lệ phí nền tảng lúc tạo đơn.",
+			"noSales": "Không có đơn đã thanh toán trong khoảng thời gian này.",
+			"paidAt": "Thanh toán lúc",
+			"order": "Đơn hàng",
+			"fee": "Phí nền tảng"
+		},
+		"profile": {
+			"images": {
+				"avatar": {
+					"tooLarge": "Ảnh đại diện tối đa {size} MB.",
+					"upload": "Tải ảnh đại diện lên",
+					"remove": "Gỡ ảnh đại diện"
+				},
+				"cover": {
+					"tooLarge": "Ảnh bìa tối đa {size} MB.",
+					"upload": "Tải ảnh bìa lên",
+					"remove": "Gỡ ảnh bìa"
+				}
+			},
+			"title": "Hồ sơ",
+			"description": "Trang tác giả công khai của bạn trên marketplace. Chỉ hiện những gì bạn điền ở đây.",
+			"viewPublic": "Xem hồ sơ công khai",
+			"loadFailed": "Không tải được hồ sơ của bạn.",
+			"tryAgain": "Thử lại",
+			"imagesTitle": "Hình ảnh",
+			"imagesHint": "PNG, JPEG hoặc WebP. Ảnh đại diện tối đa 2 MB, ảnh bìa tối đa 5 MB.",
+			"avatar": "Ảnh đại diện",
+			"avatarHint": "Hình vuông · tối đa 2 MB",
+			"noCover": "Chưa có ảnh bìa",
+			"cover": "Ảnh bìa",
+			"coverHint": "Ảnh ngang · tối đa 5 MB",
+			"saveFirst": "Hãy lưu hồ sơ bên dưới trước, sau đó bạn có thể tải ảnh đại diện và ảnh bìa lên.",
+			"uploadFailed": "Tải lên thất bại",
+			"uploading": "Đang tải lên…",
+			"handle": "Tên định danh",
+			"handleHint": "3–30 ký tự: chữ thường, số và dấu gạch nối. Đổi tên này sẽ đổi liên kết công khai của bạn.",
+			"displayName": "Tên hiển thị",
+			"displayNameHint": "Hiện thay cho tên người dùng của bạn",
+			"headline": "Dòng giới thiệu",
+			"headlineHint": "VD: Template kiểu Notion cho nhóm sản phẩm",
+			"bio": "Tiểu sử",
+			"bioHint": "Cho người mua biết bạn là ai và bạn tạo ra gì.",
+			"links": "Liên kết",
+			"saveFailed": "Không lưu được hồ sơ của bạn",
+			"saved": "Đã lưu",
+			"saving": "Đang lưu…",
+			"save": "Lưu thay đổi",
+			"create": "Tạo hồ sơ"
+		},
+		"blockTypes": {
+			"TEXT": "Văn bản",
+			"HEADER": "Tiêu đề",
+			"QUOTE": "Trích dẫn",
+			"DIVIDER": "Đường kẻ",
+			"CODE": "Code",
+			"TODO": "Việc cần làm",
+			"BULLETED_LIST": "Danh sách dấu chấm",
+			"NUMBERED_LIST": "Danh sách đánh số",
+			"CALLOUT": "Callout",
+			"TABLE_OF_CONTENTS": "Mục lục",
+			"IMAGE": "Hình ảnh",
+			"VIDEO": "Video",
+			"AUDIO": "Âm thanh",
+			"FILE": "File",
+			"BOOKMARK": "Bookmark",
+			"EMBED": "Nhúng",
+			"FIGMA": "Figma",
+			"GITHUB_GIST": "Gist",
+			"GOOGLE_MAPS": "Bản đồ",
+			"TWEET": "Tweet",
+			"DATABASE_VIEW": "Database",
+			"TABLE_SIMPLE": "Bảng",
+			"MERMAID": "Sơ đồ",
+			"BUTTON": "Nút",
+			"TOGGLE": "Toggle"
+		},
+		"status": {
+			"DRAFT": "Bản nháp",
+			"PUBLISHED": "Đã xuất bản",
+			"ARCHIVED": "Đã lưu trữ"
+		},
+		"visibility": {
+			"PRIVATE": "Riêng tư",
+			"WORKSPACE": "Workspace",
+			"PUBLIC": "Công khai"
+		},
+		"visibilityHints": {
+			"PRIVATE": "Chỉ bạn và chủ workspace xem được template này.",
+			"WORKSPACE": "Mọi thành viên của workspace này xem và dùng được.",
+			"PUBLIC": "Ai cũng có thể tìm thấy và dùng sau khi xuất bản."
+		},
+		"listingState": {
+			"NOT_LISTED": "Chưa niêm yết",
+			"DRAFT": "Bản nháp",
+			"UNPUBLISHED": "Đã gỡ xuất bản",
+			"LIVE": "Đang hiển thị"
+		},
+		"templates": {
+			"visibilityChanged": "\"{name}\" đã chuyển sang {visibility}.",
+			"actionsFor": "Thao tác với {name}",
+			"updatedAgo": "Cập nhật {date}",
+			"page": "Trang {page}",
+			"versionCreatedText": "Đã tạo v{number} từ nội dung mới nhất của page nguồn.",
+			"latest": "Mới nhất v{number}",
+			"versionCreated": "Đã tạo phiên bản",
+			"noChanges": "Không có thay đổi",
+			"noChangesText": "Page nguồn không thay đổi kể từ phiên bản mới nhất.",
+			"createFailed": "Không tạo được phiên bản",
+			"createFailedText": "Không tạo được phiên bản mới của template.",
+			"restored": "Đã khôi phục template",
+			"restoreFailed": "Không khôi phục được template",
+			"notFound": "Không tìm thấy template",
+			"noAccess": "Bạn không có quyền truy cập template này",
+			"loadOneFailed": "Không tải được template",
+			"title": "Template của tôi",
+			"tryAgain": "Thử lại",
+			"editDetails": "Sửa thông tin",
+			"moreActions": "Thao tác khác",
+			"openSource": "Mở page nguồn",
+			"restore": "Khôi phục",
+			"archive": "Lưu trữ",
+			"overview": "Tổng quan",
+			"versions": "Phiên bản",
+			"marketplace": "Marketplace",
+			"analytics": "Phân tích",
+			"snapshotPreview": "Xem trước bản chụp",
+			"previewVersion": "Phiên bản xem trước",
+			"published": "Đã xuất bản",
+			"draft": "Bản nháp",
+			"loadingVersions": "Đang tải các phiên bản…",
+			"noVersions": "Chưa có phiên bản nào",
+			"noVersionsText": "Tạo một phiên bản để chụp lại page nguồn.",
+			"createVersion": "Tạo phiên bản",
+			"details": "Chi tiết",
+			"status": "Trạng thái",
+			"visibility": "Phạm vi hiển thị",
+			"created": "Ngày tạo",
+			"lastUpdated": "Cập nhật lần cuối",
+			"name": "Tên",
+			"version": "Phiên bản",
+			"views": "Lượt xem",
+			"uses": "Lượt dùng",
+			"revenue": "Doanh thu",
+			"actions": "Thao tác",
+			"loading": "Đang tải template",
+			"loadFailed": "Không tải được template của bạn.",
+			"description": "Quản lý phiên bản và niêm yết marketplace của các template bạn đã tạo.",
+			"createFromPage": "Tạo từ một page",
+			"search": "Tìm template",
+			"noMatch": "Không có template khớp với tìm kiếm",
+			"empty": "Chưa có template nào",
+			"noMatchText": "Hãy thử tên khác.",
+			"emptyText": "Mở một page trong workspace, bấm ••• rồi chọn Lưu thành template.",
+			"pagination": "Phân trang template",
+			"previous": "Trước",
+			"next": "Sau",
+			"visibilityFailed": "Không đổi được phạm vi hiển thị.",
+			"open": "Mở",
+			"metricHint": "Toàn bộ thời gian, không tính lượt truy cập của bạn"
+		},
+		"manage": {
+			"published": "Đã xuất bản phiên bản v{number}.",
+			"makeAvailable": "Cho phép sử dụng phiên bản v{number}.",
+			"draftToPublished": "v{number} Bản nháp → Đã xuất bản",
+			"previewing": "Đang xem trước phiên bản v{number}",
+			"publishedOn": "Xuất bản {date}",
+			"createdOn": "Tạo {date}",
+			"archived": "Đã lưu trữ template.",
+			"archiveFailed": "Không lưu trữ được template. Vui lòng thử lại.",
+			"archiveForbidden": "Bạn không có quyền lưu trữ template này.",
+			"archiveTitle": "Lưu trữ template?",
+			"archiveText": "Template này sẽ không còn trong danh sách đang dùng. Bạn có thể khôi phục sau nếu cần.",
+			"cancel": "Huỷ",
+			"archiving": "Đang lưu trữ...",
+			"archive": "Lưu trữ",
+			"nameRequired": "Cần nhập tên template.",
+			"updated": "Đã cập nhật template.",
+			"updateFailed": "Không cập nhật được template. Vui lòng thử lại.",
+			"editForbidden": "Bạn không có quyền sửa template này.",
+			"editTitle": "Sửa thông tin",
+			"editText": "Cập nhật thông tin và cài đặt chia sẻ của template.",
+			"templateName": "Tên template",
+			"namePlaceholder": "VD: Wiki của nhóm",
+			"description": "Mô tả",
+			"descriptionPlaceholder": "Mô tả mục đích của template này...",
+			"visibility": "Phạm vi hiển thị",
+			"saving": "Đang lưu...",
+			"save": "Lưu thay đổi",
+			"publishFailed": "Không xuất bản được phiên bản. Vui lòng thử lại.",
+			"publishForbidden": "Bạn không có quyền xuất bản phiên bản này của template.",
+			"publishTitle": "Xuất bản phiên bản này?",
+			"publishText": "Sau khi xuất bản, ai có quyền truy cập template này đều dùng được phiên bản này.",
+			"template": "Template",
+			"version": "Phiên bản",
+			"publishing": "Đang xuất bản...",
+			"publish": "Xuất bản",
+			"draftBadge": "Bản nháp",
+			"publishedBadge": "Đã xuất bản",
+			"readOnly": "Chỉ đọc",
+			"versions": "Phiên bản",
+			"versionsText": "Quản lý các phiên bản đã lưu của template này.",
+			"creating": "Đang tạo...",
+			"createVersion": "Tạo phiên bản mới",
+			"noVersions": "Chưa có phiên bản nào",
+			"noVersionsText": "Template này chưa có phiên bản nào được lưu.",
+			"previewingNow": "Đang xem trước",
+			"preview": "Xem trước"
+		},
+		"listing": {
+			"errors": {
+				"nameRequired": "Cần nhập tên template.",
+				"priceRequired": "Nhập giá lớn hơn 0.",
+				"demoVersionRequired": "Chọn một phiên bản cho bản demo.",
+				"demoBlocksRequired": "Chọn ít nhất một block để hiện trong bản demo."
+			},
+			"hideBlock": "Ẩn {name}",
+			"showBlock": "Hiện {name}",
+			"demoContentOf": "Nội dung demo · {version}",
+			"editorSummary": "Đang hiện <b>{shownBlocks}</b>/{totalBlocks} block · <b>{shownRows}</b>/{totalRows} hàng",
+			"hiddenContent": "Đã ẩn {blocks} block · {rows} hàng",
+			"demoSummary": "Hiện {shownBlocks}/{totalBlocks} block · {shownRows}/{totalRows} hàng",
+			"blocksShown": "Hiện <b>{count}</b>/{total} block",
+			"showTyped": "Hiện {type}: {name}",
+			"generatedFromDemo": "Tự động tạo từ phiên bản demo.",
+			"generatedFromRelease": "Tự động tạo từ phiên bản đã phát hành.",
+			"buyersPay": "Người mua trả {price}. Hiện chỉ hỗ trợ VND.",
+			"separateDemoBlocked": "v{number} đang là bản demo riêng nên không bán được. Ở mục Xem trước, chuyển demo sang \"Xem trước giới hạn\" để phát hành.",
+			"isLive": "v{number} đã có trên marketplace",
+			"currentVersion": "Hiện tại v{number}",
+			"publishFirst": "Hãy xuất bản một phiên bản trước. Bạn làm việc này ở tab <link>Phiên bản</link>.",
+			"releaseVersion": "Phát hành v{number}",
+			"releaseTitle": "Phát hành v{number} lên marketplace?",
+			"removeTag": "Bỏ thẻ {tag}",
+			"summaryFailed": "Không tải được niêm yết trên marketplace.",
+			"tryAgain": "Thử lại",
+			"title": "Niêm yết trên marketplace",
+			"viewPublic": "Xem trang công khai",
+			"edit": "Sửa niêm yết",
+			"setUp": "Thiết lập niêm yết",
+			"marketplaceVersion": "Phiên bản trên marketplace",
+			"price": "Giá",
+			"free": "Miễn phí",
+			"preview": "Xem trước",
+			"screenshot": "Ảnh chụp màn hình",
+			"limitedDemo": "Demo giới hạn",
+			"liveDemo": "Demo trực tiếp",
+			"listedOn": "Ngày niêm yết",
+			"publishNote": "Xuất bản phiên bản chỉ khoá một bản chụp. Người mua nhận phiên bản sau khi bạn phát hành lên marketplace.",
+			"cancel": "Huỷ",
+			"loadFailed": "Không tải được niêm yết",
+			"back": "Quay lại template",
+			"saved": "Đã lưu niêm yết",
+			"saveFailed": "Không lưu được thay đổi của bạn.",
+			"notSaved": "Chưa lưu thay đổi",
+			"listingLive": "Niêm yết đang hiển thị",
+			"listingUnpublished": "Đã gỡ xuất bản niêm yết",
+			"publishFailed": "Không xuất bản được niêm yết.",
+			"unpublishFailed": "Không gỡ xuất bản được niêm yết.",
+			"unpublish": "Gỡ xuất bản",
+			"publishListing": "Xuất bản niêm yết",
+			"archived": "Template này đã lưu trữ. Hãy khôi phục trước khi sửa niêm yết.",
+			"basic": "Thông tin cơ bản",
+			"basicText": "Hiện trên marketplace. Đồng thời cập nhật chính template.",
+			"name": "Tên",
+			"description": "Mô tả",
+			"descriptionHint": "Template này giúp mọi người làm gì?",
+			"unsaved": "Bạn có thay đổi chưa lưu",
+			"discard": "Bỏ thay đổi",
+			"save": "Lưu thay đổi",
+			"unpublishTitle": "Gỡ xuất bản niêm yết này?",
+			"unpublishText": "Niêm yết sẽ không còn trên marketplace. Người đã có template vẫn giữ được.",
+			"republishTitle": "Xuất bản lại niêm yết này?",
+			"republishText": "Niêm yết trở lại marketplace với bản phát hành và cài đặt hiện tại.",
+			"publish": "Xuất bản",
+			"leaveTitle": "Rời đi mà không lưu?",
+			"leaveText": "Các thay đổi của niêm yết này sẽ bị mất.",
+			"stay": "Ở lại",
+			"leave": "Rời đi",
+			"cardPreview": "Xem trước thẻ trên marketplace",
+			"untitled": "Template chưa có tên",
+			"noDescription": "Chưa có mô tả.",
+			"emptyVersion": "Phiên bản này đang trống.",
+			"neverPublic": "Không bao giờ công khai",
+			"shown": "Đang hiện",
+			"hidden": "Đang ẩn",
+			"editorHint": "Bấm vào block để hiện hoặc ẩn. Nội dung đã ẩn không bao giờ rời khỏi máy chủ.",
+			"editorView": "Chế độ xem khi sửa demo",
+			"editTab": "Sửa",
+			"visitorTab": "Khách xem",
+			"done": "Xong",
+			"reloadContent": "Tải lại nội dung",
+			"demoPreview": "Xem trước demo",
+			"visitorsSee": "Khách sẽ thấy",
+			"tickOne": "Chọn ít nhất một block để xem trước demo.",
+			"previewFailed": "Không tạo được bản xem trước demo.",
+			"buildingPreview": "Đang tạo bản xem trước…",
+			"demoContent": "Nội dung demo",
+			"nothingShown": "Chưa hiện nội dung nào.",
+			"previewAsVisitor": "Xem như khách",
+			"chooseContent": "Chọn nội dung",
+			"editContent": "Sửa nội dung demo",
+			"selectAll": "Chọn tất cả",
+			"clear": "Bỏ chọn",
+			"noContent": "Phiên bản này chưa có nội dung.",
+			"private": "Riêng tư",
+			"columns": "Cột",
+			"clearColumns": "Bỏ chọn các cột",
+			"selectColumns": "Chọn tất cả cột",
+			"privateColumn": "Người và file không bao giờ công khai",
+			"titleColumn": "Cột tiêu đề luôn hiện",
+			"rows": "Hàng",
+			"fewerRows": "Bớt hàng",
+			"rowsShown": "Số hàng hiện",
+			"moreRows": "Thêm hàng",
+			"limitedPreview": "Xem trước giới hạn",
+			"limitedPreviewText": "Hiện các phần được chọn của một phiên bản, kể cả phiên bản đang bán.",
+			"separateDemo": "Phiên bản demo riêng",
+			"separateDemoText": "Hiện toàn bộ một phiên bản gọn hơn.",
+			"versionToPreview": "Phiên bản xem trước",
+			"demoVersion": "Phiên bản demo",
+			"publishAnother": "Hãy xuất bản một phiên bản khác để làm demo, hoặc dùng bản xem trước giới hạn.",
+			"publishVersionFirst": "Hãy xuất bản một phiên bản trước.",
+			"chooseVersion": "Chọn phiên bản",
+			"onSale": " · đang bán",
+			"openVersion": "Mở phiên bản",
+			"separateNote": "Khách xem được toàn bộ phiên bản demo, vì vậy đừng để nội dung trả phí trong đó. Phiên bản demo riêng không thể phát hành để bán.",
+			"onlyVersion": "Đây là phiên bản duy nhất đã xuất bản nên sẽ không còn gì để bán. Hãy dùng bản xem trước giới hạn.",
+			"previewText": "Những gì khách thấy trước khi lấy template.",
+			"screenshotText": "Hiện một hình ảnh của template.",
+			"liveDemoText": "Cho khách xem một bản chỉ đọc.",
+			"liveDemoNote": "Khách xem được bản chỉ đọc của phiên bản bạn phát hành.",
+			"screenshotPending": "Ảnh chụp màn hình chưa sẵn sàng.",
+			"screenshotChoose": "Chọn phiên bản demo để xem ảnh chụp màn hình.",
+			"screenshotLater": "Ảnh chụp màn hình được tạo sau khi bạn xuất bản một phiên bản.",
+			"screenshotAlt": "Ảnh chụp màn hình template",
+			"pricing": "Giá bán",
+			"pricingText": "Chọn cho lấy template này miễn phí hay trả phí.",
+			"freeText": "Ai cũng có thể nhận và dùng.",
+			"paid": "Trả phí",
+			"paidText": "Người mua trả một lần để có toàn quyền sử dụng.",
+			"priceHint": "Nhập số nguyên, đơn vị đồng. Hiện chỉ hỗ trợ VND.",
+			"saveBeforeRelease": "Hãy lưu thay đổi trước khi phát hành.",
+			"releaseFailed": "Phát hành thất bại",
+			"releaseFailedText": "Không phát hành được phiên bản này.",
+			"releaseSection": "Phát hành lên marketplace",
+			"releaseText": "Chọn phiên bản người mua nhận được và nơi hiển thị.",
+			"notReleased": "Chưa phát hành",
+			"versionToRelease": "Phiên bản phát hành",
+			"current": " · hiện tại",
+			"onlyPublished": "Chỉ phát hành được phiên bản đã xuất bản.",
+			"categories": "Danh mục",
+			"appliedOnRelease": "Áp dụng khi bạn phát hành",
+			"reloadCategories": "Tải lại danh mục",
+			"noCategories": "Chưa có danh mục nào.",
+			"releaseNote": "Phát hành sẽ công khai template và cập nhật bản mà người mua mới nhận được.",
+			"release": "Phát hành",
+			"releaseConfirmText": "Template sẽ công khai và niêm yết hiển thị với các cài đặt này.",
+			"version": "Phiên bản",
+			"offer": "Hình thức",
+			"none": "Không có",
+			"tags": "Thẻ",
+			"tagInvalid": "Dùng 2–32 chữ cái, số hoặc dấu gạch nối.",
+			"listingTags": "Thẻ của niêm yết",
+			"tagLimit": "Đã đủ số thẻ tối đa",
+			"addTag": "Nhập thẻ rồi nhấn Enter",
+			"tagHint": "Người mua có thể tìm và lọc theo thẻ."
+		}
+	},
+	"landing": {
+		"header": {
+			"product": "Sản phẩm",
+			"features": "Tính năng",
+			"templates": "Template",
+			"new": "Mới",
+			"pricing": "Bảng giá",
+			"logIn": "Đăng nhập",
+			"goToWorkspace": "Vào workspace",
+			"openMenu": "Mở menu",
+			"menuTitle": "Menu",
+			"aiAssistant": "Trợ lý AI",
+			"webPublishing": "Xuất bản web",
+			"theme": "Giao diện",
+			"menu": {
+				"pages": {
+					"title": "Page và ghi chú",
+					"description": "Tài liệu dạng block, hỗ trợ page lồng nhau và markdown."
+				},
+				"database": {
+					"title": "Database và view",
+					"description": "Xem dữ liệu dạng Bảng, Board, Danh sách, Lịch."
+				},
+				"team": {
+					"title": "Cộng tác nhóm",
+					"description": "Teamspace cho từng nhóm, phân quyền theo vai trò."
+				},
+				"templates": {
+					"title": "Template khởi đầu",
+					"description": "Template chọn lọc cho tài liệu, wiki và database."
+				},
+				"publish": {
+					"title": "Xuất bản lên web",
+					"description": "Biến page thành site công khai với subdomain riêng."
+				},
+				"ai": {
+					"title": "Trợ lý AI",
+					"description": "AI soạn, tóm tắt và sắp xếp kiến thức theo ngữ cảnh."
+				}
+			},
+			"language": "Ngôn ngữ"
+		},
+		"footer": {
+			"tagline": "Workspace kết nối tài liệu linh hoạt, database có cấu trúc, xuất bản web và cộng tác cùng AI.",
+			"product": "Sản phẩm",
+			"features": "Tính năng",
+			"templates": "Template",
+			"aiAssistant": "Trợ lý AI",
+			"webPublishing": "Xuất bản web",
+			"resources": "Tài nguyên",
+			"pricingPlans": "Bảng giá",
+			"templateGallery": "Thư viện template",
+			"databaseEngine": "Hệ thống database",
+			"teamspacesRoles": "Teamspace và vai trò",
+			"account": "Tài khoản",
+			"logIn": "Đăng nhập",
+			"getStartedFree": "Bắt đầu miễn phí",
+			"dashboard": "Trang tổng quan workspace",
+			"rights": "Taskmanly. Bảo lưu mọi quyền.",
+			"privacy": "Quyền riêng tư",
+			"terms": "Điều khoản",
+			"security": "Bảo mật"
+		},
+		"hero": {
+			"badge": "Workspace kết nối, tích hợp AI",
+			"title": "Sắp xếp công việc, ý tưởng và đội nhóm",
+			"titleMuted": "trong một workspace mạnh mẽ.",
+			"description": "Taskmanly kết hợp tài liệu linh hoạt, database có cấu trúc, xuất bản web và AI trong một workspace cộng tác.",
+			"getStartedFree": "Bắt đầu miễn phí",
+			"viewFeatures": "Xem tính năng",
+			"freePlan": "Gói miễn phí mãi mãi",
+			"noCard": "Không cần thẻ tín dụng",
+			"setup": "Thiết lập trong 30 giây",
+			"mockupTitle": "Đặc tả sản phẩm và view database"
+		},
+		"featuresGrid": {
+			"eyebrow": "Nền tảng cốt lõi",
+			"title": "Mọi thứ bạn cần ở cùng một nơi",
+			"description": "Không còn phải chuyển qua lại giữa các công cụ tài liệu và database rời rạc. Taskmanly gom kiến thức, view có cấu trúc, phân quyền và AI vào một luồng liền mạch.",
+			"items": {
+				"pages-notes": {
+					"title": "Page và ghi chú",
+					"description": "Tài liệu dạng block với phím tắt markdown, đoạn code, page lồng nhau và bình luận.",
+					"badge": "Trình soạn thảo"
+				},
+				"database-views": {
+					"title": "Database và view",
+					"description": "Sắp xếp thông tin bằng property tuỳ chỉnh và các view Bảng, Board, Danh sách, Lịch.",
+					"badge": "Dữ liệu có cấu trúc"
+				},
+				"workspace-teamspaces": {
+					"title": "Workspace và teamspace",
+					"description": "Chia các nhóm vào teamspace mở hoặc riêng tư, có chủ, thành viên và link mời.",
+					"badge": "Không gian nhóm"
+				},
+				"sharing-permissions": {
+					"title": "Chia sẻ và phân quyền",
+					"description": "Bảo vệ dữ liệu mật bằng vai trò trong workspace (chủ, thành viên, khách) và quyền page từ xem đến toàn quyền.",
+					"badge": "Kiểm soát truy cập"
+				},
+				"publish-to-web": {
+					"title": "Xuất bản lên web",
+					"description": "Biến page hoặc cả cây tài liệu thành website công khai với subdomain riêng chỉ trong vài giây.",
+					"badge": "Site tức thì"
+				},
+				"ai-assistant": {
+					"title": "Trợ lý AI",
+					"description": "AI hiểu ngữ cảnh, giúp soạn tài liệu, tóm tắt ghi chú, động não và trả lời câu hỏi.",
+					"badge": "Trí tuệ nhân tạo"
+				}
+			}
+		},
+		"cta": {
+			"eyebrow": "Bắt đầu nhanh hơn ngay hôm nay",
+			"title": "Biến ý tưởng thành",
+			"titleMuted": "kết quả thật.",
+			"description": "Quản lý tài liệu, database có cấu trúc và kiến thức của workspace ở cùng một nơi. Tạo workspace cho đội nhóm trong chưa đầy một phút.",
+			"getStartedFree": "Bắt đầu miễn phí",
+			"signIn": "Đăng nhập tài khoản",
+			"freePlan": "Gói miễn phí mãi mãi",
+			"noCard": "Không cần thẻ tín dụng",
+			"collaboration": "Cộng tác nhóm tức thì",
+			"setup": "Thiết lập workspace",
+			"views": "4 view",
+			"viewsNote": "Bảng, Board, Danh sách và Lịch",
+			"oneClick": "1 cú nhấp",
+			"publishNote": "Xuất bản web qua subdomain",
+			"included": "Có trong mọi workspace",
+			"allActive": "Mọi mô-đun đang bật",
+			"modules": {
+				"pages": {
+					"title": "Page và tài liệu lồng nhau",
+					"subtitle": "Markdown, khối code và callout",
+					"status": "Sẵn sàng"
+				},
+				"database": {
+					"title": "Database quan hệ",
+					"subtitle": "View Bảng, Board, Danh sách và Lịch",
+					"status": "4 view"
+				},
+				"ai": {
+					"title": "Trợ lý AI của workspace",
+					"subtitle": "Soạn page, kế hoạch, tóm tắt",
+					"status": "Hiểu ngữ cảnh"
+				},
+				"publish": {
+					"title": "Xuất bản web",
+					"subtitle": "Có ngay site với subdomain riêng",
+					"status": "Có SSL"
+				}
+			}
+		},
+		"homeTemplates": {
+			"eyebrow": "Bộ khung khởi đầu chọn lọc",
+			"title": "Bắt đầu nhanh hơn với template",
+			"description": "Khởi động workspace với các mẫu chọn lọc cho wiki nhóm, ghi chú cuộc họp, kho kiến thức và database có cấu trúc.",
+			"exploreAll": "Xem tất cả template",
+			"preview": "Xem trước",
+			"use": "Dùng template",
+			"items": {
+				"team-wiki": {
+					"name": "Wiki nhóm",
+					"description": "Tập trung kiến thức, hướng dẫn, link và tài liệu dùng chung của nhóm."
+				},
+				"meeting-notes": {
+					"name": "Ghi chú cuộc họp",
+					"description": "Ghi chương trình họp, quyết định, ghi chú và việc cần theo dõi ở cùng một nơi."
+				},
+				"knowledge-base": {
+					"name": "Kho kiến thức",
+					"description": "Xây kho kiến thức nội bộ ngăn nắp bằng page và nội dung có cấu trúc."
+				}
+			},
+			"tags": {
+				"Team": "Nhóm",
+				"Documentation": "Tài liệu",
+				"Wiki": "Wiki",
+				"Meetings": "Cuộc họp",
+				"Notes": "Ghi chú",
+				"Workspace": "Workspace",
+				"Guides": "Hướng dẫn",
+				"Knowledge Base": "Kho kiến thức"
+			}
+		},
+		"templatePreview": {
+			"sync": "Workspace đồng bộ trực tiếp",
+			"weekly": "Họp tuần",
+			"search": "Tìm trong 24 tài liệu"
+		},
+		"showcases": {
+			"pages": {
+				"eyebrow": "Page và ghi chú",
+				"title": "Tài liệu có cấu trúc, linh hoạt theo cách bạn nghĩ",
+				"description": "Kết hợp markdown, block linh hoạt, page lồng nhau và database nhúng trong một trình soạn thảo trực quan, không gây xao nhãng.",
+				"point1": "Tạo page có cấu trúc",
+				"point2": "Nội dung phân cấp lồng nhau",
+				"point3": "Block và code linh hoạt",
+				"point4": "Sắp xếp kho kiến thức",
+				"explore": "Khám phá page và ghi chú",
+				"mockTitle": "RFC kiến trúc sản phẩm",
+				"mockLive": "Đang chỉnh sửa",
+				"mockHeading": "Kiến trúc hệ thống và luồng trạng thái",
+				"mockText": "Workspace hợp nhất đồng bộ trạng thái giữa các block ghi chú cộng tác và bảng quan hệ có cấu trúc mà không làm giật bố cục.",
+				"mockDecision": "Quyết định chính:",
+				"mockDecisionText": "Một nguồn dữ liệu chuẩn duy nhất cho property của database, ghi chú nhóm và checklist markdown.",
+				"mockTask1": "Định nghĩa schema đệ quy cho block lồng nhau",
+				"mockTask2": "Viết trình phân tích AST cho đoạn code",
+				"mockTask3": "Cho phép kéo thả để sắp xếp block"
+			},
+			"database": {
+				"mockAll": "Tất cả bản ghi",
+				"mockByPriority": "Theo độ ưu tiên",
+				"mockCalendar": "Lịch",
+				"mockCount": "3 mục",
+				"mockName": "Tên mục",
+				"mockStatus": "Trạng thái",
+				"mockOwner": "Phụ trách",
+				"mockPriority": "Độ ưu tiên",
+				"mockRow1": "Trang landing marketing quý 4",
+				"mockInProgress": "Đang làm",
+				"mockHigh": "Cao",
+				"mockRow2": "Tối ưu index cho PostgreSQL",
+				"mockCompleted": "Hoàn thành",
+				"mockNormal": "Bình thường",
+				"mockRow3": "Mô hình transaction khi nhân bản template",
+				"mockReview": "Chờ duyệt",
+				"mockUrgent": "Khẩn cấp",
+				"eyebrow": "Database và view",
+				"title": "Database sắp xếp dữ liệu đúng theo cách bạn làm việc",
+				"description": "Tạo property tuỳ chỉnh, lọc theo điều kiện động và dễ dàng chuyển giữa các kiểu Bảng, Board, Danh sách và Lịch.",
+				"point1": "Nhiều loại property tuỳ chỉnh",
+				"point2": "View nhiều hàng linh hoạt",
+				"point3": "Bảng, Board, Danh sách và Lịch",
+				"point4": "Sắp xếp và lọc nhiều cấp",
+				"explore": "Khám phá database"
+			},
+			"team": {
+				"eyebrow": "Cộng tác nhóm",
+				"title": "Phân quyền chi tiết cho cả công ty",
+				"description": "Chia các nhóm vào teamspace riêng. Bảo vệ tài liệu riêng tư, chia sẻ page với đúng người và xuất bản những gì cần công khai.",
+				"point1": "Teamspace cho từng nhóm",
+				"point2": "Vai trò chủ, thành viên và khách",
+				"point3": "Không gian riêng tư và dùng chung",
+				"point4": "Link chia sẻ và lời mời vào page",
+				"explore": "Khám phá tính năng cộng tác",
+				"mockTitle": "Thành viên và vai trò trong workspace",
+				"mockCount": "3 thành viên",
+				"mockOwner": "Chủ workspace",
+				"mockMember": "Thành viên",
+				"mockGuest": "Khách"
+			}
+		},
+		"homeAi": {
+			"eyebrow": "Trí tuệ cho workspace",
+			"title": "Biến ý tưởng thành hành động cùng AI",
+			"description": "AI của Taskmanly hiểu ngữ cảnh workspace, giúp đội nhóm tạo, soạn thảo và sắp xếp công việc mà không tốn thêm công sức.",
+			"assistant": "Trợ lý Taskmanly",
+			"assistantNote": "Trợ lý tài liệu và kiến thức",
+			"liveContext": "Ngữ cảnh trực tiếp",
+			"prompt": "Soạn page đánh giá kiến trúc cho bộ đồng bộ database mới.",
+			"newDraft": "Bản nháp page mới",
+			"draftTitle": "RFC kiến trúc: Bộ đồng bộ database",
+			"blocks": "4 block",
+			"task1": "Xác định vòng đời kết nối WebSocket và cơ chế heartbeat",
+			"task2": "Xử lý xung đột phía client bằng timestamp CRDT",
+			"task3": "Thử kết nối lại với thời gian chờ tăng dần khi mất mạng",
+			"task4": "Bộ unit test tự động cho nhiều client sửa cùng lúc",
+			"applied": "Đã áp dụng vào workspace",
+			"apply": "Áp dụng vào workspace",
+			"applyNote": "Chèn 4 block có cấu trúc vào page của bạn",
+			"sideTitle": "AI hiểu ngữ cảnh trong toàn bộ workspace",
+			"sideDescription": "Khác với chatbot thông thường, AI của Taskmanly kết nối trực tiếp với database và tài liệu của bạn, giúp bỏ bớt các bước thiết lập và soạn thảo lặp lại.",
+			"explore": "Khám phá AI của Taskmanly",
+			"capabilities": {
+				"draft": {
+					"title": "Soạn đặc tả và tài liệu",
+					"description": "Biến yêu cầu tổng quan thành PRD, RFC và chương trình họp có cấu trúc."
+				},
+				"actions": {
+					"title": "Rút ra việc cần làm",
+					"description": "Tìm ngay các việc cần làm và cần theo dõi từ ghi chú cuộc họp."
+				},
+				"brainstorm": {
+					"title": "Động não và sắp xếp ý tưởng",
+					"description": "Biến suy nghĩ rời rạc thành dàn ý rõ ràng và bảng quan hệ."
+				},
+				"summarize": {
+					"title": "Tóm tắt thông tin",
+					"description": "Rút ra quyết định và ý chính từ tài liệu và wiki dài."
+				},
+				"answer": {
+					"title": "Trả lời câu hỏi về workspace",
+					"description": "Hỏi về tài liệu, ghi chú và kho kiến thức của nhóm bằng ngôn ngữ tự nhiên."
+				}
+			},
+			"composer": "Tóm tắt quyết định của 3 buổi họp nhanh gần nhất..."
+		},
+		"homePublish": {
+			"eyebrow": "Xuất bản web không cần cấu hình",
+			"title": "Biến page thành website",
+			"description": "Đưa tài liệu nội bộ, hướng dẫn sản phẩm hoặc wiki kỹ thuật lên web chỉ trong vài giây.",
+			"step1": "Tạo page",
+			"step1Text": "Soạn tài liệu hoặc sổ tay bằng block, checklist và đoạn code.",
+			"step2": "Bấm Xuất bản",
+			"step2Text": "Bật xuất bản và có thể kèm theo tất cả page con.",
+			"step3": "Chia sẻ link công khai",
+			"step3Text": "Chia sẻ địa chỉ subdomain với đồng đội hoặc mọi người.",
+			"mockTitle": "Giao diện web công khai",
+			"mockSite": "Hướng dẫn kỹ thuật Acme",
+			"mockVia": "Xuất bản bằng Taskmanly Web",
+			"mockPublic": "Site công khai",
+			"mockReadOnly": "Chỉ đọc",
+			"mockHeading": "Chào mừng đến với đội kỹ thuật Acme Corp",
+			"mockText": "Tài liệu này được xuất bản thẳng từ workspace Taskmanly. Mọi page con, sơ đồ và đoạn code đều được tự động định dạng cho web.",
+			"mockSubpages": "Các page con đi kèm:",
+			"mockPage1": "01. Thiết lập môi trường dev",
+			"mockPage2": "02. Khoá xác thực API",
+			"point1": "Xuất bản page gốc",
+			"point2": "Kèm các page con",
+			"point3": "Subdomain / URL công khai",
+			"point4": "Xuất bản lại để cập nhật ngay",
+			"explore": "Tìm hiểu xuất bản web"
+		},
+		"productPreview": {
+			"workspace": "Workspace Taskmanly",
+			"plan": "Gói Pro",
+			"active": "Đang hoạt động",
+			"documentPage": "Page tài liệu",
+			"databaseTable": "Database dạng bảng",
+			"databaseBoard": "Database dạng board",
+			"aiAssistant": "Trợ lý AI",
+			"teamspaces": "Teamspace",
+			"engineering": "Kỹ thuật",
+			"docs12": "12 tài liệu",
+			"productSpecs": "Đặc tả sản phẩm",
+			"docs8": "8 tài liệu",
+			"handbook": "Sổ tay công ty",
+			"docs6": "6 tài liệu",
+			"synced": "Workspace đã đồng bộ",
+			"live": "Trực tiếp",
+			"upToDate": "Mọi tài liệu và view đều mới nhất",
+			"rfcTitle": "RFC kiến trúc và hệ thống",
+			"hubDatabase": "Database kho kiến thức",
+			"boardTitle": "View board của database",
+			"aiTitle": "Trợ lý AI của workspace",
+			"tabDocument": "Page",
+			"tabTable": "Bảng",
+			"tabBoard": "Board",
+			"rfcText": "Tài liệu này mô tả proxy xuất bản ở edge, kiến trúc hiển thị block và cách đánh index quan hệ cho database.",
+			"shared": "Đã chia sẻ với nhóm:",
+			"sharedText": "Thành viên có thể bình luận trên block, bảng và page con.",
+			"milestones": "Các mốc tài liệu",
+			"milestone1": "Chốt schema vai trò workspace và quyền truy cập page trong database",
+			"milestone2": "Cấu hình định tuyến subdomain công khai kèm chứng chỉ SSL",
+			"milestone3": "Triển khai trợ lý AI hỏi đáp theo ngữ cảnh workspace",
+			"colName": "Tên tài liệu",
+			"colCategory": "Danh mục",
+			"colStatus": "Trạng thái",
+			"colAuthor": "Tác giả",
+			"colUpdated": "Cập nhật",
+			"onboarding": "Hướng dẫn hội nhập cho kỹ sư",
+			"catHandbook": "Sổ tay",
+			"published": "Đã xuất bản",
+			"hours2": "2 giờ trước",
+			"apiSpecs": "Đặc tả xác thực API",
+			"catSpecs": "Đặc tả",
+			"inReview": "Đang duyệt",
+			"yesterday": "Hôm qua",
+			"subdomainDocs": "Tài liệu về subdomain công khai",
+			"catPublishing": "Xuất bản",
+			"days3": "3 ngày trước",
+			"accessPolicy": "Chính sách truy cập và phân quyền nhóm",
+			"catSecurity": "Bảo mật",
+			"draft": "Bản nháp",
+			"oct1": "01 thg 10",
+			"drafting": "Đang soạn",
+			"rolePolicy": "Chính sách truy cập và vai trò nhóm",
+			"updatedToday": "Cập nhật hôm nay",
+			"catSpecifications": "Đặc tả",
+			"apiSpecV2": "Đặc tả xác thực API v2",
+			"reviewers": "2 người duyệt",
+			"siteLive": "Site công khai đang chạy",
+			"sharedExternally": "Đã chia sẻ ra ngoài",
+			"aiPrompt": "Soạn đặc tả kiến trúc cho việc xuất bản page công khai qua subdomain.",
+			"aiSpec": "Đặc tả kiến trúc: Hệ thống xuất bản site công khai",
+			"aiIntro": "Đây là dàn ý có cấu trúc, sẵn sàng để chèn vào wiki kỹ thuật của bạn:",
+			"aiOverview": "Tổng quan:",
+			"aiOverviewText": "Proxy ở edge ánh xạ hostname tới bản ghi page",
+			"aiSecurity": "Bảo mật:",
+			"aiSecurityText": "Bộ lọc chỉ đọc giúp tách biệt với bản nháp",
+			"aiModel": "Mô hình dữ liệu:",
+			"aiModelText": "Trạng thái xuất bản của page và cờ kèm page con",
+			"aiInsert": "Chèn vào tài liệu",
+			"aiCopy": "Sao chép đặc tả",
+			"aiPlaceholder": "Nhờ AI của Taskmanly soạn thảo, tóm tắt hoặc sắp xếp..."
+		},
+		"features": {
+			"eyebrow": "Khả năng của sản phẩm",
+			"title": "Tính năng mạnh mẽ cho",
+			"titleMuted": "các nhóm hiện đại.",
+			"description": "Xem cách Taskmanly gom tài liệu, các view dữ liệu quan hệ, teamspace, xuất bản web và AI hiểu ngữ cảnh vào cùng một workspace.",
+			"pages": {
+				"title": "Page và ghi chú",
+				"badge": "Trình soạn thảo",
+				"description": "Tạo mọi loại tài liệu bằng các block linh hoạt, từ ghi chú họp cá nhân đến wiki kỹ thuật nhiều tầng của công ty.",
+				"point1": "Soạn thảo theo block với phím tắt markdown và định dạng phong phú",
+				"point2": "Page lồng nhau không giới hạn để kiến thức của nhóm luôn ngăn nắp",
+				"point3": "Khối code tô màu cú pháp cho nhiều ngôn ngữ",
+				"point4": "Bình luận và thảo luận trên page và block",
+				"cta": "Bắt đầu viết miễn phí",
+				"mock": {
+					"path": "Wiki kỹ thuật / Kiến trúc",
+					"version": "Cập nhật v2.4",
+					"title": "Đặc tả tích hợp cổng thanh toán",
+					"description": "Kiến trúc dùng webhook bất đồng bộ để xử lý thanh toán, có idempotency key đảm bảo.",
+					"task1": "Kiểm tra chữ ký HMAC SHA256 trong header",
+					"task2": "Lưu payload nhận được vào nhật ký idempotency"
+				}
+			},
+			"nav": {
+				"databases": "Database và view",
+				"teamspaces": "Teamspace và vai trò",
+				"templates": "Template khởi đầu",
+				"publishing": "Xuất bản web",
+				"ai": "Trợ lý AI"
+			},
+			"database": {
+				"mock": {
+					"title": "Các view database trong workspace",
+					"views": "4 view",
+					"feature": "Đặc tả tính năng",
+					"status": "Trạng thái",
+					"priority": "Ưu tiên",
+					"row1": "Phân quyền workspace và page",
+					"done": "Xong",
+					"high": "Cao",
+					"row2": "Định tuyến web theo subdomain",
+					"active": "Đang làm",
+					"normal": "Bình thường",
+					"row3": "Trường công thức và tổng hợp",
+					"review": "Đang duyệt",
+					"urgent": "Khẩn cấp",
+					"owner": "Phụ trách"
+				},
+				"badge": "Dữ liệu có cấu trúc",
+				"title": "Database và view tuỳ chỉnh",
+				"description": "Sắp xếp thông tin công việc bằng property tuỳ chỉnh, bộ lọc động và nhiều kiểu view (Bảng, Board, Danh sách và Lịch).",
+				"point1": "Nhiều loại property: trạng thái, chọn một, ngày, chọn nhiều, số",
+				"point2": "Chuyển view dễ dàng: Bảng, Board, Danh sách và Lịch",
+				"point3": "Sắp xếp theo nhiều tiêu chí và nhóm bộ lọc lồng nhau",
+				"point4": "Liên kết giữa page trong workspace và các mục trong database",
+				"cta": "Tạo database"
+			},
+			"team": {
+				"mock": {
+					"owner": "Chủ",
+					"title": "Quản lý quyền truy cập workspace",
+					"people": "Mọi người",
+					"ownerDescription": "Toàn quyền quản lý thanh toán và thành viên",
+					"member": "Thành viên",
+					"memberDescription": "Được tạo page, sửa tài liệu và cập nhật bản ghi",
+					"guest": "Khách",
+					"guestDescription": "Chỉ mở được các page được chia sẻ"
+				},
+				"badge": "Workspace và quyền truy cập",
+				"title": "Cộng tác nhóm và phân quyền",
+				"description": "Mỗi phòng ban có teamspace riêng. Tài liệu nhạy cảm được bảo vệ bằng vai trò chủ, thành viên, khách và quyền page từ xem đến toàn quyền.",
+				"point1": "Teamspace cho các nhóm kỹ thuật, sản phẩm, marketing và vận hành",
+				"point2": "Vai trò trong workspace: chủ, thành viên và khách; quyền page từ xem đến toàn quyền",
+				"point3": "Bản nháp cá nhân riêng tư bên cạnh không gian chung của tổ chức",
+				"point4": "Mời vào workspace ngay bằng link hoặc email",
+				"cta": "Mời nhóm của bạn"
+			},
+			"templates": {
+				"mock": {
+					"title": "Template wiki và tài liệu công ty",
+					"description": "Gồm sổ tay, checklist cho người mới và danh bạ nhóm",
+					"preview": "Xem trước"
+				},
+				"title": "Template workspace dựng sẵn",
+				"description": "Tiết kiệm nhiều giờ thiết lập. Bắt đầu nhanh với các mẫu đã qua thực tế cho kỹ thuật, đặc tả sản phẩm, ghi chú họp và kho kiến thức.",
+				"point1": "Template chọn lọc theo nhiều danh mục, dùng được ngay",
+				"point2": "Có sẵn dữ liệu mẫu, thẻ và các view database đã cấu hình",
+				"point3": "Sao chép vào workspace đang dùng chỉ với một cú nhấp",
+				"point4": "Tuỳ chỉnh thoải mái sau khi thêm vào tài khoản",
+				"cta": "Xem thư viện template"
+			},
+			"publish": {
+				"title": "Xuất bản lên web",
+				"description": "Biến một tài liệu hoặc cả cây tài liệu thành website công khai rất nhanh với subdomain Taskmanly riêng, chỉ với một cú nhấp.",
+				"point1": "Xuất bản page gốc, có thể kèm mọi page con",
+				"point2": "Subdomain công khai riêng trên hệ thống Taskmanly",
+				"point3": "Chia sẻ hướng dẫn, portfolio hoặc RFC với bất kỳ ai",
+				"point4": "Cập nhật ngay mỗi khi bạn xuất bản lại",
+				"cta": "Tìm hiểu thêm về xuất bản",
+				"mock": {
+					"title": "Xem trước site công khai",
+					"online": "Đang hoạt động",
+					"page": "Bắt đầu với Acme API",
+					"description": "Gồm 4 page con, code mẫu và quyền đọc công khai."
+				}
+			},
+			"ai": {
+				"mock": {
+					"prompt": "Chia việc 'Làm phân quyền workspace và page' thành các bước triển khai.",
+					"result": "Đã tạo 3 việc cần làm:",
+					"task1": "[P0] Khai báo enum vai trò workspace trong schema Postgres",
+					"task2": "[P1] Thêm middleware kiểm tra quyền cho API",
+					"task3": "[P2] Làm giao diện quản lý vai trò thành viên"
+				},
+				"badge": "Trợ lý AI",
+				"title": "Trợ lý AI của Taskmanly",
+				"description": "Trợ lý thông minh có sẵn trong workspace. Soạn PRD, rút ra việc cần làm, động não và tóm tắt cuộc họp với đầy đủ ngữ cảnh.",
+				"point1": "Soạn PRD, đặc tả kỹ thuật và bản tóm tắt cho quản lý",
+				"point2": "Rút ra việc cần làm và checklist từ ghi chú",
+				"point3": "Sắp xếp ý tưởng rời rạc thành cấu trúc database",
+				"point4": "Hỏi về tài liệu và tình hình của nhóm bằng ngôn ngữ tự nhiên",
+				"cta": "Khám phá khả năng của AI"
+			}
+		},
+		"publish": {
+			"eyebrow": "Xuất bản web tức thì",
+			"title": "Biến page của bạn thành",
+			"titleMuted": "website đẹp mắt.",
+			"description": "Xuất bản page trong workspace và chia sẻ với bất kỳ ai, không cần deploy, cấu hình DNS hay thiết lập hosting.",
+			"start": "Bắt đầu xuất bản",
+			"seeHow": "Xem cách hoạt động",
+			"steps": {
+				"eyebrow": "Quy trình 3 bước",
+				"title": "Cách xuất bản web hoạt động",
+				"description": "Từ bản nháp nội bộ đến website công khai chỉ với ba bước đơn giản.",
+				"createTitle": "Tạo page",
+				"createDescription": "Viết tài liệu, hướng dẫn sản phẩm hoặc quy định của nhóm bằng block văn bản, code và checklist.",
+				"publishTitle": "Bấm Xuất bản",
+				"publishDescription": "Mở cài đặt xuất bản của page, đặt subdomain bạn muốn và chọn có kèm page con hay không.",
+				"shareTitle": "Chia sẻ URL",
+				"shareDescription": "Site truy cập được ngay, có cache toàn cầu nhanh và giao diện gọn, hợp với mọi màn hình.",
+				"step": "BƯỚC {step}"
+			},
+			"reader": {
+				"title": "Người đọc sẽ thấy gì",
+				"description": "Đọc nhanh, đẹp và không bị phân tâm trên máy tính, máy tính bảng và điện thoại.",
+				"frame": "Site đã xuất bản từ workspace",
+				"site": "Sổ tay kỹ thuật Acme",
+				"published": "Đã xuất bản",
+				"heading": "Làm quen với công nghệ của chúng tôi",
+				"body": "Chào mừng bạn đến với sổ tay dành cho kỹ sư mới. Site này có hướng dẫn cài đặt, quy chuẩn code và đặc tả API.",
+				"noteLabel": "Lưu ý cho kỹ sư mới:",
+				"note": "Hãy cài Node.js 20+ và Docker trên máy trước khi bắt đầu.",
+				"children": "Các page con đi kèm:",
+				"child1": "Quy ước nhánh Git và PR",
+				"child2": "Hướng dẫn migration PostgreSQL"
+			},
+			"capabilities": {
+				"eyebrow": "Hạ tầng edge",
+				"title": "Khả năng xuất bản",
+				"description": "Xây trực tiếp trên proxy render ở edge hiệu năng cao của Taskmanly.",
+				"rootTitle": "Xuất bản page gốc",
+				"rootDescription": "Biến một tài liệu gốc bất kỳ trong workspace thành trang web độc lập với tiêu đề và kiểu dáng riêng.",
+				"childrenTitle": "Kèm các page con",
+				"childrenDescription": "Có thể tự động đưa mọi page con và liên kết con vào site công khai.",
+				"subdomainTitle": "Subdomain và URL riêng",
+				"subdomainDescription": "Chọn một subdomain công khai riêng trên Taskmanly (ví dụ yourbrand.taskmanly.app), tự động có HTTPS.",
+				"shareTitle": "Chia sẻ ra ngoài workspace",
+				"shareDescription": "Cho khách hàng, đối tác hoặc bất kỳ ai đọc nội dung mà không cần tài khoản."
+			}
+		},
+		"ai": {
+			"assistant": "Trợ lý AI của Taskmanly",
+			"title": "Làm được nhiều việc hơn",
+			"titleMuted": "cùng AI.",
+			"description": "Taskmanly AI hiểu ngữ cảnh của workspace, giúp bạn tạo, lên kế hoạch và sắp xếp công việc mà không tốn công quản lý.",
+			"tryAi": "Dùng thử AI",
+			"explore": "Khám phá khả năng",
+			"connected": "Đã kết nối với ngữ cảnh workspace đang dùng",
+			"modelReady": "Model sẵn sàng",
+			"samplePrompts": "Prompt mẫu:",
+			"newDraft": "Bản nháp page mới",
+			"draftDescription": "Đề xuất có cấu trúc, có thể đưa thẳng vào workspace.",
+			"draftReady": "Bản nháp sẵn sàng",
+			"applied": "Đã áp dụng vào workspace!",
+			"apply": "Áp dụng vào workspace",
+			"applyHint": "Cập nhật ngay công việc và ghi chú của bạn",
+			"core": {
+				"eyebrow": "Khả năng chính",
+				"title": "Các khả năng chính của AI",
+				"description": "Giúp mọi bước làm việc với kiến thức của nhóm trở nên trôi chảy.",
+				"generateTitle": "Tạo nội dung",
+				"generateDescription": "Soạn đặc tả, RFC kỹ thuật, chương trình họp và bản cập nhật tài liệu có cấu trúc chỉ trong vài giây.",
+				"structureTitle": "Sắp xếp kiến thức",
+				"structureDescription": "Tự động biến ghi chú lộn xộn thành tài liệu có cấu trúc, gán property và chia tầng nội dung rõ ràng.",
+				"extractTitle": "Rút ra việc cần làm",
+				"extractDescription": "Chia các cuộc thảo luận phức tạp thành việc nhỏ làm được ngay, kèm gợi ý mức ưu tiên và bước tiếp theo.",
+				"summarizeTitle": "Tóm tắt thông tin",
+				"summarizeDescription": "Rút gọn tài liệu dài, luồng thảo luận và ghi chép nghiên cứu thành bản tóm tắt dễ đọc.",
+				"answerTitle": "Trả lời câu hỏi",
+				"answerDescription": "Đặt câu hỏi theo ngữ cảnh về tài liệu trong workspace, vai trò thành viên, ghi chú họp và đặc tả kỹ thuật.",
+				"applyTitle": "Áp dụng bằng một cú nhấp",
+				"applyDescription": "Khác với chatbot thông thường, kết quả tạo ra có thể thêm thẳng vào tài liệu, bảng hoặc khối checklist."
+			},
+			"tryInWorkspace": "Dùng thử trong workspace",
+			"capabilities": {
+				"draft-specs": {
+					"title": "Soạn đặc tả và tài liệu",
+					"prompt": "Soạn đặc tả kiến trúc cho việc xuất bản page công khai bằng subdomain.",
+					"result": "Đặc tả kiến trúc: Hệ thống xuất bản site công khai",
+					"item1": "Tổng quan: Middleware định tuyến ở edge, nối hostname với page công khai",
+					"item2": "Bảo mật: Chỉ cho truy vấn đọc, tách biệt hoàn toàn với teamspace riêng tư",
+					"item3": "Mô hình dữ liệu: Trạng thái xuất bản của page, slug subdomain và cờ kèm page con",
+					"item4": "API: Endpoint xuất bản, xuất bản lại và gỡ xuất bản, kèm xoá cache"
+				},
+				"summarize-notes": {
+					"title": "Tóm tắt thông tin",
+					"prompt": "Tóm tắt buổi đánh giá sản phẩm hằng tuần và rút ra các việc cần làm chính.",
+					"result": "Tóm tắt và các ý chính",
+					"item1": "Quyết định: Dùng chung một khung cho các trang giới thiệu, thẻ có bố cục thống nhất",
+					"item2": "Ý chính: Ưu tiên phát hành nhiều view cho database (Bảng, Board, Lịch)",
+					"item3": "Việc cần làm: Cập nhật bảng phân quyền trong cài đặt workspace",
+					"item4": "Việc cần làm: Xuất bản sổ tay lập trình viên mới lên subdomain công khai"
+				},
+				"structure-database": {
+					"title": "Sắp xếp cấu trúc database",
+					"prompt": "Gợi ý cấu trúc database cho lịch nội dung của nhóm.",
+					"result": "Các property đề xuất cho database",
+					"item1": "Property 1: Tiêu đề (Tiêu đề) — Tên bài viết hoặc bản phát hành",
+					"item2": "Property 2: Trạng thái (Chọn một) — Ý tưởng, Đang viết, Đang duyệt, Đã xuất bản",
+					"item3": "Property 3: Tác giả (Người) — Thành viên được giao",
+					"item4": "Property 4: Ngày phát hành (Ngày) — Ngày dự kiến xuất bản"
+				},
+				"brainstorm-ideas": {
+					"title": "Động não và mở rộng ý tưởng",
+					"prompt": "Nghĩ ra 4 cách dùng hiệu quả cho tài liệu trong teamspace.",
+					"result": "Các cách dùng tài liệu trong teamspace",
+					"item1": "Kỹ thuật: Hợp đồng API giữa các microservice và RFC kiến trúc",
+					"item2": "Thiết kế: Hướng dẫn component, design token và ghi chú đánh giá",
+					"item3": "Vận hành: Lộ trình cho người mới và quy trình chuẩn (SOP)",
+					"item4": "Sản phẩm: Kho nghiên cứu khách hàng và tóm tắt tính năng theo quý"
+				},
+				"answer-questions": {
+					"title": "Trả lời câu hỏi về workspace",
+					"prompt": "Công ty quy định thế nào về việc xuất bản page công khai?",
+					"result": "Tóm tắt quy định của workspace",
+					"item1": "Quyền: Chỉ chủ và quản trị viên workspace được xuất bản site công khai",
+					"item2": "Phạm vi: Page công khai có thể kèm page con khi bật tuỳ chọn",
+					"item3": "Subdomain: Slug của subdomain phải là duy nhất trên toàn Taskmanly",
+					"item4": "Bảo mật: Ghi chú riêng và block chưa chia sẻ vẫn được bảo vệ hoàn toàn"
+				}
+			}
+		},
+		"pricing": {
+			"eyebrow": "Giá minh bạch",
+			"title": "Chọn gói",
+			"titleMuted": "phù hợp với nhóm của bạn.",
+			"description": "Dùng miễn phí mãi mãi và nâng cấp khi nhóm cần database có cấu trúc, teamspace nâng cao và AI không giới hạn.",
+			"monthly": "Theo tháng",
+			"yearly": "Theo năm",
+			"goToBilling": "Đến trang thanh toán",
+			"getStartedFree": "Bắt đầu miễn phí",
+			"popular": "Phổ biến nhất",
+			"included": "Bao gồm:",
+			"compare": {
+				"title": "So sánh tính năng các gói",
+				"description": "Chi tiết hạn mức và tính năng của từng gói.",
+				"feature": "Tính năng",
+				"yes": "Có",
+				"no": "Không có"
+			},
+			"faq": {
+				"eyebrow": "Hỏi đáp về thanh toán",
+				"title": "Câu hỏi thường gặp",
+				"description": "Mọi điều bạn cần biết về các gói và cách thanh toán.",
+				"items": {
+					"tryFree": {
+						"question": "Tôi có thể dùng thử Taskmanly trước khi mua gói trả phí không?",
+						"answer": "Có! Gói Free miễn phí mãi mãi và không cần thẻ tín dụng. Nâng cấp lên Plus hoặc Business khi workspace cần hạn mức cao hơn."
+					},
+					"publish": {
+						"question": "Điều gì xảy ra khi tôi xuất bản page lên web?",
+						"answer": "Khi bạn xuất bản page, Taskmanly tạo một URL subdomain công khai và an toàn. Ai có link đều xem được page và các page con, nhanh nhờ cache ở edge."
+					},
+					"ai": {
+						"question": "Trợ lý AI hoạt động thế nào?",
+						"answer": "Taskmanly AI có sẵn trong workspace. AI có thể soạn nội dung, tóm tắt tài liệu, đề xuất cấu trúc database và trả lời câu hỏi dựa trên ngữ cảnh workspace."
+					},
+					"changePlan": {
+						"question": "Tôi có thể đổi hoặc huỷ gói bất cứ lúc nào không?",
+						"answer": "Có. Bạn có thể nâng cấp, hạ cấp hoặc huỷ gói bất cứ lúc nào trong phần thanh toán ở cài đặt workspace."
+					},
+					"payment": {
+						"question": "Có những cách thanh toán nào?",
+						"answer": "Chúng tôi hỗ trợ thẻ tín dụng quốc tế qua Stripe."
+					}
+				}
+			},
+			"rows": {
+				"MAX_MEMBERS": "Thành viên",
+				"MAX_TEAMSPACES": "Teamspace",
+				"MAX_STORAGE_MB": "Lưu trữ tệp",
+				"MAX_FILE_SIZE_MB": "Dung lượng tối đa mỗi tệp",
+				"PUBLIC_PAGE": "Xuất bản page lên web"
+			},
+			"planFeatures": {
+				"MAX_MEMBERS": "Tối đa {count, number} thành viên",
+				"MAX_TEAMSPACES": "{count, number} teamspace",
+				"MAX_STORAGE_MB": "{size} lưu trữ tệp",
+				"MAX_FILE_SIZE_MB": "Tối đa {size} mỗi tệp",
+				"PUBLIC_PAGE": "Xuất bản page lên web"
+			},
+			"period": {
+				"forever": "mãi mãi",
+				"MONTHLY": "/ tháng",
+				"YEARLY": "/ năm"
+			},
+			"getStartedWith": "Bắt đầu với gói {plan}"
+		},
+		"faq": {
+			"eyebrow": "Câu hỏi phổ biến",
+			"title": "Câu hỏi thường gặp",
+			"description": "Mọi điều bạn cần biết về template và workspace của Taskmanly.",
+			"cta": {
+				"eyebrow": "Bắt đầu ngay hôm nay",
+				"title": "Sẵn sàng tạo workspace của bạn?",
+				"description": "Bắt đầu từ một template hoặc tự xây từ đầu. Cùng làm tài liệu, database và wiki mà không cần thiết lập phức tạp.",
+				"start": "Bắt đầu miễn phí",
+				"explore": "Khám phá tính năng"
+			},
+			"items": {
+				"item-1": {
+					"question": "Taskmanly là gì và giúp gì cho nhóm của tôi?",
+					"answer": "Taskmanly là workspace cộng tác tất cả trong một, gom tài liệu linh hoạt, database có cấu trúc, teamspace, xuất bản web và trợ lý AI vào một nền tảng duy nhất."
+				},
+				"item-2": {
+					"question": "Taskmanly có hợp với nhóm làm việc từ xa không?",
+					"answer": "Có. Taskmanly có bình luận, link chia sẻ, lời mời vào workspace tức thì, vai trò chủ, thành viên, khách và teamspace riêng cho từng phòng ban."
+				},
+				"item-3": {
+					"question": "Tôi có thể dùng template cho workspace cá nhân và công ty không?",
+					"answer": "Được. Thư viện template chọn lọc có sẵn mẫu cho wiki nhóm, chương trình họp, kho kiến thức, lịch nội dung và kế hoạch cá nhân."
+				},
+				"item-4": {
+					"question": "Dữ liệu của tôi trên Taskmanly an toàn đến mức nào?",
+					"answer": "Chúng tôi mã hoá dữ liệu khi truyền và khi lưu, tách quyền chặt chẽ theo vai trò trong workspace (chủ, thành viên, khách) và xác thực bằng token."
+				},
+				"item-5": {
+					"question": "Tôi có thể xuất bản page lên web không?",
+					"answer": "Có. Chỉ với một cú nhấp, bạn có thể biến một tài liệu hoặc cả cây page con thành website công khai, chạy nhanh trên subdomain Taskmanly riêng."
+				},
+				"item-6": {
+					"question": "Taskmanly AI giúp gì cho công việc hằng ngày của tôi?",
+					"answer": "Taskmanly AI hiểu ngữ cảnh workspace của bạn: soạn đặc tả kỹ thuật, tóm tắt tài liệu dài, rút ra việc cần làm và sắp xếp ý tưởng rời rạc."
+				}
+			}
+		},
+		"templatesPage": {
+			"eyebrow": "Bộ khung khởi đầu chọn lọc",
+			"title": "Template cho mọi <muted>nhóm và quy trình làm việc.</muted>",
+			"description": "Bắt đầu nhanh với các template dùng được ngay cho tài liệu, database, kho kiến thức và quy trình làm việc nhóm."
+		},
+		"legal": {
+			"lastUpdated": "Cập nhật lần cuối: {date}",
+			"projectNotice": "Taskmanly là đồ án môn học, không phải dịch vụ thương mại. Thanh toán chỉ chạy ở chế độ thử của Stripe, không thu tiền thật.",
+			"privacy": {
+				"title": "Chính sách quyền riêng tư",
+				"intro": "Chính sách này giải thích Taskmanly thu thập dữ liệu gì khi bạn dùng ứng dụng, dùng để làm gì và bạn có những lựa chọn nào.",
+				"sections": {
+					"collect": {
+						"title": "Dữ liệu chúng tôi thu thập",
+						"body": "Dữ liệu tài khoản: email, tên và mật khẩu (lưu dạng băm). Nếu bạn đăng nhập bằng Google, chúng tôi nhận email, tên và ảnh đại diện.\nNội dung bạn tạo: workspace, trang, database, bình luận và file bạn tải lên.\nDữ liệu kỹ thuật: cookie đăng nhập để giữ phiên, và log cơ bản cần để vận hành và bảo mật dịch vụ."
+					},
+					"use": {
+						"title": "Chúng tôi dùng dữ liệu để làm gì",
+						"body": "Chúng tôi chỉ dùng dữ liệu để cung cấp Taskmanly: đăng nhập, lưu và hiển thị nội dung, cộng tác với nhóm, gửi thông báo bạn đã bật, và bảo mật dịch vụ. Chúng tôi không bán dữ liệu và không dùng cho quảng cáo."
+					},
+					"googleData": {
+						"title": "Dữ liệu người dùng Google",
+						"body": "Việc Taskmanly sử dụng và chuyển thông tin nhận từ Google API tuân thủ Google API Services User Data Policy (<link>https://developers.google.com/terms/api-services-user-data-policy</link>), gồm cả yêu cầu Limited Use. Chúng tôi chỉ dùng dữ liệu Google để cung cấp chức năng bạn bật, không dùng cho quảng cáo, không bán, và không cho người khác đọc trừ khi bạn cho phép, vì lý do bảo mật hoặc khi pháp luật yêu cầu."
+					},
+					"googleCalendar": {
+						"title": "Google Calendar",
+						"body": "Khi bạn kết nối Google Calendar với một database, Taskmanly chỉ xin quyền calendar.app.created. Quyền này cho phép Taskmanly tạo một lịch phụ riêng và quản lý sự kiện trong lịch đó. Taskmanly không đọc hay sửa được các lịch khác của bạn.\nVới mỗi dòng có ngày, Taskmanly tạo một sự kiện gồm tiêu đề dòng, ngày, giá trị các cột khác và đường dẫn về dòng đó. Token truy cập được mã hoá khi lưu trên server.\nBạn có thể ngắt kết nối Google Calendar trong phần cài đặt database bất cứ lúc nào, và thu hồi quyền tại <link>https://myaccount.google.com/permissions</link>."
+					},
+					"slack": {
+						"title": "Slack",
+						"body": "Nếu bạn kết nối Slack, Taskmanly dùng nó để gửi thông báo vào kênh bạn chọn và hiển thị bản xem trước của link Taskmanly. Bạn có thể ngắt kết nối Slack trong ứng dụng bất cứ lúc nào."
+					},
+					"payments": {
+						"title": "Thanh toán",
+						"body": "Thanh toán được xử lý bởi Stripe Checkout. Thông tin thẻ đi thẳng tới Stripe, không qua server của Taskmanly. Chúng tôi chỉ lưu gói, số tiền và trạng thái thanh toán."
+					},
+					"storage": {
+						"title": "Dữ liệu được lưu ở đâu",
+						"body": "Dữ liệu được lưu trong cơ sở dữ liệu và kho lưu trữ file trên đám mây dùng để vận hành Taskmanly. Kết nối tới Taskmanly dùng HTTPS."
+					},
+					"sharing": {
+						"title": "Chia sẻ dữ liệu",
+						"body": "Chúng tôi chỉ chia sẻ dữ liệu với các dịch vụ cần để vận hành Taskmanly (máy chủ, lưu trữ file, Stripe, và Google hoặc Slack khi bạn kết nối), và chỉ cho mục đích đó. Nội dung bạn xuất bản lên web hoặc chia sẻ với nhóm sẽ hiển thị với những người bạn chọn."
+					},
+					"rights": {
+						"title": "Lựa chọn của bạn",
+						"body": "Bạn có thể xem, sửa và xuất nội dung trong ứng dụng, và ngắt kết nối Google Calendar hoặc Slack bất cứ lúc nào. Để xoá tài khoản và dữ liệu, gửi email tới <mail>{email}</mail>. Yêu cầu được xử lý thủ công."
+					},
+					"contact": {
+						"title": "Liên hệ",
+						"body": "Câu hỏi về chính sách này: <mail>{email}</mail>."
+					}
+				}
+			},
+			"terms": {
+				"title": "Điều khoản sử dụng",
+				"intro": "Khi tạo tài khoản hoặc sử dụng Taskmanly, bạn đồng ý với các điều khoản này.",
+				"sections": {
+					"acceptance": {
+						"title": "Sử dụng Taskmanly",
+						"body": "Taskmanly là workspace cho tài liệu, database và cộng tác nhóm. Bạn cần cung cấp thông tin tài khoản chính xác và được phép sử dụng dịch vụ theo pháp luật áp dụng với bạn."
+					},
+					"account": {
+						"title": "Tài khoản của bạn",
+						"body": "Bạn chịu trách nhiệm giữ an toàn mật khẩu và mọi hoạt động trong tài khoản. Báo cho chúng tôi qua <mail>{email}</mail> nếu nghi tài khoản bị dùng trái phép."
+					},
+					"content": {
+						"title": "Nội dung của bạn",
+						"body": "Bạn giữ quyền sở hữu nội dung bạn tạo. Bạn cho phép Taskmanly lưu, xử lý và hiển thị nội dung đó chỉ trong phạm vi cần để chạy các chức năng bạn dùng. Bạn chịu trách nhiệm về nội dung bạn tạo, chia sẻ hoặc xuất bản."
+					},
+					"acceptableUse": {
+						"title": "Sử dụng hợp lệ",
+						"body": "Không dùng Taskmanly để vi phạm pháp luật, tải lên mã độc, truy cập dữ liệu không phải của bạn, làm quá tải dịch vụ, hoặc xuất bản nội dung xâm phạm quyền của người khác."
+					},
+					"integrations": {
+						"title": "Dịch vụ bên thứ ba",
+						"body": "Các chức năng như đăng nhập Google, Google Calendar, Slack và Stripe do các công ty đó cung cấp và cũng chịu điều khoản riêng của họ. Bạn có thể ngắt kết nối bất cứ lúc nào."
+					},
+					"payments": {
+						"title": "Gói dịch vụ và thanh toán",
+						"body": "Gói trả phí và template trên marketplace được thanh toán qua Stripe. Trong thời gian Taskmanly là đồ án môn học, thanh toán chỉ chạy ở chế độ thử, không thu tiền thật."
+					},
+					"termination": {
+						"title": "Ngừng sử dụng",
+						"body": "Bạn có thể ngừng sử dụng Taskmanly bất cứ lúc nào và yêu cầu xoá tài khoản qua <mail>{email}</mail>. Chúng tôi có thể tạm khoá tài khoản vi phạm các điều khoản này."
+					},
+					"liability": {
+						"title": "Không bảo đảm",
+						"body": "Taskmanly được cung cấp \"nguyên trạng\", không kèm bảo đảm. Là đồ án môn học, dịch vụ có thể thay đổi, tạm ngừng hoặc mất dữ liệu. Hãy tự giữ bản sao nội dung quan trọng; bạn có thể xuất dữ liệu trong ứng dụng."
+					},
+					"changes": {
+						"title": "Thay đổi điều khoản",
+						"body": "Chúng tôi có thể cập nhật các điều khoản này. Ngày ở đầu trang cho biết phiên bản mới nhất."
+					},
+					"contact": {
+						"title": "Liên hệ",
+						"body": "Câu hỏi về các điều khoản: <mail>{email}</mail>."
+					}
+				}
+			}
+		}
+	},
+	"aiChat": {
+		"home": {
+			"title": "Hôm nay tôi giúp gì được cho bạn?",
+			"description": "Viết nội dung, tạo page mới hoặc cập nhật page có sẵn trong workspace.",
+			"stillResponding": "AI vẫn đang trả lời trong cuộc trò chuyện hiện tại.",
+			"openChat": "Mở cuộc trò chuyện",
+			"recentChats": "Cuộc trò chuyện gần đây",
+			"empty": "Chưa có cuộc trò chuyện nào. Các cuộc trò chuyện của bạn sẽ hiện ở đây.",
+			"pageChanges": "Thay đổi page",
+			"loadMore": "Tải thêm cuộc trò chuyện"
+		},
+		"emptyState": {
+			"description": "Nhờ AI cải thiện bài viết hoặc tạo nội dung cho workspace của bạn."
+		},
+		"quickActions": {
+			"create-page": {
+				"label": "Tạo page",
+				"prompt": "Tạo page mới về [chủ đề], gồm [các phần]."
+			},
+			"improve-writing": {
+				"label": "Cải thiện bài viết",
+				"prompt": "Cải thiện cách diễn đạt của văn bản sau:\n[văn bản cần cải thiện]"
+			},
+			"summarize": {
+				"label": "Tóm tắt",
+				"prompt": "Tóm tắt văn bản sau:\n[văn bản cần tóm tắt]"
+			},
+			"expand-writing": {
+				"label": "Mở rộng bài viết",
+				"prompt": "Mở rộng văn bản sau nhưng giữ các ý chính:\n[văn bản cần mở rộng]"
+			}
+		},
+		"composer": {
+			"pagePlaceholder": "Nhập việc bạn muốn AI làm với page này...",
+			"placeholder": "Nhờ AI viết, tạo page hoặc cập nhật page...",
+			"count": "{count, number} / {limit, number}",
+			"hint": "Enter để gửi · Shift + Enter để xuống dòng",
+			"send": "Gửi tin nhắn",
+			"externalNotice": "Một số yêu cầu AI có thể được gửi tới Google Gemini, gồm nội dung yêu cầu, đoạn văn bản bạn chọn và phần nội dung page cần dùng. Ở gói miễn phí, Google có thể dùng dữ liệu này để cải thiện sản phẩm. Không nên chia sẻ thông tin nhạy cảm."
+		},
+		"instructionErrors": {
+			"empty": "Nhập yêu cầu trước khi gửi.",
+			"tooLong": "Chỉ dùng tối đa {limit, number} ký tự. Nội dung của bạn chưa bị cắt bớt.",
+			"placeholder": "Điền các mục trong ngoặc vuông của câu gợi ý trước khi gửi."
+		},
+		"history": {
+			"trigger": "Lịch sử",
+			"title": "Lịch sử trò chuyện",
+			"newChat": "Cuộc trò chuyện mới",
+			"loading": "Đang tải cuộc trò chuyện...",
+			"loadFailed": "Không tải được lịch sử trò chuyện.",
+			"empty": "Chưa có cuộc trò chuyện nào được lưu.",
+			"untitled": "Cuộc trò chuyện chưa có tên",
+			"archived": "Đã lưu trữ",
+			"page": "Page",
+			"chat": "Trò chuyện",
+			"retry": "Tải lại lịch sử trò chuyện",
+			"loadingMore": "Đang tải...",
+			"loadMoreConversations": "Tải thêm cuộc trò chuyện",
+			"drafts": "Bản nháp trong cuộc trò chuyện này",
+			"pageDraft": "Bản nháp page",
+			"pageModification": "Bản nháp sửa page",
+			"loadMoreDrafts": "Tải thêm bản nháp"
+		},
+		"status": {
+			"review": "Chờ xem lại",
+			"preview": "Xem trước",
+			"needs-info": "Cần thêm thông tin",
+			"processing": "Đang tạo",
+			"stale": "Đã cũ",
+			"applied": "Đã áp dụng",
+			"discarded": "Đã huỷ",
+			"failed": "Thất bại"
+		},
+		"chat": {
+			"loadingDraft": "Đang tải bản nháp...",
+			"savedPreview": "Xem trước bản nháp đã lưu",
+			"closePreview": "Đóng phần xem trước",
+			"restoring": "Đang khôi phục cuộc trò chuyện...",
+			"restoreFailed": "Không khôi phục được cuộc trò chuyện này. Hãy chọn cuộc trò chuyện khác hoặc tạo cuộc trò chuyện mới.",
+			"loadingMessages": "Đang tải tin nhắn...",
+			"loadEarlier": "Tải tin nhắn cũ hơn"
+		},
+		"pending": {
+			"preparing": {
+				"title": "Đang chuẩn bị yêu cầu...",
+				"description": "Đang kết nối với Taskmanly AI."
+			},
+			"writing": {
+				"title": "AI đang viết câu trả lời...",
+				"description": "Đang xử lý văn bản và chuẩn bị câu trả lời."
+			},
+			"composing-page": {
+				"title": "AI đang tạo bản nháp page...",
+				"description": "Đang tạo nội dung page để bạn xem lại."
+			},
+			"planning-modification": {
+				"title": "AI đang lập danh sách thay đổi...",
+				"description": "Đang phân tích yêu cầu và chuẩn bị các thay đổi cho page."
+			},
+			"loading-preview": {
+				"title": "Đang tải phần xem trước...",
+				"description": "Đang chuẩn bị các thay đổi để bạn xem lại."
+			}
+		},
+		"message": {
+			"inside": "Trong “{parent}”",
+			"subpage": "Page con",
+			"topLevel": "Page cấp cao nhất",
+			"teamspace": "Teamspace",
+			"unverified": "Không xác minh được bản nháp này. Hãy tải lại lịch sử trước khi thao tác tiếp.",
+			"retryPreview": "Tải lại phần xem trước",
+			"untitled": "Không có tiêu đề",
+			"select": "Chọn",
+			"basedOn": "Dựa trên:"
+		},
+		"counts": {
+			"operations": "{count, number} thao tác",
+			"blocks": "{count, number} block",
+			"databases": "{count, number} database",
+			"rows": "{count, number} dòng",
+			"todos": "{count, number} việc cần làm",
+			"edits": "{count, number} chỗ sửa",
+			"deletions": "{count, number} block bị xoá"
+		},
+		"dialog": {
+			"applyTitle": "Áp dụng thay đổi cho page?",
+			"discardTitle": "Huỷ bản nháp AI?",
+			"applyDescription": "Các thay đổi được đề xuất sẽ được ghi vào page đích. Hãy kiểm tra page đích và các thao tác trước khi tiếp tục.",
+			"discardDescription": "Bản nháp đã lưu sẽ bị huỷ, page không thay đổi.",
+			"target": "Page đích:",
+			"loading": "Đang tải…",
+			"untitled": "Page không có tiêu đề",
+			"verifying": "Đang xác minh bản nháp...",
+			"verifyFailed": "Không xác minh được bản nháp này. Hãy tải lại cuộc trò chuyện rồi thử lại.",
+			"deleteWarning": "{count, number} block{nested, plural, =0 {} other { (và # block con)}} sẽ bị xoá. Bạn có thể hoàn tác trong 24 giờ.",
+			"processing": "Đang xử lý yêu cầu...",
+			"cancel": "Huỷ",
+			"confirmApply": "Xác nhận áp dụng",
+			"confirmDiscard": "Xác nhận huỷ bản nháp"
+		},
+		"plan": {
+			"emptyValue": "Trống",
+			"yes": "Có",
+			"no": "Không",
+			"noFields": "Không có trường dữ liệu nào.",
+			"missingOption": "{id} (không còn trong bảng)",
+			"blockTypes": {
+				"TEXT": "Văn bản",
+				"HEADER": "Tiêu đề",
+				"QUOTE": "Trích dẫn",
+				"TODO": "Việc cần làm",
+				"TOGGLE": "Toggle",
+				"CALLOUT": "Callout",
+				"BULLETED_LIST": "Danh sách dấu chấm",
+				"NUMBERED_LIST": "Danh sách đánh số",
+				"DIVIDER": "Đường kẻ"
+			},
+			"existingBlock": "một block có sẵn",
+			"insideAfter": "Trong <parent></parent>, sau <after></after>",
+			"endOf": "Ở cuối <parent></parent>",
+			"after": "Sau <after></after>",
+			"endOfPage": "Ở cuối page",
+			"noContent": "Block này không có trường nội dung nào.",
+			"emptyBlock": "Block trống",
+			"checked": "Đã đánh dấu:",
+			"notChecked": "Chưa đánh dấu:",
+			"addBlocks": "Thêm {count, number} block",
+			"addRows": "Thêm {count, number} dòng",
+			"addDatabase": "Thêm database",
+			"deleteBlocks": "Xoá {count, number} block",
+			"editBlocks": "Sửa {count, number} block",
+			"updateTodos": "Cập nhật {count, number} việc cần làm",
+			"toDatabase": "Vào database <name></name>",
+			"loadingDatabase": "Đang tải database...",
+			"toUnknownDatabase": "Vào một database",
+			"metadataFailed": "Không tải được thông tin database. Đang hiện ID thay cho tên thuộc tính. Hãy kiểm tra kỹ các giá trị được đề xuất.",
+			"loadingProperties": "Đang tải thuộc tính database...",
+			"row": "Dòng {number}",
+			"emptyRow": "Dòng này không có giá trị thuộc tính nào.",
+			"untitledBlock": "Block chưa có tên",
+			"nestedBlocks": "+ {count, number} block con",
+			"more": "và {count} block khác",
+			"deleteSubtitle": "Bị xoá khỏi page; có thể hoàn tác trong 24 giờ",
+			"delete": "Xoá",
+			"undoNotice": "Có thể khôi phục các block đã xoá trong 24 giờ.",
+			"restored": "Đã khôi phục {count, number} block.",
+			"nothingToRestore": "Không có gì để khôi phục: các block này đã có lại trên page.",
+			"undoFailed": "Không hoàn tác được các thay đổi này.",
+			"undone": "Đã hoàn tác",
+			"undo": "Hoàn tác",
+			"editSubtitle": "Chỉ thay đổi phần chữ",
+			"edit": "Sửa",
+			"todoSubtitle": "Chỉ thay đổi ô đánh dấu",
+			"willCheck": "Chưa xong → Đã xong",
+			"willUncheck": "Đã xong → Chưa xong",
+			"check": "Đánh dấu",
+			"uncheck": "Bỏ đánh dấu",
+			"title": "Các thay đổi cho page",
+			"openPage": "Mở page",
+			"proposedChanges": "Thay đổi được đề xuất",
+			"noOperations": "Không có thao tác nào được đề xuất.",
+			"needsInfo": "AI cần thêm thông tin để tiếp tục",
+			"nothingChanges": "Page chỉ thay đổi khi bạn áp dụng.",
+			"orDiscard": "Hoặc huỷ bản nháp này.",
+			"discard": "Huỷ bản nháp",
+			"apply": "Áp dụng thay đổi",
+			"previewOnly": "Chỉ là bản xem trước. Chưa áp dụng thay đổi nào."
+		},
+		"composition": {
+			"noRows": "Chưa có dòng nào",
+			"title": "Bản nháp page mới",
+			"reviewContent": "Xem toàn bộ nội dung đã tạo",
+			"reviewDescription": "Nội dung page chỉ để xem, gồm mọi block, database và giá trị từng dòng. Hãy kiểm tra những chi tiết AI có thể đã tự suy ra.",
+			"reviewed": "Tôi đã xem lại nội dung được tạo và muốn tạo page này.",
+			"notice": "Page chỉ được tạo sau khi bạn xác nhận.",
+			"confirm": "Xác nhận"
+		},
+		"errors": {
+			"outcomeUnknown": "Chưa rõ kết quả. Máy chủ vẫn có thể lưu bản nháp. Hãy kiểm tra lịch sử trò chuyện trước khi gửi lại.",
+			"badRequest": "Yêu cầu không được chấp nhận. Hãy kiểm tra nội dung yêu cầu và phạm vi cuộc trò chuyện, rồi chọn cuộc trò chuyện khác nếu cần.",
+			"askNotFound": "Cuộc trò chuyện hoặc page không còn khả dụng. Hãy kiểm tra lại lựa chọn hoặc tạo cuộc trò chuyện mới.",
+			"askFailed": "Không hoàn thành được yêu cầu AI này.",
+			"sessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+			"forbidden": "Bạn không có quyền truy cập page hoặc workspace này.",
+			"notFound": "Cuộc trò chuyện, page hoặc bản nháp này không còn nữa. Hãy chọn cuộc trò chuyện khác hoặc tạo cuộc trò chuyện mới.",
+			"conflict": "Bản nháp AI này đã cũ hoặc đã được xử lý. Hãy yêu cầu AI tạo bản nháp mới trước khi áp dụng thay đổi.",
+			"dailyLimit": "Bạn đã dùng hết lượt AI của hôm nay. Vui lòng thử lại vào ngày mai.",
+			"rateLimit": "Quá nhiều yêu cầu AI. Vui lòng đợi một phút rồi thử lại.",
+			"unavailable": "Dịch vụ AI tạm thời không khả dụng. Vui lòng thử lại.",
+			"resourceAccess": "Không truy cập được nội dung AI này.",
+			"pageAccess": "Không truy cập được page này.",
+			"pagePreview": "Không tạo được bản xem trước cho page đó.",
+			"noResponse": "Không nhận được phản hồi từ AI.",
+			"noWorkspace": "Chưa có workspace nào.",
+			"createPage": "Không tạo được page.",
+			"applyChanges": "Không áp dụng được thay đổi cho page.",
+			"discardDraft": "Không huỷ được bản nháp AI.",
+			"openDraft": "Không mở được bản nháp AI.",
+			"alreadyHandled": "Bản nháp AI này đã được xử lý.",
+			"stale": "Page đã thay đổi sau khi bản nháp này được tạo. Hãy gửi lại yêu cầu để nhận bản nháp mới."
+		},
+		"actionErrors": {
+			"otherWorkspace": "Bản nháp này thuộc workspace khác. Hãy chuyển về workspace ban đầu.",
+			"otherPage": "Các thay đổi này thuộc page khác. Hãy mở page ban đầu để tiếp tục.",
+			"notReady": "Bản nháp AI này chưa sẵn sàng cho thao tác này. Hãy tải lại cuộc trò chuyện và tạo bản nháp mới nếu cần.",
+			"conversationUnavailable": "Cuộc trò chuyện này không khả dụng.",
+			"wrongContext": "Không thể tiếp tục cuộc trò chuyện này ở đây. Hãy chọn cuộc trò chuyện khác hoặc tạo cuộc trò chuyện mới.",
+			"draftMismatch": "Bản nháp không khớp với yêu cầu này.",
+			"draftAccess": "Không truy cập được bản nháp AI này.",
+			"pageMismatch": "Bản nháp không khớp với page hiện tại.",
+			"notActionable": "Bản nháp này không thuộc cuộc trò chuyện hoặc page hiện tại, hoặc không còn thao tác được nữa.",
+			"unverifiedDraft": "Không xác minh được bản nháp page này.",
+			"unverifiedResult": "Thao tác đã xong nhưng không xác minh được kết quả. Hãy tải lại lịch sử trước khi thử lại.",
+			"malformed": "Dữ liệu của bản nháp sửa page này không hợp lệ.",
+			"noTarget": "Bản nháp không có page đích hợp lệ. Hãy tải lại cuộc trò chuyện."
+		},
+		"success": {
+			"pageCreated": "Đã tạo page.",
+			"changesApplied": "Đã áp dụng thay đổi cho page.",
+			"draftDiscarded": "Đã huỷ bản nháp AI."
+		},
+		"feedback": {
+			"conversationSwitched": "Đã tạo cuộc trò chuyện mới cho yêu cầu này. Cuộc trò chuyện trước vẫn còn trong Lịch sử.",
+			"reviewPlan": "Hãy xem lại các thay đổi được đề xuất trước khi áp dụng. Chưa áp dụng thay đổi nào.",
+			"needsContext": "Cần thêm thông tin. Hãy gửi lại yêu cầu đầy đủ kèm các chi tiết còn thiếu.",
+			"previewFailed": "Đã tạo bản nháp nhưng không tải hoặc xác minh được phần xem trước. Hãy tải lại phần xem trước, không gửi lại yêu cầu.",
+			"unverifiedResponse": "Không xác minh được phản hồi này của AI nên không thể thao tác với bản nháp. Hãy kiểm tra lịch sử trò chuyện trước khi gửi lại.",
+			"scopeMismatch": "Bản nháp nhận được không khớp với phạm vi cuộc trò chuyện hoặc page này. Hãy chọn đúng cuộc trò chuyện trước khi tiếp tục.",
+			"draftNotReady": "Bản nháp chưa sẵn sàng. Hãy xem trạng thái mới nhất trong lịch sử trò chuyện.",
+			"pageDraftReady": "Bản nháp page đã sẵn sàng để xem lại. Page chưa được tạo.",
+			"changesPrepared": "Tôi đã chuẩn bị các thay đổi cho page này. Hãy xem lại trước khi áp dụng.",
+			"moreContext": "Tôi cần thêm thông tin để sửa page này an toàn.",
+			"pagePrepared": "Tôi đã chuẩn bị một bản nháp page. Hãy xem lại trước khi tạo page.",
+			"requestFailed": "Tôi không hoàn thành được yêu cầu của bạn. {reason}"
+		},
+		"instruction": {
+			"unsupported": "Hiện chỉ hỗ trợ thêm block hoặc dòng trong database.",
+			"notModification": "Yêu cầu này không sửa page có sẵn. Hãy chọn tạo page hoặc một thao tác viết.",
+			"missingItems": "Checklist cần có những mục nào? Hãy gửi lại yêu cầu đầy đủ kèm các mục, ví dụ: “Thêm checklist gồm in tài liệu, đặt phòng vào trang Kế hoạch Q4”.",
+			"missingPage": "Bạn muốn sửa page nào? Hãy ghi rõ tên, ví dụ: “Thêm checklist vào page Release 2.0”.",
+			"unresolvedPage": "Tôi không xác định được bạn muốn nói tới page nào. Vui lòng ghi đúng tên page.",
+			"unclear": "Bạn có thể nói rõ hơn muốn thay đổi gì trên page có sẵn không?",
+			"pageNotFound": "Trong workspace này, tôi không tìm thấy page nào có tên đó mà bạn có quyền truy cập. Hãy kiểm tra lại tên rồi thử lại.",
+			"ambiguousPage": "Có nhiều page trùng tên này. Hãy chọn page bạn muốn sửa:",
+			"planReady": "Đã có bản xem trước cho “{title}”. Chưa áp dụng thay đổi nào.",
+			"planNeedsContext": "Cần thêm thông tin trước khi sửa “{title}”."
+		}
+	},
+	"templateDemo": {
+		"loading": "Đang tải bản xem thử...",
+		"notFound": "Không tìm thấy bản xem thử của template.",
+		"loadFailed": "Không tải được bản xem thử của template.",
+		"back": "Quay lại template",
+		"reset": "Đặt lại demo",
+		"get": "Lấy template",
+		"limited": "Bản xem trước giới hạn · đã ẩn {hidden}. Lấy template để xem toàn bộ.",
+		"demoVersion": "Bạn đang xem bản demo của template này.",
+		"someContent": "một số nội dung",
+		"sections": "{count, plural, other {# phần}}",
+		"rows": "{count, plural, other {# hàng}}",
+		"sectionsAndRows": "{sections} và {rows}"
+	},
+	"publicSite": {
+		"notFound": "Không tìm thấy page",
+		"notFoundDescription": "Page có thể không khả dụng hoặc không còn được xuất bản.",
+		"loadFailed": "Không tải được page",
+		"loadFailedDescription": "Kiểm tra kết nối rồi thử lại.",
+		"retry": "Thử lại",
+		"retrying": "Đang thử lại...",
+		"untitled": "Không có tiêu đề",
+		"closeSidebar": "Đóng sidebar",
+		"resizeNavigation": "Đổi độ rộng danh sách page",
+		"navigationMenu": "Menu điều hướng của site",
+		"toggleNavigation": "Mở hoặc đóng menu điều hướng",
+		"editing": "Đang chỉnh sửa",
+		"openInApp": "Mở trong app",
+		"lastUpdated": "Cập nhật lần cuối {date}",
+		"madeWith": "Tạo bằng Taskmanly",
+		"loadingPage": "Đang tải page công khai",
+		"loadingEditor": "Đang tải trình chỉnh sửa",
+		"loadingNavigation": "Đang tải menu điều hướng",
+		"pagesFailed": "Không tải được danh sách page",
+		"navigation": "Điều hướng site công khai",
+		"pages": "Các page",
+		"collapse": "Thu gọn {title}",
+		"expand": "Mở rộng {title}",
+		"editAccess": {
+			"signInTitle": "Đăng nhập để chỉnh sửa",
+			"signInDescription": "Thành viên có quyền mới chỉnh sửa được page này. Đăng nhập để tiếp tục.",
+			"signIn": "Đăng nhập",
+			"requested": "Đã xin quyền chỉnh sửa",
+			"pendingDescription": "Yêu cầu của bạn đang chờ chủ page duyệt.",
+			"request": "Xin quyền chỉnh sửa",
+			"description": "Bạn chỉ có quyền xem page này. Gửi yêu cầu xin chủ page cấp quyền chỉnh sửa?",
+			"requestFailed": "Không gửi được yêu cầu xin quyền chỉnh sửa.",
+			"requestSent": "Đã gửi yêu cầu",
+			"requesting": "Đang gửi...",
+			"close": "Đóng",
+			"cancel": "Huỷ"
+		}
+	},
+	"userGuide": {
+		"title": "Hướng dẫn",
+		"description": "Chọn một chủ đề để xem từng bước thực hiện.",
+		"search": "Tìm chủ đề...",
+		"empty": "Không có chủ đề nào khớp.",
+		"back": "Quay lại danh sách",
+		"showMe": "Chỉ cho tôi",
+		"hasTour": "Có chỉ dẫn trực tiếp",
+		"stepCount": "{count} bước",
+		"tourHint": "Chỉ dẫn sẽ khoanh từng nút trên màn hình, bạn tự bấm theo.",
+		"related": "Chủ đề cùng nhóm",
+		"groups": {
+			"start": "Bắt đầu",
+			"ai": "AI",
+			"collaborate": "Cộng tác",
+			"database": "Database",
+			"pages": "Quản lý page",
+			"creator": "Creator"
+		},
+		"topics": {
+			"createPage": {
+				"title": "Tạo page và việc cần làm",
+				"steps": {
+					"step1": "Ở Trang chủ, bấm \"Page mới\".",
+					"step2": "Nhập tiêu đề rồi bấm vào phần nội dung để bắt đầu viết.",
+					"step3": "Gõ \"/\" và chọn \"Việc cần làm\" để tạo danh sách có ô tích.",
+					"step4": "Gõ \"@\" để nhắc tên một người, page hoặc database."
+				}
+			},
+			"createDatabase": {
+				"title": "Tạo database và thêm cột",
+				"steps": {
+					"step1": "Trong một page, gõ \"/\" và chọn \"View bảng\".",
+					"step2": "Bấm vào tên database để đặt tên.",
+					"step3": "Bấm \"Thêm property\" ở cuối hàng tiêu đề, chọn \"Người\" để giao việc hoặc \"Ngày\" để đặt hạn.",
+					"step4": "Bấm \"Hàng mới\" để thêm dữ liệu."
+				}
+			},
+			"inviteWorkspace": {
+				"title": "Mời thành viên vào workspace",
+				"steps": {
+					"step1": "Bấm tên workspace ở đầu sidebar.",
+					"step2": "Chọn \"Mời thành viên\". Không thấy mục này nghĩa là bạn chưa có quyền mời.",
+					"step3": "Tìm theo tên hoặc email rồi chọn người cần mời.",
+					"step4": "Chọn vai trò và bấm \"Gửi lời mời\"."
+				}
+			},
+			"teamspace": {
+				"title": "Tạo teamspace và mời thành viên",
+				"steps": {
+					"step1": "Di chuột vào dòng \"Teamspace\" ở sidebar và bấm dấu +.",
+					"step2": "Đặt tên, chọn mục \"Hiển thị\" rồi bấm \"Tạo teamspace\".",
+					"step3": "Di chuột vào teamspace, bấm dấu … và chọn \"Thành viên\".",
+					"step4": "Bấm \"Mời thành viên workspace...\" và chọn người cần mời."
+				}
+			},
+			"sharePage": {
+				"title": "Chia sẻ page",
+				"steps": {
+					"step1": "Mở page rồi bấm \"Chia sẻ\" ở góc trên bên phải.",
+					"step2": "Tìm người theo tên hoặc email, chọn mức quyền và bấm \"Chia sẻ\".",
+					"step3": "Ở \"Quyền truy cập chung\", chọn ai mở được page khi có link.",
+					"step4": "Bấm \"Sao chép link\" để gửi cho người khác."
+				}
+			},
+			"comment": {
+				"title": "Bình luận và nhắc tên",
+				"steps": {
+					"step1": "Di chuột vào một block và bấm biểu tượng bình luận ở bên phải.",
+					"step2": "Viết nội dung, gõ \"@\" để nhắc tên người cần xem.",
+					"step3": "Bấm \"Bình luận\" để gửi. Người được nhắc sẽ nhận thông báo trong Hộp thư."
+				}
+			},
+			"inbox": {
+				"title": "Xem thông báo trong Hộp thư",
+				"steps": {
+					"step1": "Bấm \"Hộp thư\" ở sidebar. Con số bên cạnh là số thông báo chưa đọc.",
+					"step2": "Chọn \"Tất cả\" hoặc \"Chưa đọc\" để lọc danh sách.",
+					"step3": "Bấm vào một thông báo để mở nội dung liên quan."
+				}
+			},
+			"activity": {
+				"title": "Xem lịch sử hoạt động của page",
+				"steps": {
+					"step1": "Mở page, bấm dấu … ở góc trên bên phải và chọn \"Hoạt động\".",
+					"step2": "Xem ai đã thay đổi gì và vào lúc nào, xếp theo ngày."
+				}
+			},
+			"databaseViews": {
+				"title": "Đổi view, lọc và sắp xếp",
+				"steps": {
+					"step1": "Bấm dấu + cạnh tên view để thêm view \"Board\" hoặc \"Lịch\".",
+					"step2": "Bấm vào tên view để chuyển qua lại. Dữ liệu giữ nguyên, chỉ đổi cách hiển thị.",
+					"step3": "Bấm biểu tượng \"Lọc\" để chỉ hiện những hàng thoả điều kiện.",
+					"step4": "Bấm biểu tượng \"Sắp xếp\" để đổi thứ tự các hàng."
+				}
+			},
+			"subtasks": {
+				"title": "Chia nhỏ việc bằng việc con",
+				"steps": {
+					"step1": "Di chuột vào một hàng trong database và bấm \"Mở\".",
+					"step2": "Ở mục \"Việc con\", bấm \"Thêm việc con\" và nhập tên.",
+					"step3": "Trong bảng, bấm mũi tên cạnh hàng cha để hiện hoặc ẩn việc con."
+				}
+			},
+			"importExport": {
+				"title": "Nhập và xuất dữ liệu",
+				"steps": {
+					"step1": "Nhập vào database: mở \"Cài đặt view\", chọn \"Nhập / Xuất\" rồi \"Nhập CSV / Excel\".",
+					"step2": "Xuất database: cũng ở \"Nhập / Xuất\", chọn \"Xuất CSV\" hoặc \"Xuất Excel\".",
+					"step3": "Với page: bấm dấu … ở góc trên, chọn \"Nhập / Xuất\" để nhập hoặc xuất Markdown."
+				}
+			},
+			"template": {
+				"title": "Tạo page từ template",
+				"steps": {
+					"step1": "Bấm \"Template\" ở sidebar và tìm mẫu phù hợp.",
+					"step2": "Mở template để xem chi tiết rồi bấm \"Dùng template\".",
+					"step3": "Chọn workspace đích và xác nhận. Nội dung được sao chép thành page mới."
+				}
+			},
+			"favorites": {
+				"title": "Đánh dấu page yêu thích",
+				"steps": {
+					"step1": "Mở page và bấm ngôi sao ở góc trên bên phải.",
+					"step2": "Page hiện ở mục \"Yêu thích\" trên sidebar. Bấm ngôi sao lần nữa để bỏ."
+				}
+			},
+			"trash": {
+				"title": "Xoá và khôi phục page",
+				"steps": {
+					"step1": "Bấm dấu … của page và chọn \"Chuyển vào thùng rác\".",
+					"step2": "Bấm \"Thùng rác\" ở sidebar và tìm page cần lấy lại.",
+					"step3": "Bấm \"Khôi phục\" ở page đó."
+				}
+			},
+			"lockPage": {
+				"title": "Khoá page để tránh sửa nhầm",
+				"steps": {
+					"step1": "Mở page và bấm dấu … ở góc trên bên phải.",
+					"step2": "Chọn \"Khoá page\". Không thấy mục này nghĩa là bạn chưa có quyền khoá.",
+					"step3": "Muốn sửa tiếp, chọn \"Mở khoá page\" ở cùng menu."
+				}
+			},
+			"publishSite": {
+				"title": "Xuất bản page thành site",
+				"steps": {
+					"step1": "Mở page, bấm \"Chia sẻ\" và chuyển sang tab \"Xuất bản\".",
+					"step2": "Bấm nút \"Xuất bản\". Ai có link đều xem được page.",
+					"step3": "Bấm \"Xem site\" để kiểm tra, hoặc \"Gỡ xuất bản\" để dừng công khai."
+				}
+			},
+			"askAi": {
+				"title": "Nhờ AI tạo page",
+				"steps": {
+					"step1": "Bấm \"Hỏi AI\" ở sidebar.",
+					"step2": "Mô tả page bạn muốn, ví dụ \"Tạo page kế hoạch tuần có danh sách việc cần làm\", rồi nhấn Enter.",
+					"step3": "Đọc kỹ \"Bản nháp page mới\". Lúc này page chưa được tạo.",
+					"step4": "Tích ô xác nhận đã xem lại rồi bấm \"Xác nhận\"."
+				}
+			},
+			"createTemplate": {
+				"title": "Tạo template từ page",
+				"steps": {
+					"step1": "Mở page muốn làm mẫu, bấm dấu … ở góc trên bên phải và chọn \"Lưu thành template\".",
+					"step2": "Đặt tên, viết mô tả và chọn \"Phạm vi hiển thị\", rồi bấm \"Lưu template\".",
+					"step3": "Bấm tên workspace ở đầu sidebar, chọn \"Creator Studio\" rồi mở \"Template của tôi\" để xem lại.",
+					"step4": "Sau này sửa page gốc, vào tab \"Phiên bản\" của template và bấm \"Tạo phiên bản mới\" để cập nhật."
+				}
+			},
+			"publishTemplate": {
+				"title": "Đưa template lên marketplace",
+				"steps": {
+					"step1": "Trong \"Creator Studio\", mở template, vào tab \"Phiên bản\" và bấm \"Xuất bản\" ở phiên bản muốn phát hành.",
+					"step2": "Sang tab \"Marketplace\" và bấm \"Thiết lập niêm yết\".",
+					"step3": "Điền thông tin, chọn cách xem trước và giá bán, rồi bấm \"Lưu thay đổi\".",
+					"step4": "Ở \"Phát hành lên marketplace\", chọn phiên bản và danh mục, rồi bấm nút \"Phát hành\".",
+					"step5": "Kiểm tra lại và xác nhận. Từ lúc này template hiện công khai, muốn dừng thì bấm \"Gỡ xuất bản\"."
+				}
+			},
+			"creatorProfile": {
+				"title": "Hồ sơ và số liệu creator",
+				"steps": {
+					"step1": "Trong \"Creator Studio\", mở \"Hồ sơ\", điền \"Tên định danh\" và \"Tên hiển thị\", rồi bấm \"Tạo hồ sơ\".",
+					"step2": "Tải ảnh đại diện và ảnh bìa lên. Hai mục này chỉ dùng được sau khi đã tạo hồ sơ.",
+					"step3": "Bấm \"Xem hồ sơ công khai\" để thấy trang mà người khác nhìn thấy.",
+					"step4": "Mở \"Phân tích\" để xem lượt xem, lượt dùng, lượt mua và thu nhập của từng template."
+				}
+			}
+		},
+		"tour": {
+			"next": "Tiếp",
+			"previous": "Quay lại",
+			"done": "Xong",
+			"close": "Đóng",
+			"cancel": "Huỷ",
+			"progress": "Bước '{{current}}'/'{{total}}'"
+		},
+		"tours": {
+			"inviteWorkspace": {
+				"missing": "Không tìm thấy menu workspace. Hãy mở sidebar rồi thử lại.",
+				"steps": {
+					"menu": {
+						"title": "Menu workspace",
+						"description": "Mọi thao tác với workspace nằm ở đây.",
+						"instruction": "Bấm vào tên workspace."
+					},
+					"invite": {
+						"title": "Mời thành viên",
+						"description": "Mục này mở hộp thoại mời người vào workspace.",
+						"instruction": "Bấm \"Mời thành viên\"."
+					},
+					"form": {
+						"title": "Chọn người và vai trò",
+						"description": "Tìm theo tên hoặc email, chọn vai trò rồi bấm \"Gửi lời mời\". Tour không gửi thay bạn."
+					}
+				}
+			},
+			"teamspace": {
+				"missing": "Không tìm thấy mục Teamspace. Hãy mở sidebar rồi thử lại.",
+				"steps": {
+					"create": {
+						"title": "Tạo teamspace",
+						"description": "Di chuột vào đây và bấm dấu + để tạo. Đã có teamspace thì bấm Tiếp."
+					},
+					"form": {
+						"title": "Đặt tên teamspace",
+						"description": "\"Công khai\" thì thành viên workspace tự tham gia được, \"Riêng tư\" thì phải được mời.",
+						"instruction": "Nhập tên và bấm \"Tạo teamspace\"."
+					},
+					"options": {
+						"title": "Tuỳ chọn teamspace",
+						"description": "Các nút hiện ra khi bạn di chuột vào dòng này.",
+						"instruction": "Di chuột vào đây và bấm dấu …"
+					},
+					"members": {
+						"title": "Thành viên",
+						"description": "Mục này mở danh sách thành viên của teamspace.",
+						"instruction": "Bấm \"Thành viên\"."
+					},
+					"invite": {
+						"title": "Mời vào teamspace",
+						"description": "Bấm \"Mời thành viên workspace...\" và chọn người cần mời."
+					}
+				}
+			},
+			"databaseViews": {
+				"waiting": "Hãy mở một page có database. Chỉ dẫn sẽ tự chạy ở page đó.",
+				"missing": "Page này không có database mà bạn sửa được. Hãy vào lại Hướng dẫn và thử với page khác.",
+				"steps": {
+					"views": {
+						"title": "Các view",
+						"description": "Mỗi tab là một cách xem cùng một dữ liệu. Bấm vào tab để chuyển."
+					},
+					"add": {
+						"title": "Thêm view",
+						"description": "Bấm dấu + để thêm view Board, Lịch hoặc Danh sách."
+					},
+					"filter": {
+						"title": "Lọc",
+						"description": "Chỉ hiện những hàng thoả điều kiện, ví dụ việc của riêng bạn."
+					},
+					"sort": {
+						"title": "Sắp xếp",
+						"description": "Đổi thứ tự các hàng, ví dụ hạn gần nhất lên trước."
+					}
+				}
+			},
+			"sharePage": {
+				"waiting": "Hãy mở page bạn muốn chia sẻ. Chỉ dẫn sẽ tự chạy ở page đó.",
+				"missing": "Bạn không có quyền chia sẻ page này. Hãy vào lại Hướng dẫn và thử với page khác.",
+				"steps": {
+					"open": {
+						"title": "Chia sẻ page",
+						"description": "Mời người khác hoặc lấy link của page ở đây.",
+						"instruction": "Bấm \"Chia sẻ\"."
+					},
+					"access": {
+						"title": "Quyền truy cập chung",
+						"description": "Chọn ai mở được page khi có link: chỉ người được mời, cả workspace, hoặc bất kỳ ai."
+					},
+					"link": {
+						"title": "Sao chép link",
+						"description": "Bấm nút này để lấy link rồi gửi cho người khác."
+					}
+				}
+			}
+		}
+	}
+}

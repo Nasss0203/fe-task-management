@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import * as React from "react";
 
 import { PageBlockType } from "@/entities/page-block/model/page-block.types";
@@ -25,6 +26,7 @@ interface StarterPreviewProps {
 }
 
 export function StarterPreview({ starter, workspaceName }: StarterPreviewProps) {
+	const t = useTranslations("workspaceCreate");
 	const pages: WorkspaceStarterPage[] =
 		starter.pages.length > 0
 			? starter.pages
@@ -34,11 +36,11 @@ export function StarterPreview({ starter, workspaceName }: StarterPreviewProps) 
 
 	return (
 		<div className='flex min-h-0 flex-1 flex-col p-6'>
-			<p className='mb-3 text-xs font-medium text-muted-foreground'>Preview</p>
+			<p className='mb-3 text-xs font-medium text-muted-foreground'>{t("preview")}</p>
 
 			<div className='flex min-h-0 flex-1 overflow-hidden rounded-xl border bg-background shadow-sm'>
 				<nav
-					aria-label='Preview pages'
+					aria-label={t("previewPages")}
 					className='flex w-44 shrink-0 flex-col gap-0.5 border-r bg-muted/40 p-2'
 				>
 					<div className='mb-2 flex items-center gap-2 px-2 py-1'>
@@ -74,7 +76,7 @@ export function StarterPreview({ starter, workspaceName }: StarterPreviewProps) 
 
 						{page.blocks.length === 0 ? (
 							<p className='text-sm text-muted-foreground'>
-								An empty page, ready for anything.
+								{t("emptyPage")}
 							</p>
 						) : (
 							<div className='space-y-1'>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Check, MoreHorizontal, Plus, Settings2, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -83,6 +84,7 @@ function getTableContent(block: PageBlockNode): SimpleTableContent {
 }
 
 export function SimpleTableBlockEditor({ block, shareToken }: SimpleTableBlockEditorProps) {
+	const t = useTranslations("blocks");
 	const [table, setTable] = useState<SimpleTableContent>(() =>
 		getTableContent(block),
 	);
@@ -243,7 +245,7 @@ export function SimpleTableBlockEditor({ block, shareToken }: SimpleTableBlockEd
 								)}
 							</div>
 
-							<span>Header row</span>
+							<span>{t("headerRow")}</span>
 						</button>
 
 						<button
@@ -257,7 +259,7 @@ export function SimpleTableBlockEditor({ block, shareToken }: SimpleTableBlockEd
 								)}
 							</div>
 
-							<span>Header column</span>
+							<span>{t("headerColumn")}</span>
 						</button>
 					</PopoverContent>
 				</Popover>
@@ -344,7 +346,7 @@ export function SimpleTableBlockEditor({ block, shareToken }: SimpleTableBlockEd
 															>
 																<Trash2 className='size-4' />
 																<span>
-																	Delete row
+																	{t("deleteRow")}
 																</span>
 															</button>
 
@@ -363,8 +365,7 @@ export function SimpleTableBlockEditor({ block, shareToken }: SimpleTableBlockEd
 															>
 																<Trash2 className='size-4' />
 																<span>
-																	Delete
-																	column
+																	{t("deleteColumn")}
 																</span>
 															</button>
 														</PopoverContent>
@@ -383,7 +384,7 @@ export function SimpleTableBlockEditor({ block, shareToken }: SimpleTableBlockEd
 				<button
 					type='button'
 					onClick={handleAddColumn}
-					title='Add column'
+					title={t("addColumn")}
 					className='ml-1 flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground'
 				>
 					<Plus className='size-4' />
@@ -398,7 +399,7 @@ export function SimpleTableBlockEditor({ block, shareToken }: SimpleTableBlockEd
 			>
 				<div className='flex items-center gap-1'>
 					<Plus className='size-3.5' />
-					<span>Add row</span>
+					<span>{t("addRow")}</span>
 				</div>
 			</button>
 		</div>

@@ -1,4 +1,6 @@
+import createNextIntlPlugin from "next-intl/plugin";
 import type { NextConfig } from "next";
+import { buildApiProxyRewrites } from "./src/shared/lib/api-proxy-rewrites";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -11,6 +13,8 @@ function getOrigin(url: string | undefined): string {
 }
 
 const apiOrigin = getOrigin(process.env.NEXT_PUBLIC_API_URL);
+const realtimeOrigin = getOrigin(process.env.NEXT_PUBLIC_REALTIME_URL);
+const realtimeSocketOrigin = realtimeOrigin.replace(/^http/, "ws");
 
 /**
  * Nguồn iframe được phép. Giữ khớp với resolve-embed.ts (FE)
@@ -42,16 +46,19 @@ const contentSecurityPolicy = [
 	"img-src 'self' data: blob: https:",
 	"media-src 'self' blob: https:",
 	"font-src 'self' data:",
-	`connect-src 'self' ${apiOrigin}${isDev ? " ws:" : ""}`,
+	`connect-src 'self' ${apiOrigin} ${realtimeSocketOrigin}${isDev ? " ws:" : ""}`,
 	`frame-src 'self' ${FRAME_SOURCES.join(" ")}`,
 	"object-src 'none'",
 	"base-uri 'self'",
-	// SePay checkout gửi form POST sang cổng thanh toán (xem navigateToBillingCheckout)
-	"form-action 'self' https://pay-sandbox.sepay.vn",
+	"form-action 'self'",
 	"frame-ancestors 'self'",
 ].join("; ");
 
 const nextConfig: NextConfig = {
+	poweredByHeader: false,
+	async rewrites() {
+		return buildApiProxyRewrites(process.env.API_PROXY_TARGET);
+	},
 	async headers() {
 		return [
 			{
@@ -62,10 +69,19 @@ const nextConfig: NextConfig = {
 						key: "Content-Security-Policy",
 						value: contentSecurityPolicy,
 					},
+					{ key: "X-Content-Type-Options", value: "nosniff" },
+					{
+						key: "Permissions-Policy",
+						value:
+							"camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+					},
+					{ key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 				],
 			},
 		];
 	},
 };
 
-export default nextConfig;
+const withNextIntl = createNextIntlPlugin();
+
+export default withNextIntl(nextConfig);

@@ -1,6 +1,7 @@
 "use client";
 
 import { FileText, Pencil } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { useUpdatePage } from "@/entities/page/model/page.mutations";
@@ -20,6 +21,8 @@ interface RenamePageMenuProps {
 }
 
 export function RenamePageMenu({ page, onRenamed }: RenamePageMenuProps) {
+	const t = useTranslations("pageActions");
+	const tCommon = useTranslations("common");
 	const updatePageMutation = useUpdatePage();
 
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -79,7 +82,7 @@ export function RenamePageMenu({ page, onRenamed }: RenamePageMenuProps) {
 		<DropdownMenuSub open={open} onOpenChange={setOpen}>
 			<DropdownMenuSubTrigger>
 				<Pencil className='size-[15px]' />
-				Rename
+				{t("rename")}
 			</DropdownMenuSubTrigger>
 
 			<DropdownMenuSubContent
@@ -121,7 +124,7 @@ export function RenamePageMenu({ page, onRenamed }: RenamePageMenuProps) {
 						ref={inputRef}
 						value={title}
 						disabled={updatePageMutation.isPending}
-						placeholder='Untitled'
+						placeholder={tCommon("untitled")}
 						className={[
 							"h-8 min-w-0 flex-1",
 							"border-0",

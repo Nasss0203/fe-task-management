@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	Check,
 	ChevronDown,
@@ -85,6 +86,7 @@ function CreatePageSession({
 	workspaceId,
 	defaultLocation = PRIVATE_LOCATION,
 }: CreatePageDialogProps) {
+	const t = useTranslations("createPage");
 	const router = useRouter();
 	const queryClient = useQueryClient();
 
@@ -96,6 +98,7 @@ function CreatePageSession({
 	const locationRef = useRef(defaultLocation);
 	const pageIdRef = useRef<string | null>(null);
 	const savedTitleRef = useRef("");
+	const titleSaveRef = useRef<Promise<void>>(Promise.resolve());
 	const creatingRef = useRef<Promise<string> | null>(null);
 	const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -132,7 +135,7 @@ function CreatePageSession({
 		}
 
 		if (!workspaceId) {
-			return Promise.reject(new Error("Missing workspace"));
+			return Promise.reject(new Error(t("missingWorkspace")));
 		}
 
 		if (!creatingRef.current) {
@@ -154,7 +157,7 @@ function CreatePageSession({
 				})
 				.catch((error: unknown) => {
 					creatingRef.current = null;
-					toast.error("Unable to create page. Please try again.");
+					toast.error(t("createFailed"));
 					throw error;
 				});
 		}
@@ -162,23 +165,38 @@ function CreatePageSession({
 		return creatingRef.current;
 	};
 
-	const saveTitle = async (id: string) => {
-		const nextTitle = titleRef.current.trim();
+	const saveTitle = (id: string) => {
+		titleSaveRef.current = titleSaveRef.current
+			.catch(() => undefined)
+			.then(async () => {
+				const nextTitle = titleRef.current.trim();
 
-		if (nextTitle === savedTitleRef.current) {
-			return;
-		}
+				if (nextTitle === savedTitleRef.current) {
+					return;
+				}
 
-		savedTitleRef.current = nextTitle;
+				await updatePage.mutateAsync({
+					pageId: id,
+					workspaceId: workspaceId ?? "",
+					input: { title: nextTitle },
+				});
 
-		await updatePage.mutateAsync({
-			pageId: id,
-			workspaceId: workspaceId ?? "",
-			input: { title: nextTitle },
-		});
+				savedTitleRef.current = nextTitle;
+			});
+
+		return titleSaveRef.current;
 	};
 
-	const flushTitle = async () => {
+	const saveTitleOrNotify = async (id: string) => {
+		try {
+			await saveTitle(id);
+		} catch (error) {
+			toast.error(t("titleFailed"));
+			throw error;
+		}
+	};
+
+	const flushTitle = async (save = saveTitle) => {
 		if (saveTimerRef.current) {
 			clearTimeout(saveTimerRef.current);
 			saveTimerRef.current = null;
@@ -191,7 +209,7 @@ function CreatePageSession({
 		}
 
 		const id = await ensurePage();
-		await saveTitle(id);
+		await save(id);
 		return id;
 	};
 
@@ -233,7 +251,7 @@ function CreatePageSession({
 				onError: () => {
 					setLocation(previous);
 					locationRef.current = previous;
-					toast.error("Unable to move page. Please try again.");
+					toast.error(t("moveFailed"));
 				},
 			},
 		);
@@ -256,7 +274,7 @@ function CreatePageSession({
 	const handleClose = () => {
 		onOpenChange(false);
 
-		flushTitle()
+		flushTitle(saveTitleOrNotify)
 			.then((id) => (id ? discardIfEmpty(id) : false))
 			.catch(() => undefined);
 	};
@@ -279,7 +297,7 @@ function CreatePageSession({
 			}
 			await saveTitle(id);
 		} catch {
-			toast.error("Unable to apply this template. Please try again.");
+			toast.error(t("templateFailed"));
 			return;
 		}
 
@@ -290,7 +308,7 @@ function CreatePageSession({
 	const handleOpenFullPage = async () => {
 		try {
 			const id = await ensurePage();
-			await saveTitle(id);
+			await saveTitleOrNotify(id);
 			onOpenChange(false);
 			router.push(`/page/${id}`);
 		} catch {
@@ -303,8 +321,8 @@ function CreatePageSession({
 	);
 
 	const selectedLabel = location.parentPage
-		? location.parentPage.title || "Untitled"
-		: (selectedTeamspace?.name ?? "Private");
+		? location.parentPage.title || t("untitled")
+		: (selectedTeamspace?.name ?? t("private"));
 
 	const selectedIcon = location.parentPage ? (
 		<PageIcon icon={location.parentPage.icon} />
@@ -324,18 +342,18 @@ function CreatePageSession({
 			onOpenChange={(value) => {
 				if (!value) handleClose();
 			}}
-			title='Create page'
+			title={t("title")}
 			location={
 				<>
 					<span className='shrink-0 text-[12.5px] text-muted-foreground'>
-						Add to
+						{t("addTo")}
 					</span>
 
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
 							<button
 								type='button'
-								aria-label={`Add to ${selectedLabel}`}
+								aria-label={t("addToLabel", { target: selectedLabel })}
 								className='flex h-7 min-w-0 items-center gap-[5px] rounded-md bg-muted px-2 text-[12.5px] font-medium transition-colors hover:bg-sidebar-accent'
 							>
 								<span className='flex shrink-0 items-center text-muted-foreground'>
@@ -350,11 +368,11 @@ function CreatePageSession({
 							{defaultLocation.parentPage && (
 								<>
 									<DropdownMenuLabel className='px-2 pt-1.5 pb-0.5 text-xs font-medium text-muted-foreground'>
-										Inside page
+										{t("insidePage")}
 									</DropdownMenuLabel>
 									<LocationItem
 										icon={<PageIcon icon={defaultLocation.parentPage.icon} />}
-										label={defaultLocation.parentPage.title || "Untitled"}
+										label={defaultLocation.parentPage.title || t("untitled")}
 										selected={isSelected(defaultLocation)}
 										onSelect={() => handleLocationChange(defaultLocation)}
 									/>
@@ -364,7 +382,7 @@ function CreatePageSession({
 
 							<LocationItem
 								icon={<Lock className='size-3.5' />}
-								label='Private'
+								label={t("private")}
 								selected={isSelected(PRIVATE_LOCATION)}
 								onSelect={() => handleLocationChange(PRIVATE_LOCATION)}
 							/>
@@ -373,7 +391,7 @@ function CreatePageSession({
 								<>
 									<DropdownMenuSeparator />
 									<DropdownMenuLabel className='px-2 pt-1.5 pb-0.5 text-xs font-medium text-muted-foreground'>
-										Teamspaces
+										{t("teamspaces")}
 									</DropdownMenuLabel>
 									{teamspaces.map((teamspace) => {
 										const option = {
@@ -400,7 +418,7 @@ function CreatePageSession({
 			headerActions={
 				<button
 					type='button'
-					aria-label='Open as full page'
+					aria-label={t("fullPage")}
 					onClick={handleOpenFullPage}
 					className='flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground'
 				>
@@ -419,7 +437,7 @@ function CreatePageSession({
 						handleClose();
 					}
 				}}
-				placeholder='New page'
+				placeholder={t("newPage")}
 				className='
                     block w-full
                     border-0 bg-transparent p-0
@@ -440,8 +458,8 @@ function CreatePageSession({
 						className='w-full rounded-md py-2 text-left text-sm text-muted-foreground/60 transition-colors hover:text-muted-foreground disabled:cursor-wait'
 					>
 						{createPage.isPending
-							? "Creating page..."
-							: "Click here to start writing"}
+							? t("creating")
+							: t("startWriting")}
 					</button>
 				) : isBlocksPending ? (
 					<div className='space-y-2'>
@@ -454,9 +472,9 @@ function CreatePageSession({
 			</div>
 
 			{isPresetPristine && presets.length > 0 && (
-				<section aria-label='Start with' className='mt-10'>
+				<section aria-label={t("startWith")} className='mt-10'>
 					<p className='mb-2 text-xs font-medium text-muted-foreground'>
-						Start with
+						{t("startWith")}
 					</p>
 
 					<div className='max-h-[280px] w-60 space-y-0.5 overflow-y-auto'>

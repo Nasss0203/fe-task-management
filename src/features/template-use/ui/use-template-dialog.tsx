@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, Loader2 } from "lucide-react";
@@ -54,6 +55,7 @@ export function UseTemplateDialog({
 	open,
 	onOpenChange,
 }: UseTemplateDialogProps) {
+	const t = useTranslations("marketplace.use");
 	const [selectedVersionId, setSelectedVersionId] = useState(version.id);
 	const versionId =
 		versions.find((item) => item.id === selectedVersionId)?.id ?? version.id;
@@ -95,7 +97,7 @@ export function UseTemplateDialog({
 		}
 
 		if (!selectedWorkspaceId) {
-			setErrorMessage("Please select a destination workspace.");
+			setErrorMessage(t("pickWorkspace"));
 			return;
 		}
 
@@ -110,14 +112,14 @@ export function UseTemplateDialog({
 				workspace_id: selectedWorkspaceId,
 			});
 
-			toast.success("Template added to workspace.");
+			toast.success(t("added"));
 			onOpenChange(false);
 
 			if (result?.pageId) {
 				router.push(`/page/${result.pageId}`);
 			}
 		} catch (error: unknown) {
-			let message = "Unable to use template. Please try again.";
+			let message = t("failed");
 			if (axios.isAxiosError(error)) {
 				const status = error.response?.status;
 				const data = error.response?.data as
@@ -129,7 +131,7 @@ export function UseTemplateDialog({
 						: data.message;
 				} else if (status === 403) {
 					message =
-						"You don't have permission to create pages in this workspace.";
+						t("forbidden");
 				}
 			}
 			setErrorMessage(message);
@@ -152,10 +154,10 @@ export function UseTemplateDialog({
 			>
 				<DialogHeader className='gap-3.5 text-left'>
 					<DialogTitle className='text-base font-semibold'>
-						Use template
+						{t("useTemplate")}
 					</DialogTitle>
 					<DialogDescription className='text-[13px] text-muted-foreground'>
-						Create a new page from &ldquo;{template.name}&rdquo;
+						{t("createFrom", { name: template.name })}
 					</DialogDescription>
 				</DialogHeader>
 
@@ -172,7 +174,7 @@ export function UseTemplateDialog({
 					{versions.length > 1 && (
 						<div className='space-y-1.5'>
 							<Label className='text-[13px] font-medium text-foreground'>
-								Version
+								{t("version")}
 							</Label>
 							<Select
 								value={versionId}
@@ -180,7 +182,7 @@ export function UseTemplateDialog({
 								disabled={isPending}
 							>
 								<SelectTrigger
-									aria-label='Version to use'
+									aria-label={t("versionToUse")}
 									className='w-full px-2.5 text-[13.5px] data-[size=default]:h-9'
 								>
 									<SelectValue />
@@ -189,7 +191,7 @@ export function UseTemplateDialog({
 									{versions.map((item) => (
 										<SelectItem key={item.id} value={item.id}>
 											v{item.version_number}
-											{item.is_current ? " · latest" : ""}
+											{item.is_current ? t("latest") : ""}
 										</SelectItem>
 									))}
 								</SelectContent>
@@ -199,14 +201,14 @@ export function UseTemplateDialog({
 
 					<div className='space-y-1.5'>
 						<Label className='text-[13px] font-medium text-foreground'>
-							Destination Workspace
+							{t("destination")}
 						</Label>
 						{workspaces.length === 0 ? (
 							<div
 								role='status'
 								className='rounded-md bg-muted p-3 text-xs text-muted-foreground'
 							>
-								No workspaces available. Please create a workspace first.
+								{t("noWorkspaces")}
 							</div>
 						) : (
 							<DropdownMenu>
@@ -218,7 +220,7 @@ export function UseTemplateDialog({
 										className='h-9 w-full justify-between px-2.5 text-[13.5px] font-normal'
 									>
 										<span className='truncate'>
-											{selectedWorkspace?.name || "Select workspace..."}
+											{selectedWorkspace?.name || t("select")}
 										</span>
 										<ChevronDown className='ml-2 size-4 shrink-0 text-muted-foreground' />
 									</Button>
@@ -243,8 +245,7 @@ export function UseTemplateDialog({
 							</DropdownMenu>
 						)}
 						<p className='pt-2 text-xs text-faint'>
-							The template content and database snapshot will be cloned into
-							this workspace.
+							{t("note")}
 						</p>
 					</div>
 				</div>
@@ -258,7 +259,7 @@ export function UseTemplateDialog({
 						disabled={isPending}
 						onClick={() => onOpenChange(false)}
 					>
-						Cancel
+						{t("cancel")}
 					</Button>
 					<Button
 						type='button'
@@ -270,10 +271,10 @@ export function UseTemplateDialog({
 						{isPending ? (
 							<>
 								<Loader2 className='mr-1.5 size-3.5 animate-spin' />
-								Creating page...
+								{t("creating")}
 							</>
 						) : (
-							"Use template"
+							t("useTemplate")
 						)}
 					</Button>
 				</DialogFooter>

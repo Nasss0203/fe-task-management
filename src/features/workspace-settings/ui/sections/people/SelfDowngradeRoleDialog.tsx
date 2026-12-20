@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -24,15 +26,15 @@ export function SelfDowngradeRoleDialog({
 	onOpenChange,
 	onConfirm,
 }: SelfDowngradeRoleDialogProps) {
+	const t = useTranslations("settings.people");
+	const tCommon = useTranslations("common");
 	return (
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
 			<AlertDialogContent>
 				<AlertDialogHeader>
-					<AlertDialogTitle>Downgrade your workspace role?</AlertDialogTitle>
+					<AlertDialogTitle>{t("downgradeTitle")}</AlertDialogTitle>
 					<AlertDialogDescription>
-						You will lose owner permissions in this workspace. You may no
-						longer be able to manage members, workspace settings, or other
-						owner-only actions.
+						{t("downgradeDescription")}
 					</AlertDialogDescription>
 					{errorMessage ? (
 						<p role='alert' className='text-sm text-destructive'>
@@ -41,7 +43,7 @@ export function SelfDowngradeRoleDialog({
 					) : null}
 				</AlertDialogHeader>
 				<AlertDialogFooter>
-					<AlertDialogCancel disabled={isSubmitting}>Cancel</AlertDialogCancel>
+					<AlertDialogCancel disabled={isSubmitting}>{tCommon("cancel")}</AlertDialogCancel>
 					<AlertDialogAction
 						variant='destructive'
 						disabled={isSubmitting}
@@ -50,7 +52,7 @@ export function SelfDowngradeRoleDialog({
 							onConfirm();
 						}}
 					>
-						{isSubmitting ? "Downgrading..." : "Downgrade to member"}
+						{isSubmitting ? t("downgrading") : t("downgradeToMember")}
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>

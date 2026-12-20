@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { useTranslations } from "next-intl";
 import NextLink from "next/link";
 
 import type { Page } from "@/entities/page/model/page.types";
@@ -24,6 +25,8 @@ export function SidebarPageItem({
 	active = false,
 	actions,
 }: SidebarPageItemProps) {
+	const tCommon = useTranslations("common");
+
 	return (
 		<SidebarMenuItem>
 			<SidebarMenuButton
@@ -34,7 +37,7 @@ export function SidebarPageItem({
 				<NextLink href={`/page/${page.id}`} title={page.title}>
 					<span>{page.icon || "📄"}</span>
 
-					<span className='truncate'>{page.title || "Untitled"}</span>
+					<span className='truncate'>{page.title || tCommon("untitled")}</span>
 				</NextLink>
 			</SidebarMenuButton>
 

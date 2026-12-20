@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Loader2, ShoppingCart } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
@@ -26,13 +27,14 @@ export function BuyTemplateButton({
 	priceLabel,
 	className,
 }: BuyTemplateButtonProps) {
+	const t = useTranslations("marketplace.purchase");
 	const pathname = usePathname();
 	const { buy, isPending, error } = useBuyTemplate();
 
 	const errorMessage = error
 		? error instanceof PurchaseUnderReviewError
-			? error.message
-			: getApiErrorMessage(error, "Couldn't start checkout. Please try again.")
+			? t("underReview")
+			: getApiErrorMessage(error, t("checkoutFailed"))
 		: null;
 
 	useEffect(() => {
@@ -53,7 +55,7 @@ export function BuyTemplateButton({
 				) : (
 					<ShoppingCart className='mr-2 size-4' aria-hidden />
 				)}
-				{isPending ? "Redirecting to checkout…" : `Buy template — ${priceLabel}`}
+				{isPending ? t("redirecting") : t("buy", { price: priceLabel })}
 			</Button>
 			{errorMessage && (
 				<p role='alert' className='text-center text-xs text-destructive'>

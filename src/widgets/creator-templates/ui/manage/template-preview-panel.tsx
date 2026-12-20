@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import React from "react";
 import { Lock } from "lucide-react";
 import { Badge } from "@/shared/ui/badge";
@@ -27,6 +28,7 @@ export function TemplatePreviewPanel({
 	databases = [],
 	isLoading = false,
 }: TemplatePreviewPanelProps) {
+	const t = useTranslations("creator.manage");
 	if (isLoading) {
 		return <TemplatePreviewSkeleton />;
 	}
@@ -41,14 +43,14 @@ export function TemplatePreviewPanel({
 			<div className='flex items-center justify-between px-5 py-3 border-b border-border/60 bg-muted/20 text-xs'>
 				<div className='flex items-center gap-2.5'>
 					<span className='font-medium text-foreground'>
-						Previewing version v{versionNumber}
+						{t("previewing", { number: versionNumber })}
 					</span>
 					{isDraft && (
 						<Badge
 							variant='outline'
 							className='bg-amber-500/10 text-amber-500 border-amber-500/30 text-[10px] font-medium'
 						>
-							Draft
+							{t("draftBadge")}
 						</Badge>
 					)}
 					{isPublished && (
@@ -56,7 +58,7 @@ export function TemplatePreviewPanel({
 							variant='secondary'
 							className='bg-emerald-500/10 text-emerald-500 border-emerald-500/30 text-[10px] font-medium'
 						>
-							Published
+							{t("publishedBadge")}
 						</Badge>
 					)}
 				</div>
@@ -66,7 +68,7 @@ export function TemplatePreviewPanel({
 					className='gap-1.5 bg-background/80 text-[11px] font-medium text-muted-foreground border-border/70 backdrop-blur-xs'
 				>
 					<Lock className='size-3 text-muted-foreground/70' />
-					Read-only
+					{t("readOnly")}
 				</Badge>
 			</div>
 

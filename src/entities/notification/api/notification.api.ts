@@ -28,10 +28,12 @@ export const notificationApi = {
 		return response.data.data;
 	},
 
-	getUnreadCount: async (): Promise<NotificationUnreadCount> => {
+	getUnreadCount: async (
+		workspaceId?: string,
+	): Promise<NotificationUnreadCount> => {
 		const response = await instance.get<
 			ApiResponse<NotificationUnreadCount>
-		>(`${NOTIFICATION_API}/unread-count`);
+		>(`${NOTIFICATION_API}/unread-count`, { params: { workspaceId } });
 
 		return response.data.data;
 	},
@@ -46,9 +48,11 @@ export const notificationApi = {
 		return response.data.data;
 	},
 
-	markAllAsRead: async (): Promise<{ updated: number }> => {
+	markAllAsRead: async (workspaceId?: string): Promise<{ updated: number }> => {
 		const response = await instance.patch<ApiResponse<{ updated: number }>>(
 			`${NOTIFICATION_API}/read-all`,
+			undefined,
+			{ params: { workspaceId } },
 		);
 
 		return response.data.data;

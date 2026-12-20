@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 import type { ComponentProps } from "react";
@@ -12,10 +13,11 @@ interface GoogleLoginButtonProps {
 
 const GoogleLoginButton = ({
 	className,
-	label = "Tiếp tục với Google",
+	label,
 	variant = "outline",
 	size = "default",
 }: GoogleLoginButtonProps) => {
+	const t = useTranslations("auth");
 	const handleLoginGoogle = async () => {
 		window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/auth/google`;
 	};
@@ -32,7 +34,7 @@ const GoogleLoginButton = ({
 			)}
 		>
 			<FcGoogle className='size-4 shrink-0' />
-			<span>{label}</span>
+			<span>{label ?? t("google")}</span>
 		</Button>
 	);
 };

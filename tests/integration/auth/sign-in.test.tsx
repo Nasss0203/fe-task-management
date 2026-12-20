@@ -1,5 +1,6 @@
+import { renderWithIntl } from "../../utils/render-with-intl";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import SignIn from "@/app/(auth)/sign-in/page";
 import { useLogin, useResendVerification } from "@/features/auth/model/use-auth";
@@ -34,7 +35,7 @@ describe("SignIn Page Integration", () => {
 	});
 
 	it("1. Render form thành công với các trường email và password", () => {
-		render(<SignIn />);
+		renderWithIntl(<SignIn />, { locale: "vi" });
 
 		expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
 		expect(screen.getByLabelText(/mật khẩu/i)).toBeInTheDocument();
@@ -43,7 +44,7 @@ describe("SignIn Page Integration", () => {
 
 	it("2. Hiển thị lỗi validation khi submit form thiếu dữ liệu (clear default)", async () => {
 		const user = userEvent.setup();
-		render(<SignIn />);
+		renderWithIntl(<SignIn />, { locale: "vi" });
 
 		const emailInput = screen.getByLabelText(/email/i);
 		const passwordInput = screen.getByLabelText(/mật khẩu/i);
@@ -74,7 +75,7 @@ describe("SignIn Page Integration", () => {
 			}
 		});
 
-		render(<SignIn />);
+		renderWithIntl(<SignIn />, { locale: "vi" });
 
 		const emailInput = screen.getByLabelText(/email/i);
 		const passwordInput = screen.getByLabelText(/mật khẩu/i);
@@ -103,7 +104,7 @@ describe("SignIn Page Integration", () => {
 			}
 		});
 
-		render(<SignIn />);
+		renderWithIntl(<SignIn />, { locale: "vi" });
 
 		const emailInput = screen.getByLabelText(/email/i);
 		const passwordInput = screen.getByLabelText(/mật khẩu/i);
@@ -126,7 +127,7 @@ describe("SignIn Page Integration", () => {
 			isPending: true,
 		});
 
-		render(<SignIn />);
+		renderWithIntl(<SignIn />, { locale: "vi" });
 
 		// Because it's loading, the button text is removed, we select by form attribute or disabled state
 		const submitButton = screen.getByRole("button", { name: "" }) as HTMLButtonElement;

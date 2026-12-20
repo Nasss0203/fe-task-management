@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import type { WorkspacePerson } from "@/entities/workspace-member/model/workspace-member.types";
 import {
 	AlertDialog,
@@ -27,19 +29,21 @@ export function RemoveWorkspaceMemberDialog({
 	onOpenChange,
 	onConfirm,
 }: RemoveWorkspaceMemberDialogProps) {
+	const t = useTranslations("settings.people");
+	const tCommon = useTranslations("common");
 	const displayName = person
 		? person.full_name.trim() || person.email
-		: "This person";
+		: t("thisPerson");
 
 	return (
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
 			<AlertDialogContent>
 				<AlertDialogHeader>
-					<AlertDialogTitle>Remove from workspace?</AlertDialogTitle>
+					<AlertDialogTitle>{t("removeTitle")}</AlertDialogTitle>
 					<AlertDialogDescription>
-						{displayName} will lose access to this workspace and its content.
+						{t("removeDescription", { name: displayName })}
 						{person?.role_name === "OWNER"
-							? " They are a workspace owner, so they also lose owner rights."
+							? t("removeOwnerNote")
 							: null}
 					</AlertDialogDescription>
 					{errorMessage ? (
@@ -49,7 +53,7 @@ export function RemoveWorkspaceMemberDialog({
 					) : null}
 				</AlertDialogHeader>
 				<AlertDialogFooter>
-					<AlertDialogCancel disabled={isSubmitting}>Cancel</AlertDialogCancel>
+					<AlertDialogCancel disabled={isSubmitting}>{tCommon("cancel")}</AlertDialogCancel>
 					<AlertDialogAction
 						variant='destructive'
 						disabled={isSubmitting}
@@ -58,7 +62,7 @@ export function RemoveWorkspaceMemberDialog({
 							onConfirm();
 						}}
 					>
-						{isSubmitting ? "Removing..." : "Remove member"}
+						{isSubmitting ? t("removing") : t("removeMember")}
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -17,6 +18,7 @@ interface ThemeToggleProps {
 }
 
 export const ThemeToggle = ({ className }: ThemeToggleProps) => {
+	const t = useTranslations("ui");
 	const { resolvedTheme, setTheme } = useTheme();
 	const [mounted, setMounted] = useState(false);
 
@@ -37,7 +39,7 @@ export const ThemeToggle = ({ className }: ThemeToggleProps) => {
 	}
 
 	const isDark = resolvedTheme === "dark";
-	const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+	const label = isDark ? t("lightMode") : t("darkMode");
 
 	const toggleTheme = () => {
 		setTheme(isDark ? "light" : "dark");

@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/sign-in",
+  useSelectedLayoutSegments: () => ["(auth)", "sign-in"],
 }));
 
 vi.mock("@/shared/api/api-client", () => ({

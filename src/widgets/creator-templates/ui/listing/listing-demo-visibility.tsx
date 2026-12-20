@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	AlignLeft,
 	CheckSquare,
@@ -26,7 +27,6 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
 import {
-	BLOCK_TYPE_LABELS,
 	describeBlock,
 	getDatabaseViewRef,
 	PRIVATE_DEMO_BLOCK_TYPES,
@@ -34,6 +34,7 @@ import {
 } from "../../model/demo-visibility";
 import { DEMO_MAX_ROWS, type DemoDatabaseRules } from "../../model/listing-form";
 import { FieldMessage } from "./listing-primitives";
+import { useBlockTypeLabel } from "./use-block-type-label";
 import type { DemoSelectionApi } from "./use-demo-selection";
 
 const BLOCK_ICONS: Record<string, LucideIcon> = {
@@ -70,14 +71,21 @@ export function ListingDemoVisibility({
 	disabled,
 	onLocate,
 }: ListingDemoVisibilityProps) {
+	const t = useTranslations("creator.listing");
+	const blockTypeLabel = useBlockTypeLabel();
 	const selectable = blocks.filter((block) => !PRIVATE_DEMO_BLOCK_TYPES.has(block.type));
 
 	return (
 		<div className='flex flex-col gap-3'>
 			<div className='flex items-center justify-between gap-2'>
 				<p className='text-xs text-muted-foreground'>
-					<span className='font-medium text-foreground'>{api.selected.size}</span>{" "}
-					of {selectable.length} blocks shown
+					{t.rich("blocksShown", {
+						count: api.selected.size,
+						total: selectable.length,
+						b: (chunks) => (
+							<span className='font-medium text-foreground'>{chunks}</span>
+						),
+					})}
 				</p>
 				<div className='flex gap-1'>
 					<Button
@@ -88,7 +96,7 @@ export function ListingDemoVisibility({
 						disabled={disabled}
 						onClick={api.selectAll}
 					>
-						Select all
+						{t("selectAll")}
 					</Button>
 					<Button
 						type='button'
@@ -98,7 +106,7 @@ export function ListingDemoVisibility({
 						disabled={disabled || api.selected.size === 0}
 						onClick={api.clear}
 					>
-						Clear
+						{t("clear")}
 					</Button>
 				</div>
 			</div>
@@ -106,10 +114,10 @@ export function ListingDemoVisibility({
 
 			{blocks.length === 0 ? (
 				<p className='rounded-lg bg-muted/50 px-4 py-3 text-sm text-muted-foreground'>
-					This version has no content yet.
+					{t("noContent")}
 				</p>
 			) : (
-				<ul aria-label='Demo content' className='flex flex-col gap-0.5'>
+				<ul aria-label={t("demoContent")} className='flex flex-col gap-0.5'>
 					{orderTree(blocks).map(({ block, depth }) => {
 						const parentHidden = Boolean(
 							block.parent_block_id && !api.selected.has(block.parent_block_id),
@@ -121,6 +129,7 @@ export function ListingDemoVisibility({
 							? databases.find((db) => db.id === ref.databaseId)
 							: undefined;
 						const Icon = BLOCK_ICONS[block.type] ?? AlignLeft;
+						const typeLabel = blockTypeLabel(block.type);
 						const locked = isPrivate || parentHidden || disabled;
 
 						return (
@@ -134,7 +143,12 @@ export function ListingDemoVisibility({
 								>
 									<input
 										type='checkbox'
-										aria-label={`Show ${BLOCK_TYPE_LABELS[block.type] ?? block.type}: ${ref ? database?.name ?? "database" : describeBlock(block)}`}
+										aria-label={t("showTyped", {
+											type: typeLabel,
+											name: ref
+												? (database?.name ?? "database")
+												: describeBlock(block, typeLabel),
+										})}
 										className='size-4 shrink-0 cursor-pointer accent-primary disabled:cursor-not-allowed'
 										checked={checked}
 										disabled={locked}
@@ -153,12 +167,12 @@ export function ListingDemoVisibility({
 											locked && "opacity-60",
 										)}
 									>
-										{ref ? database?.name ?? "Database" : describeBlock(block)}
+										{ref ? database?.name ?? "Database" : describeBlock(block, typeLabel)}
 									</button>
 									{isPrivate && (
 										<span className='inline-flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground'>
 											<Lock className='size-3' />
-											Private
+											{t("private")}
 										</span>
 									)}
 								</div>
@@ -194,6 +208,7 @@ function DatabaseRulesEditor({
 	onChange: (patch: Partial<DemoDatabaseRules>) => void;
 	indent: number;
 }) {
+	const t = useTranslations("creator.listing");
 	const rowValue = rules.row_ids ? rules.row_ids.length : (rules.row_limit ?? 0);
 	// Title is always shown and private columns never are, so only the rest toggle.
 	const toggleableIds = database.properties
@@ -218,19 +233,19 @@ function DatabaseRulesEditor({
 			<div className='flex flex-col gap-1.5'>
 				<div className='flex items-center justify-between gap-2'>
 					<span className='text-[11px] font-medium uppercase tracking-wide text-muted-foreground'>
-						Columns
+						{t("columns")}
 					</span>
 					{toggleableIds.length > 0 && (
 						<button
 							type='button'
 							disabled={disabled}
-							aria-label={allColumnsOn ? "Clear columns" : "Select all columns"}
+							aria-label={allColumnsOn ? t("clearColumns") : t("selectColumns")}
 							onClick={() =>
 								onChange({ property_ids: allColumnsOn ? [] : toggleableIds })
 							}
 							className='text-xs font-medium text-primary hover:underline disabled:opacity-50'
 						>
-							{allColumnsOn ? "Clear" : "Select all"}
+							{allColumnsOn ? t("clear") : t("selectAll")}
 						</button>
 					)}
 				</div>
@@ -247,9 +262,9 @@ function DatabaseRulesEditor({
 								disabled={isTitle || isPrivate || disabled}
 								title={
 									isPrivate
-										? "People and files are never public"
+										? t("privateColumn")
 										: isTitle
-											? "The title column is always shown"
+											? t("titleColumn")
 											: undefined
 								}
 								onClick={() =>
@@ -277,7 +292,7 @@ function DatabaseRulesEditor({
 
 			<div className='flex items-center justify-between gap-3'>
 				<span className='text-[11px] font-medium uppercase tracking-wide text-muted-foreground'>
-					Rows
+					{t("rows")}
 				</span>
 				<div className='flex items-center gap-1'>
 					<Button
@@ -285,14 +300,14 @@ function DatabaseRulesEditor({
 						variant='outline'
 						size='icon'
 						className='size-7'
-						aria-label='Fewer rows'
+						aria-label={t("fewerRows")}
 						disabled={disabled || rowValue <= 0}
 						onClick={() => setRows(rowValue - 1)}
 					>
 						<Minus className='size-3.5' />
 					</Button>
 					<span
-						aria-label='Rows shown'
+						aria-label={t("rowsShown")}
 						className='w-14 text-center text-sm tabular-nums'
 					>
 						{rowValue} / {database.rows.length}
@@ -302,7 +317,7 @@ function DatabaseRulesEditor({
 						variant='outline'
 						size='icon'
 						className='size-7'
-						aria-label='More rows'
+						aria-label={t("moreRows")}
 						disabled={
 							disabled ||
 							rowValue >= Math.min(DEMO_MAX_ROWS, database.rows.length)

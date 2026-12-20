@@ -7,41 +7,30 @@ import {
 	Sparkles,
 	WandSparkles,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/shared/ui/button";
-import type { QuickActionItem } from "../model/types";
+import type { AiChatTranslator, QuickActionItem } from "../model/types";
 
 interface AiChatEmptyStateProps {
 	onSelectQuickAction: (action: QuickActionItem) => void;
 	disabled?: boolean;
 }
 
-export const QUICK_ACTIONS: QuickActionItem[] = [
-	{
-		id: "create-page",
-		label: "Create a page",
-		prompt: "Create a new page about [topic], including [sections].",
-		iconName: "list-plus",
-	},
-	{
-		id: "improve-writing",
-		label: "Improve writing",
-		prompt: "Improve the wording of the following text:\n[text to improve]",
-		iconName: "wand",
-	},
-	{
-		id: "summarize",
-		label: "Summarize",
-		prompt: "Summarize the following text:\n[text to summarize]",
-		iconName: "align-left",
-	},
-	{
-		id: "expand-writing",
-		label: "Expand writing",
-		prompt: "Expand the following text while keeping its main ideas:\n[text to expand]",
-		iconName: "maximize",
-	},
+const QUICK_ACTION_ICONS: Pick<QuickActionItem, "id" | "iconName">[] = [
+	{ id: "create-page", iconName: "list-plus" },
+	{ id: "improve-writing", iconName: "wand" },
+	{ id: "summarize", iconName: "align-left" },
+	{ id: "expand-writing", iconName: "maximize" },
 ];
+
+export function getQuickActions(t: AiChatTranslator): QuickActionItem[] {
+	return QUICK_ACTION_ICONS.map((action) => ({
+		...action,
+		label: t(`quickActions.${action.id}.label`),
+		prompt: t(`quickActions.${action.id}.prompt`),
+	}));
+}
 
 export function getQuickActionIcon(iconName: QuickActionItem["iconName"]) {
 	switch (iconName) {
@@ -76,6 +65,8 @@ export function AiChatEmptyState({
 	onSelectQuickAction,
 	disabled = false,
 }: AiChatEmptyStateProps) {
+	const t = useTranslations("aiChat");
+
 	return (
 		<div className='flex flex-1 flex-col items-center pt-8 pb-4 text-center sm:pt-14'>
 			<div className='mb-4 flex size-11 items-center justify-center rounded-xl border border-border/80 bg-muted/70 text-foreground/80'>
@@ -83,16 +74,15 @@ export function AiChatEmptyState({
 			</div>
 
 			<h2 className='text-[26px] font-semibold tracking-tight text-foreground'>
-				How can I help you today?
+				{t("home.title")}
 			</h2>
 
 			<p className='mt-2 max-w-[384px] text-sm text-muted-foreground'>
-				Ask AI to improve your writing or create content for your
-				workspace.
+				{t("emptyState.description")}
 			</p>
 
 			<div className='mt-7 grid w-full max-w-[450px] grid-cols-1 gap-2.5 sm:grid-cols-2'>
-				{QUICK_ACTIONS.map((action) => (
+				{getQuickActions(t).map((action) => (
 					<Button
 						key={action.id}
 						type='button'

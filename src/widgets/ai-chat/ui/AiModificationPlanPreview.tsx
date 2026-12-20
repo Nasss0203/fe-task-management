@@ -18,6 +18,7 @@ import {
 	Trash2,
 	Undo2,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import type {
@@ -34,9 +35,13 @@ import { usePageBlocks } from "@/entities/page-block/model/page-block.queries";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
+import type { PageCompositionDatabase } from "@/entities/ai-assistant/model/page-composition.types";
+
 import { AiDraftStatusBadge, type AiDraftStatus } from "./AiDraftStatusBadge";
+import { CompositionDatabaseTable } from "./AiPageCompositionPreview";
 import { getAiChatErrorMessage } from "../model/ai-chat-error";
-import { formatPlanCounts, pluralize } from "../model/ai-plan-counts";
+import { formatPlanCounts } from "../model/ai-plan-counts";
+import type { AiChatTranslator } from "../model/types";
 import { useAiChatStore } from "../model/use-ai-chat-store";
 
 interface AiModificationPlanPreviewProps {
@@ -85,13 +90,13 @@ function getModificationPlan(
 	return output as AiModificationPlan;
 }
 
-function renderFieldValue(value: unknown): ReactNode {
+function renderFieldValue(t: AiChatTranslator, value: unknown): ReactNode {
 	if (value === null || value === undefined) {
-		return <span className='italic text-muted-foreground'>Empty</span>;
+		return <span className='italic text-muted-foreground'>{t("emptyValue")}</span>;
 	}
 
 	if (typeof value === "boolean") {
-		return value ? "Yes" : "No";
+		return value ? t("yes") : t("no");
 	}
 
 	if (typeof value === "number") {
@@ -102,7 +107,7 @@ function renderFieldValue(value: unknown): ReactNode {
 		return value.length > 0 ? (
 			<span className='whitespace-pre-wrap break-words'>{value}</span>
 		) : (
-			<span className='italic text-muted-foreground'>Empty</span>
+			<span className='italic text-muted-foreground'>{t("emptyValue")}</span>
 		);
 	}
 
@@ -126,8 +131,8 @@ function renderFieldValue(value: unknown): ReactNode {
  */
 const OPTION_TYPES = new Set<PropertyType>([PropertyType.SELECT, PropertyType.MULTI_SELECT, PropertyType.STATUS]);
 
-function optionLabel(value: unknown, options: ReadonlyMap<string, string>): unknown {
-	const label = (id: string) => options.get(id) ?? `${id} (không còn trong bảng)`;
+function optionLabel(t: AiChatTranslator, value: unknown, options: ReadonlyMap<string, string>): unknown {
+	const label = (id: string) => options.get(id) ?? t("missingOption", { id });
 	if (typeof value === "string") return label(value);
 	if (Array.isArray(value) && value.every((item) => typeof item === "string")) return value.map(label).join(", ");
 	return value;
@@ -137,19 +142,20 @@ function PlanDataFields({
 	values,
 	propertyNames,
 	optionNames,
-	emptyMessage = "No fields provided.",
+	emptyMessage,
 }: {
 	values: Record<string, unknown>;
 	propertyNames?: ReadonlyMap<string, string>;
 	optionNames?: ReadonlyMap<string, ReadonlyMap<string, string>>;
 	emptyMessage?: string;
 }) {
+	const t = useTranslations("aiChat.plan");
 	const entries = Object.entries(values);
 
 	if (entries.length === 0) {
 		return (
 			<p className='text-xs italic text-muted-foreground'>
-				{emptyMessage}
+				{emptyMessage ?? t("noFields")}
 			</p>
 		);
 	}
@@ -159,7 +165,7 @@ function PlanDataFields({
 			{entries.map(([key, value]) => {
 				const displayName = propertyNames?.get(key) ?? key;
 				const options = optionNames?.get(key);
-				const shown = options ? optionLabel(value, options) : value;
+				const shown = options ? optionLabel(t, value, options) : value;
 
 				return (
 					<div
@@ -174,7 +180,7 @@ function PlanDataFields({
 						</dt>
 
 						<dd className='min-w-0 text-xs leading-relaxed text-foreground'>
-							{renderFieldValue(shown)}
+							{renderFieldValue(t, shown)}
 						</dd>
 					</div>
 				);
@@ -182,14 +188,6 @@ function PlanDataFields({
 		</dl>
 	);
 }
-
-const BLOCK_TYPE_LABELS: Record<AiModificationBlockInput["type"], string> = {
-	TEXT: "Text",
-	HEADER: "Heading",
-	QUOTE: "Quote",
-	TODO: "To-do",
-	TOGGLE: "Toggle",
-};
 
 function textOf(content: unknown): string | null {
 	return content &&
@@ -212,6 +210,7 @@ function ExistingBlockName({
 	pageId: string;
 	blockId: string;
 }) {
+	const t = useTranslations("aiChat.plan");
 	const { data: blocks } = usePageBlocks(pageId);
 	const text = textOf(blocks?.find((block) => block.id === blockId)?.content);
 
@@ -220,7 +219,7 @@ function ExistingBlockName({
 			“{truncate(text.trim())}”
 		</span>
 	) : (
-		<span title={blockId}>an existing block</span>
+		<span title={blockId}>{t("existingBlock")}</span>
 	);
 }
 
@@ -231,6 +230,7 @@ function InsertLocation({
 	pageId: string;
 	operation: Extract<AiModificationOperation, { type: "INSERT_BLOCKS" }>;
 }) {
+	const t = useTranslations("aiChat.plan");
 	const { parentBlockId, afterBlockId } = operation;
 	const after = afterBlockId && (
 		<ExistingBlockName pageId={pageId} blockId={afterBlockId} />
@@ -242,22 +242,32 @@ function InsertLocation({
 	// null afterBlockId appends to the end of the sibling group (see backend plan types).
 	if (parent)
 		return after ? (
-			<>Inside {parent}, after {after}</>
+			<>{t.rich("insideAfter", { parent: () => parent, after: () => after })}</>
 		) : (
-			<>At the end of {parent}</>
+			<>{t.rich("endOf", { parent: () => parent })}</>
 		);
 
-	return after ? <>After {after}</> : <>At the end of the page</>;
+	return after ? <>{t.rich("after", { after: () => after })}</> : <>{t("endOfPage")}</>;
 }
 
 export function BlockContentPreview({ block }: { block: AiModificationBlockInput }) {
+	const t = useTranslations("aiChat.plan");
 	const text = textOf(block.content);
+
+	if (block.type === "DIVIDER") {
+		return (
+			<hr
+				className='my-1 border-border'
+				aria-label={t("blockTypes.DIVIDER")}
+			/>
+		);
+	}
 
 	if (text === null) {
 		return (
 			<PlanDataFields
 				values={block.content}
-				emptyMessage='This block has no content fields.'
+				emptyMessage={t("noContent")}
 			/>
 		);
 	}
@@ -265,7 +275,7 @@ export function BlockContentPreview({ block }: { block: AiModificationBlockInput
 	const body = text.trim() ? (
 		<span className='whitespace-pre-wrap break-words'>{text}</span>
 	) : (
-		<span className='italic text-muted-foreground'>Empty block</span>
+		<span className='italic text-muted-foreground'>{t("emptyBlock")}</span>
 	);
 
 	switch (block.type) {
@@ -297,7 +307,7 @@ export function BlockContentPreview({ block }: { block: AiModificationBlockInput
 					<TodoCheckbox checked={checked} />
 
 					<span className='sr-only'>
-						{checked ? "Checked:" : "Not checked:"}
+						{checked ? t("checked") : t("notChecked")}
 					</span>
 
 					<span
@@ -328,6 +338,28 @@ export function BlockContentPreview({ block }: { block: AiModificationBlockInput
 						className='mt-0.5 size-4 shrink-0 text-muted-foreground'
 						aria-hidden='true'
 					/>
+					<span className='min-w-0 leading-relaxed'>{body}</span>
+				</div>
+			);
+
+		case "CALLOUT":
+			return (
+				<div className='flex items-start gap-2 rounded-md bg-muted px-3 py-2 text-sm text-foreground'>
+					<span aria-hidden='true'>💡</span>
+					<span className='min-w-0 leading-relaxed'>{body}</span>
+				</div>
+			);
+
+		case "BULLETED_LIST":
+		case "NUMBERED_LIST":
+			return (
+				<div className='flex items-start gap-2 text-sm text-foreground'>
+					<span
+						className='shrink-0 text-muted-foreground'
+						aria-hidden='true'
+					>
+						{block.type === "NUMBERED_LIST" ? "1." : "•"}
+					</span>
 					<span className='min-w-0 leading-relaxed'>{body}</span>
 				</div>
 			);
@@ -407,10 +439,12 @@ function InsertBlocksPreview({
 	operation: Extract<AiModificationOperation, { type: "INSERT_BLOCKS" }>;
 	defaultOpen: boolean;
 }) {
+	const t = useTranslations("aiChat.plan");
+
 	return (
 		<OperationSection
 			icon={<Plus className='size-3.5' />}
-			title={`Add ${pluralize(operation.blocks.length, "block", "blocks")}`}
+			title={t("addBlocks", { count: operation.blocks.length })}
 			subtitle={<InsertLocation pageId={pageId} operation={operation} />}
 			defaultOpen={defaultOpen}
 		>
@@ -432,11 +466,53 @@ function InsertBlocksPreview({
 						</div>
 
 						<span className='mt-0.5 shrink-0 text-[10px] font-medium uppercase tracking-wide text-muted-foreground/80'>
-							{BLOCK_TYPE_LABELS[block.type] ?? block.type}
+							{t.has(`blockTypes.${block.type}`) ? t(`blockTypes.${block.type}`) : block.type}
 						</span>
 					</li>
 				))}
 			</ul>
+		</OperationSection>
+	);
+}
+
+function CreateDatabasePreview({
+	operation,
+	defaultOpen,
+}: {
+	operation: Extract<AiModificationOperation, { type: "CREATE_DATABASE" }>;
+	defaultOpen: boolean;
+}) {
+	const t = useTranslations("aiChat.plan");
+	const database: PageCompositionDatabase = {
+		ref: "database",
+		name: operation.name,
+		properties: operation.properties.map((property, index) =>
+			property.type === "SELECT"
+				? {
+						ref: `property-${index}`,
+						name: property.name,
+						type: "SELECT",
+						options: (property.options ?? []).map((name, optionIndex) => ({
+							ref: `option-${optionIndex}`,
+							name,
+						})),
+					}
+				: { ref: `property-${index}`, name: property.name, type: property.type },
+		),
+		views: [],
+		rows: [],
+	};
+
+	return (
+		<OperationSection
+			icon={<DatabaseIcon className='size-3.5' />}
+			title={t("addDatabase")}
+			subtitle={operation.name}
+			defaultOpen={defaultOpen}
+		>
+			<div className='px-3 py-2.5'>
+				<CompositionDatabaseTable database={database} />
+			</div>
 		</OperationSection>
 	);
 }
@@ -457,6 +533,7 @@ function CreateDatabaseRowsPreview({
 	>;
 	defaultOpen: boolean;
 }) {
+	const t = useTranslations("aiChat.plan");
 	const {
 		data: database,
 		isPending: isDatabaseLoading,
@@ -479,19 +556,20 @@ function CreateDatabaseRowsPreview({
 	return (
 		<OperationSection
 			icon={<DatabaseIcon className='size-3.5' />}
-			title={`Add ${pluralize(operation.rows.length, "row", "rows")}`}
+			title={t("addRows", { count: operation.rows.length })}
 			subtitle={
 				database?.name ? (
-					<>
-						To database{" "}
-						<span className='font-medium text-foreground'>
-							{database.name}
-						</span>
-					</>
+					t.rich("toDatabase", {
+						name: () => (
+							<span className='font-medium text-foreground'>
+								{database.name}
+							</span>
+						),
+					})
 				) : isDatabaseLoading ? (
-					"Loading database..."
+					t("loadingDatabase")
 				) : (
-					<span title={operation.databaseId}>To a database</span>
+					<span title={operation.databaseId}>{t("toUnknownDatabase")}</span>
 				)
 			}
 			defaultOpen={defaultOpen}
@@ -501,9 +579,7 @@ function CreateDatabaseRowsPreview({
 					<AlertCircle className='mt-0.5 size-3.5 shrink-0 text-destructive' />
 
 					<p className='text-[11px] leading-relaxed text-muted-foreground'>
-						Unable to load database metadata. Property IDs are
-						shown instead of names. Review the proposed values
-						carefully.
+						{t("metadataFailed")}
 					</p>
 				</div>
 			)}
@@ -511,7 +587,7 @@ function CreateDatabaseRowsPreview({
 			{isDatabaseLoading && (
 				<p className='flex items-center gap-2 border-b border-border/40 px-3 py-2 text-[11px] text-muted-foreground'>
 					<Loader2 className='size-3.5 animate-spin' />
-					Loading database properties...
+					{t("loadingProperties")}
 				</p>
 			)}
 
@@ -527,14 +603,14 @@ function CreateDatabaseRowsPreview({
 
 						<div className='min-w-0 flex-1'>
 							<p className='mb-1.5 text-[11px] font-medium text-muted-foreground'>
-								Row {rowIndex + 1}
+								{t("row", { number: rowIndex + 1 })}
 							</p>
 
 							<PlanDataFields
 								values={row.values}
 								propertyNames={propertyNames}
 								optionNames={optionNames}
-								emptyMessage='This row has no property values.'
+								emptyMessage={t("emptyRow")}
 							/>
 						</div>
 					</li>
@@ -561,6 +637,7 @@ function NestedBlocks({
 	pageId: string;
 	operation: BlockDeleteOperation;
 }) {
+	const t = useTranslations("aiChat.plan");
 	const { data: blocks } = usePageBlocks(pageId);
 	const nested: string[] = [];
 	const pending = [operation.blockId];
@@ -568,7 +645,7 @@ function NestedBlocks({
 		const parentId = pending.shift();
 		for (const block of blocks ?? []) {
 			if (block.parent_block_id === parentId) {
-				nested.push(textOf(block.content)?.trim() || "Untitled block");
+				nested.push(textOf(block.content)?.trim() || t("untitledBlock"));
 				pending.push(block.id);
 			}
 		}
@@ -576,7 +653,7 @@ function NestedBlocks({
 
 	return (
 		<div className='mt-1 text-xs text-muted-foreground'>
-			<p>+ {pluralize(operation.childCount, "nested block", "nested blocks")}</p>
+			<p>{t("nestedBlocks", { count: operation.childCount })}</p>
 			{nested.length > 0 && (
 				<ul className='mt-0.5 list-inside list-disc'>
 					{nested.slice(0, LISTED_NESTED_BLOCKS).map((text, index) => (
@@ -585,7 +662,7 @@ function NestedBlocks({
 						</li>
 					))}
 					{nested.length > LISTED_NESTED_BLOCKS && (
-						<li>and {nested.length - LISTED_NESTED_BLOCKS} more</li>
+						<li>{t("more", { count: nested.length - LISTED_NESTED_BLOCKS })}</li>
 					)}
 				</ul>
 			)}
@@ -603,11 +680,13 @@ function BlockDeletePreview({
 	operations: BlockDeleteOperation[];
 	defaultOpen: boolean;
 }) {
+	const t = useTranslations("aiChat.plan");
+
 	return (
 		<OperationSection
 			icon={<Trash2 className='size-3.5 text-destructive' />}
-			title={`Delete ${pluralize(operations.length, "block", "blocks")}`}
-			subtitle='Removed from the page; can be undone for 24 hours'
+			title={t("deleteBlocks", { count: operations.length })}
+			subtitle={t("deleteSubtitle")}
 			defaultOpen={defaultOpen}
 		>
 			<ul className='divide-y divide-border/40'>
@@ -633,7 +712,7 @@ function BlockDeletePreview({
 						</div>
 
 						<span className='mt-0.5 shrink-0 text-[10px] font-medium uppercase tracking-wide text-destructive/80'>
-							Delete
+							{t("delete")}
 						</span>
 					</li>
 				))}
@@ -652,6 +731,7 @@ function UndoDeleteFooter({
 	pageId: string;
 	appliedAt: string;
 }) {
+	const t = useTranslations("aiChat");
 	const undo = useUndoAiModificationPlan();
 	// Read the clock once; the server enforces the window anyway.
 	const [openedAt] = useState(() => Date.now());
@@ -660,7 +740,7 @@ function UndoDeleteFooter({
 	return (
 		<div className='flex flex-wrap items-center justify-between gap-2 border-t border-border/50 bg-muted/30 px-4 py-2.5'>
 			<p className='text-xs text-muted-foreground'>
-				Deleted blocks can be restored for 24 hours.
+				{t("plan.undoNotice")}
 			</p>
 			<Button
 				type='button'
@@ -674,11 +754,11 @@ function UndoDeleteFooter({
 							onSuccess: ({ restoredBlockIds }) =>
 								restoredBlockIds.length > 0
 									? toast.success(
-										`Restored ${pluralize(restoredBlockIds.length, "block", "blocks")}.`,
+										t("plan.restored", { count: restoredBlockIds.length }),
 									)
-									: toast.info("Nothing to restore: these blocks are already back."),
+									: toast.info(t("plan.nothingToRestore")),
 							onError: (error) =>
-								toast.error(getAiChatErrorMessage(error, "Unable to undo these changes.")),
+								toast.error(getAiChatErrorMessage(t, error, t("plan.undoFailed"))),
 						},
 					)
 				}
@@ -688,7 +768,7 @@ function UndoDeleteFooter({
 				) : (
 					<Undo2 className='size-4' />
 				)}
-				{undo.isSuccess ? "Undone" : "Undo"}
+				{undo.isSuccess ? t("plan.undone") : t("plan.undo")}
 			</Button>
 		</div>
 	);
@@ -707,11 +787,13 @@ function BlockTextPreview({
 	operations: BlockTextOperation[];
 	defaultOpen: boolean;
 }) {
+	const t = useTranslations("aiChat.plan");
+
 	return (
 		<OperationSection
 			icon={<Pencil className='size-3.5' />}
-			title={`Edit ${pluralize(operations.length, "block", "blocks")}`}
-			subtitle='Only the text changes'
+			title={t("editBlocks", { count: operations.length })}
+			subtitle={t("editSubtitle")}
 			defaultOpen={defaultOpen}
 		>
 			<ul className='divide-y divide-border/40'>
@@ -730,7 +812,7 @@ function BlockTextPreview({
 						</div>
 
 						<span className='mt-0.5 shrink-0 text-[10px] font-medium uppercase tracking-wide text-muted-foreground/80'>
-							Edit
+							{t("edit")}
 						</span>
 					</li>
 				))}
@@ -752,11 +834,13 @@ function TodoTicksPreview({
 	operations: TodoTickOperation[];
 	defaultOpen: boolean;
 }) {
+	const t = useTranslations("aiChat.plan");
+
 	return (
 		<OperationSection
 			icon={<ListChecks className='size-3.5' />}
-			title={`Update ${pluralize(operations.length, "to-do", "to-dos")}`}
-			subtitle='Only the checkbox changes'
+			title={t("updateTodos", { count: operations.length })}
+			subtitle={t("todoSubtitle")}
 			defaultOpen={defaultOpen}
 		>
 			<ul className='divide-y divide-border/40'>
@@ -769,8 +853,8 @@ function TodoTicksPreview({
 							role='img'
 							aria-label={
 								operation.checked
-									? "Not done → Done"
-									: "Done → Not done"
+									? t("willCheck")
+									: t("willUncheck")
 							}
 							className='flex shrink-0 items-center gap-1 text-muted-foreground'
 						>
@@ -791,7 +875,7 @@ function TodoTicksPreview({
 						</span>
 
 						<span className='mt-0.5 shrink-0 text-[10px] font-medium uppercase tracking-wide text-muted-foreground/80'>
-							{operation.checked ? "Check" : "Uncheck"}
+							{operation.checked ? t("check") : t("uncheck")}
 						</span>
 					</li>
 				))}
@@ -828,6 +912,7 @@ export function AiModificationPlanPreview({
 	onConfirm,
 	onDiscard,
 }: AiModificationPlanPreviewProps) {
+	const t = useTranslations("aiChat");
 	const isStale = useAiChatStore((state) => Boolean(state.staleGenerationIds[generation.id]));
 
 	if (generation.capability !== "GENERATE_PAGE_MODIFICATION_PLAN") {
@@ -865,7 +950,7 @@ export function AiModificationPlanPreview({
 		blockDeletes.length > 0 &&
 		Boolean(generation.applied_at);
 
-	const counts = formatPlanCounts(operations);
+	const counts = formatPlanCounts(t, operations);
 
 	return (
 		<div
@@ -883,7 +968,7 @@ export function AiModificationPlanPreview({
 				<div className='min-w-0 flex-1'>
 					<div className='flex items-center justify-between gap-2'>
 						<p className='text-[11px] font-medium uppercase tracking-wide text-muted-foreground'>
-							Page modification plan
+							{t("plan.title")}
 						</p>
 
 						<AiDraftStatusBadge status={status} />
@@ -902,7 +987,7 @@ export function AiModificationPlanPreview({
 							href={`/page/${plan.pageId}`}
 							className='inline-flex items-center gap-0.5 rounded-sm text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 						>
-							Open page
+							{t("plan.openPage")}
 							<ArrowUpRight className='size-3.5' />
 						</Link>
 					</div>
@@ -913,7 +998,7 @@ export function AiModificationPlanPreview({
 			{plan.status === "PLAN_READY" && (
 				<div className='space-y-2 px-4 pb-4'>
 					<p className='text-xs font-semibold text-muted-foreground'>
-						Proposed changes
+						{t("plan.proposedChanges")}
 					</p>
 
 					{plan.operations.map((operation, index) =>
@@ -926,6 +1011,12 @@ export function AiModificationPlanPreview({
 							/>
 						) : operation.type === "CREATE_DATABASE_ROWS" ? (
 							<CreateDatabaseRowsPreview
+								key={index}
+								operation={operation}
+								defaultOpen={expandOperations}
+							/>
+						) : operation.type === "CREATE_DATABASE" ? (
+							<CreateDatabasePreview
 								key={index}
 								operation={operation}
 								defaultOpen={expandOperations}
@@ -957,7 +1048,7 @@ export function AiModificationPlanPreview({
 
 					{plan.operations.length === 0 && (
 						<p className='rounded-lg bg-muted/40 p-3 text-xs text-muted-foreground'>
-							No operations were proposed.
+							{t("plan.noOperations")}
 						</p>
 					)}
 				</div>
@@ -969,7 +1060,7 @@ export function AiModificationPlanPreview({
 					<div className='space-y-2.5 rounded-[8px] border border-amber-500/20 bg-[#fbf3db] p-3 text-[#b07b00] dark:bg-amber-500/15 dark:text-amber-300'>
 						<p className='flex items-center gap-2 text-[13px] font-medium'>
 							<AlertCircle className='size-4 shrink-0' />
-							AI needs more information to continue
+							{t("plan.needsInfo")}
 						</p>
 
 						{plan.contextRequests.map((request, index) => (
@@ -997,10 +1088,10 @@ export function AiModificationPlanPreview({
 				<div className='flex flex-wrap items-center justify-between gap-2 border-t border-border bg-muted/25 px-4 py-2.5'>
 					<p className='text-[12.5px] text-muted-foreground'>
 						{isStale
-							? "The page changed after this draft was created. Send your request again to get a new draft."
+							? t("errors.stale")
 							: plan.status === "PLAN_READY"
-								? "Nothing changes until you apply."
-								: "Or discard this draft."}
+								? t("plan.nothingChanges")
+								: t("plan.orDiscard")}
 					</p>
 
 					<div className='flex items-center gap-2'>
@@ -1013,7 +1104,7 @@ export function AiModificationPlanPreview({
 							className='h-[30px] rounded-[6px] border-input bg-background px-3 text-[13px] font-medium text-foreground shadow-none hover:bg-accent/50'
 						>
 							<Trash2 className='size-3.5' />
-							Discard
+							{t("plan.discard")}
 						</Button>
 
 						{plan.status === "PLAN_READY" && !isStale && (
@@ -1025,7 +1116,7 @@ export function AiModificationPlanPreview({
 								className='h-[30px] rounded-[6px] px-3 text-[13px]'
 							>
 								<Check className='size-3.5' />
-								Apply changes
+								{t("plan.apply")}
 							</Button>
 						)}
 					</div>
@@ -1042,7 +1133,7 @@ export function AiModificationPlanPreview({
 
 			{isCompleted && previewOnly && (
 				<p className='border-t border-border/50 bg-muted/30 px-4 py-2.5 text-xs text-muted-foreground'>
-					Preview only. No changes have been applied.
+					{t("plan.previewOnly")}
 				</p>
 			)}
 		</div>

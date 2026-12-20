@@ -1,12 +1,9 @@
 import type { ApiResponse } from "@/shared/api";
 import instance from "@/shared/api/api-client";
 
-import type { FormDatabase } from "@/entities/database/model/database.types";
 
 import type {
 	BookmarkMetadata,
-	FormAnswerKey,
-	FormAnswerValue,
 	PageBlock,
 	PageBlockJson,
 	PageBlockStyleConfig,
@@ -108,58 +105,6 @@ export const pageBlockApi = {
 			`${PAGE_BLOCK_API}/${blockId}/move`,
 			input,
 			{ headers: getShareHeaders(shareToken) },
-		);
-
-		return response.data.data;
-	},
-
-	getFormDatabase: async (
-		sectionBlockId: string,
-		signal?: AbortSignal,
-		shareToken?: string,
-	): Promise<FormDatabase> => {
-		const response = await instance.get<ApiResponse<FormDatabase>>(
-			`/forms/${sectionBlockId}`,
-			{ signal, headers: getShareHeaders(shareToken) },
-		);
-
-		return response.data.data;
-	},
-
-	submitForm: async (
-		sectionBlockId: string,
-		answers: Record<string, unknown>,
-		shareToken?: string,
-	): Promise<{ row_id: string; success_message: string | null }> => {
-		const response = await instance.post<
-			ApiResponse<{ row_id: string; success_message: string | null }>
-		>(`/forms/${sectionBlockId}/responses`, { answers }, {
-			headers: getShareHeaders(shareToken),
-		});
-
-		return response.data.data;
-	},
-
-	getAnswerKeys: async (
-		sectionBlockId: string,
-		signal?: AbortSignal,
-	): Promise<FormAnswerKey[]> => {
-		const response = await instance.get<ApiResponse<FormAnswerKey[]>>(
-			`/forms/${sectionBlockId}/answer-keys`,
-			{ signal },
-		);
-
-		return response.data.data;
-	},
-
-	setAnswerKey: async (
-		sectionBlockId: string,
-		fieldBlockId: string,
-		input: { correct_value: FormAnswerValue | null; points: number },
-	): Promise<FormAnswerKey> => {
-		const response = await instance.put<ApiResponse<FormAnswerKey>>(
-			`/forms/${sectionBlockId}/answer-keys/${fieldBlockId}`,
-			input,
 		);
 
 		return response.data.data;

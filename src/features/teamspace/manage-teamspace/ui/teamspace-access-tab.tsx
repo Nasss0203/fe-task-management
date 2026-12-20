@@ -1,6 +1,7 @@
 "use client";
 
 import { Lock, Users, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { useUpdateTeamspaceJoinSettings } from "@/entities/teamspace/model/teamspace.mutations";
@@ -13,21 +14,14 @@ import { cn } from "@/shared/lib/utils";
 
 const OPTIONS: Array<{
 	value: TeamspaceVisibility;
-	label: string;
-	description: string;
 	icon: LucideIcon;
 }> = [
 	{
 		value: "OPEN",
-		label: "Open",
-		description:
-			"Anyone in the workspace can find this teamspace and join it.",
 		icon: Users,
 	},
 	{
 		value: "PRIVATE",
-		label: "Private",
-		description: "Only people who are invited or have an invite link can join.",
 		icon: Lock,
 	},
 ];
@@ -41,6 +35,7 @@ export function TeamspaceAccessTab({
 	teamspace,
 	canManage,
 }: TeamspaceAccessTabProps) {
+	const t = useTranslations("teamspace.access");
 	const updateMutation = useUpdateTeamspaceJoinSettings(teamspace.id);
 
 	const handleSelect = (visibility: TeamspaceVisibility) => {
@@ -50,12 +45,12 @@ export function TeamspaceAccessTab({
 			onSuccess: () =>
 				toast.success(
 					visibility === "OPEN"
-						? "Teamspace is now open"
-						: "Teamspace is now private",
+						? t("nowOpen")
+						: t("nowPrivate"),
 				),
 			onError: (error) =>
 				toast.error(
-					getApiErrorMessage(error, "Could not update the access setting."),
+					getApiErrorMessage(error, t("updateFailed")),
 				),
 		});
 	};
@@ -63,7 +58,7 @@ export function TeamspaceAccessTab({
 	return (
 		<div className='flex flex-col gap-4'>
 			<p id='teamspace-access-label' className='text-[13px] font-medium leading-5'>
-				Who can join
+				{t("whoCanJoin")}
 			</p>
 
 			<div
@@ -105,11 +100,11 @@ export function TeamspaceAccessTab({
 							<div className='min-w-0 flex-1'>
 								<div className='flex items-center gap-1.5 text-[13.5px] font-medium leading-5'>
 									<Icon className='size-3.5 shrink-0' />
-									{option.label}
+									{t(option.value)}
 								</div>
 
 								<div className='mt-0.5 text-[12.5px] leading-[19px] text-muted-foreground'>
-									{option.description}
+									{t(`${option.value}Description`)}
 								</div>
 							</div>
 						</button>
@@ -119,7 +114,7 @@ export function TeamspaceAccessTab({
 
 			{!canManage && (
 				<p className='text-xs text-muted-foreground'>
-					Only teamspace owners can change who can join.
+					{t("ownersOnly")}
 				</p>
 			)}
 		</div>

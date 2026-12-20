@@ -147,8 +147,20 @@ describe("Unified Ask: real useAiChat/useAskAi orchestration", () => {
     expect(thread().messages.at(-1)?.generation).toBeUndefined();
   });
 
+  it("keeps a plan in the Dashboard GLOBAL conversation it was asked in", async () => {
+    select(); respond("plan");
+    detail.mockResolvedValue(foundationConversation);
+    const { result } = mount();
+    await send(result);
+    expect(ask.mock.calls[0][0].conversationId).toBe(conversationId);
+    await waitFor(() => expect(thread().messages.at(-1)?.generation).toBeDefined());
+    expect(thread().conversationId).toBe(conversationId);
+    expect(localStorage.getItem(selectedKey()!)).toBe(conversationId);
+    expect(api.createAiConversation).not.toHaveBeenCalled();
+  });
+
   it.each([
-    ["GLOBAL", "plan"], ["PAGE", "composition"], ["PAGE", "writing"],
+    ["PAGE", "composition"], ["PAGE", "writing"],
   ] as const)("does not silently switch a Dashboard %s conversation for %s", async (kind, variant) => {
     select(); respond(variant);
     detail.mockResolvedValue(kind === "PAGE" ? pageConversation : foundationConversation);

@@ -1,6 +1,9 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { format, isValid, parseISO, startOfMonth } from "date-fns";
+import { vi as viDateFns } from "date-fns/locale/vi";
+import { vi as viDayPicker } from "react-day-picker/locale";
 import { Switch } from "radix-ui";
 import { useState } from "react";
 import { DayPicker, type DateRange } from "react-day-picker";
@@ -100,7 +103,9 @@ export function DateCell({
 	disabled,
 	onChange,
 }: DateCellProps) {
-	const text = formatDatabaseDate(value);
+	const t = useTranslations("db.date");
+	const locale = useLocale();
+	const text = formatDatabaseDate(value, locale === "vi" ? "vi-VN" : "en-US");
 	const { start, end, startTime, endTime, timeZone } = readDate(value);
 	const [month, setMonth] = useState<Date>(() =>
 		startOfMonth(start ?? new Date()),
@@ -155,7 +160,11 @@ export function DateCell({
 			)}
 			aria-label={label}
 		>
-			<span className='truncate'>{date ? format(date, "MMM d, yyyy") : label}</span>
+			<span className='truncate'>{date
+					? format(date, locale === "vi" ? "d MMM, yyyy" : "MMM d, yyyy", {
+							locale: locale === "vi" ? viDateFns : undefined,
+						})
+					: label}</span>
 		</div>
 	);
 
@@ -179,7 +188,7 @@ export function DateCell({
 						<span className='truncate'>{text}</span>
 					) : (
 						<span className='text-faint opacity-0 group-hover/date:opacity-100 group-focus-visible/date:opacity-100'>
-							Pick a date
+							{t("pick")}
 						</span>
 					)}
 				</button>
@@ -187,17 +196,17 @@ export function DateCell({
 
 			<PopoverContent align='start' className='w-[17.5rem] p-2'>
 				<div className='flex gap-1.5'>
-					{dateBox(start, rangeMode ? "Start date" : "Date")}
-					{rangeMode && dateBox(end, "End date")}
+					{dateBox(start, rangeMode ? t("startDate") : t("date"))}
+					{rangeMode && dateBox(end, t("endDate"))}
 				</div>
 				{timeMode && start && (
 					<div className='mt-1.5 flex gap-1.5'>
-						{timeBox(startTime ?? DEFAULT_START_TIME, "Start time", (next) =>
+						{timeBox(startTime ?? DEFAULT_START_TIME, t("startTime"), (next) =>
 							emit(start, rangeMode ? end : undefined, { startTime: next }),
 						)}
 						{rangeMode &&
 							end &&
-							timeBox(endTime ?? DEFAULT_END_TIME, "End time", (next) =>
+							timeBox(endTime ?? DEFAULT_END_TIME, t("endTime"), (next) =>
 								emit(start, end, { endTime: next }),
 							)}
 					</div>
@@ -209,11 +218,12 @@ export function DateCell({
 						onClick={() => setMonth(startOfMonth(new Date()))}
 						className='absolute right-[3.75rem] top-0 z-10 h-8 rounded-md px-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground'
 					>
-						Today
+						{t("today")}
 					</button>
 					{rangeMode ? (
 						<DayPicker
 							mode='range'
+							locale={locale === "vi" ? viDayPicker : undefined}
 							selected={{ from: start, to: end } satisfies DateRange}
 							onSelect={(range) => emit(range?.from, range?.to)}
 							month={month}
@@ -226,6 +236,7 @@ export function DateCell({
 					) : (
 						<DayPicker
 							mode='single'
+							locale={locale === "vi" ? viDayPicker : undefined}
 							selected={start}
 							onSelect={(date) => emit(date)}
 							month={month}
@@ -240,7 +251,7 @@ export function DateCell({
 
 				<div className='mt-2 border-t border-border pt-1'>
 					<label className='flex h-[30px] items-center justify-between rounded-md px-2 text-[13.5px] hover:bg-accent'>
-						End date
+						{t("endDate")}
 						<Switch.Root
 							checked={rangeMode}
 							disabled={disabled || !start}
@@ -256,7 +267,7 @@ export function DateCell({
 					</label>
 
 					<label className='flex h-[30px] items-center justify-between rounded-md px-2 text-[13.5px] hover:bg-accent'>
-						Include time
+						{t("includeTime")}
 						<Switch.Root
 							checked={timeMode}
 							disabled={disabled || !start}
@@ -280,7 +291,7 @@ export function DateCell({
 							}}
 							className='flex h-[30px] w-full items-center rounded-md px-2 text-[13.5px] text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50'
 						>
-							Clear
+							{t("clear")}
 						</button>
 					)}
 				</div>

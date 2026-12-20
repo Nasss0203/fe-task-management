@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle2, KeyRound, XCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { Notification } from "@/entities/notification/model/notification.types";
@@ -70,22 +71,6 @@ function getApprovedAccessLevel(
 	return null;
 }
 
-function getAccessLevelLabel(accessLevel: PageShareAccessLevel): string {
-	switch (accessLevel) {
-		case "VIEWER":
-			return "Viewer";
-
-		case "COMMENTER":
-			return "Commenter";
-
-		case "EDITOR":
-			return "Editor";
-
-		case "FULL_ACCESS":
-			return "Full access";
-	}
-}
-
 export function PageAccessRequestNotification({
 	notification,
 
@@ -93,6 +78,8 @@ export function PageAccessRequestNotification({
 
 	onRead,
 }: PageAccessRequestNotificationProps) {
+	const t = useTranslations("notifications");
+
 	// Yêu cầu sửa (từ link chỉ xem / site) chọn sẵn Editor
 	const [accessLevel, setAccessLevel] = useState<PageShareAccessLevel>(
 		notification.metadata?.requestedAccessLevel === "EDITOR"
@@ -165,7 +152,7 @@ export function PageAccessRequestNotification({
 			notification={notification}
 			icon={KeyRound}
 			tone='page'
-			description={notification.message ?? "Requested access to a page."}
+			description={notification.message ?? t("requestedAccess")}
 			isMarkingRead={isMarkingRead}
 			onRead={onRead}
 		>
@@ -181,19 +168,19 @@ export function PageAccessRequestNotification({
 					>
 						<SelectTrigger
 							className='h-8 w-full text-xs'
-							aria-label='Access level'
+							aria-label={t("accessLevel")}
 						>
 							<SelectValue />
 						</SelectTrigger>
 
 						<SelectContent>
-							<SelectItem value='VIEWER'>Viewer</SelectItem>
+							<SelectItem value='VIEWER'>{t("accessLevels.VIEWER")}</SelectItem>
 
-							<SelectItem value='COMMENTER'>Commenter</SelectItem>
+							<SelectItem value='COMMENTER'>{t("accessLevels.COMMENTER")}</SelectItem>
 
-							<SelectItem value='EDITOR'>Editor</SelectItem>
+							<SelectItem value='EDITOR'>{t("accessLevels.EDITOR")}</SelectItem>
 
-							<SelectItem value='FULL_ACCESS'>Full access</SelectItem>
+							<SelectItem value='FULL_ACCESS'>{t("accessLevels.FULL_ACCESS")}</SelectItem>
 						</SelectContent>
 					</Select>
 
@@ -205,7 +192,7 @@ export function PageAccessRequestNotification({
 							disabled={isActionPending}
 							onClick={handleApprove}
 						>
-							{approveMutation.isPending ? "Approving..." : "Approve"}
+							{approveMutation.isPending ? t("approving") : t("approve")}
 						</Button>
 
 						<Button
@@ -216,7 +203,7 @@ export function PageAccessRequestNotification({
 							disabled={isActionPending}
 							onClick={handleReject}
 						>
-							{rejectMutation.isPending ? "Rejecting..." : "Reject"}
+							{rejectMutation.isPending ? t("rejecting") : t("reject")}
 						</Button>
 					</div>
 				</div>
@@ -225,9 +212,9 @@ export function PageAccessRequestNotification({
 			{/* APPROVED */}
 			{requestStatus === "APPROVED" && (
 				<NotificationStatusPill tone='success' icon={CheckCircle2}>
-					Approved
+					{t("approved")}
 					{approvedAccessLevel
-						? ` · ${getAccessLevelLabel(approvedAccessLevel)}`
+						? ` · ${t(`accessLevels.${approvedAccessLevel}`)}`
 						: ""}
 				</NotificationStatusPill>
 			)}
@@ -235,7 +222,7 @@ export function PageAccessRequestNotification({
 			{/* REJECTED */}
 			{requestStatus === "REJECTED" && (
 				<NotificationStatusPill tone='danger' icon={XCircle}>
-					Rejected
+					{t("rejected")}
 				</NotificationStatusPill>
 			)}
 		</NotificationItemShell>

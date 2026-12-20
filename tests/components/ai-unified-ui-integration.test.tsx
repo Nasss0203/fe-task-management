@@ -453,6 +453,21 @@ describe("chat nhiều lượt: the server opens a new conversation for the next
     expect(screen.queryByText(firstText)).toBeNull();
   });
 
+  it("keeps a page edit after a new page draft in the same GLOBAL conversation", async () => {
+    detail.mockResolvedValue(foundationConversation);
+    getGeneration.mockResolvedValue(plan());
+    respond("composition"); mount(); submit("Tạo trang Kế hoạch marketing");
+    expect(await screen.findByText("New page draft")).toBeVisible();
+    await waitFor(() => expect(thread()?.operation).toBeNull());
+    respond("plan"); submit("thêm 2 dòng vào bảng này");
+    expect(await screen.findByRole("button", { name: "Apply changes" })).toBeEnabled();
+    expect(screen.queryByText(notice)).toBeNull();
+    expect(screen.queryByText(/scope/i)).toBeNull();
+    expect(ask.mock.calls[1][0]).toMatchObject({ conversationId });
+    expect(thread().conversationId).toBe(conversationId);
+    expect(screen.getByText("New page draft")).toBeVisible();
+  });
+
   it("moves a translation after a page edit to a new GLOBAL conversation", async () => {
     detail.mockImplementation(async (id) => id === newId ? { ...foundationConversation, id: newId } : pageConversation);
     getGeneration.mockResolvedValue(plan());

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	AuthCard,
 	authInputClassName,
@@ -14,7 +15,7 @@ import {
 } from "@/shared/ui/field";
 import { PasswordInput } from "@/shared/ui/password-input";
 import { useResetPassword } from "../model/use-auth";
-import { getFriendlyApiErrorMessage } from "@/shared/lib/api-error-message";
+import { getTranslatedApiErrorMessage } from "@/shared/lib/api-error-message";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, CheckCircle2, XCircle } from "lucide-react";
 import Link from "next/link";
@@ -23,20 +24,21 @@ import { Suspense, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import z from "zod";
 
-const formSchema = z
-	.object({
-		password: z
-			.string()
-			.min(6, "Mật khẩu phải chứa ít nhất 6 ký tự.")
-			.max(100),
-		confirmPassword: z.string(),
-	})
-	.refine((data) => data.password === data.confirmPassword, {
-		message: "Mật khẩu không khớp",
-		path: ["confirmPassword"],
-	});
-
 function ResetPasswordContent() {
+	const t = useTranslations("auth");
+	const errors = useTranslations("errors");
+	const formSchema = z
+		.object({
+			password: z
+				.string()
+				.min(6, t("passwordMinReset"))
+				.max(100, t("passwordMax")),
+			confirmPassword: z.string(),
+		})
+		.refine((data) => data.password === data.confirmPassword, {
+			message: t("passwordMismatch"),
+			path: ["confirmPassword"],
+		});
 	const searchParams = useSearchParams();
 	const token = searchParams.get("token");
 	const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
@@ -60,9 +62,10 @@ function ResetPasswordContent() {
 				onError: (err: unknown) => {
 					setStatus("error");
 					setErrorMsg(
-						getFriendlyApiErrorMessage(
+						getTranslatedApiErrorMessage(
 							err,
-							"Không thể đặt lại mật khẩu. Vui lòng thử lại.",
+							errors,
+							t("resetFallback"),
 						),
 					);
 				},
@@ -79,8 +82,8 @@ function ResetPasswordContent() {
 						<XCircle className='size-[22px]' />
 					</div>
 				}
-				title='Liên kết không hợp lệ'
-				description='Liên kết đặt lại mật khẩu không tồn tại hoặc đã hết hạn.'
+				title={t("invalidLink")}
+				description={t("resetInvalid")}
 				footer={
 					<div className='flex justify-center w-full'>
 						<Link
@@ -88,14 +91,14 @@ function ResetPasswordContent() {
 							className='inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground'
 						>
 							<ArrowLeft className='h-3.5 w-3.5' />
-							Quay lại đăng nhập
+							{t("backSignIn")}
 						</Link>
 					</div>
 				}
 			>
 				<div className='pt-2'>
 					<Button asChild className={authSubmitButtonClassName}>
-						<Link href='/forgot-password'>Gửi lại yêu cầu</Link>
+						<Link href='/forgot-password'>{t("resendRequest")}</Link>
 					</Button>
 				</div>
 			</AuthCard>
@@ -110,12 +113,12 @@ function ResetPasswordContent() {
 						<CheckCircle2 className='size-[22px]' />
 					</div>
 				}
-				title='Mật khẩu đã được cập nhật!'
-				description='Mật khẩu của bạn đã được đặt lại thành công. Bạn có thể đăng nhập ngay bây giờ.'
+				title={t("passwordUpdated")}
+				description={t("resetSuccess")}
 			>
 				<div className='pt-2'>
 					<Button asChild className={authSubmitButtonClassName}>
-						<Link href='/sign-in'>Đăng nhập ngay</Link>
+						<Link href='/sign-in'>{t("signInNow")}</Link>
 					</Button>
 				</div>
 			</AuthCard>
@@ -124,8 +127,8 @@ function ResetPasswordContent() {
 
 	return (
 		<AuthCard
-			title='Đặt lại mật khẩu'
-			description='Tạo mật khẩu mới cho tài khoản của bạn.'
+			title={t("resetTitle")}
+			description={t("resetDescription")}
 			footer={
 				<div className='flex justify-center w-full'>
 					<Link
@@ -133,7 +136,7 @@ function ResetPasswordContent() {
 						className='inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground'
 					>
 						<ArrowLeft className='h-3.5 w-3.5' />
-						Quay lại đăng nhập
+						{t("backSignIn")}
 					</Link>
 				</div>
 			}
@@ -149,14 +152,14 @@ function ResetPasswordContent() {
 						render={({ field, fieldState }) => (
 							<Field data-invalid={fieldState.invalid} className='gap-1.5'>
 								<FieldLabel htmlFor='reset-password-new' className='text-[13px] font-medium text-foreground'>
-									Mật khẩu mới
+									{t("newPassword")}
 								</FieldLabel>
 								<PasswordInput
 									{...field}
 									id='reset-password-new'
 									aria-invalid={fieldState.invalid}
 									className={authInputClassName}
-									placeholder='Nhập mật khẩu mới'
+									placeholder={t("enterNewPassword")}
 									autoComplete='new-password'
 								/>
 								{fieldState.invalid && (
@@ -172,14 +175,14 @@ function ResetPasswordContent() {
 						render={({ field, fieldState }) => (
 							<Field data-invalid={fieldState.invalid} className='gap-1.5'>
 								<FieldLabel htmlFor='reset-password-confirm' className='text-[13px] font-medium text-foreground'>
-									Xác nhận mật khẩu
+									{t("confirmPassword")}
 								</FieldLabel>
 								<PasswordInput
 									{...field}
 									id='reset-password-confirm'
 									aria-invalid={fieldState.invalid}
 									className={authInputClassName}
-									placeholder='Nhập lại mật khẩu'
+									placeholder={t("reenterPassword")}
 									autoComplete='new-password'
 								/>
 								{fieldState.invalid && (
@@ -205,7 +208,7 @@ function ResetPasswordContent() {
 						{isPending ? (
 							<div className='h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground/35 border-t-primary-foreground' />
 						) : (
-							<span>Cập nhật mật khẩu</span>
+							<span>{t("updatePassword")}</span>
 						)}
 					</Button>
 				</div>

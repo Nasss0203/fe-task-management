@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { GripVertical, Plus } from "lucide-react";
 import { useState } from "react";
 
@@ -12,7 +13,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 
 import {
 	useCreateDatabaseBlock,
-	useCreateForm,
 	useCreatePageBlock,
 	useCreatePageBlockColumns,
 } from "@/entities/page-block/model/page-block.mutations";
@@ -41,6 +41,7 @@ interface PageBlockEditorRowProps {
 }
 
 export function PageBlockEditorRow({ block, shareToken }: PageBlockEditorRowProps) {
+	const t = useTranslations("blocks");
 	const [open, setOpen] = useState(false);
 	const [actionOpen, setActionOpen] = useState(false);
 	const [commentOpen, setCommentOpen] = useState(false);
@@ -49,7 +50,6 @@ export function PageBlockEditorRow({ block, shareToken }: PageBlockEditorRowProp
 
 	const createBlockMutation = useCreatePageBlock(shareToken);
 	const createDatabaseBlockMutation = useCreateDatabaseBlock();
-	const createFormMutation = useCreateForm();
 	const createColumnsMutation = useCreatePageBlockColumns(shareToken);
 	const { requestFocus } = usePageBlockEditor();
 
@@ -58,23 +58,7 @@ export function PageBlockEditorRow({ block, shareToken }: PageBlockEditorRowProp
 		styleConfig,
 		viewType,
 		columnCount,
-		isForm,
-		isQuiz,
 	}: PageBlockCommand) => {
-		if (isForm) {
-			setOpen(false);
-			createFormMutation.mutate(
-				{
-					pageId: block.page_id,
-					parentBlockId: block.parent_block_id,
-					afterBlockId: block.id,
-					quiz: isQuiz,
-				},
-				{ onSuccess: ({ section }) => requestFocus(section.id) },
-			);
-			return;
-		}
-
 		if (columnCount) {
 			setOpen(false);
 			createColumnsMutation.mutate(
@@ -156,7 +140,7 @@ export function PageBlockEditorRow({ block, shareToken }: PageBlockEditorRowProp
 				<PopoverTrigger asChild>
 					<Button
 						type='button'
-						aria-label='Add block'
+						aria-label={t("addBlock")}
 						variant='ghost'
 						size='icon'
 						className={cn("size-7 text-muted-foreground", ROW_HANDLE_CLASS)}
@@ -192,8 +176,8 @@ export function PageBlockEditorRow({ block, shareToken }: PageBlockEditorRowProp
 						ref={handleRef}
 						{...handleProps}
 						type='button'
-						aria-label='Block actions'
-						title='Drag to move · click for options'
+						aria-label={t("actions")}
+						title={t("dragHint")}
 						variant='ghost'
 						size='icon'
 						className={cn(

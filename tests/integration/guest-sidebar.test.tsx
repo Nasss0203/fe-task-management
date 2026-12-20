@@ -162,7 +162,6 @@ function expectNoMemberNavigation() {
 		).not.toBeInTheDocument();
 	}
 	for (const label of [
-		"Settings",
 		"Invite members",
 		"Add account",
 		"Upgrade",
@@ -172,7 +171,6 @@ function expectNoMemberNavigation() {
 			screen.queryByRole("menuitem", { name: label }),
 		).not.toBeInTheDocument();
 	}
-	expect(screen.queryByTestId("settings-dialog")).not.toBeInTheDocument();
 	expect(
 		screen.queryByRole("button", { name: "Create child page" }),
 	).not.toBeInTheDocument();
@@ -253,6 +251,9 @@ describe("workspace membership sidebar", () => {
 		expect(
 			screen.getByRole("menuitem", { name: /Workspace B/ }),
 		).toBeInTheDocument();
+		expect(
+			screen.getByRole("menuitem", { name: "Settings" }),
+		).toBeInTheDocument();
 		expectNoMemberNavigation();
 		expectNoMemberRequests();
 	});
@@ -318,12 +319,33 @@ describe("workspace membership sidebar", () => {
 		},
 	);
 
+	it.each([
+		["true", "MEMBER", true],
+		["", "MEMBER", false],
+		["true", "GUEST", false],
+	] as const)(
+		"with the guide flag %j and membership %s, shows the Guide item: %s",
+		async (flag, membership, visible) => {
+			vi.stubEnv("NEXT_PUBLIC_USER_GUIDE_ENABLED", flag);
+			responses.set("/workspaces/A/access", access("A", membership));
+			renderSidebar();
+			await screen.findByText("Shared with me");
+			const hrefs = screen
+				.queryAllByRole("link", { name: "Guide" })
+				.map((link) => link.getAttribute("href"));
+			expect(hrefs).toEqual(visible ? ["/dashboard/guide"] : []);
+			expect(screen.queryByText("Help")).not.toBeInTheDocument();
+			vi.unstubAllEnvs();
+		},
+	);
+
 	it("does not flash Member navigation or fetch Member data during access loading", async () => {
 		const pending = deferred<WorkspaceAccess>();
 		responses.set("/workspaces/A/access", pending.promise);
 		const user = userEvent.setup();
 		renderSidebar();
 		expectNoMemberNavigation();
+		expect(screen.queryByTestId("settings-dialog")).not.toBeInTheDocument();
 		expect(screen.getByRole("status")).toBeInTheDocument();
 		await user.click(
 			await screen.findByRole("button", { name: /Workspace A/ }),
