@@ -59,6 +59,7 @@
 		"passwordMismatch": "Passwords do not match",
 		"usernameMin": "Username must be at least 5 characters.",
 		"usernameMax": "Username must not exceed 32 characters.",
+		"usernameLetter": "Username must contain at least one letter.",
 		"notVerified": "Account not verified",
 		"verifyInstructions": "Please check your email to verify your account.",
 		"resendEmail": "Resend email",
@@ -146,6 +147,7 @@
 		"profile": {
 			"nameUpdated": "Display name updated",
 			"nameFailed": "Could not update your name.",
+			"nameLetter": "Display name must contain at least one letter.",
 			"imageType": "Use a PNG, JPEG or WebP image.",
 			"imageSize": "Image must be at most 2 MB.",
 			"photoUpdated": "Photo updated",
@@ -868,7 +870,7 @@
 		},
 		"landingPricing": {
 			"title": "Pricing Plans — Simple, Transparent SaaS Pricing | Taskmanly",
-			"description": "Choose the Taskmanly plan that fits your team: Free forever, Pro for growing squads, or Team for scaled organizations. Start free today."
+			"description": "Choose the Taskmanly plan that fits your team: Free forever, Plus for growing teams, or Business for larger organizations. Start free today."
 		},
 		"landingPublish": {
 			"title": "Web Publishing — Turn Pages into Live Websites | Taskmanly",
@@ -3486,7 +3488,7 @@
 		},
 		"productPreview": {
 			"workspace": "Taskmanly Workspace",
-			"plan": "Pro Plan",
+			"plan": "Plus Plan",
 			"active": "Active",
 			"documentPage": "Document Page",
 			"databaseTable": "Database Table",
@@ -4130,7 +4132,7 @@
 			"retryPreview": "Retry loading preview",
 			"untitled": "Untitled",
 			"select": "Select",
-			"basedOn": "Dựa trên:"
+			"basedOn": "Based on:"
 		},
 		"counts": {
 			"operations": "{count, plural, one {# operation} other {# operations}}",
@@ -4162,7 +4164,7 @@
 			"yes": "Yes",
 			"no": "No",
 			"noFields": "No fields provided.",
-			"missingOption": "{id} (không còn trong bảng)",
+			"missingOption": "{id} (no longer in the database)",
 			"blockTypes": {
 				"TEXT": "Text",
 				"HEADER": "Heading",

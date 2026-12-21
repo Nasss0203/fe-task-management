@@ -1,4 +1,3 @@
-import { APP_URL } from "../support/environment";
 import { expect, registerAccount, test } from "../support/fixtures";
 
 test("rejects a wrong password, then signs in and keeps the session after a reload", async ({
@@ -19,12 +18,6 @@ test("rejects a wrong password, then signs in and keeps the session after a relo
 
 	await password.fill(account.password);
 	await signIn.click();
-
-	await expect(page).toHaveURL(`${APP_URL}/`);
-	await page
-		.getByRole("banner")
-		.getByRole("link", { name: "Go to Workspace" })
-		.click();
 
 	const greeting = page.getByText(account.username);
 	await expect(page).toHaveURL(/\/dashboard$/);

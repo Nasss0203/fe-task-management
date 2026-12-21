@@ -18,6 +18,15 @@ describe("locale and messages", () => {
 	});
 	it.each(["en", "vi"])("accepts %s", (locale) => expect(resolveLocale(locale)).toBe(locale));
 	it("has identical recursive message keys", () => expect(keys(en)).toEqual(keys(vi)));
+	it("keeps Vietnamese text out of the English messages", () => {
+		const allowed = ["creator.listing.priceHint", "aiChat.instruction.missingItems", "aiChat.instruction.missingPage"];
+		const vietnamese = /[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i;
+		const leaked = keys(en).filter((key) => {
+			const text = key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], en);
+			return typeof text === "string" && vietnamese.test(text) && !allowed.includes(key);
+		});
+		expect(leaked).toEqual([]);
+	});
 });
 
 describe("translated API errors", () => {

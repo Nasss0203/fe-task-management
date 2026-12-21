@@ -59,6 +59,7 @@
 		"passwordMismatch": "Mật khẩu không khớp",
 		"usernameMin": "Tên đăng nhập phải có ít nhất 5 ký tự.",
 		"usernameMax": "Tên đăng nhập không được vượt quá 32 ký tự.",
+		"usernameLetter": "Tên đăng nhập phải có ít nhất một chữ cái.",
 		"notVerified": "Tài khoản chưa được xác minh",
 		"verifyInstructions": "Vui lòng kiểm tra email của bạn để xác minh tài khoản.",
 		"resendEmail": "Gửi lại email",
@@ -146,6 +147,7 @@
 		"profile": {
 			"nameUpdated": "Đã cập nhật tên hiển thị",
 			"nameFailed": "Không thể cập nhật tên của bạn.",
+			"nameLetter": "Tên hiển thị phải có ít nhất một chữ cái.",
 			"imageType": "Hãy dùng ảnh PNG, JPEG hoặc WebP.",
 			"imageSize": "Ảnh không được vượt quá 2 MB.",
 			"photoUpdated": "Đã cập nhật ảnh",
@@ -868,7 +870,7 @@
 		},
 		"landingPricing": {
 			"title": "Bảng giá — Giá đơn giản, minh bạch | Taskmanly",
-			"description": "Chọn gói Taskmanly phù hợp với nhóm của bạn: Free miễn phí mãi mãi, Pro cho nhóm đang phát triển hoặc Team cho tổ chức lớn. Bắt đầu miễn phí ngay hôm nay."
+			"description": "Chọn gói Taskmanly phù hợp với nhóm của bạn: Free miễn phí mãi mãi, Plus cho nhóm đang phát triển hoặc Business cho tổ chức lớn. Bắt đầu miễn phí ngay hôm nay."
 		},
 		"landingPublish": {
 			"title": "Xuất bản web — Biến page thành website | Taskmanly",
@@ -2349,8 +2351,8 @@
 					"description": "Đơn hàng này đã hết hạn. Vui lòng quay lại trang gói dịch vụ để tạo thanh toán mới."
 				},
 				"canceled": {
-					"title": "Đơn thanh toán đã hủy",
-					"description": "Hệ thống đã ghi nhận đơn hàng bị hủy. Bạn có thể chọn lại gói khi muốn tiếp tục."
+					"title": "Đơn thanh toán đã huỷ",
+					"description": "Hệ thống đã ghi nhận đơn hàng bị huỷ. Bạn có thể chọn lại gói khi muốn tiếp tục."
 				},
 				"unknown": {
 					"title": "Chưa thể xác nhận thanh toán",
@@ -3486,7 +3488,7 @@
 		},
 		"productPreview": {
 			"workspace": "Workspace Taskmanly",
-			"plan": "Gói Pro",
+			"plan": "Gói Plus",
 			"active": "Đang hoạt động",
 			"documentPage": "Page tài liệu",
 			"databaseTable": "Database dạng bảng",

@@ -11,6 +11,7 @@ import {
 	useUpdateUsername,
 	useUploadAvatar,
 } from "@/entities/user/model/account.queries";
+import { USERNAME_LETTER_PATTERN } from "@/entities/user/model/username";
 import { useLogout, useUser } from "@/features/auth";
 import { getApiErrorMessage, getTranslatedApiErrorMessage } from "@/shared/lib/api-error-message";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
@@ -58,6 +59,11 @@ const ProfileSection = () => {
 		const next = username.trim();
 		if (!next || next === user.username || updateUsername.isPending) {
 			setUsername(user.username);
+			return;
+		}
+		if (!USERNAME_LETTER_PATTERN.test(next)) {
+			setUsername(user.username);
+			toast.error(t("nameLetter"));
 			return;
 		}
 		updateUsername.mutate(next, {

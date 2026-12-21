@@ -50,7 +50,7 @@ export default function SignIn() {
 			onSuccess: () => {
 				// e.g. back to the template the user wanted to buy.
 				const next = new URLSearchParams(window.location.search).get("next");
-				router.push(getSafeRedirectPath(next));
+				router.push(getSafeRedirectPath(next, "/dashboard"));
 			},
 			onError: (err: unknown) => {
 				const errorCode = getApiErrorCode(err);
