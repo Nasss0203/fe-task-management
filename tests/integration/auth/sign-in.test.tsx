@@ -93,7 +93,26 @@ describe("SignIn Page Integration", () => {
 			expect(mockLoginMutate).toHaveBeenCalledTimes(1);
 		});
 
-		expect(mockPush).toHaveBeenCalledWith("/");
+		expect(mockPush).toHaveBeenCalledWith("/dashboard");
+	});
+
+	it.each([
+		["/invite/workspace?token=abc", "/invite/workspace?token=abc"],
+		["https://evil.example", "/dashboard"],
+	])("chuyển tới ?next=%s thì vào %s", async (next, expected) => {
+		const user = userEvent.setup();
+		window.history.pushState({}, "", `/sign-in?next=${encodeURIComponent(next)}`);
+		mockLoginMutate.mockImplementation((_data: unknown, options: { onSuccess?: (value: unknown) => void }) => {
+			options?.onSuccess?.({});
+		});
+
+		renderWithIntl(<SignIn />, { locale: "vi" });
+		await user.type(screen.getByLabelText(/email/i), "user@example.com");
+		await user.type(screen.getByLabelText(/mật khẩu/i), "validpassword");
+		await user.click(screen.getByRole("button", { name: /đăng nhập/i }));
+
+		await waitFor(() => expect(mockPush).toHaveBeenCalledWith(expected));
+		window.history.pushState({}, "", "/");
 	});
 
 	it("4. Chuyển hướng sang trang admin nếu user là SYSTEM_ADMIN", async () => {
@@ -118,7 +137,7 @@ describe("SignIn Page Integration", () => {
 			expect(mockLoginMutate).toHaveBeenCalledTimes(1);
 		});
 
-		expect(mockPush).toHaveBeenCalledWith("/");
+		expect(mockPush).toHaveBeenCalledWith("/dashboard");
 	});
 
 	it("5. Hiển thị đúng trạng thái loading", () => {

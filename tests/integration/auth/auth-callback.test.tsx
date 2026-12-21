@@ -58,7 +58,7 @@ describe("Google auth callback", () => {
     );
 
     await waitFor(() => {
-      expect(mocks.replace).toHaveBeenCalledWith("/");
+      expect(mocks.replace).toHaveBeenCalledWith("/dashboard");
     });
 
     expect(mocks.bootstrap).toHaveBeenCalledTimes(1);

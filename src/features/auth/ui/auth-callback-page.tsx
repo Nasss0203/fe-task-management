@@ -68,7 +68,7 @@ function AuthCallbackContent() {
           return;
         }
 
-        router.replace("/");
+        router.replace("/dashboard");
       } catch {
         authSessionLifecycle.clear();
         toast.error(t("googleFailed"));
