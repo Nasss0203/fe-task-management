@@ -64,7 +64,7 @@ describe("CREATE_DATABASE_ROWS preview (L3)", () => {
 
 	it("marks an option that is no longer in the table", () => {
 		preview({ "p-name": "Gọi khách", "p-status": "o-gone" });
-		expect(screen.getByText("o-gone (không còn trong bảng)")).toBeTruthy();
+		expect(screen.getByText("o-gone (no longer in the database)")).toBeTruthy();
 	});
 
 	it("shows the raw value while the table is loading", () => {

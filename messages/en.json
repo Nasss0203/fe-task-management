@@ -870,7 +870,7 @@
 		},
 		"landingPricing": {
 			"title": "Pricing Plans — Simple, Transparent SaaS Pricing | Taskmanly",
-			"description": "Choose the Taskmanly plan that fits your team: Free forever, Pro for growing squads, or Team for scaled organizations. Start free today."
+			"description": "Choose the Taskmanly plan that fits your team: Free forever, Plus for growing teams, or Business for larger organizations. Start free today."
 		},
 		"landingPublish": {
 			"title": "Web Publishing — Turn Pages into Live Websites | Taskmanly",
@@ -3488,7 +3488,7 @@
 		},
 		"productPreview": {
 			"workspace": "Taskmanly Workspace",
-			"plan": "Pro Plan",
+			"plan": "Plus Plan",
 			"active": "Active",
 			"documentPage": "Document Page",
 			"databaseTable": "Database Table",
@@ -4132,7 +4132,7 @@
 			"retryPreview": "Retry loading preview",
 			"untitled": "Untitled",
 			"select": "Select",
-			"basedOn": "Dựa trên:"
+			"basedOn": "Based on:"
 		},
 		"counts": {
 			"operations": "{count, plural, one {# operation} other {# operations}}",
@@ -4164,7 +4164,7 @@
 			"yes": "Yes",
 			"no": "No",
 			"noFields": "No fields provided.",
-			"missingOption": "{id} (không còn trong bảng)",
+			"missingOption": "{id} (no longer in the database)",
 			"blockTypes": {
 				"TEXT": "Text",
 				"HEADER": "Heading",
