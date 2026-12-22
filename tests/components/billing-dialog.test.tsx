@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { AxiosError } from "axios";
+import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type {
@@ -324,6 +326,29 @@ describe("BillingDialog", () => {
 		).toBeInTheDocument();
 		expect(within(plus).getByRole("button", { name: /Stripe/ })).toBeDisabled();
 	});
+
+	it.each([
+		["en", "Your earlier payment is still being processed. Try again in a few minutes."],
+		["vi", "Thanh toán trước đang được xử lý, thử lại sau ít phút."],
+	] as const)(
+		"explains in %s that an earlier payment is still being processed",
+		async (locale, message) => {
+			billingApi.createBillingCheckout.mockRejectedValue(
+				new AxiosError("Conflict", undefined, undefined, undefined, {
+					status: 409,
+					data: { code: "CHECKOUT_PAYMENT_PROCESSING", message: "server text" },
+				} as never),
+			);
+			renderDialog(freeSubscription, locale);
+			act(() => useBillingDialog.getState().setOpen(true));
+
+			await userEvent.click(await screen.findByRole("button", { name: /Stripe/ }));
+
+			await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message));
+			expect(billingApi.navigateToBillingCheckout).not.toHaveBeenCalled();
+			expect(screen.getByRole("button", { name: /Stripe/ })).toBeEnabled();
+		},
+	);
 
 	it("asks for no quote while the workspace is on Free", async () => {
 		renderDialog();

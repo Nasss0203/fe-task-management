@@ -132,6 +132,9 @@ function getErrorMessage(
 				locale,
 			);
 		}
+		if (data?.code === "CHECKOUT_PAYMENT_PROCESSING") {
+			return t("paymentProcessing");
+		}
 		const message = data?.message;
 		if (Array.isArray(message)) return message.join(", ");
 		if (message) return message;
