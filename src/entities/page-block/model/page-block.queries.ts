@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
+import { REALTIME_STALE_MS } from "@/shared/realtime/realtime-stale-time";
 import { pageBlockApi } from "../api/page-block.api";
 
 export const pageBlockKeys = {
@@ -29,6 +30,8 @@ export function usePageBlocks(pageId?: string, enabled = true) {
 		queryFn: ({ signal }) => pageBlockApi.getByPage(pageId!, signal),
 
 		enabled: Boolean(pageId) && enabled,
+
+		staleTime: REALTIME_STALE_MS,
 	});
 }
 

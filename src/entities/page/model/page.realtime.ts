@@ -14,7 +14,7 @@ const PAGE_TREE_REFRESH_EVENTS = new Set<string>([
 export function usePageTreeRealtime(workspaceId?: string, userId?: string) {
 	const queryClient = useQueryClient();
 
-	const refresh = () => {
+	const refresh = (refetchType?: "none") => {
 		if (!workspaceId) return;
 
 		for (const queryKey of [
@@ -24,13 +24,13 @@ export function usePageTreeRealtime(workspaceId?: string, userId?: string) {
 			pageKeys.trash(workspaceId),
 			["pages", "detail"],
 		]) {
-			void queryClient.invalidateQueries({ queryKey });
+			void queryClient.invalidateQueries({ queryKey, refetchType });
 		}
 	};
 
 	useRealtimeRoom(workspaceId ? `workspace:${workspaceId}` : null, (event) => {
 		if (PAGE_TREE_REFRESH_EVENTS.has(event.type)) refresh();
-	});
+	}, () => refresh("none"));
 
 	useRealtimeRoom(userId ? `user:${userId}` : null, (event) => {
 		if (event.type === "page.tree-changed") refresh();

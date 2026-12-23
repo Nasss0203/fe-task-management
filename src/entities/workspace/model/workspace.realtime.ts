@@ -22,18 +22,24 @@ const WORKSPACE_REFRESH_EVENTS = new Set<string>([
 export function useWorkspaceRealtime(workspaceId?: string, userId?: string) {
 	const queryClient = useQueryClient();
 
-	const refresh = (event: RealtimeEvent) => {
-		if (!WORKSPACE_REFRESH_EVENTS.has(event.type)) return;
-
+	const invalidate = (refetchType?: "none") => {
 		for (const queryKey of [
 			workspaceKeys.all,
 			workspaceMemberKeys.all,
 			workspaceInviteKeys.all,
 		]) {
-			void queryClient.invalidateQueries({ queryKey });
+			void queryClient.invalidateQueries({ queryKey, refetchType });
 		}
 	};
 
-	useRealtimeRoom(workspaceId ? `workspace:${workspaceId}` : null, refresh);
+	const refresh = (event: RealtimeEvent) => {
+		if (WORKSPACE_REFRESH_EVENTS.has(event.type)) invalidate();
+	};
+
+	useRealtimeRoom(
+		workspaceId ? `workspace:${workspaceId}` : null,
+		refresh,
+		() => invalidate("none"),
+	);
 	useRealtimeRoom(userId ? `user:${userId}` : null, refresh);
 }

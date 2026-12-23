@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
+import { REALTIME_STALE_MS } from "@/shared/realtime/realtime-stale-time";
 import { pageShareApi } from "../api/page-share.api";
 
 export const pageShareKeys = {
@@ -33,6 +34,8 @@ export function useSharedWithMePages() {
 		queryKey: pageShareKeys.sharedWithMe(),
 
 		queryFn: pageShareApi.getSharedWithMePages,
+
+		staleTime: REALTIME_STALE_MS,
 	});
 }
 
@@ -43,6 +46,8 @@ export function usePageAccess(pageId: string, enabled = true) {
 		enabled: Boolean(pageId) && enabled,
 
 		retry: false,
+
+		staleTime: REALTIME_STALE_MS,
 	});
 }
 export function usePageShares(pageId: string, enabled = true) {
@@ -52,6 +57,8 @@ export function usePageShares(pageId: string, enabled = true) {
 		queryFn: () => pageShareApi.getPageShares(pageId),
 
 		enabled: Boolean(pageId) && enabled,
+
+		staleTime: REALTIME_STALE_MS,
 	});
 }
 
@@ -78,6 +85,8 @@ export function usePageShareSetting(pageId: string, enabled = true) {
 		queryFn: () => pageShareApi.getPageShareSetting(pageId),
 
 		enabled: Boolean(pageId) && enabled,
+
+		staleTime: REALTIME_STALE_MS,
 	});
 }
 

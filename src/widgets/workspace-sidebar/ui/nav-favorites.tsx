@@ -19,6 +19,7 @@ import { CreatePageDialog } from "@/widgets/create-page";
 import { PageActionsMenu } from "@/features/page/page-actions/ui/page-actions-menu";
 import { usePageCsvImport } from "@/widgets/database-view/ui/database-view-import-dialog";
 
+import { prefetchRoute } from "@/shared/lib/prefetch-route";
 import { SidebarPageSection } from "@/widgets/workspace-sidebar/ui/sidebar-page-section";
 
 interface NavFavoritesProps {
@@ -145,6 +146,9 @@ export function NavFavorites({
 					activePageId={activePageId}
 					onOpenPage={(page) => {
 						router.push(`/page/${page.id}`);
+					}}
+					onPrefetchPage={(page) => {
+						prefetchRoute(router, `/page/${page.id}`);
 					}}
 					onCreateChild={(page) => {
 						handleOpenCreateChildPage(page);

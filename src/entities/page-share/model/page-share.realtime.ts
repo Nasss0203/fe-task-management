@@ -14,14 +14,14 @@ export const PAGE_ACCESS_CHANGED = "page.access-changed";
 function usePageAccessRefresh() {
 	const queryClient = useQueryClient();
 
-	return (pageId?: string) => {
+	return (pageId?: string, refetchType?: "none") => {
 		for (const queryKey of [
 			pageShareKeys.all,
 			pageAccessRequestKeys.all,
 			pageEditRequestKeys.all,
 			pageId ? pageKeys.detail(pageId) : ["pages", "detail"],
 		]) {
-			void queryClient.invalidateQueries({ queryKey });
+			void queryClient.invalidateQueries({ queryKey, refetchType });
 		}
 	};
 }
@@ -33,7 +33,7 @@ export function usePageAccessRealtime(pageId?: string) {
 		if (event.type === PAGE_ACCESS_CHANGED || event.type === REALTIME_RESYNC) {
 			refresh(pageId);
 		}
-	});
+	}, () => refresh(pageId, "none"));
 }
 
 export function usePageShareInboxRealtime(userId?: string) {
@@ -44,5 +44,5 @@ export function usePageShareInboxRealtime(userId?: string) {
 
 		const { pageId } = event.payload;
 		refresh(typeof pageId === "string" ? pageId : undefined);
-	});
+	}, () => refresh(undefined, "none"));
 }

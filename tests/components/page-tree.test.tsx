@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PageTreeBase, PageTreeNode } from "@/entities/page/lib/build-page-tree";
 import { PageTree } from "@/entities/page/ui/page-tree";
@@ -64,6 +64,25 @@ describe("PageTree", () => {
 		view.rerender(<PageTree pages={pages([node("new-child")])} onOpenPage={() => {}} onCreateChild={() => {}} />);
 
 		expect(screen.getByText("new-child")).toBeInTheDocument();
+	});
+
+	it("asks to prefetch a nested page when the pointer reaches its title", async () => {
+		const user = userEvent.setup();
+		const onOpenPage = vi.fn();
+		const onPrefetchPage = vi.fn();
+		render(
+			<PageTree
+				pages={tree}
+				activePageId='child'
+				onOpenPage={onOpenPage}
+				onPrefetchPage={onPrefetchPage}
+			/>,
+		);
+
+		await user.hover(screen.getByText("child"));
+
+		expect(onPrefetchPage.mock.calls.map(([page]) => page.id)).toEqual(["child"]);
+		expect(onOpenPage).not.toHaveBeenCalled();
 	});
 
 	it("shows the create button before the page actions", () => {

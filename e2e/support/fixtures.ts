@@ -10,6 +10,10 @@ import {
 } from "@playwright/test";
 import { API_URL, APP_URL, runBackendScript } from "./environment";
 
+const REFRESH_WINDOW_MS = 60_000;
+const MAX_REFRESHES_BEFORE_TEST = 10;
+const refreshedAt: number[] = [];
+
 export type Credentials = {
 	id: string;
 	email: string;
@@ -78,6 +82,9 @@ async function useAccount(
 		baseURL: APP_URL,
 		locale: "en-US",
 	});
+	context.on("request", (request) => {
+		if (request.url().endsWith("/auth/refresh")) refreshedAt.push(Date.now());
+	});
 	const { access_token } = await readData<{ access_token: string }>(
 		await context.request.post(`${API_URL}/auth/login`, {
 			data: { email, password },
@@ -103,7 +110,22 @@ async function useAccount(
 	await context.close();
 }
 
-export const test = base.extend<object, WorkerFixtures>({
+async function waitForRefreshLimit() {
+	const recent = () =>
+		refreshedAt.filter((time) => Date.now() - time < REFRESH_WINDOW_MS).length;
+	while (recent() > MAX_REFRESHES_BEFORE_TEST) {
+		await new Promise((resolve) => setTimeout(resolve, 1_000));
+	}
+}
+
+export const test = base.extend<{ refreshLimit: void }, WorkerFixtures>({
+	refreshLimit: [
+		async ({}, use) => {
+			await waitForRefreshLimit();
+			await use();
+		},
+		{ auto: true, timeout: REFRESH_WINDOW_MS + 10_000 },
+	],
 	owner: [
 		async ({ browser }, use) => useAccount(browser, "owner", use),
 		{ scope: "worker" },

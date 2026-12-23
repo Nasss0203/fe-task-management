@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
+import { REALTIME_STALE_MS } from "@/shared/realtime/realtime-stale-time";
 import { commentApi } from "../api/comment.api";
 import type { Comment, CommentTarget, CommentThread } from "./comment.types";
 
@@ -43,6 +44,7 @@ export function useBlockCommentCounts(
 		queryFn: () => commentApi.blockCounts(pageId, shareToken),
 		enabled: Boolean(pageId) && enabled,
 		refetchOnWindowFocus: true,
+		staleTime: REALTIME_STALE_MS,
 	});
 }
 
@@ -57,6 +59,7 @@ export function useComments(
 		enabled: Boolean(target.id) && enabled,
 		// Chưa có realtime: lấy lại khi quay về tab để thấy comment mới của người khác
 		refetchOnWindowFocus: true,
+		staleTime: REALTIME_STALE_MS,
 	});
 }
 

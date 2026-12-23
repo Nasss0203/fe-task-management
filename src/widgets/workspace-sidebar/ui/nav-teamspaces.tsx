@@ -48,6 +48,7 @@ import {
 
 import { usePlanLimitNotifier } from "@/features/workspace-billing";
 import { getApiErrorMessage } from "@/shared/lib/api-error-message";
+import { prefetchRoute } from "@/shared/lib/prefetch-route";
 import { Button } from "@/shared/ui/button";
 import {
 	DropdownMenu,
@@ -259,6 +260,9 @@ export function NavTeamspaces({
 								onOpenPage={(page) => {
 									router.push(getPageTreeHref(page));
 								}}
+								onPrefetchPage={(page) => {
+									prefetchRoute(router, getPageTreeHref(page));
+								}}
 								onCreateRootPage={() => {
 									handleOpenCreateRootPage(teamspace.id);
 								}}
@@ -388,6 +392,8 @@ interface TeamspaceItemProps {
 
 	onOpenPage: (page: PageTreeBase) => void;
 
+	onPrefetchPage: (page: PageTreeBase) => void;
+
 	onCreateRootPage: () => void;
 
 	onCreateChildPage: (page: Page) => void;
@@ -408,6 +414,7 @@ function TeamspaceItem({
 	activePageId,
 	isCreatingPage = false,
 	onOpenPage,
+	onPrefetchPage,
 	onCreateRootPage,
 	onCreateChildPage,
 	onMovePageToTrash,
@@ -594,6 +601,7 @@ function TeamspaceItem({
 						pages={pageTree}
 						activePageId={activePageId}
 						onOpenPage={onOpenPage}
+						onPrefetchPage={onPrefetchPage}
 						onCreateChild={(page) => {
 							if (!("kind" in page)) {
 								onCreateChildPage(page);

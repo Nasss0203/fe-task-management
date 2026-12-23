@@ -10,6 +10,7 @@ import { useEffect } from "react";
 import { pageApi } from "../api/page.api";
 import type { PageSearchFilters } from "./page.types";
 import { compareCodeUnits } from "@/shared/lib/compare-code-units";
+import { REALTIME_STALE_MS } from "@/shared/realtime/realtime-stale-time";
 
 export const pageKeys = {
 	all: ["pages"] as const,
@@ -106,6 +107,8 @@ export function usePagesByWorkspace(workspaceId?: string, enabled = true) {
 		queryFn: ({ signal }) => pageApi.getByWorkspace(workspaceId!, signal),
 
 		enabled: Boolean(workspaceId) && enabled,
+
+		staleTime: REALTIME_STALE_MS,
 	});
 }
 
@@ -143,6 +146,8 @@ export function usePageFavorites(workspaceId?: string) {
 		queryFn: ({ signal }) => pageApi.getFavorites(workspaceId!, signal),
 
 		enabled: Boolean(workspaceId),
+
+		staleTime: REALTIME_STALE_MS,
 	});
 }
 
@@ -182,6 +187,8 @@ export function usePage(pageId?: string, enabled = true) {
 		enabled: Boolean(pageId) && enabled,
 
 		retry: retryUnlessAccessDenied,
+
+		staleTime: REALTIME_STALE_MS,
 	});
 }
 

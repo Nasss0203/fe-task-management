@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
+import { REALTIME_STALE_MS } from "@/shared/realtime/realtime-stale-time";
 import { workspaceApi } from "../api/workspace.api";
 
 export const workspaceKeys = {
@@ -63,5 +64,6 @@ export function useWorkspaceAccess(workspaceId: string) {
 		queryKey: workspaceKeys.access(workspaceId),
 		queryFn: ({ signal }) => workspaceApi.getAccess(workspaceId, signal),
 		enabled: Boolean(workspaceId),
+		staleTime: REALTIME_STALE_MS,
 	});
 }
