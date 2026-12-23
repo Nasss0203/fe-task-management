@@ -86,6 +86,7 @@ export function PublicNavigationTree({
 							<Link
 								role='treeitem'
 								href={toSiteHref(node.path)}
+								prefetch={false}
 								onClick={handleLinkClick}
 								aria-current={isCurrent ? "page" : undefined}
 								aria-selected={isCurrent}

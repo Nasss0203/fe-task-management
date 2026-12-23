@@ -29,6 +29,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { PublicEditAccessDialog } from "./PublicEditAccessDialog";
 import { PublicPageBlockList } from "./PublicPageBlockList";
 import { PublicPageEditor } from "./PublicPageEditor";
+import { PublicSitePagesProvider } from "./PublicSitePagesProvider";
 import { PublicSiteSidebar, PublicSiteTitle } from "./PublicSiteSidebar";
 
 export const DEFAULT_SIDEBAR_WIDTH = 224;
@@ -305,16 +306,18 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 							</header>
 
 							<div className='mt-12'>
-								{canMutate ? (
-									<PublicPageEditor pageId={page.id} />
-								) : (
-									<PublicPageBlockList
-										blocks={blocks}
-										subdomain={subdomain}
-										path={path}
-										onBlockClick={handleBlockClick}
-									/>
-								)}
+								<PublicSitePagesProvider subdomain={subdomain}>
+									{canMutate ? (
+										<PublicPageEditor pageId={page.id} />
+									) : (
+										<PublicPageBlockList
+											blocks={blocks}
+											subdomain={subdomain}
+											path={path}
+											onBlockClick={handleBlockClick}
+										/>
+									)}
+								</PublicSitePagesProvider>
 							</div>
 
 							<footer className='mt-16 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-6 text-xs text-muted-foreground'>
