@@ -55,6 +55,7 @@ export function SectionBlockEditor({
 	const createBlock = useCreatePageBlock(shareToken);
 	const { focusBlockId, requestFocus, clearFocus } = usePageBlockEditor();
 	const isUntitledRegion = block.is_open && !title && !description;
+	const hasFloatingHeader = isUntitledRegion && block.children.length > 0;
 
 	useEffect(() => {
 		setTitle(getSectionText(block, "title"));
@@ -126,7 +127,7 @@ export function SectionBlockEditor({
 		<section
 			aria-label={title || t("untitledSection")}
 			className={cn(
-				"group/section w-full rounded-xl border border-border py-2.5 pr-2.5 pl-1",
+				"group/section relative w-full rounded-xl border border-border py-2.5 pr-2.5 pl-1",
 				getBlockColor(block.style_config, "background_color") &&
 					"border-transparent",
 				getCalloutSurface(block.style_config),
@@ -137,6 +138,8 @@ export function SectionBlockEditor({
 					"grid min-h-7 grid-cols-[28px_28px_minmax(0,1fr)_auto] items-center",
 					isUntitledRegion &&
 						"opacity-0 transition-opacity group-hover/section:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100 [@media(hover:none)]:opacity-100",
+					hasFloatingHeader &&
+						"-top-4 right-2.5 z-10 rounded-md group-hover/section:pointer-events-auto focus-within:pointer-events-auto [@media(hover:hover)]:pointer-events-none [@media(hover:hover)]:absolute [@media(hover:hover)]:flex [@media(hover:hover)]:w-56 [@media(hover:hover)]:border [@media(hover:hover)]:bg-popover [@media(hover:hover)]:shadow-sm",
 				)}
 			>
 				<span aria-hidden='true' />
@@ -176,7 +179,7 @@ export function SectionBlockEditor({
 						}
 						void enterBody();
 					}}
-					className='min-h-7 min-w-0 border-0 bg-transparent p-0 pl-1 text-base font-semibold leading-7 outline-none placeholder:text-faint'
+					className='min-h-7 min-w-0 flex-1 border-0 bg-transparent p-0 pl-1 text-base font-semibold leading-7 outline-none placeholder:text-faint'
 				/>
 
 				<div className='flex items-center gap-1.5'>
@@ -230,7 +233,12 @@ export function SectionBlockEditor({
 
 					<InSectionProvider value>
 						{block.children.length > 0 ? (
-							<div className='mt-1.5 space-y-1'>
+							<div
+								className={cn(
+									"mt-1.5 space-y-1",
+									hasFloatingHeader && "[@media(hover:hover)]:mt-0",
+								)}
+							>
 								{block.children.map((child) => (
 									<PageBlockEditorRow
 										key={child.id}

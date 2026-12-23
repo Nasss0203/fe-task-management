@@ -307,3 +307,46 @@ test("rejects a color outside the palette for every kind of block", async ({ own
 		expect((await save({ text_color: "purple" })).status()).toBe(200);
 	}
 });
+
+test("keeps an untitled region tight, with its controls on hover", async ({ owner }) => {
+	const pageId = await createPage(owner, "Region spacing");
+	const region = await addBlock(owner, pageId, "SECTION", {}, { background_color: "green" });
+	await addBlock(owner, pageId, "TEXT", { text: "First line" }, {}, region.id);
+	const page = await owner.context.newPage();
+	await page.goto(`/page/${pageId}`);
+	const section = page.locator(`#block-${region.id} section`);
+	const line = section.locator("[data-block-row]").first();
+	const name = section.getByPlaceholder("Untitled section");
+	const header = name.locator("..");
+	const gap = async () => (await line.boundingBox())!.y - (await section.boundingBox())!.y;
+
+	await expect(line).toBeVisible();
+	await page.mouse.move(0, 0);
+	await expect(header).toHaveCSS("opacity", "0");
+	const restingGap = await gap();
+	expect(restingGap).toBeLessThanOrEqual(12);
+
+	await line.hover();
+	await expect(header).toHaveCSS("opacity", "1");
+	expect(await gap()).toBe(restingGap);
+
+	await section.getByRole("button", { name: "Change section color" }).click();
+	const recolored = page.waitForResponse((response) => response.request().method() === "PATCH");
+	await page.getByRole("group", { name: "Background color" }).getByRole("button", { name: "Blue" }).click();
+	expect((await recolored).ok()).toBe(true);
+	await page.keyboard.press("Escape");
+
+	await line.hover();
+	await name.click();
+	await page.keyboard.type("Morning");
+	await expect(name).toBeFocused();
+	expect(await gap()).toBeGreaterThan(restingGap + 20);
+	const named = page.waitForResponse((response) => response.request().method() === "PATCH");
+	await name.blur();
+	expect((await named).ok()).toBe(true);
+	await page.reload();
+	await expect(page.getByPlaceholder("Untitled section")).toHaveValue("Morning");
+	const saved = (await listBlocks(owner, pageId)).find((block) => block.id === region.id);
+	expect(saved?.style_config).toEqual({ background_color: "blue" });
+	await page.close();
+});
