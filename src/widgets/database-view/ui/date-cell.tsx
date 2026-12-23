@@ -113,6 +113,9 @@ export function DateCell({
 	const [rangeMode, setRangeMode] = useState(Boolean(end));
 	const [timeMode, setTimeMode] = useState(Boolean(startTime));
 
+	const formatCaption = (date: Date) =>
+		format(date, locale === "vi" ? "'Tháng' M, yyyy" : "MMMM yyyy");
+
 	if (!interactive) {
 		return <span className='block truncate px-1.5 text-[13.5px]'>{text}</span>;
 	}
@@ -232,6 +235,7 @@ export function DateCell({
 							showOutsideDays
 							disabled={disabled}
 							classNames={CALENDAR_CLASSES}
+							formatters={{ formatCaption }}
 						/>
 					) : (
 						<DayPicker
@@ -245,6 +249,7 @@ export function DateCell({
 							showOutsideDays
 							disabled={disabled}
 							classNames={CALENDAR_CLASSES}
+							formatters={{ formatCaption }}
 						/>
 					)}
 				</div>

@@ -43,7 +43,7 @@ export function RowTitle({
 		return (
 			<div
 				className={cn(
-					"min-w-0 flex-1 [&_input]:h-6 [&_input]:px-0 [&_input]:text-sm [&_input]:font-medium",
+					"min-w-0 flex-1 [&_input]:h-6 [&_input]:px-0 [&_input]:text-sm [&_input]:font-medium [&_input:focus]:bg-transparent [&_input:focus]:ring-0",
 					className,
 				)}
 				onBlur={() => onEditingChange(false)}
