@@ -241,7 +241,7 @@ function TemplateBlockLeaf(props: TemplateBlockRendererProps) {
 		case "TABLE_OF_CONTENTS":
 			return <TableOfContentsBlock headings={block.toc_headings ?? []} />;
 		case "MERMAID":
-			return <ReadOnlyMermaidBlock block={visualBlock} />;
+			return <ReadOnlyMermaidBlock block={{ ...visualBlock, is_open: block.is_open }} />;
 		case "EMBED":
 		case "FIGMA":
 		case "GOOGLE_MAPS":

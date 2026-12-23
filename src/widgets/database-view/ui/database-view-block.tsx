@@ -22,7 +22,7 @@ import { sortRows } from "../lib/sort-rows";
 import { DatabaseShareTokenContext } from "../model/share-token-context";
 import { AddDatabaseViewPopover } from "./add-database-view-popover";
 import { DatabaseCalendarFeedPopover } from "./database-calendar-feed-popover";
-import { DatabaseTitle } from "./database-title";
+import { DatabaseTitle, ReadOnlyDatabaseTitle } from "./database-title";
 import { DatabaseViewExportMenuItem } from "./database-view-export-menu-item";
 import { DatabaseViewImportDialog } from "./database-view-import-dialog";
 import { DatabaseViewFilterPopover } from "./database-view-filter-popover";
@@ -136,9 +136,7 @@ export function DatabaseViewBlock({
 		<DatabaseShareTokenContext.Provider value={shareToken}>
 		<div className='w-full min-w-0 max-w-full'>
 			{readOnly ? (
-				<h3 className='mb-2 truncate px-1 py-0.5 text-2xl font-bold tracking-[-0.02em]'>
-					{database.name || t("untitledDatabase")}
-				</h3>
+				<ReadOnlyDatabaseTitle name={database.name} />
 			) : (
 				<DatabaseTitle databaseId={database.id} name={database.name} />
 			)}

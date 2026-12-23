@@ -6,6 +6,16 @@ import { toast } from "sonner";
 
 import { useRenameDatabase } from "@/entities/database/model/database.mutations";
 
+export function ReadOnlyDatabaseTitle({ name }: { name: string }) {
+	const t = useTranslations("db.view");
+
+	return (
+		<h3 className='mb-2 truncate px-1 py-0.5 text-2xl font-bold tracking-[-0.02em]'>
+			{name || t("untitledDatabase")}
+		</h3>
+	);
+}
+
 export function DatabaseTitle({
 	databaseId,
 	name,

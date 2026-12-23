@@ -39,6 +39,9 @@ import {
 	ReadOnlyDatabaseTable,
 	ReadOnlyDatabaseViewBlock,
 } from "@/widgets/database-view/ui/read-only-database-view-block";
+import { CollapsibleBlock } from "@/entities/page-block/ui/collapsible-block";
+import { CollapsedDatabaseTitle } from "@/widgets/database-view/ui/collapsed-database-title";
+import { ReadOnlyDatabaseTitle } from "@/widgets/database-view/ui/database-title";
 
 export interface ReadOnlyPageBlockNode {
 	id: string;
@@ -200,12 +203,18 @@ function ReadOnlyPageBlockContent({
 			if (disableDatabaseView) {
 				if (block.database) {
 					return (
-						<ReadOnlyDatabaseTable
-							viewName={block.database.view.name}
-							properties={block.database.properties}
-							viewProperties={block.database.view.properties}
-							rows={block.database.rows}
-						/>
+						<CollapsibleBlock
+							isOpen={block.is_open}
+							expandLabel={t("expandDatabase")}
+							title={<ReadOnlyDatabaseTitle name={block.database.name} />}
+						>
+							<ReadOnlyDatabaseTable
+								viewName={block.database.view.name}
+								properties={block.database.properties}
+								viewProperties={block.database.view.properties}
+								rows={block.database.rows}
+							/>
+						</CollapsibleBlock>
 					);
 				}
 
@@ -227,11 +236,23 @@ function ReadOnlyPageBlockContent({
 			}
 
 			return (
-				<ReadOnlyDatabaseViewBlock
-					databaseId={config.database_id}
-					viewId={config.view_id}
-					shareToken={shareToken}
-				/>
+				<CollapsibleBlock
+					isOpen={block.is_open}
+					expandLabel={t("expandDatabase")}
+					title={
+						<CollapsedDatabaseTitle
+							databaseId={config.database_id}
+							readOnly
+							shareToken={shareToken}
+						/>
+					}
+				>
+					<ReadOnlyDatabaseViewBlock
+						databaseId={config.database_id}
+						viewId={config.view_id}
+						shareToken={shareToken}
+					/>
+				</CollapsibleBlock>
 			);
 		}
 		default:

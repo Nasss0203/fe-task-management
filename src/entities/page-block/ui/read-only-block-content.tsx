@@ -28,6 +28,7 @@ import { Fragment, type ReactNode } from "react";
 import { ImageWithFallback } from "./image-with-fallback";
 import { DatabaseMentionChip, PageMentionChip } from "./page-mention-chip";
 import { getCellStyle, readSimpleTable } from "../lib/simple-table";
+import { CollapsibleBlock } from "./collapsible-block";
 import { getTableCellClassName, SimpleTableFrame } from "./simple-table-frame";
 import { AttachedAudio, AttachedFileCard, AttachedVideo } from "./read-only-attachment-media";
 
@@ -819,11 +820,29 @@ export function ReadOnlyEmbedBlock({ block }: BlockContentProps) {
 	);
 }
 
-export function ReadOnlyMermaidBlock({ block }: BlockContentProps) {
+export function CollapsedDiagramTitle() {
+	const t = useTranslations("blocks");
+
+	return <p className='py-1.5 text-[15px] leading-6'>{t("mermaid")}</p>;
+}
+
+export function ReadOnlyMermaidBlock({
+	block,
+}: {
+	block: BlockContentProps["block"] & { is_open?: boolean };
+}) {
 	const t = useTranslations("blocks");
 	const text = getString(getContent(block), "text");
 
-	return text.trim() ? <MermaidDiagram code={text} /> : <EmptyValue>{t("mermaid")}</EmptyValue>;
+	return (
+		<CollapsibleBlock
+			isOpen={block.is_open ?? true}
+			expandLabel={t("expandDiagram")}
+			title={<CollapsedDiagramTitle />}
+		>
+			{text.trim() ? <MermaidDiagram code={text} /> : <EmptyValue>{t("mermaid")}</EmptyValue>}
+		</CollapsibleBlock>
+	);
 }
 
 const TOC_INDENT = { 1: "pl-0", 2: "pl-4", 3: "pl-8" } as const;

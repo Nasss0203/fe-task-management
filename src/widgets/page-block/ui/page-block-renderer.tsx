@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import dynamic from "next/dynamic";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 import { getDatabaseViewConfig } from "@/entities/page-block/lib/get-database-view-config";
@@ -10,6 +11,9 @@ import {
 import { TableOfContentsBlock } from "@/entities/page-block/ui/read-only-block-content";
 import { Separator } from "@/shared/ui/separator";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { CollapsibleBlock } from "@/entities/page-block/ui/collapsible-block";
+import { CollapsedDiagramTitle } from "@/entities/page-block/ui/read-only-block-content";
+import { CollapsedDatabaseTitle } from "@/widgets/database-view/ui/collapsed-database-title";
 import { DatabaseViewBlock } from "@/widgets/database-view/ui/database-view-block";
 import { ReadOnlyDatabaseViewBlock } from "@/widgets/database-view/ui/read-only-database-view-block";
 import { EMBED_BLOCK_TYPES } from "@/entities/page-block/lib/resolve-embed";
@@ -66,7 +70,16 @@ export function PageBlockRenderer({ block, shareToken }: PageBlockRendererProps)
 		case PageBlockType.TABLE_OF_CONTENTS:
 			return <TableOfContentsBlock headings={block.toc_headings ?? []} />;
 		case PageBlockType.MERMAID:
-			return <MermaidBlockEditor block={block} shareToken={shareToken} />;
+			return (
+				<CollapsibleBlockEditor
+					block={block}
+					shareToken={shareToken}
+					expandLabel={t("expandDiagram")}
+					title={<CollapsedDiagramTitle />}
+				>
+					<MermaidBlockEditor block={block} shareToken={shareToken} />
+				</CollapsibleBlockEditor>
+			);
 		case PageBlockType.TOGGLE:
 			return <ToggleBlockEditor block={block} shareToken={shareToken} />;
 		case PageBlockType.SECTION:
@@ -100,17 +113,13 @@ export function PageBlockRenderer({ block, shareToken }: PageBlockRendererProps)
 				);
 			}
 
-			if (shareToken) {
-				return (
-					<ReadOnlyDatabaseViewBlock
-						databaseId={config.database_id}
-						viewId={config.view_id}
-						shareToken={shareToken}
-					/>
-				);
-			}
-
-			return <EditableDatabaseViewBlock block={block} config={config} />;
+			return (
+				<EditableDatabaseViewBlock
+					block={block}
+					config={config}
+					shareToken={shareToken}
+				/>
+			);
 		}
 
 		default:
@@ -122,27 +131,79 @@ export function PageBlockRenderer({ block, shareToken }: PageBlockRendererProps)
 	}
 }
 
+function CollapsibleBlockEditor({
+	block,
+	shareToken,
+	...collapsible
+}: {
+	block: PageBlockNode;
+	shareToken?: string;
+	expandLabel: string;
+	title: ReactNode;
+	children: ReactNode;
+}) {
+	const updateBlock = useUpdatePageBlock(shareToken);
+
+	return (
+		<CollapsibleBlock
+			{...collapsible}
+			isOpen={block.is_open}
+			onExpand={() =>
+				updateBlock.mutate({
+					blockId: block.id,
+					pageId: block.page_id,
+					isOpen: true,
+				})
+			}
+		/>
+	);
+}
+
 /** Tab view đang chọn được lưu vào block: lần sau ai mở cũng thấy view này trước. */
 function EditableDatabaseViewBlock({
 	block,
 	config,
+	shareToken,
 }: {
 	block: PageBlockNode;
 	config: DatabaseViewBlockDataConfig;
+	shareToken?: string;
 }) {
-	const updateBlock = useUpdatePageBlock();
+	const t = useTranslations("blocks");
+	const updateBlock = useUpdatePageBlock(shareToken);
 
 	return (
-		<DatabaseViewBlock
-			databaseId={config.database_id}
-			viewId={config.view_id}
-			onActiveViewChange={(viewId) =>
-				updateBlock.mutate({
-					blockId: block.id,
-					pageId: block.page_id,
-					dataConfig: { ...config, view_id: viewId },
-				})
+		<CollapsibleBlockEditor
+			block={block}
+			shareToken={shareToken}
+			expandLabel={t("expandDatabase")}
+			title={
+				<CollapsedDatabaseTitle
+					databaseId={config.database_id}
+					readOnly={Boolean(shareToken)}
+					shareToken={shareToken}
+				/>
 			}
-		/>
+		>
+			{shareToken ? (
+				<ReadOnlyDatabaseViewBlock
+					databaseId={config.database_id}
+					viewId={config.view_id}
+					shareToken={shareToken}
+				/>
+			) : (
+				<DatabaseViewBlock
+					databaseId={config.database_id}
+					viewId={config.view_id}
+					onActiveViewChange={(viewId) =>
+						updateBlock.mutate({
+							blockId: block.id,
+							pageId: block.page_id,
+							dataConfig: { ...config, view_id: viewId },
+						})
+					}
+				/>
+			)}
+		</CollapsibleBlockEditor>
 	);
 }

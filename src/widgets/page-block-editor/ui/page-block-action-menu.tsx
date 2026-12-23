@@ -4,6 +4,8 @@ import { useTranslations } from "next-intl";
 import {
 	ArrowLeft,
 	ChevronRight,
+	ChevronsDownUp,
+	ChevronsUpDown,
 	Code2,
 	Copy,
 	Link,
@@ -57,6 +59,11 @@ interface PageBlockActionMenuProps {
 	/** Có thì hiện mục "Comment" để mở thread comment của block. */
 	onComment?: () => void;
 }
+
+const COLLAPSIBLE_TYPES = new Set([
+	PageBlockType.DATABASE_VIEW,
+	PageBlockType.MERMAID,
+]);
 
 type MenuMode = "actions" | "turn-into" | "color";
 
@@ -117,6 +124,16 @@ export function PageBlockActionMenu({
 
 	const handleCopyCode = async () => {
 		await navigator.clipboard.writeText(getText(block));
+
+		onClose?.();
+	};
+
+	const handleToggleOpen = async () => {
+		await updateBlock.mutateAsync({
+			blockId: block.id,
+			pageId: block.page_id,
+			isOpen: !block.is_open,
+		});
 
 		onClose?.();
 	};
@@ -389,6 +406,20 @@ export function PageBlockActionMenu({
 
 						<ChevronRight className='ml-auto size-3 text-muted-foreground' />
 					</CommandItem>
+
+					{COLLAPSIBLE_TYPES.has(block.type) && (
+						<CommandItem
+							onSelect={() => void handleToggleOpen()}
+							className='h-[30px] cursor-pointer gap-[9px] text-[13.5px]'
+						>
+							{block.is_open ? (
+								<ChevronsDownUp className='size-[15px]' />
+							) : (
+								<ChevronsUpDown className='size-[15px]' />
+							)}
+							{block.is_open ? t("collapse") : t("expand")}
+						</CommandItem>
+					)}
 
 					<CommandItem
 						onSelect={() => void handleCopyLink()}
