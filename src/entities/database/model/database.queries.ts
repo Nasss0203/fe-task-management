@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
+import { REALTIME_STALE_MS } from "@/shared/realtime/realtime-stale-time";
 
 
 import { databaseApi } from "../api/database.api";
@@ -53,6 +54,8 @@ export function useDatabase(databaseId?: string, enabled = true) {
 		retry: (failureCount, error) =>
 			!(isAxiosError(error) && error.response?.status === 403) &&
 			failureCount < 3,
+
+		staleTime: REALTIME_STALE_MS,
 	});
 }
 
@@ -98,6 +101,8 @@ export function useDatabaseViews(databaseId?: string, enabled = true) {
 		queryFn: ({ signal }) => databaseApi.getViews(databaseId!, signal),
 
 		enabled: Boolean(databaseId) && enabled,
+
+		staleTime: REALTIME_STALE_MS,
 	});
 }
 
@@ -128,6 +133,8 @@ export function useDatabaseView(
 			databaseApi.getViewById(databaseId!, viewId!, signal),
 
 		enabled: Boolean(databaseId) && Boolean(viewId) && enabled,
+
+		staleTime: REALTIME_STALE_MS,
 	});
 }
 
@@ -162,6 +169,8 @@ export function useDatabaseRows(databaseId?: string, enabled = true) {
 		queryFn: ({ signal }) => databaseApi.getRows(databaseId!, signal),
 
 		enabled: Boolean(databaseId) && enabled,
+
+		staleTime: REALTIME_STALE_MS,
 	});
 }
 

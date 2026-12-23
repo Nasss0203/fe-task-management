@@ -27,5 +27,10 @@ export function useCommentsRealtime(pageId?: string) {
 			queryKey: commentKeys.target({ type: targetType, id: targetId }),
 		});
 		void queryClient.invalidateQueries({ queryKey: commentKeys.blockCounts(pageId) });
+	}, () => {
+		void queryClient.invalidateQueries({
+			queryKey: commentKeys.all,
+			refetchType: "none",
+		});
 	});
 }

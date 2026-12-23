@@ -21,15 +21,25 @@ const TEAMSPACE_REFRESH_EVENTS = new Set<string>([
 export function useTeamspaceRealtime(workspaceId?: string, userId?: string) {
 	const queryClient = useQueryClient();
 
-	const refresh = (event: RealtimeEvent) => {
-		if (!workspaceId || !TEAMSPACE_REFRESH_EVENTS.has(event.type)) return;
+	const invalidate = (refetchType?: "none") => {
+		if (!workspaceId) return;
 
-		void queryClient.invalidateQueries({ queryKey: teamspaceKeys.all });
-		void queryClient.invalidateQueries({
-			queryKey: pageKeys.byWorkspace(workspaceId),
-		});
+		for (const queryKey of [
+			teamspaceKeys.all,
+			pageKeys.byWorkspace(workspaceId),
+		]) {
+			void queryClient.invalidateQueries({ queryKey, refetchType });
+		}
 	};
 
-	useRealtimeRoom(workspaceId ? `workspace:${workspaceId}` : null, refresh);
+	const refresh = (event: RealtimeEvent) => {
+		if (TEAMSPACE_REFRESH_EVENTS.has(event.type)) invalidate();
+	};
+
+	useRealtimeRoom(
+		workspaceId ? `workspace:${workspaceId}` : null,
+		refresh,
+		() => invalidate("none"),
+	);
 	useRealtimeRoom(userId ? `user:${userId}` : null, refresh);
 }

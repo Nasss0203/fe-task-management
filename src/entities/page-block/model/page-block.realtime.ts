@@ -94,5 +94,14 @@ export function usePageBlocksRealtime(pageId?: string, rowId?: string) {
 		}
 
 		requestRefreshRef.current();
+	}, () => {
+		if (!pageId) return;
+
+		void queryClient.invalidateQueries({
+			queryKey: rowId
+				? pageBlockKeys.byRow(rowId)
+				: pageBlockKeys.byPage(pageId),
+			refetchType: "none",
+		});
 	});
 }

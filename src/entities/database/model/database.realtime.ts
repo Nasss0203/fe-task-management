@@ -9,13 +9,18 @@ import { databaseKeys } from "./database.queries";
 export function useDatabaseRealtime(database?: { id: string; pageId: string }) {
 	const queryClient = useQueryClient();
 
+	const invalidateAll = (id: string, refetchType?: "none") => {
+		for (const queryKey of [["databases", id], databaseKeys.detail(id)]) {
+			void queryClient.invalidateQueries({ queryKey, refetchType });
+		}
+	};
+
 	useRealtimeRoom(database ? `page:${database.pageId}` : null, (event) => {
 		if (!database) return;
 
 		const { id } = database;
 		if (event.type === REALTIME_RESYNC) {
-			void queryClient.invalidateQueries({ queryKey: ["databases", id] });
-			void queryClient.invalidateQueries({ queryKey: databaseKeys.detail(id) });
+			invalidateAll(id);
 			return;
 		}
 
@@ -40,5 +45,7 @@ export function useDatabaseRealtime(database?: { id: string; pageId: string }) {
 				void queryClient.invalidateQueries({ queryKey: databaseKeys.views(id) });
 				break;
 		}
+	}, () => {
+		if (database) invalidateAll(database.id, "none");
 	});
 }
