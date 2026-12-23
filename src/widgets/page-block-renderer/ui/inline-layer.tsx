@@ -1,11 +1,11 @@
 import type { Ref } from "react";
 
+import { getInlineColorStyle } from "@/entities/page-block/lib/block-colors";
 import {
 	type InlineRun,
 	type InlineStyle,
 	isStyled,
 } from "@/entities/page-block/lib/inline-runs";
-import { INLINE_COLOR_CLASSES } from "@/entities/page-block/ui/read-only-block-content";
 import { cn } from "@/shared/lib/utils";
 
 function getRunClassName(style: InlineStyle): string {
@@ -20,10 +20,8 @@ function getRunClassName(style: InlineStyle): string {
 		link && strike && "[text-decoration-line:underline_line-through]",
 		!isColored && link && "text-primary decoration-primary/50",
 		!isColored && code && "text-destructive",
-		text_color && INLINE_COLOR_CLASSES.text_color[text_color],
 		mention && "text-ring",
 		code && "bg-muted",
-		background_color && INLINE_COLOR_CLASSES.background_color[background_color],
 		mention && "bg-accent-soft",
 		(code || mention || background_color) && "rounded-sm box-decoration-clone",
 	);
@@ -49,7 +47,11 @@ export function InlineLayer({
 		>
 			{runs.map((run, index) =>
 				isStyled(run) ? (
-					<span key={index} className={getRunClassName(run.style)}>
+					<span
+						key={index}
+						className={getRunClassName(run.style)}
+						style={run.style.mention ? undefined : getInlineColorStyle(run.style)}
+					>
 						{run.text}
 					</span>
 				) : (

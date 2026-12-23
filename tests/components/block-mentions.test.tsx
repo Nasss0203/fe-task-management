@@ -162,7 +162,7 @@ describe("TextBlockEditor mentions", () => {
 		);
 		const chip = screen.getByText("@Lan", { selector: "span" });
 		expect(chip).toHaveClass("text-ring");
-		expect(chip.closest(".text-\\(--block-text-gray\\)")).not.toBeNull();
+		expect(chip.closest("[style*='--block-text-gray']")).not.toBeNull();
 	});
 
 	it("does not look people up on a shared link", async () => {

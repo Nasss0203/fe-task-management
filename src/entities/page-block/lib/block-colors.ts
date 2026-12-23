@@ -1,6 +1,12 @@
 import type { CSSProperties } from "react";
 
 import { PageBlockType } from "../model/page-block.types";
+import {
+	type CustomColor,
+	getTextOn,
+	getTextOnPage,
+	parseHexColor,
+} from "./custom-color";
 
 export const BLOCK_COLORS = [
 	"gray",
@@ -16,7 +22,8 @@ export const BLOCK_COLORS = [
 
 export const BLOCK_COLOR_KEYS = ["text_color", "background_color"] as const;
 
-export type BlockColor = (typeof BLOCK_COLORS)[number];
+export type PaletteColor = (typeof BLOCK_COLORS)[number];
+export type BlockColor = PaletteColor | CustomColor;
 export type BlockColorKey = (typeof BLOCK_COLOR_KEYS)[number];
 
 type StyleConfig = Record<string, unknown> | null | undefined;
@@ -56,11 +63,24 @@ const SURFACES_ON_BACKGROUND = {
 	"--sidebar-accent": tint(14),
 };
 
+const TEXT_ON_CUSTOM_BACKGROUND = [
+	"--foreground",
+	"--secondary-foreground",
+	"--block-muted-foreground",
+	"--primary",
+	"--destructive",
+];
+
+export const isCustomColor = (
+	color: BlockColor | null | undefined,
+): color is CustomColor => Boolean(color?.startsWith("#"));
+
 export function getBlockColor(
 	styleConfig: StyleConfig,
 	key: BlockColorKey,
 ): BlockColor | null {
-	return BLOCK_COLORS.find((color) => color === styleConfig?.[key]) ?? null;
+	const value = styleConfig?.[key];
+	return BLOCK_COLORS.find((color) => color === value) ?? parseHexColor(value);
 }
 
 export function setBlockColor(
@@ -94,6 +114,28 @@ function getPadding(type: string): string {
 	return LARGE_TYPES.has(type) ? " px-4 py-3" : " px-2 py-1";
 }
 
+const getBackgroundValue = (color: BlockColor) =>
+	isCustomColor(color) ? color : `var(--block-bg-${color})`;
+
+function getTextValue(
+	color: BlockColor,
+	background: BlockColor | null | undefined,
+): string {
+	if (!isCustomColor(color)) return `var(--block-text-${color})`;
+	return isCustomColor(background) ? color : getTextOnPage(color);
+}
+
+export function getInlineColorStyle({
+	text_color: text,
+	background_color: background,
+}: Partial<Record<BlockColorKey, BlockColor>>): CSSProperties {
+	return {
+		...(isCustomColor(background) && { color: getTextOn(background) }),
+		...(background && { backgroundColor: getBackgroundValue(background) }),
+		...(text && { color: getTextValue(text, background) }),
+	};
+}
+
 export function getBlockColorProps(
 	type: string,
 	styleConfig: StyleConfig,
@@ -106,16 +148,23 @@ export function getBlockColorProps(
 	if (!text && !background) return null;
 
 	const style: Record<string, string> = {};
+	let theme = "";
 	if (background) {
-		const value = `var(--block-bg-${background})`;
+		const value = getBackgroundValue(background);
 		Object.assign(style, SURFACES_ON_BACKGROUND, {
 			backgroundColor: value,
 			"--background": value,
 			"--card": value,
 		});
 	}
+	if (isCustomColor(background)) {
+		const value = getTextOn(background);
+		theme = value === "#ffffff" ? " dark" : " on-light";
+		style.color = value;
+		for (const name of TEXT_ON_CUSTOM_BACKGROUND) style[name] = value;
+	}
 	if (text) {
-		const value = `var(--block-text-${text})`;
+		const value = getTextValue(text, background);
 		style.color = value;
 		style["--foreground"] = value;
 		style["--secondary-foreground"] = value;
@@ -123,7 +172,7 @@ export function getBlockColorProps(
 	}
 
 	return {
-		className: background ? `rounded-lg${getPadding(type)}` : "",
+		className: background ? `rounded-lg${getPadding(type)}${theme}` : "",
 		style: style as CSSProperties,
 	};
 }

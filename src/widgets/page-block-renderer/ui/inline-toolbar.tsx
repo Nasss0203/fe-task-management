@@ -2,19 +2,19 @@
 
 import { Bold, Code, Italic, Link, Palette, Strikethrough } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
-import type {
-	BlockColor,
-	BlockColorKey,
+import {
+	type BlockColor,
+	type BlockColorKey,
+	getInlineColorStyle,
 } from "@/entities/page-block/lib/block-colors";
 import {
 	getSharedStyle,
 	type InlineMark,
 	type InlineRun,
 } from "@/entities/page-block/lib/inline-runs";
-import { INLINE_COLOR_CLASSES } from "@/entities/page-block/ui/read-only-block-content";
-import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import {
 	Popover,
@@ -54,32 +54,40 @@ export function InlineToolbar({
 	fieldRef,
 	runs,
 	linkTarget,
+	colorTarget,
 	onToggle,
 	onColor,
+	onHoldColor,
 	onOpenLink,
-	onCloseLink,
+	onRelease,
 	onSaveLink,
 }: {
 	fieldRef: RefObject<InlineField | null>;
 	runs: InlineRun[];
 	linkTarget: InlineSelection | null;
+	colorTarget: InlineSelection | null;
 	onToggle: (mark: InlineMark, selection: InlineSelection) => void;
 	onColor: (
 		selection: InlineSelection,
 		key: BlockColorKey,
 		color: BlockColor | null,
 	) => void;
+	onHoldColor: (selection: InlineSelection) => void;
 	onOpenLink: (selection: InlineSelection) => void;
-	onCloseLink: () => void;
+	onRelease: () => void;
 	onSaveLink: (href: string | null) => void;
 }) {
 	const t = useTranslations("blocks.inlineToolbar");
 	const [selection, setSelection] = useState<InlineSelection | null>(null);
 	const [colorsOpen, setColorsOpen] = useState(false);
+	const customInputsRef = useRef<
+		Partial<Record<BlockColorKey, HTMLInputElement | null>>
+	>({});
 	const { groupLabel, colorLabel } = useBlockColorLabel();
 	const [activeIndex, setActiveIndex] = useState(0);
 	const activeOption = BLOCK_COLOR_OPTIONS[activeIndex];
-	const target = linkTarget ?? selection;
+	const target = linkTarget ?? colorTarget ?? selection;
+	const showColors = colorsOpen || colorTarget !== null;
 	const style = target ? getSharedStyle(runs, target.start, target.end) : {};
 
 	useEffect(() => {
@@ -108,9 +116,14 @@ export function InlineToolbar({
 		setColorsOpen(true);
 	};
 
+	const closeColors = () => {
+		setColorsOpen(false);
+		onRelease();
+	};
+
 	const applyColor = (key: BlockColorKey, color: BlockColor | null) => {
 		setColorsOpen(false);
-		if (selection) onColor(selection, key, color);
+		if (target) onColor(target, key, color);
 	};
 
 	const handleKey = (event: KeyboardEvent): boolean => {
@@ -136,6 +149,10 @@ export function InlineToolbar({
 			}
 			case "Enter":
 				applyColor(activeOption.key, activeOption.color);
+				return true;
+			case "Tab":
+				flushSync(() => onHoldColor(selection));
+				customInputsRef.current[activeOption.key]?.focus();
 				return true;
 			case "Escape":
 				setColorsOpen(false);
@@ -190,7 +207,7 @@ export function InlineToolbar({
 						))}
 						<Popover
 							open={linkTarget !== null}
-							onOpenChange={(open) => (open ? onOpenLink(target) : onCloseLink())}
+							onOpenChange={(open) => (open ? onOpenLink(target) : onRelease())}
 						>
 							<Tooltip>
 								<TooltipTrigger asChild>
@@ -223,10 +240,8 @@ export function InlineToolbar({
 							</PopoverContent>
 						</Popover>
 						<Popover
-							open={colorsOpen}
-							onOpenChange={(open) =>
-								open ? openColors() : setColorsOpen(false)
-							}
+							open={showColors}
+							onOpenChange={(open) => (open ? openColors() : closeColors())}
 						>
 							<Tooltip>
 								<TooltipTrigger asChild>
@@ -235,15 +250,8 @@ export function InlineToolbar({
 											type='button'
 											variant='ghost'
 											size='icon'
-											className={cn(
-												"size-7",
-												style.text_color &&
-													INLINE_COLOR_CLASSES.text_color[style.text_color],
-												style.background_color &&
-													INLINE_COLOR_CLASSES.background_color[
-														style.background_color
-													],
-											)}
+											className='size-7'
+											style={getInlineColorStyle(style)}
 											aria-label={t("color")}
 										>
 											<Palette className='size-4' />
@@ -260,10 +268,18 @@ export function InlineToolbar({
 								className='w-56 p-0'
 								onOpenAutoFocus={(event) => event.preventDefault()}
 								onCloseAutoFocus={(event) => event.preventDefault()}
-								onEscapeKeyDown={(event) => event.preventDefault()}
+								onKeyDown={(event) => event.stopPropagation()}
+								onEscapeKeyDown={(event) => {
+									event.preventDefault();
+									if (colorTarget) closeColors();
+								}}
 							>
 								<BlockColorOptions
 									activeIndex={activeIndex}
+									customInputRef={(key, input) => {
+										customInputsRef.current[key] = input;
+									}}
+									onCustomPress={() => onHoldColor(target)}
 									getCurrent={(key) => style[key] ?? null}
 									onSelect={applyColor}
 								/>

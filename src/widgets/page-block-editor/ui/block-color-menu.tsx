@@ -10,11 +10,13 @@ import {
 	type BlockColorKey,
 	getBlockColor,
 	getBlockColorProps,
+	type PaletteColor,
 	setBlockColor,
 } from "@/entities/page-block/lib/block-colors";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 import { useUpdatePageBlock } from "@/entities/page-block/model/page-block.mutations";
 import { PageBlockType } from "@/entities/page-block/model/page-block.types";
+import { CustomColorForm } from "./custom-color-form";
 
 const COLOR_NAMES = {
 	gray: "Gray",
@@ -26,7 +28,7 @@ const COLOR_NAMES = {
 	purple: "Purple",
 	pink: "Pink",
 	red: "Red",
-} as const satisfies Record<BlockColor, string>;
+} as const satisfies Record<PaletteColor, string>;
 
 function scrollIntoList(option: HTMLElement | null) {
 	option?.scrollIntoView({ block: "nearest" });
@@ -85,7 +87,7 @@ export function useBlockColorLabel() {
 
 	return {
 		groupLabel: (key: BlockColorKey) => t(GROUP_LABELS[key]),
-		colorLabel: (color: BlockColor | null) =>
+		colorLabel: (color: PaletteColor | null) =>
 			colorName(color ? COLOR_NAMES[color] : "Default"),
 	};
 }
@@ -93,6 +95,8 @@ export function useBlockColorLabel() {
 interface BlockColorOptionsProps {
 	groups?: readonly BlockColorKey[];
 	activeIndex?: number;
+	customInputRef?: (key: BlockColorKey, input: HTMLInputElement | null) => void;
+	onCustomPress?: () => void;
 	getCurrent: (key: BlockColorKey) => BlockColor | null;
 	onSelect: (key: BlockColorKey, color: BlockColor | null) => void;
 }
@@ -100,6 +104,8 @@ interface BlockColorOptionsProps {
 export function BlockColorOptions({
 	groups = BLOCK_COLOR_KEYS,
 	activeIndex,
+	customInputRef,
+	onCustomPress,
 	getCurrent,
 	onSelect,
 }: BlockColorOptionsProps) {
@@ -150,6 +156,16 @@ export function BlockColorOptions({
 								)}
 							</button>
 						))}
+						<CustomColorForm
+							colorKey={key}
+							current={current}
+							otherColor={getCurrent(
+								key === "text_color" ? "background_color" : "text_color",
+							)}
+							inputRef={(input) => customInputRef?.(key, input)}
+							onPress={onCustomPress}
+							onApply={(color) => onSelect(key, color)}
+						/>
 					</div>
 				);
 			})}

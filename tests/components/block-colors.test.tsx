@@ -101,6 +101,20 @@ describe("block colors on screen", () => {
 		expect(results[1]).toEqual(results[0]);
 	});
 
+	it("shows a custom background the same way everywhere, down to the text of the blocks inside", () => {
+		const blocks: Partial<PageBlock>[] = [
+			{ id: "s1", type: SECTION, content: {}, style_config: { background_color: "#1a3a2a" }, is_open: true },
+			{ id: "c1", parent_block_id: "s1", content: { text: "Inside [it](color:#ffee00)" } },
+		];
+		for (const show of [renderEditor, renderReadOnly, renderTemplate]) {
+			const { container, unmount } = show(...blocks);
+			const frame = container.querySelector<HTMLElement>("[style*='#1a3a2a'].dark");
+			expect(frame?.style.getPropertyValue("--foreground")).toBe("#ffffff");
+			expect(frame).toContainElement(screen.getByText("it"));
+			unmount();
+		}
+	});
+
 	it("leaves a block without a valid color untouched", () => {
 		for (const show of [renderEditor, renderReadOnly, renderTemplate]) {
 			const { container, unmount } = show({ style_config: { text_color: "violet" } }, { id: "b2", style_config: null });
@@ -171,6 +185,47 @@ describe("changing block colors", () => {
 		expect(screen.getAllByRole("button", { pressed: true }).map((button) => button.textContent)).toEqual(["ARed", "AYellow"]);
 		await menu.pick("Background color", "Default");
 		await waitFor(() => expect(lastPatch()?.style_config).toEqual({ text_color: "red" }));
+	});
+
+	it("applies a typed hex color and removes it with Default", async () => {
+		const user = userEvent.setup();
+		renderEditor({ type: HEADER, content: { text: "Platforms" }, style_config: { level: 2, background_color: "#112233" } });
+		const menu = await openColorMenu();
+		const background = within(screen.getByRole("group", { name: "Background color" }));
+		const input = background.getByRole("textbox", { name: "Custom color" });
+		const apply = background.getByRole("button", { name: "Apply" });
+		expect(input).toHaveValue("#112233");
+		expect(apply).toBeDisabled();
+		expect(background.queryByRole("button", { pressed: true })).toBeNull();
+
+		for (const typed of ["red;", "#12", "#gggggg"]) {
+			await user.clear(input);
+			await user.type(input, typed);
+			expect(apply, typed).toBeDisabled();
+			expect(input).toHaveAttribute("aria-invalid", "true");
+		}
+		await user.clear(input);
+		await user.type(input, "#1A7F5A");
+		await user.click(apply);
+		await waitFor(() => expect(lastPatch()?.style_config).toEqual({ level: 2, background_color: "#1a7f5a" }));
+
+		await openColorMenu();
+		await menu.pick("Background color", "Default");
+		await waitFor(() => expect(lastPatch()?.style_config).toEqual({ level: 2 }));
+	});
+
+	it("warns, without blocking, when two custom colors are hard to read together", async () => {
+		const user = userEvent.setup();
+		renderEditor({ style_config: { background_color: "#ffffff" } });
+		await openColorMenu();
+		const text = within(screen.getByRole("group", { name: "Text color" }));
+		const input = text.getByRole("textbox", { name: "Custom color" });
+		await user.type(input, "#111111");
+		expect(text.queryByRole("alert")).toBeNull();
+		await user.clear(input);
+		await user.type(input, "#ffff00");
+		expect(text.getByRole("alert")).toHaveTextContent("hard to read");
+		expect(text.getByRole("button", { name: "Apply" })).toBeEnabled();
 	});
 
 	it("only offers a background for a database", async () => {

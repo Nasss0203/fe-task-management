@@ -16,10 +16,10 @@ type Block = {
 	style_config: Record<string, unknown> | null;
 };
 
-const GREEN_TEXT = "rgb(63, 122, 90)";
-const GREEN_BACKGROUND = "rgb(237, 243, 236)";
-const BLUE_BACKGROUND = "rgb(231, 243, 248)";
-const PURPLE_TEXT = "rgb(135, 95, 165)";
+const GREEN_TEXT = "rgb(55, 114, 82)";
+const GREEN_BACKGROUND = "rgb(211, 238, 221)";
+const BLUE_BACKGROUND = "rgb(209, 235, 252)";
+const PURPLE_TEXT = "rgb(123, 83, 152)";
 
 async function addBlock(
 	owner: Account,
@@ -296,6 +296,45 @@ test("tints every view of a colored database and gives it room, in light and dar
 	await page.close();
 });
 
+test("paints a region with a typed hex color that stays readable in light and dark mode", async ({ owner }) => {
+	const pageId = await createPage(owner, "Hex colors");
+	const region = await addBlock(owner, pageId, "SECTION", {}, {});
+	await addBlock(owner, pageId, "TEXT", { text: "Inside the region" }, {}, region.id);
+	const bright = await addBlock(owner, pageId, "TEXT", { text: "Bright text" }, { text_color: "#ffff00" });
+	const pale = await addBlock(owner, pageId, "TEXT", { text: "Pale region" }, { background_color: "#fef9c3" });
+	const page = await owner.context.newPage();
+	await page.goto(`/page/${pageId}`);
+	const section = page.locator(`#block-${region.id} section`);
+	await section.locator("[data-block-row]").first().hover();
+	await section.getByRole("button", { name: "Change section color" }).click();
+	const group = page.getByRole("group", { name: "Background color" });
+	const input = group.getByRole("textbox", { name: "Custom color" });
+	for (const invalid of ["red;", "#12", "#gggggg"]) {
+		await input.fill(invalid);
+		await expect(group.getByRole("button", { name: "Apply" })).toBeDisabled();
+	}
+	await input.fill("#1A7F5A");
+	const saved = page.waitForResponse((response) => response.request().method() === "PATCH");
+	await input.press("Enter");
+	expect((await saved).ok()).toBe(true);
+	const stored = (await listBlocks(owner, pageId)).find((block) => block.id === region.id);
+	expect(stored?.style_config).toEqual({ background_color: "#1a7f5a" });
+
+	for (const [scheme, brightText] of [["light", "rgb(122, 122, 0)"], ["dark", "rgb(255, 255, 0)"]] as const) {
+		await page.emulateMedia({ colorScheme: scheme });
+		await page.reload();
+		const inside = page.locator(`#block-${region.id} textarea`).first();
+		await expect(inside).toBeVisible();
+		await expect.poll(() => colorOf(inside, "background-color")).toBe("rgb(26, 127, 90)");
+		expect(await colorOf(inside, "color")).toBe("rgb(255, 255, 255)");
+		expect(await colorOf(page.locator(`#block-${bright.id} textarea`), "color")).toBe(brightText);
+		const paleText = page.locator(`#block-${pale.id} textarea`);
+		expect(await colorOf(paleText, "color")).toBe("rgb(0, 0, 0)");
+		expect(await colorOf(paleText, "background-color")).toBe("rgb(254, 249, 195)");
+	}
+	await page.close();
+});
+
 test("rejects a color outside the palette for every kind of block", async ({ owner }) => {
 	const pageId = await createPage(owner, "Palette");
 	for (const type of ["TEXT", "SECTION", "CALLOUT", "EMBED"]) {
@@ -303,7 +342,10 @@ test("rejects a color outside the palette for every kind of block", async ({ own
 		const save = (style_config: Record<string, unknown>) =>
 			owner.api.patch(`pageBlock/${id}`, { data: { style_config } });
 		expect((await save({ text_color: "violet" })).status()).toBe(400);
-		expect((await save({ background_color: "#ff0000" })).status()).toBe(400);
+		for (const invalid of ["red;", "#12", "#gggggg"]) {
+			expect((await save({ background_color: invalid })).status()).toBe(400);
+		}
+		expect((await save({ background_color: "#ff0000" })).status()).toBe(200);
 		expect((await save({ text_color: "purple" })).status()).toBe(200);
 	}
 });

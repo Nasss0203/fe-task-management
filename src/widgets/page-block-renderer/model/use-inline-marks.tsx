@@ -11,6 +11,10 @@ import {
 } from "react";
 
 import { mentionToken } from "@/entities/comment/lib/mention-text";
+import type {
+	BlockColor,
+	BlockColorKey,
+} from "@/entities/page-block/lib/block-colors";
 import {
 	decodeInline,
 	decodePastedText,
@@ -76,8 +80,8 @@ export function useInlineMarks({
 	singleLine?: boolean;
 }) {
 	const [focused, setFocused] = useState(false);
-	const [linkTarget, setLinkTarget] = useState<
-		(InlineSelection & { label: string }) | null
+	const [held, setHeld] = useState<
+		(InlineSelection & { label: string; for: "link" | "color" }) | null
 	>(null);
 	const layerRef = useRef<HTMLDivElement>(null);
 	const nextSelectionRef = useRef<InlineSelection | null>(null);
@@ -252,29 +256,30 @@ export function useInlineMarks({
 	const openLink = (selection: InlineSelection) => {
 		const { start, end } =
 			getLinkRange(runs, selection.start, selection.end) ?? selection;
-		setLinkTarget({ start, end, label: text.slice(start, end) });
+		setHeld({ start, end, label: text.slice(start, end), for: "link" });
 	};
 
-	const closeLink = () => {
-		if (!linkTarget) return;
+	const releaseSelection = () => {
+		if (!held) return;
 
 		fieldRef.current?.focus();
-		nextSelectionRef.current = linkTarget;
-		setLinkTarget(null);
+		nextSelectionRef.current = held;
+		setHeld(null);
 	};
 
-	const saveLink = (href: string | null) => {
-		closeLink();
-		if (!linkTarget || text.slice(linkTarget.start, linkTarget.end) !== linkTarget.label) {
-			return;
-		}
+	const isHeldTextUnchanged = () =>
+		held !== null && text.slice(held.start, held.end) === held.label;
 
-		const { start, end } = linkTarget;
+	const saveLink = (href: string | null) => {
+		releaseSelection();
+		if (!held || !isHeldTextUnchanged()) return;
+
+		const { start, end } = held;
 		if (start < end) {
 			apply(
 				setStyle(runs, start, end, { link: href ?? undefined }),
-				linkTarget,
-				linkTarget,
+				held,
+				held,
 			);
 		} else if (href) {
 			const caret = start + href.length;
@@ -282,10 +287,27 @@ export function useInlineMarks({
 				replaceRuns(runs, start, start, [
 					{ text: href, style: getTypingStyle(runs, start) },
 				]),
-				linkTarget,
+				held,
 				{ start: caret, end: caret },
 			);
 		}
+	};
+
+	const saveColor = (
+		selection: InlineSelection,
+		key: BlockColorKey,
+		color: BlockColor | null,
+	) => {
+		releaseSelection();
+		if (held && !isHeldTextUnchanged()) return;
+
+		apply(
+			setStyle(runs, selection.start, selection.end, {
+				[key]: color ?? undefined,
+			}),
+			selection,
+			selection,
+		);
 	};
 
 	const handleKeyDown = (event: KeyboardEvent<InlineField>): boolean => {
@@ -350,7 +372,7 @@ export function useInlineMarks({
 
 	const handleBlur = (): boolean => {
 		menu.close();
-		if (linkTarget) return false;
+		if (held) return false;
 		setFocused(false);
 		return true;
 	};
@@ -394,19 +416,15 @@ export function useInlineMarks({
 					<InlineToolbar
 						fieldRef={fieldRef}
 						runs={runs}
-						linkTarget={linkTarget}
+						linkTarget={held?.for === "link" ? held : null}
+						colorTarget={held?.for === "color" ? held : null}
 						onToggle={toggleMark}
-						onColor={(selection, key, color) =>
-							apply(
-								setStyle(runs, selection.start, selection.end, {
-									[key]: color ?? undefined,
-								}),
-								selection,
-								selection,
-							)
+						onColor={saveColor}
+						onHoldColor={({ start, end }) =>
+							setHeld({ start, end, label: text.slice(start, end), for: "color" })
 						}
 						onOpenLink={openLink}
-						onCloseLink={closeLink}
+						onRelease={releaseSelection}
 						onSaveLink={saveLink}
 					/>
 				)}

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *):not(:where(.on-light *)));
 
 @theme inline {
 	--color-background: var(--background);
@@ -52,7 +52,9 @@
 	--shadow-soft: var(--elevation-soft);
 	--shadow-elevated: var(--elevation-raised);
 }
-:root {
+:root,
+.on-light {
+	color-scheme: light;
 	--radius: 0.5rem;
 	--background: #ffffff;
 	--foreground: #1f1f1f;
@@ -93,30 +95,31 @@
 	--sidebar-ring: #5e6ad2;
 	--brand-indigo: #5e6ad2;
 	--brand-violet: #8b5cf6;
-	--block-text-gray: #6e6d6b;
-	--block-text-brown: #92624c;
-	--block-text-orange: #a5570a;
-	--block-text-yellow: #906721;
-	--block-text-green: #3f7a5a;
-	--block-text-blue: #2f749b;
-	--block-text-purple: #875fa5;
-	--block-text-pink: #b54782;
-	--block-text-red: #bd443f;
-	--block-bg-gray: #f1f1ef;
-	--block-bg-brown: #f4eeee;
-	--block-bg-orange: #fbecdd;
-	--block-bg-yellow: #fbf3db;
-	--block-bg-green: #edf3ec;
-	--block-bg-blue: #e7f3f8;
-	--block-bg-purple: #f6f3f9;
-	--block-bg-pink: #faf1f5;
-	--block-bg-red: #fdebec;
-	--block-muted-foreground: #5f5f5f;
+	--block-text-gray: #666563;
+	--block-text-brown: #845540;
+	--block-text-orange: #9c5104;
+	--block-text-yellow: #896018;
+	--block-text-green: #377252;
+	--block-text-blue: #266c92;
+	--block-text-purple: #7b5398;
+	--block-text-pink: #a93c77;
+	--block-text-red: #b33b37;
+	--block-bg-gray: #e7e6e3;
+	--block-bg-brown: #eaddd8;
+	--block-bg-orange: #fae1d0;
+	--block-bg-yellow: #fee7c6;
+	--block-bg-green: #d3eedd;
+	--block-bg-blue: #d1ebfc;
+	--block-bg-purple: #ede0f9;
+	--block-bg-pink: #faddea;
+	--block-bg-red: #fededa;
+	--block-muted-foreground: #585858;
 	--elevation-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px -6px rgb(15 23 42 / 0.08);
 	--elevation-raised: 0 2px 4px rgb(15 23 42 / 0.04), 0 12px 32px -8px rgb(15 23 42 / 0.18);
 }
 
 .dark {
+	color-scheme: dark;
 	--background: #191919;
 	--foreground: #e6e6e6;
 	--surface: #191919;

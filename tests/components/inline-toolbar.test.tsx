@@ -98,8 +98,8 @@ describe("editing without syntax", () => {
 		expect(screen.getByText("Giới thiệu", { selector: "span" })).toHaveClass(
 			"italic",
 			"line-through",
-			"bg-(--block-bg-gray)",
 		);
+		expect(screen.getByText("Giới thiệu", { selector: "span" }).style.backgroundColor).toBe("var(--block-bg-gray)");
 		expect(screen.getByText("app", { selector: "span" })).toHaveClass("underline");
 	});
 
@@ -112,9 +112,9 @@ describe("editing without syntax", () => {
 		render({ initial: "[GET `/users`](color:green) [now](bg:red)" });
 
 		const colored = screen.getByText("GET", { exact: false, selector: "span" });
-		expect(colored).toHaveClass("text-(--block-text-green)");
+		expect(colored.style.color).toBe("var(--block-text-green)");
 		expect(screen.getByText("/users")).toHaveClass("text-inherit");
-		expect(screen.getByText("now")).toHaveClass("bg-(--block-bg-red)");
+		expect(screen.getByText("now").style.backgroundColor).toBe("var(--block-bg-red)");
 	});
 
 	it("formats typed Markdown on the closing marker and types on in plain text", async () => {
@@ -250,7 +250,7 @@ describe("InlineToolbar", () => {
 
 		expect(stored()).toBe("[`Giới thiệu`](bg:gray)");
 		expect(field()).toHaveValue("Giới thiệu");
-		expect(button("Color")).toHaveClass("bg-(--block-bg-gray)");
+		expect(button("Color").style.backgroundColor).toBe("var(--block-bg-gray)");
 	});
 
 	it("keeps a mention inside the formatted selection", async () => {
@@ -340,6 +340,62 @@ describe("InlineToolbar", () => {
 		fireEvent.keyDown(textarea, { key: "Escape" });
 		expect(screen.queryByRole("toolbar")).toBeNull();
 		expect(stored()).toBe("GET /users");
+	});
+
+	it("colors the selection with a typed hex color and keeps it selected", async () => {
+		const user = userEvent.setup();
+		const onLeave = vi.fn();
+		render({ initial: "GET /users", onLeave });
+		select(0, 3);
+
+		await user.click(button("Color"));
+		const text = within(screen.getByRole("group", { name: "Text color" }));
+		await user.click(text.getByRole("textbox", { name: "Custom color" }));
+		expect(field()).not.toHaveFocus();
+		await user.keyboard("#1A7F5A{Enter}");
+
+		expect(stored()).toBe("[GET](color:#1a7f5a) /users");
+		expect(screen.queryByRole("group", { name: "Text color" })).toBeNull();
+		expect(selected()).toBe("GET");
+		expect(field()).toHaveFocus();
+		expect(onLeave).not.toHaveBeenCalled();
+	});
+
+	it("reaches the hex field with Tab and leaves it with Escape", async () => {
+		const user = userEvent.setup();
+		render({ initial: "GET [/users](bg:#ffee00)" });
+		const textarea = select(4, 10);
+
+		fireEvent.keyDown(textarea, { key: "h", ctrlKey: true, shiftKey: true });
+		for (let step = 0; step < 12; step += 1) {
+			fireEvent.keyDown(textarea, { key: "ArrowDown" });
+		}
+		fireEvent.keyDown(textarea, { key: "Tab" });
+		const background = within(screen.getByRole("group", { name: "Background color" }));
+		const input = background.getByRole("textbox", { name: "Custom color" });
+		expect(input).toHaveFocus();
+		expect(input).toHaveValue("#ffee00");
+
+		await user.keyboard("{Escape}");
+		expect(screen.queryByRole("group", { name: "Background color" })).toBeNull();
+		expect(field()).toHaveFocus();
+		expect(selected()).toBe("/users");
+		expect(stored()).toBe("GET [/users](bg:#ffee00)");
+	});
+
+	it("still takes a palette color after the hex field was used", async () => {
+		const user = userEvent.setup();
+		render({ initial: "GET /users" });
+		select(0, 3);
+
+		await user.click(button("Color"));
+		const background = within(screen.getByRole("group", { name: "Background color" }));
+		await user.type(background.getByRole("textbox", { name: "Custom color" }), "#12");
+		expect(background.getByRole("button", { name: "Apply" })).toBeDisabled();
+		await user.click(background.getByRole("button", { name: "Green" }));
+
+		expect(stored()).toBe("[GET](bg:green) /users");
+		expect(field()).toHaveFocus();
 	});
 
 	it("stays hidden without a selection and for a read only field", () => {

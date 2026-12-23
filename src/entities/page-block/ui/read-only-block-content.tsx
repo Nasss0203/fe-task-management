@@ -4,6 +4,7 @@ import {
 	type BlockColor,
 	type BlockColorKey,
 	getBlockColor,
+	getInlineColorStyle,
 } from "@/entities/page-block/lib/block-colors";
 import {
 	type InlineNode,
@@ -562,41 +563,16 @@ export function ReadOnlyRichText({
 	return <InlineNodes nodes={parseInlineMarks(text)} pageTitles={pageTitles} />;
 }
 
-export const INLINE_COLOR_CLASSES: Record<BlockColorKey, Record<BlockColor, string>> = {
-	text_color: {
-		gray: "text-(--block-text-gray)",
-		brown: "text-(--block-text-brown)",
-		orange: "text-(--block-text-orange)",
-		yellow: "text-(--block-text-yellow)",
-		green: "text-(--block-text-green)",
-		blue: "text-(--block-text-blue)",
-		purple: "text-(--block-text-purple)",
-		pink: "text-(--block-text-pink)",
-		red: "text-(--block-text-red)",
-	},
-	background_color: {
-		gray: "bg-(--block-bg-gray)",
-		brown: "bg-(--block-bg-brown)",
-		orange: "bg-(--block-bg-orange)",
-		yellow: "bg-(--block-bg-yellow)",
-		green: "bg-(--block-bg-green)",
-		blue: "bg-(--block-bg-blue)",
-		purple: "bg-(--block-bg-purple)",
-		pink: "bg-(--block-bg-pink)",
-		red: "bg-(--block-bg-red)",
-	},
-};
-
 function InlineNodes({
 	nodes,
 	...context
 }: {
 	nodes: InlineNode[];
 	pageTitles?: Partial<PageMentionTitles>;
-	colorKeys?: BlockColorKey[];
+	colors?: Partial<Record<BlockColorKey, BlockColor>>;
 }) {
-	const { pageTitles, colorKeys = [] } = context;
-	const isColored = colorKeys.length > 0;
+	const { pageTitles, colors = {} } = context;
+	const isColored = Object.keys(colors).length > 0;
 
 	return (
 		<Fragment>
@@ -611,7 +587,7 @@ function InlineNodes({
 								className={cn(
 									"rounded px-1 py-0.5 font-mono text-[0.85em]",
 									isColored ? "text-inherit" : "text-destructive",
-									!colorKeys.includes("background_color") && "bg-muted",
+									!colors.background_color && "bg-muted",
 								)}
 							>
 								{node.text}
@@ -673,12 +649,13 @@ function InlineNodes({
 								<InlineNodes nodes={node.children} {...context} />
 							</a>
 						);
-					case "color":
+					case "color": {
+						const next = { ...colors, [node.key]: node.color };
 						return (
 							<span
 								key={index}
+								style={getInlineColorStyle(next)}
 								className={cn(
-									INLINE_COLOR_CLASSES[node.key][node.color],
 									node.key === "background_color" &&
 										"rounded-sm box-decoration-clone px-0.5",
 								)}
@@ -686,10 +663,11 @@ function InlineNodes({
 								<InlineNodes
 									nodes={node.children}
 									pageTitles={pageTitles}
-									colorKeys={[...colorKeys, node.key]}
+									colors={next}
 								/>
 							</span>
 						);
+					}
 				}
 			})}
 		</Fragment>

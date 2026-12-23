@@ -1,4 +1,5 @@
 import { BLOCK_COLORS, type BlockColor, type BlockColorKey } from "./block-colors";
+import { HEX_COLOR_PATTERN } from "./custom-color";
 
 export const INLINE_COLOR_PREFIX = {
 	text_color: "color",
@@ -22,7 +23,7 @@ const TOKEN = new RegExp(
 	[
 		"\\\\[\\\\*~`[\\]()_]",
 		"`[^`]+`",
-		`\\]\\((color|bg):(${BLOCK_COLORS.join("|")})\\)`,
+		`\\]\\((color|bg):(${BLOCK_COLORS.join("|")}|${HEX_COLOR_PATTERN})\\)`,
 		"[[\\]]",
 	].join("|"),
 	"g",
@@ -44,7 +45,7 @@ export function scanBrackets(text: string): {
 		if (prefix && open !== null && open + 1 < index) {
 			colors.push({
 				key: prefix === "bg" ? "background_color" : "text_color",
-				color: color as BlockColor,
+				color: color.toLowerCase() as BlockColor,
 				start: open,
 				contentEnd: index,
 				end: index + token.length,

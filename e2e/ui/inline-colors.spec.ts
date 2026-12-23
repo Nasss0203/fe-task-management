@@ -10,8 +10,8 @@ import {
 
 type Block = { id: string; type: string; content: { text?: string } | null };
 
-const GREEN_TEXT = "rgb(63, 122, 90)";
-const YELLOW_BACKGROUND = "rgb(251, 243, 219)";
+const GREEN_TEXT = "rgb(55, 114, 82)";
+const YELLOW_BACKGROUND = "rgb(254, 231, 198)";
 
 async function addBlock(
 	owner: Account,
@@ -195,5 +195,53 @@ test("colors endpoints by selecting text and keeps them everywhere the page is s
 	await page.goto(`/page/${pageId}`);
 	await pickColor(page, rowOf(page, list), 0, 3, "Text color", "Default");
 	expect(await listTexts(owner, pageId)).toContain("GET /users");
+	await page.close();
+});
+
+test("colors selected text with a typed hex color, by mouse and by keyboard", async ({ owner }) => {
+	const pageId = await createPage(owner, "Hex endpoints");
+	const get = await addBlock(owner, pageId, "TEXT", "GET /users");
+	const post = await addBlock(owner, pageId, "TEXT", "POST /users");
+	const page = await owner.context.newPage();
+	await page.goto(`/page/${pageId}`);
+	const group = page.getByRole("group", { name: "Text color" });
+	const input = group.getByRole("textbox", { name: "Custom color" });
+	const selected = (field: Locator) =>
+		field.evaluate((element: HTMLTextAreaElement) =>
+			element.value.slice(element.selectionStart, element.selectionEnd),
+		);
+
+	const field = await selectText(rowOf(page, get), 0, 3);
+	await page.getByRole("button", { name: "Color", exact: true }).click();
+	await input.click();
+	await input.fill("#1A7F5A");
+	await group.getByRole("button", { name: "Apply" }).click();
+	await expect(field).toBeFocused();
+	await expect(field).toHaveValue("GET /users");
+	expect(await selected(field)).toBe("GET");
+	await leaveAndSave(page, field);
+
+	const second = await selectText(rowOf(page, post), 0, 4);
+	await second.press("Control+Shift+H");
+	await second.press("Tab");
+	await expect(input).toBeFocused();
+	await page.keyboard.press("Escape");
+	await expect(group).toHaveCount(0);
+	await expect(second).toBeFocused();
+	expect(await selected(second)).toBe("POST");
+	await second.press("Control+Shift+H");
+	await second.press("Tab");
+	await page.keyboard.type("#b4540a");
+	await page.keyboard.press("Enter");
+	await expect(second).toBeFocused();
+	await leaveAndSave(page, second);
+
+	expect(await listTexts(owner, pageId)).toEqual([
+		"[GET](color:#1a7f5a) /users",
+		"[POST](color:#b4540a) /users",
+	]);
+	await page.reload();
+	const shown = page.locator("span", { hasText: /^GET$/ }).last();
+	await expect(shown).toHaveCSS("color", "rgb(26, 127, 90)");
 	await page.close();
 });

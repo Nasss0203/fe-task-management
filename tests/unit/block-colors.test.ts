@@ -17,17 +17,40 @@ const blend = (top: string, bottom: string, alpha: number) =>
 		.map((value, index) => Math.round(value * alpha + channels(bottom)[index] * (1 - alpha)).toString(16).padStart(2, "0"))
 		.join("")}`;
 
-function luminance(hex: string) {
-	const [red, green, blue] = channels(hex).map((value) => {
+const linear = (hex: string) =>
+	channels(hex).map((value) => {
 		const part = value / 255;
 		return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
 	});
+
+function luminance(hex: string) {
+	const [red, green, blue] = linear(hex);
 	return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
 function contrast(first: string, second: string) {
 	const [dark, light] = [luminance(first), luminance(second)].sort((a, b) => a - b);
 	return (light + 0.05) / (dark + 0.05);
+}
+
+function oklab(hex: string) {
+	const [red, green, blue] = linear(hex);
+	const [l, m, s] = [
+		0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue,
+		0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue,
+		0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue,
+	].map(Math.cbrt);
+	return [
+		0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+		1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+		0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+	];
+}
+
+function readPalette(index: 0 | 1) {
+	const css = readFileSync("src/app/globals.css", "utf8");
+	const hexOf = (name: string) => [...css.matchAll(new RegExp(`\\s${name}: (#[0-9a-f]{6});`, "g"))][index][1];
+	return BLOCK_COLORS.map((color) => ({ color, text: hexOf(`--block-text-${color}`), background: hexOf(`--block-bg-${color}`) }));
 }
 
 describe("block colors", () => {
@@ -124,6 +147,24 @@ describe("block colors", () => {
 		});
 		expect(Math.min(...borders)).toBeGreaterThanOrEqual(1.25);
 		expect(Math.max(...borders) - Math.min(...borders)).toBeLessThanOrEqual(0.1);
+	});
+
+	it("stands out from a white page, stays readable and tells the nine colors apart", () => {
+		const palette = readPalette(0);
+		for (const { color, text, background } of palette) {
+			expect(contrast(background, "#ffffff"), color).toBeGreaterThanOrEqual(1.18);
+			expect(contrast(text, background), color).toBeGreaterThanOrEqual(4.5);
+			expect(contrast(text, "#ffffff"), color).toBeGreaterThanOrEqual(4.5);
+			for (const other of palette.filter((entry) => entry.color !== color)) {
+				expect(Math.hypot(...oklab(background).map((value, axis) => value - oklab(other.background)[axis])), `${color}/${other.color}`).toBeGreaterThanOrEqual(0.018);
+			}
+		}
+	});
+
+	it("keeps the dark palette", () => {
+		expect(readPalette(1).map(({ text, background }) => `${text}/${background}`).join(" ")).toBe(
+			"#9b9b9b/#2f2f2f #c49683/#4a3228 #d8a47f/#5c3b23 #d5ad6d/#564328 #6eae89/#243d30 #80a0d4/#143a4e #b389dd/#3c2d49 #dd83b1/#4e2c3c #e88482/#522e2a",
+		);
 	});
 
 	it("lets the calendar read its colors from the block around it", () => {
