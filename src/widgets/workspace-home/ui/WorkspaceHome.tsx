@@ -8,6 +8,7 @@ import {
 
 import { FavoritePagesSection } from "./FavoritePagesSection";
 import { HomeQuickActions } from "./HomeQuickActions";
+import { NoWorkspaceState } from "./NoWorkspaceState";
 import { RecentActivitySection } from "./RecentActivitySection";
 import { RecentContentSection } from "./RecentContentSection";
 import { RecentlyVisitedSection } from "./RecentlyVisitedSection";
@@ -17,7 +18,11 @@ import { WorkspaceWelcome } from "./WorkspaceWelcome";
 
 export function WorkspaceHome() {
 	const { user } = useUser();
-	const { data: workspaces = [], isLoading: isWorkspacesLoading } = useWorkspaces();
+	const {
+		data: workspaces = [],
+		isLoading: isWorkspacesLoading,
+		isSuccess: isWorkspacesLoaded,
+	} = useWorkspaces();
 
 	const hasLastActiveWorkspace =
 		Boolean(user?.lastActiveWorkspaceId) &&
@@ -35,6 +40,14 @@ export function WorkspaceHome() {
 
 	const userName = user?.username || user?.email?.split("@")[0] || "there";
 	const isLoading = isWorkspacesLoading || isWorkspaceLoading;
+
+	if (isWorkspacesLoaded && workspaces.length === 0) {
+		return (
+			<div className='mx-auto w-full max-w-5xl space-y-8 px-4 pt-6 pb-12 sm:px-6'>
+				<NoWorkspaceState userName={userName} />
+			</div>
+		);
+	}
 
 	return (
 		<div className='mx-auto w-full max-w-5xl space-y-8 px-4 pt-6 pb-12 sm:px-6'>

@@ -717,6 +717,11 @@
 		},
 		"defaultUserName": "bạn",
 		"workspace": "Workspace",
+		"noWorkspace": {
+			"title": "Bạn chưa có workspace",
+			"description": "Tạo workspace mới để bắt đầu lại, hoặc nhận lời mời trong Hộp thư.",
+			"create": "Workspace mới"
+		},
 		"favorites": "Yêu thích",
 		"favoritesError": "Không tải được page yêu thích.",
 		"favoritesEmpty": "Chưa có page yêu thích. Gắn sao cho page để tìm nhanh ở đây.",

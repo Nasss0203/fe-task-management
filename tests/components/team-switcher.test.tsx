@@ -27,6 +27,11 @@ vi.mock("@/entities/billing/api/billing.api", () => ({
 	navigateToBillingCheckout: vi.fn(),
 }));
 
+vi.mock("@/features/workspace-create", () => ({
+	CreateWorkspaceDialog: ({ open }: { open: boolean }) =>
+		open ? <div role='dialog' aria-label='Create workspace' /> : null,
+}));
+
 vi.mock("@/shared/hooks/use-mobile", () => ({
 	useIsMobile: () => false,
 }));
@@ -217,5 +222,41 @@ describe("TeamSwitcher guest workspaces", () => {
 		expect(
 			screen.getByRole("menuitem", { name: /Settings/i }),
 		).toBeInTheDocument();
+	});
+
+	it("lets a guest open the create workspace dialog", async () => {
+		renderTeamSwitcher(undefined, {
+			workspaces: [{ ...workspace, membershipType: "GUEST" }],
+			membershipType: "GUEST",
+		});
+
+		await openWorkspaceMenu();
+		await userEvent.click(
+			await screen.findByRole("menuitem", { name: "New workspace" }),
+		);
+
+		expect(
+			await screen.findByRole("dialog", { name: "Create workspace" }),
+		).toBeInTheDocument();
+	});
+});
+
+describe("TeamSwitcher without any workspace", () => {
+	it("keeps the account actions under the email of the user", async () => {
+		renderTeamSwitcher(undefined, { workspaces: [] });
+
+		await userEvent.click(
+			screen.getByRole("button", { name: "owner@example.com" }),
+		);
+
+		await screen.findByRole("menu");
+		expect(
+			screen.getAllByRole("menuitem").map((item) => item.textContent),
+		).toEqual([
+			"Settings",
+			"New workspace",
+			"Creator StudioManage your templates",
+			"Log out",
+		]);
 	});
 });

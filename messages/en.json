@@ -717,6 +717,11 @@
 		},
 		"defaultUserName": "there",
 		"workspace": "Workspace",
+		"noWorkspace": {
+			"title": "You don't have a workspace yet",
+			"description": "Create a new workspace to start again, or accept an invitation in your Inbox.",
+			"create": "New workspace"
+		},
 		"favorites": "Favorites",
 		"favoritesError": "Unable to load favorite pages.",
 		"favoritesEmpty": "No favorites yet. Star a page to find it quickly here.",

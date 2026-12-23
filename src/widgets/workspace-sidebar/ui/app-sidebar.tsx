@@ -147,7 +147,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 	const pathname = usePathname();
 	const router = useRouter();
 
-	const { data: workspaces = [], isLoading, isError } = useWorkspaces();
+	const {
+		data: workspaces = [],
+		isLoading,
+		isError,
+		isSuccess,
+	} = useWorkspaces();
+	const hasNoWorkspace = isSuccess && workspaces.length === 0;
 
 	const { user } = useUser();
 
@@ -404,26 +410,23 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 				{...props}
 			>
 				<SidebarHeader>
-					{!isLoading &&
-						!isError &&
-						currentWorkspaceId &&
-						workspaces.length > 0 && (
-							<TeamSwitcher
-								key={currentWorkspaceId}
-								workspaces={workspaces}
-								currentWorkspaceId={currentWorkspaceId}
-								subscription={workspaceSubscription}
-								membershipType={membershipType}
-								canInviteMembers={canInviteMembers}
-								canUpdateMemberRole={canUpdateMemberRole}
-								canRemoveMember={canRemoveMember}
-								user={{
-									id: user?.id ?? "",
-									email: user?.email ?? "",
-								}}
-								onWorkspaceSelect={handleWorkspaceSelect}
-							/>
-						)}
+					{isSuccess && (
+						<TeamSwitcher
+							key={currentWorkspaceId}
+							workspaces={workspaces}
+							currentWorkspaceId={currentWorkspaceId ?? undefined}
+							subscription={workspaceSubscription}
+							membershipType={membershipType}
+							canInviteMembers={canInviteMembers}
+							canUpdateMemberRole={canUpdateMemberRole}
+							canRemoveMember={canRemoveMember}
+							user={{
+								id: user?.id ?? "",
+								email: user?.email ?? "",
+							}}
+							onWorkspaceSelect={handleWorkspaceSelect}
+						/>
+					)}
 
 					{isMember && (
 						<NavMain
@@ -444,7 +447,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 							<PlanExpiredBanner subscription={workspaceSubscription} />
 						)}
 
-					{isGuest && (
+					{(isGuest || hasNoWorkspace) && (
 						<NavMain
 							items={guestNavMainItems}
 							activeAction={
