@@ -114,7 +114,7 @@ function PublicSiteSidebarInner({
 	);
 }
 
-function PublicQueryBoundary({ children }: { children: ReactNode }) {
+export function PublicQueryBoundary({ children }: { children: ReactNode }) {
 	const client = useContext(QueryClientContext);
 	const [fallbackClient] = useState(
 		() =>
@@ -161,6 +161,7 @@ function PublicSiteTitleInner({ subdomain, logoUrl, onNavigate }: PublicSiteTitl
 	return (
 		<Link
 			href={toSiteHref(rootPage.path)}
+			prefetch={false}
 			onClick={() => onNavigate?.(rootPage.path)}
 			className='flex min-w-0 items-center gap-2 text-sm font-semibold tracking-tight hover:text-foreground/80'
 			data-testid='public-site-title'

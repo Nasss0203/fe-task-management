@@ -26,6 +26,7 @@ import { BookmarkIcon, ExternalLinkIcon, ImageIcon, MusicIcon, VideoIcon } from 
 import { Fragment, type ReactNode } from "react";
 
 import { ImageWithFallback } from "./image-with-fallback";
+import { ContentLink } from "./content-link";
 import { DatabaseMentionChip, PageMentionChip } from "./page-mention-chip";
 import { getCellStyle, readSimpleTable } from "../lib/simple-table";
 import { CollapsibleBlock } from "./collapsible-block";
@@ -493,10 +494,8 @@ export function ReadOnlyBookmarkBlock({ block }: BlockContentProps) {
 	}
 
 	return (
-		<a
+		<ContentLink
 			href={url}
-			target='_blank'
-			rel='noopener noreferrer'
 			className='group flex w-full overflow-hidden rounded-xl border border-border transition-colors hover:bg-muted/30'
 		>
 			<div className='min-w-0 flex flex-1 flex-col justify-between p-3'>
@@ -521,7 +520,7 @@ export function ReadOnlyBookmarkBlock({ block }: BlockContentProps) {
 					className='h-full min-h-28 w-full object-cover'
 				/>
 			)}
-		</a>
+		</ContentLink>
 	);
 }
 
@@ -606,11 +605,9 @@ function InlineNodes({
 						);
 					case "link":
 						return (
-							<a
+							<ContentLink
 								key={index}
 								href={node.href}
-								target='_blank'
-								rel='noopener noreferrer'
 								className={cn(
 									"underline underline-offset-2",
 									isColored
@@ -619,7 +616,7 @@ function InlineNodes({
 								)}
 							>
 								<InlineNodes nodes={node.children} {...context} />
-							</a>
+							</ContentLink>
 						);
 					case "color": {
 						const next = { ...colors, [node.key]: node.color };

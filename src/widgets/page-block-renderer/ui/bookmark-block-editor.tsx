@@ -15,6 +15,7 @@ import {
 	useResolveBookmarkMetadata,
 	useUpdatePageBlock,
 } from "@/entities/page-block/model/page-block.mutations";
+import { ContentLink } from "@/entities/page-block/ui/content-link";
 import { ImageWithFallback } from "@/entities/page-block/ui/image-with-fallback";
 
 interface BookmarkBlockEditorProps {
@@ -226,10 +227,8 @@ export function BookmarkBlockEditor({ block, shareToken }: BookmarkBlockEditorPr
 
 	return (
 		<div className='group/bookmark relative w-full'>
-			<a
+			<ContentLink
 				href={content.url}
-				target='_blank'
-				rel='noopener noreferrer'
 				className='group flex w-full overflow-hidden rounded-xl border border-border transition-colors hover:bg-accent/50'
 			>
 				<div className='min-w-0 flex flex-1 flex-col justify-between p-3'>
@@ -273,7 +272,7 @@ export function BookmarkBlockEditor({ block, shareToken }: BookmarkBlockEditorPr
 						className='h-full min-h-28 w-full object-cover'
 					/>
 				)}
-			</a>
+			</ContentLink>
 			{!shareToken && (
 				<button
 					type='button'
