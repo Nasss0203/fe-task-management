@@ -8,6 +8,7 @@ import {
 	getAncestorPageIds,
 	normalizeNavigationPath,
 } from "@/entities/public-site/lib/build-public-navigation-tree";
+import { usePublicSiteHref } from "@/entities/public-site/lib/use-public-site-href";
 import { usePublicSiteNavigation } from "@/entities/public-site/model/public-site.queries";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { PublicNavigationTree } from "./PublicNavigationTree";
@@ -147,6 +148,7 @@ interface PublicSiteTitleProps {
 
 function PublicSiteTitleInner({ subdomain, logoUrl, onNavigate }: PublicSiteTitleProps) {
 	const t = useTranslations("publicSite");
+	const toSiteHref = usePublicSiteHref();
 	const { data } = usePublicSiteNavigation(subdomain);
 	const rootPage = data?.pages.find(
 		(page) => normalizeNavigationPath(page.path) === "/",
@@ -158,7 +160,7 @@ function PublicSiteTitleInner({ subdomain, logoUrl, onNavigate }: PublicSiteTitl
 
 	return (
 		<Link
-			href={rootPage.path}
+			href={toSiteHref(rootPage.path)}
 			onClick={() => onNavigate?.(rootPage.path)}
 			className='flex min-w-0 items-center gap-2 text-sm font-semibold tracking-tight hover:text-foreground/80'
 			data-testid='public-site-title'

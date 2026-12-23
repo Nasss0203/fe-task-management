@@ -4,6 +4,7 @@ import { ChevronRight, FileText } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { normalizeNavigationPath } from "@/entities/public-site/lib/build-public-navigation-tree";
+import { usePublicSiteHref } from "@/entities/public-site/lib/use-public-site-href";
 import type { PublicNavigationNode } from "@/entities/public-site/model/public-site.types";
 import { cn } from "@/shared/lib/utils";
 
@@ -25,6 +26,7 @@ export function PublicNavigationTree({
 	depth = 0,
 }: PublicNavigationTreeProps) {
 	const t = useTranslations("publicSite");
+	const toSiteHref = usePublicSiteHref();
 
 	if (!nodes || nodes.length === 0) {
 		return null;
@@ -83,7 +85,7 @@ export function PublicNavigationTree({
 							{/* Page link */}
 							<Link
 								role='treeitem'
-								href={node.path}
+								href={toSiteHref(node.path)}
 								onClick={handleLinkClick}
 								aria-current={isCurrent ? "page" : undefined}
 								aria-selected={isCurrent}

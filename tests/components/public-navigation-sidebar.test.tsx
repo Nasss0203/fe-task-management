@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { publicSiteApi } from "@/entities/public-site/api/public-site.api";
@@ -7,6 +7,13 @@ import { getMockPublicSiteNavigation } from "@/entities/public-site/api/public-s
 import type { PublicSitePage } from "@/entities/public-site/model/public-site.types";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
 import { PublicPage } from "@/widgets/public-page/ui/PublicPage";
+
+const navigation = vi.hoisted(() => ({ pathname: "/docs/api" }));
+
+vi.mock("next/navigation", async (importOriginal) => ({
+	...(await importOriginal<typeof import("next/navigation")>()),
+	usePathname: () => navigation.pathname,
+}));
 
 vi.mock("@/shared/hooks/use-mobile", () => ({
 	useIsMobile: vi.fn(() => false),
@@ -46,6 +53,7 @@ function renderWithClient(ui: React.ReactElement) {
 
 describe("Public Navigation Sidebar", () => {
 	beforeEach(() => {
+		navigation.pathname = "/docs/api";
 		vi.mocked(useIsMobile).mockReturnValue(false);
 		vi.spyOn(publicSiteApi, "getPublicSiteNavigation").mockImplementation(
 			(subdomain, signal) => getMockPublicSiteNavigation(subdomain, signal),
@@ -94,6 +102,20 @@ describe("Public Navigation Sidebar", () => {
 		expect(rootLink).toHaveAttribute("href", "/");
 		expect(aboutLink).toHaveAttribute("href", "/about");
 		expect(apiLink).toHaveAttribute("href", "/docs/api");
+	});
+
+	it("keeps the /public/<site> prefix in every link when the site has no subdomain", async () => {
+		navigation.pathname = "/public/asss/docs/api";
+		renderWithClient(<PublicPage publicSite={mockPublicSite} />);
+
+		expect(await screen.findByTestId("nav-item-page-root")).toHaveAttribute("href", "/public/asss");
+		expect(screen.getByTestId("nav-item-page-about")).toHaveAttribute("href", "/public/asss/about");
+		expect(screen.getByTestId("nav-item-page-api")).toHaveAttribute("href", "/public/asss/docs/api");
+		expect(screen.getByTestId("public-site-title")).toHaveAttribute("href", "/public/asss");
+
+		const breadcrumb = within(screen.getByRole("navigation", { name: "breadcrumb" }));
+		expect(breadcrumb.getByRole("link", { name: "Page 1" })).toHaveAttribute("href", "/public/asss");
+		expect(breadcrumb.getByRole("link", { name: "Docs" })).toHaveAttribute("href", "/public/asss/docs");
 	});
 
 	it("toggles desktop sidebar open and closed via navigation trigger", async () => {

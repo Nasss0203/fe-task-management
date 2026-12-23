@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Fragment } from "react/jsx-runtime";
+import { usePublicSiteHref } from "@/entities/public-site/lib/use-public-site-href";
 import type { PublicSitePage } from "@/entities/public-site/model/public-site.types";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
 import { toIntlLocale } from "@/shared/lib/locale-format";
@@ -41,6 +42,7 @@ interface PublicPageProps {
 
 export function PublicPage({ publicSite }: PublicPageProps) {
 	const t = useTranslations("publicSite");
+	const toSiteHref = usePublicSiteHref();
 	const locale = useLocale();
 	const { page, blocks, breadcrumbs, subdomain, path, capabilities, theme } = publicSite;
 	const canInteract = true;
@@ -243,7 +245,7 @@ export function PublicPage({ publicSite }: PublicPageProps) {
 												</BreadcrumbPage>
 											) : (
 												<BreadcrumbLink
-													href={crumb.path}
+													href={toSiteHref(crumb.path)}
 													className='max-w-40 truncate'
 												>
 													{crumb.title}
