@@ -50,9 +50,11 @@ test("shows other page readers and removes a viewer after their last tab closes"
 
 	const second = await openJoined(viewer, pageId);
 	await expect(viewerAvatar).toHaveCount(1);
+	await first.goto("about:blank");
 	await first.close();
 	await expect(viewerAvatar).toBeVisible({ timeout: PUSH_DEADLINE_MS });
 
+	await second.goto("about:blank");
 	await second.close();
 	await expect(viewerAvatar).toHaveCount(0, { timeout: PUSH_DEADLINE_MS });
 	await ownerPage.close();
