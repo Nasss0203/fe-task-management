@@ -49,6 +49,8 @@ export function MermaidDiagram({ code }: MermaidDiagramProps) {
 					clusterBkg: color("--muted"),
 					clusterBorder: color("--border"),
 					edgeLabelBackground: color("--background"),
+					rowOdd: color("--card"),
+					rowEven: color("--muted"),
 					...Object.fromEntries(
 						Array.from({ length: 12 }, (_, index) => [
 							[`cScale${index}`, color(index % 2 ? "--muted" : "--accent-soft")],
