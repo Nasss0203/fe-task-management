@@ -83,6 +83,16 @@ export function EmptyPageBlockRow({ pageId, shareToken }: EmptyPageBlockRowProps
 		);
 	};
 
+	const startWriting = async () => {
+		const created = await createBlockMutation.mutateAsync({
+			pageId,
+			parentBlockId: null,
+			type: PageBlockType.TEXT,
+			content: { text: "" },
+		});
+		requestFocus(created.id);
+	};
+
 	return (
 		<div className='group flex min-h-10 w-full items-center'>
 			<Popover open={open} onOpenChange={setOpen}>
@@ -124,9 +134,10 @@ export function EmptyPageBlockRow({ pageId, shareToken }: EmptyPageBlockRowProps
 
 			<button
 				type='button'
-				onClick={() => setOpen(true)}
+				disabled={isPending}
+				onClick={() => void startWriting()}
 				className='
-          flex-1 py-1 text-left
+          flex-1 cursor-text py-1 text-left
           text-sm
           text-muted-foreground/60
         '

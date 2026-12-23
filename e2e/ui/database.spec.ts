@@ -20,7 +20,7 @@ test("adds and edits a row, then keeps it in another view after a reload", async
 	const pageId = await createPage(owner, "Database page");
 
 	await page.goto(`/page/${pageId}`);
-	await page.getByRole("button", { name: "Press '/' for commands" }).click();
+	await page.getByRole("button", { name: "Add block" }).click();
 	await page.getByRole("option", { name: /^Table view/ }).click();
 	await page.getByRole("button", { name: "New row" }).click();
 	await saveName(page, "First name");
