@@ -8,11 +8,14 @@ import {
 	Copy,
 	Link,
 	MessageSquare,
+	Palette,
 	RotateCcw,
 	Trash2,
 } from "lucide-react";
 
+import { keepBlockColors } from "@/entities/page-block/lib/block-colors";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
+import { toUnformattedText } from "@/entities/page-block/lib/inline-runs";
 
 import {
 	useCreatePageBlockColumns,
@@ -37,6 +40,7 @@ import {
 
 import { useState } from "react";
 
+import { BlockColorMenu } from "./block-color-menu";
 import { useIsInColumn, useIsInSection } from "./column-scope";
 import {
 	type CommandItemData,
@@ -54,7 +58,7 @@ interface PageBlockActionMenuProps {
 	onComment?: () => void;
 }
 
-type MenuMode = "actions" | "turn-into";
+type MenuMode = "actions" | "turn-into" | "color";
 
 export function getText(block: PageBlockNode): string {
 	const content = block.content;
@@ -191,7 +195,7 @@ export function PageBlockActionMenu({
 
 			case PageBlockType.CODE:
 				content = {
-					text,
+					text: toUnformattedText(text),
 					language: "typescript",
 				};
 				break;
@@ -210,7 +214,7 @@ export function PageBlockActionMenu({
 
 			content,
 
-			styleConfig: option.styleConfig ?? null,
+			styleConfig: keepBlockColors(block.style_config, option.styleConfig),
 
 			/**
 			 * Nếu block trước đó là loại
@@ -222,6 +226,31 @@ export function PageBlockActionMenu({
 
 		onClose?.();
 	};
+
+	if (mode === "color") {
+		return (
+			<div className='w-56 rounded-[9px] border bg-popover text-popover-foreground shadow-elevated'>
+				<div className='flex h-9 items-center border-b px-2'>
+					<button
+						type='button'
+						aria-label={t("back")}
+						onClick={() => setMode("actions")}
+						className='flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground'
+					>
+						<ArrowLeft className='size-4' />
+					</button>
+
+					<span className='ml-1 text-[13.5px] font-medium'>{t("color")}</span>
+				</div>
+
+				<BlockColorMenu
+					block={block}
+					shareToken={shareToken}
+					onClose={onClose}
+				/>
+			</div>
+		);
+	}
 
 	if (mode === "turn-into") {
 		return (
@@ -346,6 +375,17 @@ export function PageBlockActionMenu({
 						<RotateCcw className='size-[15px]' />
 
 						<span>{t("turnInto")}</span>
+
+						<ChevronRight className='ml-auto size-3 text-muted-foreground' />
+					</CommandItem>
+
+					<CommandItem
+						onSelect={() => setMode("color")}
+						className='h-[30px] cursor-pointer gap-[9px] text-[13.5px]'
+					>
+						<Palette className='size-[15px]' />
+
+						<span>{t("color")}</span>
 
 						<ChevronRight className='ml-auto size-3 text-muted-foreground' />
 					</CommandItem>

@@ -185,7 +185,7 @@ describe("TextBlockEditor page mentions", () => {
 
 		expect(await screen.findByRole("link", { name: /Plan Q4/ })).toHaveAttribute("href", `/page/${PLAN}`);
 		expect(screen.getByText("No access")).toBeInTheDocument();
-		expect(screen.getByRole("combobox")).toHaveValue(`See @Plan Q4 and @[page](page:${SECRET})`);
+		expect(screen.getByRole("combobox")).toHaveValue("See @Plan Q4 and @…");
 
 		fireEvent.blur(screen.getByRole("combobox"));
 		expect(http.patch).not.toHaveBeenCalled();

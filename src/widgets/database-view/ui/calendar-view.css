@@ -2,7 +2,8 @@
  * FullCalendar "forma" theme mapped onto the app's design tokens, so the
  * calendar follows light/dark mode with the rest of the UI (.dark on <html>).
  */
-:root {
+:root,
+.db-calendar {
 	/* primary */
 	--fc-forma-primary: var(--primary);
 	--fc-forma-primary-over: color-mix(in srgb, var(--primary) 88%, var(--foreground));

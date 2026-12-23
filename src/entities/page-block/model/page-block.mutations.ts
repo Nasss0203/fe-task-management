@@ -263,6 +263,7 @@ interface TransformToDatabaseBlockInput {
 	pageId: string;
 	name?: string;
 	viewType?: DatabaseViewType;
+	styleConfig?: PageBlockStyleConfig;
 }
 
 export function useTransformToDatabaseBlock() {
@@ -275,6 +276,7 @@ export function useTransformToDatabaseBlock() {
 			pageId,
 			name = "Untitled",
 			viewType = DatabaseViewType.TABLE,
+			styleConfig = null,
 		}: TransformToDatabaseBlockInput) => {
 			// 1. Tạo Database
 			const database = await databaseApi.createDatabase(pageId, {
@@ -291,7 +293,7 @@ export function useTransformToDatabaseBlock() {
 			await pageBlockApi.update(blockId, {
 				type: PageBlockType.DATABASE_VIEW,
 				content: null,
-				style_config: null,
+				style_config: styleConfig,
 				data_config: null,
 			});
 

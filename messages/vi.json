@@ -1496,7 +1496,12 @@
 			"italic": "Nghiêng",
 			"strike": "Gạch ngang",
 			"code": "Mã",
-			"link": "Liên kết"
+			"link": "Liên kết",
+			"color": "Màu",
+			"linkAddress": "Địa chỉ liên kết",
+			"saveLink": "Lưu",
+			"removeLink": "Gỡ liên kết",
+			"linkInvalid": "Nhập địa chỉ http, https hoặc mailto."
 		},
 		"typeSlash": "Gõ '/' để mở lệnh",
 		"someoneTyping": "{name} đang gõ…",
@@ -1552,6 +1557,10 @@
 		"plainText": "Văn bản thường"
 	},
 	"blockMenu": {
+		"back": "Quay lại",
+		"color": "Màu",
+		"textColor": "Màu chữ",
+		"backgroundColor": "Màu nền",
 		"turnInto": "Đổi thành",
 		"searchBlocks": "Tìm block...",
 		"noResults": "Không có kết quả.",

@@ -1,3 +1,5 @@
+import { decodeInline, getRunsText } from "./inline-runs";
+
 export interface TocHeading {
 	id: string;
 	text: string;
@@ -19,7 +21,10 @@ function getHeading(node: TocNode): TocHeading {
 
 	return {
 		id: node.id,
-		text: typeof content?.text === "string" ? content.text : "",
+		text:
+			typeof content?.text === "string"
+				? getRunsText(decodeInline(content.text))
+				: "",
 		level: level === 2 || level === 3 ? level : 1,
 	};
 }

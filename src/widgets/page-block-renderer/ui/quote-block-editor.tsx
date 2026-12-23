@@ -20,8 +20,6 @@ import {
 } from "@/widgets/page-block-editor/ui/page-block-editor-context";
 import { cn } from "@/shared/lib/utils";
 import { useInlineMarks } from "@/widgets/page-block-renderer/model/use-inline-marks";
-import { useBlockMentions } from "@/features/mention-picker";
-import { tokensToDisplay } from "@/entities/comment/lib/mention-text";
 
 interface QuoteBlockEditorProps {
 	block: PageBlockNode;
@@ -46,25 +44,18 @@ function getText(block: PageBlockNode): string {
 
 export function QuoteBlockEditor({ block, shareToken }: QuoteBlockEditorProps) {
 	const t = useTranslations("blocks");
-	const [value, setValue] = useState(
-		() => tokensToDisplay(getText(block)).text,
-	);
+	const [value, setValue] = useState(() => getText(block));
 
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
-	const mentions = useBlockMentions({
+	const inline = useInlineMarks({
 		pageId: block.page_id,
 		enabled: !shareToken,
-		storedText: getText(block),
-		value: value,
-		setValue: setValue,
-	});
-	const inlineMarks = useInlineMarks(
+		fieldRef: textareaRef,
 		value,
 		setValue,
-		"text-base leading-[26px] text-secondary-foreground",
-		mentions.toStored(value),
-		mentions.pageTitles,
-	);
+		className: "text-base leading-[26px] text-secondary-foreground",
+	});
+
 
 	const updateBlock = useUpdatePageBlock(shareToken);
 
@@ -88,8 +79,7 @@ export function QuoteBlockEditor({ block, shareToken }: QuoteBlockEditorProps) {
 	}, [value]);
 
 	const handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-		setValue(event.target.value);
-		mentions.track(event.target);
+		inline.change(event);
 
 		resizeTextarea(event.target);
 	};
@@ -100,7 +90,7 @@ export function QuoteBlockEditor({ block, shareToken }: QuoteBlockEditorProps) {
 			pageId: block.page_id,
 
 			content: {
-				text: mentions.toStored(value),
+				text: value,
 			},
 		});
 	};
@@ -108,10 +98,10 @@ export function QuoteBlockEditor({ block, shareToken }: QuoteBlockEditorProps) {
 	const live = useLiveBlockText({
 		block,
 		enabled: !shareToken,
-		stored: mentions.toStored(value),
+		stored: value,
 		serverStored: getText(block),
 		elementRef: textareaRef,
-		apply: (stored) => setValue(tokensToDisplay(stored).text),
+		apply: setValue,
 		save: saveText,
 	});
 
@@ -122,8 +112,7 @@ export function QuoteBlockEditor({ block, shareToken }: QuoteBlockEditorProps) {
 	const handleKeyDown = async (
 		event: React.KeyboardEvent<HTMLTextAreaElement>,
 	) => {
-		if (mentions.handleKeyDown(event)) return;
-		if (inlineMarks.handleKeyDown(event)) return;
+		if (inline.handleKeyDown(event)) return;
 
 		if (event.key !== "Enter" || event.shiftKey) {
 			return;
@@ -137,9 +126,9 @@ export function QuoteBlockEditor({ block, shareToken }: QuoteBlockEditorProps) {
 
 		const end = textarea.selectionEnd;
 
-		const before = value.slice(0, start);
+		const before = inline.slice(0, start);
 
-		const after = value.slice(end);
+		const after = inline.slice(end);
 
 		setValue(before);
 
@@ -148,7 +137,7 @@ export function QuoteBlockEditor({ block, shareToken }: QuoteBlockEditorProps) {
 			pageId: block.page_id,
 
 			content: {
-				text: mentions.toStored(before),
+				text: before,
 			},
 		});
 
@@ -162,7 +151,7 @@ export function QuoteBlockEditor({ block, shareToken }: QuoteBlockEditorProps) {
 			type: PageBlockType.TEXT,
 
 			content: {
-				text: mentions.toStored(after),
+				text: after,
 			},
 
 			styleConfig: {},
@@ -179,24 +168,17 @@ export function QuoteBlockEditor({ block, shareToken }: QuoteBlockEditorProps) {
 			<div className='mr-3.5 w-[3px] shrink-0 rounded-full bg-foreground' />
 
 			<div className='relative min-w-0 flex-1'>
-				{mentions.highlight(
-					"text-base leading-[26px] text-secondary-foreground",
-					!inlineMarks.textareaClassName,
-				)}
+				{inline.layer}
 				<BlockDraftAuthor name={live.author} />
 				<textarea
 					ref={textareaRef}
-					value={value}
 					rows={1}
 					placeholder={t("quote")}
 					onChange={handleChange}
 					onKeyDown={handleKeyDown}
-					{...mentions.comboboxProps}
-					onFocus={inlineMarks.onFocus}
+					{...inline.fieldProps}
 					onBlur={() => {
-						inlineMarks.onBlur();
-					mentions.close();
-						handleBlur();
+						if (inline.handleBlur()) handleBlur();
 					}}
 					className={cn(
 						`
@@ -215,12 +197,10 @@ export function QuoteBlockEditor({ block, shareToken }: QuoteBlockEditorProps) {
 	          placeholder:text-muted-foreground/40
 	          focus-visible:ring-0
 	        `,
-						mentions.fieldClassName,
-						inlineMarks.textareaClassName,
+						inline.fieldClassName,
 					)}
 				/>
-				{inlineMarks.preview}
-				{mentions.menu}
+				{inline.overlay}
 			</div>
 		</div>
 	);

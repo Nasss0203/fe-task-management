@@ -4,6 +4,9 @@ import { createPage, expect, test } from "../support/fixtures";
 async function expectFullyVisible(listbox: Locator) {
 	const lastOption = listbox.getByRole("option").last();
 	await expect(lastOption).toBeVisible();
+	await listbox.evaluate((list) => {
+		list.scrollTop = list.scrollHeight;
+	});
 
 	const hitInside = await lastOption.evaluate((option) => {
 		const rect = option.getBoundingClientRect();

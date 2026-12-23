@@ -24,6 +24,11 @@ import {
 	ReadOnlyAudioBlock,
 	ReadOnlyVideoBlock,
 } from "@/entities/page-block/ui/read-only-block-content";
+import { BlockColorFrame } from "@/entities/page-block/ui/block-color-frame";
+import {
+	ReadOnlyColumnList,
+	ReadOnlySectionBlock,
+} from "@/entities/page-block/ui/read-only-layout-blocks";
 import type {
 	TemplateBlock,
 	TemplateDatabaseSnapshot,
@@ -80,6 +85,14 @@ function editingPrefix(block: TemplateBlockNode, type: string) {
 }
 
 export function TemplateBlockRenderer(props: TemplateBlockRendererProps) {
+	return (
+		<BlockColorFrame block={props.block}>
+			<TemplateBlockContent {...props} />
+		</BlockColorFrame>
+	);
+}
+
+function TemplateBlockContent(props: TemplateBlockRendererProps) {
 	const { block, mode = "readonly", onBlockTextChange } = props;
 	const type = block.type.toUpperCase();
 
@@ -121,6 +134,11 @@ function TemplateBlockLeaf(props: TemplateBlockRendererProps) {
 		content: { ...content, text },
 		style_config: block.style_config,
 	};
+	const renderChild = (child: TemplateBlockNode) => (
+		<div key={child.id} className='min-w-0 py-0.5'>
+			<TemplateBlockRenderer {...props} block={child} />
+		</div>
+	);
 	switch (type) {
 		case "HEADER":
 		case "HEADING":
@@ -172,6 +190,10 @@ function TemplateBlockLeaf(props: TemplateBlockRendererProps) {
 					onDeleteRow={props.onDeleteRow}
 				/>
 			);
+		case "SECTION":
+			return <ReadOnlySectionBlock block={block} renderChild={renderChild} />;
+		case "COLUMN_LIST":
+			return <ReadOnlyColumnList block={block} renderChild={renderChild} />;
 		case "TOGGLE": {
 			const open = block.is_open ?? true;
 			return (

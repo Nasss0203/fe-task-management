@@ -1,18 +1,36 @@
+import type { BlockColor, BlockColorKey } from "./block-colors";
+import {
+	type BracketPair,
+	type InlineColorMark,
+	scanBrackets,
+} from "./inline-colors";
+
 export type InlineNode =
 	| { type: "text"; text: string }
 	| { type: "code"; text: string }
 	| { type: "bold" | "italic" | "strike"; children: InlineNode[] }
 	| { type: "link"; href: string; children: InlineNode[] }
+	| {
+			type: "color";
+			key: BlockColorKey;
+			color: BlockColor;
+			children: InlineNode[];
+	  }
 	| { type: "mention"; name: string; userId: string }
 	| { type: "page-mention"; pageId: string }
 	| { type: "database-mention"; databaseId: string };
 
-const ESCAPABLE = "\\*~`[]()_";
+const MAX_DEPTH = 10;
+const ESCAPABLE = "\\*~`[]()_:";
 const LINK = /^\[([^\]]+)]\(((?:https?:\/\/|mailto:)[^\s)]+)\)/i;
-const MENTION = /^@\[([^\]\n]{1,100})\]\(user:([0-9a-f-]{36})\)/i;
-const PAGE_MENTION = /^@\[[^\]\n]{1,100}\]\(page:([0-9a-f-]{36})\)/i;
-const DATABASE_MENTION = /^@\[[^\]\n]{1,100}\]\(database:([0-9a-f-]{36})\)/i;
-const AUTOLINK = /^(?:https?:\/\/|mailto:)[^\s<>]+[^\s<>.,;:!?)\]'"]/i;
+const LINK_TARGET = /^]\(((?:https?:\/\/|mailto:)[^\s)]+)\)/i;
+const MENTION = /^@\[((?:(?!@\[)[^\]\n]){1,100})\]\(user:([0-9a-f-]{36})\)/i;
+const PAGE_MENTION = /^@\[(?:(?!@\[)[^\]\n]){1,100}\]\(page:([0-9a-f-]{36})\)/i;
+const DATABASE_MENTION = /^@\[(?:(?!@\[)[^\]\n]){1,100}\]\(database:([0-9a-f-]{36})\)/i;
+const AUTOLINK = /^(?:https?:\/\/|mailto:)[^\s<>]+[^\s<>.,;:!?)\]'"\\]/i;
+const ESCAPED = /\\([\\*~`[\]()_])/g;
+const CLOSING_TOKEN =
+	/\\[\\*~`[\]()_]|`[^`]+`|]\((?:https?:\/\/|mailto:)[^\s)]+\)|\*+|~~/gi;
 
 const WRAPPERS = [
 	{ marker: "**", type: "bold" },
@@ -25,8 +43,11 @@ const WRAPPERS = [
  * **bold**, *italic*, ~~strike~~, `code`, [label](https://…) and bare URLs.
  * Unclosed markers stay literal text.
  */
-export function parseInlineMarks(text: string): InlineNode[] {
+export function parseInlineMarks(text: string, depth = 0): InlineNode[] {
+	if (depth > MAX_DEPTH) return [{ type: "text", text }];
+
 	const nodes: InlineNode[] = [];
+	const { colors, plain } = scanBrackets(text);
 	let buffer = "";
 	let index = 0;
 
@@ -35,12 +56,16 @@ export function parseInlineMarks(text: string): InlineNode[] {
 		buffer = "";
 	};
 
+	const parseContent = (from: number, to: number) =>
+		parseInlineMarks(text.slice(from, to), depth + 1);
+
 	while (index < text.length) {
 		const rest = text.slice(index);
 		const char = text[index];
+		const next = text[index + 1];
 
-		if (char === "\\" && ESCAPABLE.includes(text[index + 1] ?? "")) {
-			buffer += text[index + 1];
+		if (char === "\\" && next && ESCAPABLE.includes(next)) {
+			buffer += next;
 			index += 2;
 			continue;
 		}
@@ -62,9 +87,7 @@ export function parseInlineMarks(text: string): InlineNode[] {
 				flush();
 				nodes.push({
 					type: wrapper.type,
-					children: parseInlineMarks(
-						text.slice(index + wrapper.marker.length, close),
-					),
+					children: parseContent(index + wrapper.marker.length, close),
 				});
 				index = close + wrapper.marker.length;
 				continue;
@@ -101,13 +124,26 @@ export function parseInlineMarks(text: string): InlineNode[] {
 		}
 
 		if (char === "[") {
-			const link = LINK.exec(rest);
+			const mark = colors.find(({ start }) => start === index);
+			if (mark) {
+				flush();
+				nodes.push({
+					type: "color",
+					key: mark.key,
+					color: mark.color,
+					children: parseContent(index + 1, mark.contentEnd),
+				});
+				index = mark.end;
+				continue;
+			}
+
+			const link = matchBalancedLink(text, index, plain) ?? LINK.exec(rest);
 			if (link) {
 				flush();
 				nodes.push({
 					type: "link",
 					href: link[2],
-					children: parseInlineMarks(link[1]),
+					children: parseContent(index + 1, index + 1 + link[1].length),
 				});
 				index += link[0].length;
 				continue;
@@ -116,13 +152,14 @@ export function parseInlineMarks(text: string): InlineNode[] {
 
 		const previous = text[index - 1];
 		if (!previous || /\s|\(/.test(previous)) {
-			const url = AUTOLINK.exec(rest);
+			const url = matchUrlBeforeColor(rest, index, colors);
 			if (url) {
 				flush();
+				const href = url[0].replace(ESCAPED, "$1");
 				nodes.push({
 					type: "link",
-					href: url[0],
-					children: [{ type: "text", text: url[0] }],
+					href,
+					children: [{ type: "text", text: href }],
 				});
 				index += url[0].length;
 				continue;
@@ -137,23 +174,54 @@ export function parseInlineMarks(text: string): InlineNode[] {
 	return nodes;
 }
 
-/** Closing marker with non-empty content; a single `*` must not be half of `**`. */
+function matchBalancedLink(
+	text: string,
+	index: number,
+	plain: BracketPair[],
+): string[] | null {
+	const close = plain.find(({ open }) => open === index)?.close;
+	if (!close || close === index + 1) return null;
+
+	const target = LINK_TARGET.exec(text.slice(close));
+	return target
+		? [
+				text.slice(index, close + target[0].length),
+				text.slice(index + 1, close),
+				target[1],
+			]
+		: null;
+}
+
+function matchUrlBeforeColor(
+	rest: string,
+	index: number,
+	colors: InlineColorMark[],
+): RegExpExecArray | null {
+	const url = AUTOLINK.exec(rest);
+	if (!url) return null;
+
+	const colorStart = colors.reduce(
+		(first, { start }) => (start > index && start < first ? start : first),
+		index + url[0].length,
+	);
+	return colorStart < index + url[0].length
+		? AUTOLINK.exec(rest.slice(0, colorStart - index))
+		: url;
+}
+
 function findClosing(text: string, marker: string, from: number): number {
-	let index = text.indexOf(marker, from);
+	const isStar = marker !== "~~";
+	const nestedSize = 3 - marker.length;
+	let nestedStarsOpen = false;
 
-	while (index !== -1) {
-		// In `***`, bold closes on the last two stars so an inner italic can close first.
-		while (marker === "**" && text[index + 2] === "*") index += 1;
-
-		const isPartOfBold =
-			marker === "*" &&
-			(text[index + 1] === "*" || text[index - 1] === "*");
-
-		if (index > from && text[index - 1] !== "\\" && !isPartOfBold) {
-			return index;
+	for (const { 0: token, index } of text.slice(from).matchAll(CLOSING_TOKEN)) {
+		if (isStar ? !token.startsWith("*") : token !== "~~") continue;
+		if (isStar && token.length === nestedSize) {
+			nestedStarsOpen = !nestedStarsOpen;
+			continue;
 		}
-
-		index = text.indexOf(marker, index + 1);
+		if (index === 0) continue;
+		return from + index + (nestedStarsOpen && token.length > 2 ? nestedSize : 0);
 	}
 
 	return -1;

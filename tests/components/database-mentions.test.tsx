@@ -174,7 +174,7 @@ describe("TextBlockEditor database mentions", () => {
 
 		const textarea = screen.getByRole("combobox");
 		await waitFor(() =>
-			expect(textarea).toHaveValue(`See @Release Tasks V2 and @[database](database:${SECRET})`),
+			expect(textarea).toHaveValue("See @Release Tasks V2 and @…"),
 		);
 
 		fireEvent.blur(textarea);

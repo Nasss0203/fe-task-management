@@ -1,6 +1,11 @@
 import { useTranslations } from "next-intl";
 import type { TocHeading } from "@/entities/page-block/lib/assign-toc-headings";
 import {
+	type BlockColor,
+	type BlockColorKey,
+	getBlockColor,
+} from "@/entities/page-block/lib/block-colors";
+import {
 	type InlineNode,
 	parseInlineMarks,
 } from "@/entities/page-block/lib/parse-inline-marks";
@@ -12,6 +17,7 @@ import {
 	type ResolvedEmbed,
 } from "@/entities/page-block/lib/resolve-embed";
 import type { PageMentionTitles } from "@/entities/page/model/page.types";
+import { cn } from "@/shared/lib/utils";
 import { canInteract, InteractionMode } from "@/shared/model/interaction-mode";
 import { MermaidDiagram } from "@/shared/ui/mermaid-diagram";
 import { NativeCheckbox } from "@/shared/ui/native-checkbox";
@@ -556,13 +562,42 @@ export function ReadOnlyRichText({
 	return <InlineNodes nodes={parseInlineMarks(text)} pageTitles={pageTitles} />;
 }
 
+export const INLINE_COLOR_CLASSES: Record<BlockColorKey, Record<BlockColor, string>> = {
+	text_color: {
+		gray: "text-(--block-text-gray)",
+		brown: "text-(--block-text-brown)",
+		orange: "text-(--block-text-orange)",
+		yellow: "text-(--block-text-yellow)",
+		green: "text-(--block-text-green)",
+		blue: "text-(--block-text-blue)",
+		purple: "text-(--block-text-purple)",
+		pink: "text-(--block-text-pink)",
+		red: "text-(--block-text-red)",
+	},
+	background_color: {
+		gray: "bg-(--block-bg-gray)",
+		brown: "bg-(--block-bg-brown)",
+		orange: "bg-(--block-bg-orange)",
+		yellow: "bg-(--block-bg-yellow)",
+		green: "bg-(--block-bg-green)",
+		blue: "bg-(--block-bg-blue)",
+		purple: "bg-(--block-bg-purple)",
+		pink: "bg-(--block-bg-pink)",
+		red: "bg-(--block-bg-red)",
+	},
+};
+
 function InlineNodes({
 	nodes,
-	pageTitles,
+	...context
 }: {
 	nodes: InlineNode[];
 	pageTitles?: Partial<PageMentionTitles>;
+	colorKeys?: BlockColorKey[];
 }) {
+	const { pageTitles, colorKeys = [] } = context;
+	const isColored = colorKeys.length > 0;
+
 	return (
 		<Fragment>
 			{nodes.map((node, index) => {
@@ -573,7 +608,11 @@ function InlineNodes({
 						return (
 							<code
 								key={index}
-								className='rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] text-destructive'
+								className={cn(
+									"rounded px-1 py-0.5 font-mono text-[0.85em]",
+									isColored ? "text-inherit" : "text-destructive",
+									!colorKeys.includes("background_color") && "bg-muted",
+								)}
 							>
 								{node.text}
 							</code>
@@ -581,19 +620,19 @@ function InlineNodes({
 					case "bold":
 						return (
 							<strong key={index} className='font-semibold'>
-								<InlineNodes nodes={node.children} pageTitles={pageTitles} />
+								<InlineNodes nodes={node.children} {...context} />
 							</strong>
 						);
 					case "italic":
 						return (
 							<em key={index}>
-								<InlineNodes nodes={node.children} pageTitles={pageTitles} />
+								<InlineNodes nodes={node.children} {...context} />
 							</em>
 						);
 					case "strike":
 						return (
 							<s key={index}>
-								<InlineNodes nodes={node.children} pageTitles={pageTitles} />
+								<InlineNodes nodes={node.children} {...context} />
 							</s>
 						);
 					case "mention":
@@ -624,10 +663,32 @@ function InlineNodes({
 								href={node.href}
 								target='_blank'
 								rel='noopener noreferrer'
-								className='text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary'
+								className={cn(
+									"underline underline-offset-2",
+									isColored
+										? "text-inherit"
+										: "text-primary decoration-primary/50 hover:decoration-primary",
+								)}
 							>
-								<InlineNodes nodes={node.children} pageTitles={pageTitles} />
+								<InlineNodes nodes={node.children} {...context} />
 							</a>
+						);
+					case "color":
+						return (
+							<span
+								key={index}
+								className={cn(
+									INLINE_COLOR_CLASSES[node.key][node.color],
+									node.key === "background_color" &&
+										"rounded-sm box-decoration-clone px-0.5",
+								)}
+							>
+								<InlineNodes
+									nodes={node.children}
+									pageTitles={pageTitles}
+									colorKeys={[...colorKeys, node.key]}
+								/>
+							</span>
 						);
 				}
 			})}
@@ -653,6 +714,14 @@ export function getCalloutTone(
 	return typeof tone === "string" && tone in CALLOUT_TONES
 		? (tone as CalloutTone)
 		: "default";
+}
+
+export function getCalloutSurface(
+	styleConfig: Record<string, unknown> | null,
+): string {
+	return getBlockColor(styleConfig, "background_color")
+		? ""
+		: CALLOUT_TONES[getCalloutTone(styleConfig)].className;
 }
 
 export function getCalloutIcon(block: BlockContentProps["block"]): string {
@@ -694,10 +763,9 @@ export function ReadOnlyListBlock({
 export function ReadOnlyCalloutBlock({ block }: BlockContentProps) {
 	const t = useTranslations("blocks");
 	const text = getString(getContent(block), "text");
-	const tone = CALLOUT_TONES[getCalloutTone(block.style_config)];
 
 	return (
-		<div className={`flex w-full items-start gap-3 rounded-lg px-4 py-3.5 ${tone.className}`}>
+		<div className={`flex w-full items-start gap-3 rounded-lg px-4 py-3.5 ${getCalloutSurface(block.style_config)}`}>
 			<span aria-hidden='true' className='text-lg leading-6'>
 				{getCalloutIcon(block)}
 			</span>

@@ -4,10 +4,7 @@ import {
 	hasInlineMarks,
 	parseInlineMarks,
 } from "@/entities/page-block/lib/parse-inline-marks";
-import {
-	getShortcutMark,
-	toggleInlineMark,
-} from "@/entities/page-block/lib/toggle-inline-mark";
+import { getShortcutMark } from "@/entities/page-block/lib/inline-runs";
 
 describe("parseInlineMarks", () => {
 	it("parses a database mention token by id only", () => {
@@ -90,39 +87,28 @@ describe("parseInlineMarks", () => {
 		]);
 	});
 
+	it("ends bold before an italic that touches it, and the other way round", () => {
+		const bold = { type: "bold", children: [{ type: "text", text: "a" }] };
+		const italic = { type: "italic", children: [{ type: "text", text: "b" }] };
+		expect(parseInlineMarks("**a***b*")).toEqual([bold, italic]);
+		expect(parseInlineMarks("*b***a**")).toEqual([italic, bold]);
+	});
+
+	it("ignores markers inside code and escaped ones when it looks for the end", () => {
+		expect(parseInlineMarks("**a `**` b\\\\**")).toEqual([
+			{
+				type: "bold",
+				children: [
+					{ type: "text", text: "a " },
+					{ type: "code", text: "**" },
+					{ type: "text", text: " b\\" },
+				],
+			},
+		]);
+	});
+
 	it("does not turn unsafe link targets into links", () => {
 		expect(hasInlineMarks("[x](javascript:alert(1))")).toBe(false);
-	});
-});
-
-describe("toggleInlineMark", () => {
-	it("wraps the selection and keeps it selected", () => {
-		expect(toggleInlineMark("say hi", 4, 6, "bold")).toEqual({
-			value: "say **hi**",
-			selectionStart: 6,
-			selectionEnd: 8,
-		});
-	});
-
-	it("unwraps a selection that is already marked", () => {
-		expect(toggleInlineMark("say **hi**", 6, 8, "bold")).toEqual({
-			value: "say hi",
-			selectionStart: 4,
-			selectionEnd: 6,
-		});
-		expect(toggleInlineMark("say **hi**", 4, 10, "bold").value).toBe("say hi");
-	});
-
-	it("does not mistake bold markers for italic", () => {
-		expect(toggleInlineMark("**hi**", 2, 4, "italic").value).toBe("***hi***");
-	});
-
-	it("turns the selection into a link with the URL selected", () => {
-		const edit = toggleInlineMark("docs", 0, 4, "link");
-		expect(edit.value).toBe("[docs](https://)");
-		expect(edit.value.slice(edit.selectionStart, edit.selectionEnd)).toBe(
-			"https://",
-		);
 	});
 });
 

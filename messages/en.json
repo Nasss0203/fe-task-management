@@ -1496,7 +1496,12 @@
 			"italic": "Italic",
 			"strike": "Strikethrough",
 			"code": "Code",
-			"link": "Link"
+			"link": "Link",
+			"color": "Color",
+			"linkAddress": "Link address",
+			"saveLink": "Save",
+			"removeLink": "Remove link",
+			"linkInvalid": "Enter an address that starts with http, https or mailto."
 		},
 		"typeSlash": "Type '/' for commands",
 		"someoneTyping": "{name} is typing…",
@@ -1552,6 +1557,10 @@
 		"plainText": "Plain text"
 	},
 	"blockMenu": {
+		"back": "Back",
+		"color": "Color",
+		"textColor": "Text color",
+		"backgroundColor": "Background color",
 		"turnInto": "Turn into",
 		"searchBlocks": "Search blocks...",
 		"noResults": "No results.",
