@@ -16,9 +16,8 @@ import {
 import { PageBlockType } from "@/entities/page-block/model/page-block.types";
 
 import { usePageBlockEditor } from "@/widgets/page-block-editor/ui/page-block-editor-context";
-import { useBlockMentions } from "@/features/mention-picker";
+import { cn } from "@/shared/lib/utils";
 import { useInlineMarks } from "@/widgets/page-block-renderer/model/use-inline-marks";
-import { tokensToDisplay } from "@/entities/comment/lib/mention-text";
 
 interface HeadingBlockEditorProps {
 	block: PageBlockNode;
@@ -69,17 +68,7 @@ const headingStyles: Record<1 | 2 | 3, string> = {
 
 export function HeadingBlockEditor({ block, shareToken }: HeadingBlockEditorProps) {
 	const t = useTranslations("blocks");
-	const [value, setValue] = useState(
-		() => tokensToDisplay(getText(block)).text,
-	);
-
-	const mentions = useBlockMentions({
-		pageId: block.page_id,
-		enabled: !shareToken,
-		storedText: getText(block),
-		value,
-		setValue,
-	});
+	const [value, setValue] = useState(() => getText(block));
 
 	const inputRef = useRef<HTMLInputElement>(null);
 
@@ -87,14 +76,15 @@ export function HeadingBlockEditor({ block, shareToken }: HeadingBlockEditorProp
 
 	const headingClass = headingStyles[level];
 
-	const inlineMarks = useInlineMarks(
+	const inline = useInlineMarks({
+		pageId: block.page_id,
+		enabled: !shareToken,
+		fieldRef: inputRef,
 		value,
 		setValue,
-		headingClass,
-		mentions.toStored(value),
-		mentions.pageTitles,
-	);
-
+		className: cn(headingClass, "[--inline-bold:0px]"),
+		singleLine: true,
+	});
 	const updateBlock = useUpdatePageBlock(shareToken);
 
 	const deleteBlock = useDeletePageBlock(shareToken);
@@ -131,7 +121,7 @@ export function HeadingBlockEditor({ block, shareToken }: HeadingBlockEditorProp
 			pageId: block.page_id,
 
 			content: {
-				text: mentions.toStored(value),
+				text: value,
 			},
 		});
 	};
@@ -139,10 +129,10 @@ export function HeadingBlockEditor({ block, shareToken }: HeadingBlockEditorProp
 	const live = useLiveBlockText({
 		block,
 		enabled: !shareToken,
-		stored: mentions.toStored(value),
+		stored: value,
 		serverStored: getText(block),
 		elementRef: inputRef,
-		apply: (stored) => setValue(tokensToDisplay(stored).text),
+		apply: setValue,
 		save: saveText,
 	});
 
@@ -153,7 +143,7 @@ export function HeadingBlockEditor({ block, shareToken }: HeadingBlockEditorProp
 	const handleKeyDown = async (
 		event: React.KeyboardEvent<HTMLInputElement>,
 	) => {
-		if (mentions.handleKeyDown(event)) return;
+		if (inline.handleKeyDown(event)) return;
 
 		if (event.key === "Backspace" && value.length === 0) {
 			event.preventDefault();
@@ -187,9 +177,9 @@ export function HeadingBlockEditor({ block, shareToken }: HeadingBlockEditorProp
 
 		const end = input.selectionEnd ?? value.length;
 
-		const before = value.slice(0, start);
+		const before = inline.slice(0, start);
 
-		const after = value.slice(end);
+		const after = inline.slice(end);
 
 		setValue(before);
 
@@ -199,7 +189,7 @@ export function HeadingBlockEditor({ block, shareToken }: HeadingBlockEditorProp
 			pageId: block.page_id,
 
 			content: {
-				text: mentions.toStored(before),
+				text: before,
 			},
 		});
 
@@ -209,7 +199,7 @@ export function HeadingBlockEditor({ block, shareToken }: HeadingBlockEditorProp
 			afterBlockId: block.id,
 			type: PageBlockType.TEXT,
 			content: {
-				text: mentions.toStored(after),
+				text: after,
 			},
 			styleConfig: {},
 			dataConfig: {},
@@ -220,28 +210,20 @@ export function HeadingBlockEditor({ block, shareToken }: HeadingBlockEditorProp
 
 	return (
 		<div className='relative w-full'>
-		{mentions.highlight(
-			`whitespace-pre ${headingClass}`,
-			!inlineMarks.textareaClassName,
-		)}
+		{inline.layer}
 		<BlockDraftAuthor name={live.author} />
 		<input
 			ref={inputRef}
 			id={`block-${block.id}`}
-			value={value}
 			type='text'
 			placeholder={t("headingLevel", { level })}
 			onChange={(event) => {
-				setValue(event.target.value);
-				mentions.track(event.target);
+				inline.change(event);
 			}}
 			onKeyDown={handleKeyDown}
-			{...mentions.comboboxProps}
-			onFocus={inlineMarks.onFocus}
+			{...inline.fieldProps}
 			onBlur={() => {
-				inlineMarks.onBlur();
-				mentions.close();
-				handleBlur();
+				if (inline.handleBlur()) handleBlur();
 			}}
 			className={`
                 w-full
@@ -253,12 +235,10 @@ export function HeadingBlockEditor({ block, shareToken }: HeadingBlockEditorProp
                 focus-visible:ring-0
 
                 ${headingClass}
-                ${mentions.fieldClassName ?? ""}
-                ${inlineMarks.textareaClassName ?? ""}
+                ${inline.fieldClassName ?? ""}
             `}
 		/>
-		{inlineMarks.preview}
-		{mentions.menu}
+		{inline.overlay}
 		</div>
 	);
 }

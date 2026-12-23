@@ -1,6 +1,12 @@
 import { useTranslations } from "next-intl";
 import type { TocHeading } from "@/entities/page-block/lib/assign-toc-headings";
 import {
+	type BlockColor,
+	type BlockColorKey,
+	getBlockColor,
+	getInlineColorStyle,
+} from "@/entities/page-block/lib/block-colors";
+import {
 	type InlineNode,
 	parseInlineMarks,
 } from "@/entities/page-block/lib/parse-inline-marks";
@@ -12,6 +18,7 @@ import {
 	type ResolvedEmbed,
 } from "@/entities/page-block/lib/resolve-embed";
 import type { PageMentionTitles } from "@/entities/page/model/page.types";
+import { cn } from "@/shared/lib/utils";
 import { canInteract, InteractionMode } from "@/shared/model/interaction-mode";
 import { MermaidDiagram } from "@/shared/ui/mermaid-diagram";
 import { NativeCheckbox } from "@/shared/ui/native-checkbox";
@@ -20,20 +27,13 @@ import { Fragment, type ReactNode } from "react";
 
 import { ImageWithFallback } from "./image-with-fallback";
 import { DatabaseMentionChip, PageMentionChip } from "./page-mention-chip";
+import { getCellStyle, readSimpleTable } from "../lib/simple-table";
+import { CollapsibleBlock } from "./collapsible-block";
+import { getTableCellClassName, SimpleTableFrame } from "./simple-table-frame";
 import { AttachedAudio, AttachedFileCard, AttachedVideo } from "./read-only-attachment-media";
 
 interface BlockContentProps {
 	block: { content: unknown; style_config: Record<string, unknown> | null };
-}
-
-interface SimpleTableCell {
-	id?: string;
-	text?: string;
-}
-
-interface SimpleTableRow {
-	id?: string;
-	cells?: SimpleTableCell[];
 }
 
 interface TodoBlockContentProps extends BlockContentProps {
@@ -286,14 +286,9 @@ export function ReadOnlyCodeBlock({ block }: BlockContentProps) {
 
 export function ReadOnlySimpleTableBlock({ block }: BlockContentProps) {
 	const t = useTranslations("blocks");
-	const content = getContent(block);
-	const rows = Array.isArray(content.rows)
-		? (content.rows as SimpleTableRow[])
-		: [];
-	const hasHeaderRow = getBoolean(content, "hasHeaderRow");
-	const hasHeaderColumn = getBoolean(content, "hasHeaderColumn");
+	const table = readSimpleTable(block.content);
 
-	if (rows.length === 0) {
+	if (table.rows.length === 0) {
 		return (
 			<div
 				className='min-h-10 rounded-md border border-border p-3 text-sm text-muted-foreground'
@@ -305,40 +300,24 @@ export function ReadOnlySimpleTableBlock({ block }: BlockContentProps) {
 	}
 
 	return (
-		<div className='w-full overflow-x-auto rounded-lg border border-border'>
-			<table className='w-full border-collapse'>
-				<tbody>
-					{rows.map((row, rowIndex) => {
-						const cells = Array.isArray(row.cells) ? row.cells : [];
-
-						return (
-							<tr key={row.id ?? rowIndex} className='[&:last-child>td]:border-b-0'>
-								{cells.map((cell, columnIndex) => {
-									const isHeader =
-										(hasHeaderRow && rowIndex === 0) ||
-										(hasHeaderColumn && columnIndex === 0);
-
-									return (
-										<td
-											key={cell.id ?? columnIndex}
-											className={`${hasHeaderRow && rowIndex === 0 ? "h-[34px]" : "h-[38px]"} min-w-[160px] border-b border-r border-border px-3 text-[13.5px] leading-5 text-foreground last:border-r-0 ${
-												isHeader
-													? "bg-[#fbfbfa] font-medium dark:bg-muted/40"
-													: ""
-											}`}
-										>
-											{typeof cell.text === "string"
-												? cell.text
-												: ""}
-										</td>
-									);
-								})}
-							</tr>
-						);
-					})}
-				</tbody>
-			</table>
-		</div>
+		<SimpleTableFrame table={table}>
+			{table.rows.map((row, rowIndex) => (
+				<tr key={row.id} className='[&:last-child>td]:border-b-0'>
+					{row.cells.map((cell, columnIndex) => (
+						<td
+							key={cell.id}
+							style={getCellStyle(cell)}
+							className={cn(
+								getTableCellClassName(table, rowIndex, columnIndex),
+								"px-3 wrap-break-word",
+							)}
+						>
+							{cell.text}
+						</td>
+					))}
+				</tr>
+			))}
+		</SimpleTableFrame>
 	);
 }
 
@@ -558,11 +537,15 @@ export function ReadOnlyRichText({
 
 function InlineNodes({
 	nodes,
-	pageTitles,
+	...context
 }: {
 	nodes: InlineNode[];
 	pageTitles?: Partial<PageMentionTitles>;
+	colors?: Partial<Record<BlockColorKey, BlockColor>>;
 }) {
+	const { pageTitles, colors = {} } = context;
+	const isColored = Object.keys(colors).length > 0;
+
 	return (
 		<Fragment>
 			{nodes.map((node, index) => {
@@ -573,7 +556,11 @@ function InlineNodes({
 						return (
 							<code
 								key={index}
-								className='rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] text-destructive'
+								className={cn(
+									"rounded px-1 py-0.5 font-mono text-[0.85em]",
+									isColored ? "text-inherit" : "text-destructive",
+									!colors.background_color && "bg-muted",
+								)}
 							>
 								{node.text}
 							</code>
@@ -581,19 +568,19 @@ function InlineNodes({
 					case "bold":
 						return (
 							<strong key={index} className='font-semibold'>
-								<InlineNodes nodes={node.children} pageTitles={pageTitles} />
+								<InlineNodes nodes={node.children} {...context} />
 							</strong>
 						);
 					case "italic":
 						return (
 							<em key={index}>
-								<InlineNodes nodes={node.children} pageTitles={pageTitles} />
+								<InlineNodes nodes={node.children} {...context} />
 							</em>
 						);
 					case "strike":
 						return (
 							<s key={index}>
-								<InlineNodes nodes={node.children} pageTitles={pageTitles} />
+								<InlineNodes nodes={node.children} {...context} />
 							</s>
 						);
 					case "mention":
@@ -624,11 +611,35 @@ function InlineNodes({
 								href={node.href}
 								target='_blank'
 								rel='noopener noreferrer'
-								className='text-primary underline decoration-primary/50 underline-offset-2 hover:decoration-primary'
+								className={cn(
+									"underline underline-offset-2",
+									isColored
+										? "text-inherit"
+										: "text-primary decoration-primary/50 hover:decoration-primary",
+								)}
 							>
-								<InlineNodes nodes={node.children} pageTitles={pageTitles} />
+								<InlineNodes nodes={node.children} {...context} />
 							</a>
 						);
+					case "color": {
+						const next = { ...colors, [node.key]: node.color };
+						return (
+							<span
+								key={index}
+								style={getInlineColorStyle(next)}
+								className={cn(
+									node.key === "background_color" &&
+										"rounded-sm box-decoration-clone px-0.5",
+								)}
+							>
+								<InlineNodes
+									nodes={node.children}
+									pageTitles={pageTitles}
+									colors={next}
+								/>
+							</span>
+						);
+					}
 				}
 			})}
 		</Fragment>
@@ -653,6 +664,14 @@ export function getCalloutTone(
 	return typeof tone === "string" && tone in CALLOUT_TONES
 		? (tone as CalloutTone)
 		: "default";
+}
+
+export function getCalloutSurface(
+	styleConfig: Record<string, unknown> | null,
+): string {
+	return getBlockColor(styleConfig, "background_color")
+		? ""
+		: CALLOUT_TONES[getCalloutTone(styleConfig)].className;
 }
 
 export function getCalloutIcon(block: BlockContentProps["block"]): string {
@@ -694,10 +713,9 @@ export function ReadOnlyListBlock({
 export function ReadOnlyCalloutBlock({ block }: BlockContentProps) {
 	const t = useTranslations("blocks");
 	const text = getString(getContent(block), "text");
-	const tone = CALLOUT_TONES[getCalloutTone(block.style_config)];
 
 	return (
-		<div className={`flex w-full items-start gap-3 rounded-lg px-4 py-3.5 ${tone.className}`}>
+		<div className={`flex w-full items-start gap-3 rounded-lg px-4 py-3.5 ${getCalloutSurface(block.style_config)}`}>
 			<span aria-hidden='true' className='text-lg leading-6'>
 				{getCalloutIcon(block)}
 			</span>
@@ -802,11 +820,29 @@ export function ReadOnlyEmbedBlock({ block }: BlockContentProps) {
 	);
 }
 
-export function ReadOnlyMermaidBlock({ block }: BlockContentProps) {
+export function CollapsedDiagramTitle() {
+	const t = useTranslations("blocks");
+
+	return <p className='py-1.5 text-[15px] leading-6'>{t("mermaid")}</p>;
+}
+
+export function ReadOnlyMermaidBlock({
+	block,
+}: {
+	block: BlockContentProps["block"] & { is_open?: boolean };
+}) {
 	const t = useTranslations("blocks");
 	const text = getString(getContent(block), "text");
 
-	return text.trim() ? <MermaidDiagram code={text} /> : <EmptyValue>{t("mermaid")}</EmptyValue>;
+	return (
+		<CollapsibleBlock
+			isOpen={block.is_open ?? true}
+			expandLabel={t("expandDiagram")}
+			title={<CollapsedDiagramTitle />}
+		>
+			{text.trim() ? <MermaidDiagram code={text} /> : <EmptyValue>{t("mermaid")}</EmptyValue>}
+		</CollapsibleBlock>
+	);
 }
 
 const TOC_INDENT = { 1: "pl-0", 2: "pl-4", 3: "pl-8" } as const;

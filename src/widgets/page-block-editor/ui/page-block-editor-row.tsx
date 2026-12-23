@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { GripVertical, Plus } from "lucide-react";
 import { useState } from "react";
 
+import { getBlockColorProps } from "@/entities/page-block/lib/block-colors";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 import { PageBlockType } from "@/entities/page-block/model/page-block.types";
 
@@ -113,10 +114,16 @@ export function PageBlockEditorRow({ block, shareToken }: PageBlockEditorRowProp
 		);
 	};
 
+	const colorProps = getBlockColorProps(block.type, block.style_config);
+
 	// A column row has no handles of its own: each block inside its columns has them.
 	if (block.type === PageBlockType.COLUMN_LIST) {
 		return (
-			<div id={`block-${block.id}`} className='w-full'>
+			<div
+				id={`block-${block.id}`}
+				className={cn("w-full", colorProps?.className)}
+				style={colorProps?.style}
+			>
 				<ColumnListBlockEditor block={block} shareToken={shareToken} />
 			</div>
 		);
@@ -222,7 +229,9 @@ export function PageBlockEditorRow({ block, shareToken }: PageBlockEditorRowProp
 					"relative min-w-0 rounded-md pl-1 transition-colors",
 					block.type !== PageBlockType.DATABASE_VIEW &&
 						"[[data-block-row]:hover:not(:has([data-block-row]:hover))>&]:bg-muted/40",
+					colorProps?.className,
 				)}
+				style={colorProps?.style}
 			>
 				<PageBlockRenderer block={block} shareToken={shareToken} />
 				{indicator && <DropIndicator position={indicator} />}

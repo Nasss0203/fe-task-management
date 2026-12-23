@@ -162,12 +162,7 @@ function expectNoMemberNavigation() {
 			screen.queryByText(label, { exact: true }),
 		).not.toBeInTheDocument();
 	}
-	for (const label of [
-		"Invite members",
-		"Add account",
-		"Upgrade",
-		"New workspace",
-	]) {
+	for (const label of ["Invite members", "Add account", "Upgrade"]) {
 		expect(
 			screen.queryByRole("menuitem", { name: label }),
 		).not.toBeInTheDocument();

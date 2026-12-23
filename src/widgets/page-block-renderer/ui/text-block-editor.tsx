@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useLiveBlockText } from "@/entities/page-block/model/use-live-block-text";
 import { BlockDraftAuthor } from "@/entities/page-block/ui/block-draft-author";
+import { keepBlockColors } from "@/entities/page-block/lib/block-colors";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 import {
 	useCreatePageBlock,
@@ -25,10 +26,13 @@ import {
 } from "@/widgets/page-block-editor/ui/page-block-command-menu";
 import { Popover, PopoverAnchor, PopoverContent } from "@/shared/ui/popover";
 import { usePageBlockEditor } from "@/widgets/page-block-editor/ui/page-block-editor-context";
+import {
+	encodeInline,
+	sliceRuns,
+	toUnformattedText,
+} from "@/entities/page-block/lib/inline-runs";
 import { cn } from "@/shared/lib/utils";
 import { useInlineMarks } from "@/widgets/page-block-renderer/model/use-inline-marks";
-import { useBlockMentions } from "@/features/mention-picker";
-import { tokensToDisplay } from "@/entities/comment/lib/mention-text";
 
 interface TextBlockEditorProps {
 	block: PageBlockNode;
@@ -59,25 +63,18 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 	const createColumns = useCreatePageBlockColumns(shareToken);
 	const wrapInSection = useWrapInSection(shareToken);
 
-	const [value, setValue] = useState(
-		() => tokensToDisplay(getText(block)).text,
-	);
+	const [value, setValue] = useState(() => getText(block));
 
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
-	const mentions = useBlockMentions({
+	const inline = useInlineMarks({
 		pageId: block.page_id,
 		enabled: !shareToken,
-		storedText: getText(block),
-		value: value,
-		setValue: setValue,
-	});
-	const inlineMarks = useInlineMarks(
+		fieldRef: textareaRef,
 		value,
 		setValue,
-		"text-[15px] leading-6 text-secondary-foreground dark:text-foreground",
-		mentions.toStored(value),
-		mentions.pageTitles,
-	);
+		className: "text-[15px] leading-6 text-secondary-foreground dark:text-foreground",
+	});
+
 	const [commandOpen, setCommandOpen] = useState(false);
 	const [slashIndex, setSlashIndex] = useState<number | null>(null);
 
@@ -99,20 +96,20 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 		resizeTextarea();
 	}, [value]);
 
-	const applyShortcut = async ({
-		type,
-		content,
-		styleConfig,
-	}: MarkdownShortcut) => {
+	const applyShortcut = async (
+		{ type, content, styleConfig }: MarkdownShortcut,
+		text: string,
+	) => {
 		await updateBlock.mutateAsync({
 			blockId: block.id,
 			pageId: block.page_id,
 			type,
 			content:
-				content && typeof content.text === "string"
-					? { ...content, text: mentions.toStored(content.text) }
-					: content,
-			styleConfig,
+				content && {
+					...content,
+					text: type === PageBlockType.CODE ? toUnformattedText(text) : text,
+				},
+			styleConfig: keepBlockColors(block.style_config, styleConfig),
 		});
 
 		requestFocus(block.id);
@@ -125,8 +122,7 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 
 		const cursor = textarea.selectionStart;
 
-		setValue(nextValue);
-		mentions.track(textarea);
+		const runs = inline.change(event);
 
 		resizeTextarea(textarea);
 
@@ -135,7 +131,7 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 		if (shortcut) {
 			setCommandOpen(false);
 			setSlashIndex(null);
-			void applyShortcut(shortcut);
+			void applyShortcut(shortcut, encodeInline(sliceRuns(runs, cursor)));
 			return;
 		}
 
@@ -164,13 +160,13 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 		if (type === PageBlockType.SECTION) {
 			setCommandOpen(false);
 			setSlashIndex(null);
-			const text = value.slice(0, slashIndex) + value.slice(slashIndex + 1);
+			const text = inline.without(slashIndex, slashIndex + 1);
 			setValue(text);
-			if (mentions.toStored(text) !== getText(block)) {
+			if (text !== getText(block)) {
 				await updateBlock.mutateAsync({
 					blockId: block.id,
 					pageId: block.page_id,
-					content: { text: mentions.toStored(text) },
+					content: { text },
 				});
 			}
 			await wrapInSection.mutateAsync({
@@ -185,13 +181,13 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 			setCommandOpen(false);
 			setSlashIndex(null);
 			// This block (without the "/") becomes the first column.
-			const text = value.slice(0, slashIndex) + value.slice(slashIndex + 1);
+			const text = inline.without(slashIndex, slashIndex + 1);
 			setValue(text);
-			if (mentions.toStored(text) !== getText(block)) {
+			if (text !== getText(block)) {
 				await updateBlock.mutateAsync({
 					blockId: block.id,
 					pageId: block.page_id,
-					content: { text: mentions.toStored(text) },
+					content: { text },
 				});
 			}
 			await createColumns.mutateAsync({
@@ -206,7 +202,7 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 		setCommandOpen(false);
 
 		const nextValue =
-			value.slice(0, slashIndex) + value.slice(slashIndex + 1);
+			inline.without(slashIndex, slashIndex + 1);
 
 		setSlashIndex(null);
 
@@ -218,6 +214,7 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 				pageId: block.page_id,
 				name: t("untitled"),
 				viewType,
+				styleConfig: keepBlockColors(block.style_config, null),
 			});
 
 			return;
@@ -233,10 +230,13 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 				type === PageBlockType.DIVIDER
 					? null
 					: {
-							text: mentions.toStored(nextValue),
+							text:
+								type === PageBlockType.CODE
+									? toUnformattedText(nextValue)
+									: nextValue,
 						},
 
-			styleConfig: styleConfig ?? null,
+			styleConfig: keepBlockColors(block.style_config, styleConfig),
 		});
 
 		if (type === PageBlockType.TEXT) {
@@ -250,7 +250,7 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 			pageId: block.page_id,
 
 			content: {
-				text: mentions.toStored(value),
+				text: value,
 			},
 		});
 	};
@@ -258,10 +258,10 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 	const live = useLiveBlockText({
 		block,
 		enabled: !shareToken,
-		stored: mentions.toStored(value),
+		stored: value,
 		serverStored: getText(block),
 		elementRef: textareaRef,
-		apply: (stored) => setValue(tokensToDisplay(stored).text),
+		apply: setValue,
 		save: saveText,
 	});
 
@@ -276,8 +276,7 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 	const handleKeyDown = async (
 		event: React.KeyboardEvent<HTMLTextAreaElement>,
 	) => {
-		if (mentions.handleKeyDown(event)) return;
-		if (inlineMarks.handleKeyDown(event)) return;
+		if (inline.handleKeyDown(event)) return;
 
 		if (event.key === "Backspace" && value.length === 0) {
 			event.preventDefault();
@@ -310,9 +309,9 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 
 		const end = textarea.selectionEnd;
 
-		const before = value.slice(0, start);
+		const before = inline.slice(0, start);
 
-		const after = value.slice(end);
+		const after = inline.slice(end);
 
 		setValue(before);
 
@@ -321,7 +320,7 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 			pageId: block.page_id,
 
 			content: {
-				text: mentions.toStored(before),
+				text: before,
 			},
 		});
 
@@ -335,7 +334,7 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 			type: PageBlockType.TEXT,
 
 			content: {
-				text: mentions.toStored(after),
+				text: after,
 			},
 
 			styleConfig: {},
@@ -379,25 +378,18 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 		>
 			<PopoverAnchor asChild>
 				<div className='relative w-full'>
-					{mentions.highlight(
-						"text-[15px] leading-6 text-secondary-foreground dark:text-foreground",
-						!inlineMarks.textareaClassName,
-					)}
+					{inline.layer}
 					<BlockDraftAuthor name={live.author} />
 					<textarea
 						ref={textareaRef}
-						value={value}
 						rows={1}
 						placeholder={t("typeSlash")}
 						onChange={handleChange}
 						onKeyDown={handleKeyDown}
-				{...mentions.comboboxProps}
-						onFocus={inlineMarks.onFocus}
-				onBlur={() => {
-					inlineMarks.onBlur();
-				mentions.close();
-					handleBlur();
-				}}
+						{...inline.fieldProps}
+						onBlur={() => {
+							if (inline.handleBlur()) handleBlur();
+						}}
 						className={cn(
 					`
 		        block
@@ -416,12 +408,10 @@ export function TextBlockEditor({ block, shareToken }: TextBlockEditorProps) {
 		        focus:placeholder:text-muted-foreground/50
 		        focus-visible:ring-0
 		      `,
-					mentions.fieldClassName,
-					inlineMarks.textareaClassName,
+					inline.fieldClassName,
 				)}
 					/>
-					{inlineMarks.preview}
-					{mentions.menu}
+					{inline.overlay}
 				</div>
 			</PopoverAnchor>
 

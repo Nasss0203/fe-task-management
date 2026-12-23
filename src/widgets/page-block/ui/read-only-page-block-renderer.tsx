@@ -27,16 +27,21 @@ import {
 	ReadOnlyMermaidBlock,
 	TableOfContentsBlock,
 	EmptyValue,
-	CALLOUT_TONES,
-	getCalloutTone,
 } from "@/entities/page-block/ui/read-only-block-content";
+import { BlockColorFrame } from "@/entities/page-block/ui/block-color-frame";
+import {
+	ReadOnlyColumnList,
+	ReadOnlySectionBlock,
+} from "@/entities/page-block/ui/read-only-layout-blocks";
 import { Separator } from "@/shared/ui/separator";
-import { columnRatio } from "@/widgets/page-block-renderer/lib/column-widths";
 import type { PublicDatabase } from "@/entities/public-site/model/public-site.types";
 import {
 	ReadOnlyDatabaseTable,
 	ReadOnlyDatabaseViewBlock,
 } from "@/widgets/database-view/ui/read-only-database-view-block";
+import { CollapsibleBlock } from "@/entities/page-block/ui/collapsible-block";
+import { CollapsedDatabaseTitle } from "@/widgets/database-view/ui/collapsed-database-title";
+import { ReadOnlyDatabaseTitle } from "@/widgets/database-view/ui/database-title";
 
 export interface ReadOnlyPageBlockNode {
 	id: string;
@@ -56,109 +61,6 @@ interface ReadOnlyPageBlockRendererProps {
 	block: ReadOnlyPageBlockNode;
 	shareToken?: string;
 	disableDatabaseView?: boolean;
-}
-
-function ReadOnlySectionBlock({
-	block,
-	shareToken,
-	disableDatabaseView,
-}: ReadOnlyPageBlockRendererProps) {
-	const t = useTranslations("blocks");
-	const [isOpen, setIsOpen] = useState(block.is_open);
-	const title = getString(getContent(block), "title");
-	const description = getString(getContent(block), "description");
-
-	return (
-		<section
-			aria-label={title || t("untitledSection")}
-			className={`w-full rounded-lg border border-border/60 px-3 py-2 ${CALLOUT_TONES[getCalloutTone(block.style_config)].className}`}
-		>
-			<button
-				type='button'
-				aria-expanded={isOpen}
-				aria-controls={`section-children-${block.id}`}
-				onClick={() => setIsOpen((current) => !current)}
-				className='flex min-h-7 w-full items-center gap-1 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-			>
-				<span className='flex size-7 shrink-0 items-center justify-center text-muted-foreground'>
-					{isOpen ? (
-						<ChevronDown className='size-4' />
-					) : (
-						<ChevronRight className='size-4' />
-					)}
-				</span>
-				<span className='min-w-0 flex-1 text-base font-semibold leading-7'>
-					{title || <EmptyValue>{t("untitledSection")}</EmptyValue>}
-				</span>
-				{!isOpen && block.children.length > 0 && (
-					<span className='shrink-0 text-xs text-muted-foreground'>
-						{block.children.length}{" "}
-						{block.children.length === 1 ? "block" : "blocks"}
-					</span>
-				)}
-			</button>
-
-			{isOpen && (
-				<div id={`section-children-${block.id}`}>
-					{description && (
-						<p className='ml-8 text-sm leading-6 text-muted-foreground'>
-							{description}
-						</p>
-					)}
-					<div className='ml-8 mt-1'>
-						{block.children.map((child) => (
-							<div
-								key={child.id}
-								id={`block-${child.id}`}
-								className='rounded-md transition-colors duration-500'
-							>
-								<ReadOnlyPageBlockRenderer
-									block={child}
-									shareToken={shareToken}
-									disableDatabaseView={disableDatabaseView}
-								/>
-							</div>
-						))}
-					</div>
-				</div>
-			)}
-		</section>
-	);
-}
-
-/** Columns side by side (stacked on a phone), with no borders or handles. */
-function ReadOnlyColumnList({
-	block,
-	shareToken,
-	disableDatabaseView,
-}: ReadOnlyPageBlockRendererProps) {
-	const columns = block.children;
-
-	return (
-		<div className='flex w-full flex-col gap-x-8 md:flex-row'>
-			{columns.map((column) => (
-				<div
-					key={column.id}
-					className='min-w-0'
-					style={{ flex: `${columnRatio(column, columns.length)} 1 0%` }}
-				>
-					{column.children.map((child) => (
-						<div
-							key={child.id}
-							id={`block-${child.id}`}
-							className='rounded-md transition-colors duration-500'
-						>
-							<ReadOnlyPageBlockRenderer
-								block={child}
-								shareToken={shareToken}
-								disableDatabaseView={disableDatabaseView}
-							/>
-						</div>
-					))}
-				</div>
-			))}
-		</div>
-	);
 }
 
 function ReadOnlyToggleBlock({
@@ -213,12 +115,36 @@ function ReadOnlyToggleBlock({
 	);
 }
 
-export function ReadOnlyPageBlockRenderer({
+export function ReadOnlyPageBlockRenderer(
+	props: ReadOnlyPageBlockRendererProps,
+) {
+	return (
+		<BlockColorFrame block={props.block}>
+			<ReadOnlyPageBlockContent {...props} />
+		</BlockColorFrame>
+	);
+}
+
+function ReadOnlyPageBlockContent({
 	block,
 	shareToken,
 	disableDatabaseView = false,
 }: ReadOnlyPageBlockRendererProps) {
 	const t = useTranslations("blocks");
+	const renderChild = (child: ReadOnlyPageBlockNode) => (
+		<div
+			key={child.id}
+			id={`block-${child.id}`}
+			className='rounded-md transition-colors duration-500'
+		>
+			<ReadOnlyPageBlockRenderer
+				block={child}
+				shareToken={shareToken}
+				disableDatabaseView={disableDatabaseView}
+			/>
+		</div>
+	);
+
 	if (EMBED_BLOCK_TYPES.includes(block.type)) {
 		return <ReadOnlyEmbedBlock block={block} />;
 	}
@@ -246,21 +172,9 @@ export function ReadOnlyPageBlockRenderer({
 		case PageBlockType.MERMAID:
 			return <ReadOnlyMermaidBlock block={block} />;
 		case PageBlockType.SECTION:
-			return (
-				<ReadOnlySectionBlock
-					block={block}
-					shareToken={shareToken}
-					disableDatabaseView={disableDatabaseView}
-				/>
-			);
+			return <ReadOnlySectionBlock block={block} renderChild={renderChild} />;
 		case PageBlockType.COLUMN_LIST:
-			return (
-				<ReadOnlyColumnList
-					block={block}
-					shareToken={shareToken}
-					disableDatabaseView={disableDatabaseView}
-				/>
-			);
+			return <ReadOnlyColumnList block={block} renderChild={renderChild} />;
 		case PageBlockType.TOGGLE:
 			return (
 				<ReadOnlyToggleBlock
@@ -289,12 +203,18 @@ export function ReadOnlyPageBlockRenderer({
 			if (disableDatabaseView) {
 				if (block.database) {
 					return (
-						<ReadOnlyDatabaseTable
-							viewName={block.database.view.name}
-							properties={block.database.properties}
-							viewProperties={block.database.view.properties}
-							rows={block.database.rows}
-						/>
+						<CollapsibleBlock
+							isOpen={block.is_open}
+							expandLabel={t("expandDatabase")}
+							title={<ReadOnlyDatabaseTitle name={block.database.name} />}
+						>
+							<ReadOnlyDatabaseTable
+								viewName={block.database.view.name}
+								properties={block.database.properties}
+								viewProperties={block.database.view.properties}
+								rows={block.database.rows}
+							/>
+						</CollapsibleBlock>
 					);
 				}
 
@@ -316,11 +236,23 @@ export function ReadOnlyPageBlockRenderer({
 			}
 
 			return (
-				<ReadOnlyDatabaseViewBlock
-					databaseId={config.database_id}
-					viewId={config.view_id}
-					shareToken={shareToken}
-				/>
+				<CollapsibleBlock
+					isOpen={block.is_open}
+					expandLabel={t("expandDatabase")}
+					title={
+						<CollapsedDatabaseTitle
+							databaseId={config.database_id}
+							readOnly
+							shareToken={shareToken}
+						/>
+					}
+				>
+					<ReadOnlyDatabaseViewBlock
+						databaseId={config.database_id}
+						viewId={config.view_id}
+						shareToken={shareToken}
+					/>
+				</CollapsibleBlock>
 			);
 		}
 		default:

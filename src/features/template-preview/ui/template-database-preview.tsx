@@ -4,6 +4,7 @@ import type { TemplatePreviewInteractions } from "../model/template-preview-inte
 import { EDITABLE_CELL_TYPES } from "../model/template-preview-cell";
 import { EditableCellValue } from "./editable-cell-value";
 
+import { CollapsibleBlock } from "@/entities/page-block/ui/collapsible-block";
 import type {
 	TemplateBlock,
 	TemplateDatabaseProperty,
@@ -151,6 +152,7 @@ export function TemplateDatabasePreview({
 	onDeleteRow,
 }: TemplateDatabasePreviewProps) {
 	const t = useTranslations("templatePreview");
+	const tBlocks = useTranslations("blocks");
 	const interactive = canInteract(mode);
 	const canDeleteRow = interactive && Boolean(onDeleteRow);
 	const content = React.useMemo(() => {
@@ -278,80 +280,55 @@ export function TemplateDatabasePreview({
 				{t("databaseUnavailable")}
 			</div>
 		);
+	const heading = <h2 className='mb-2 text-xl font-semibold'>{title}</h2>;
+
 	return (
-		<section className='w-full min-w-0 max-w-full py-2' aria-label={title}>
-			<h2 className='mb-2 text-xl font-semibold'>{title}</h2>
-			<div className='mb-2 flex items-center gap-1'>
-				{canInteract(mode) && onDatabaseViewChange ? (
-					database.views.map((view) => (
-						<button
-							key={view.id}
-							type='button'
-							disabled={view.type !== "TABLE"}
-							title={
-								view.type !== "TABLE"
-									? t("unsupportedView")
-									: undefined
-							}
-							aria-pressed={view.id === selectedView?.id}
-							onClick={() =>
-								onDatabaseViewChange(block.id, view.id)
-							}
-							className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-sm disabled:opacity-50 ${view.id === selectedView?.id ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/50"}`}
-						>
-							<Table2 className='size-4' />
-							<span>{view.name}</span>
-						</button>
-					))
-				) : (
-					<div className='flex items-center gap-2 rounded-md bg-muted px-3 py-1.5 text-sm text-foreground'>
-						<Table2 className='size-4' />
-						<span>{viewName}</span>
-					</div>
-				)}
-			</div>
-			{columns.length === 0 ? (
-				<div className='h-20 py-6 text-sm text-muted-foreground'>
-					{t("noProperties")}
-				</div>
-			) : (
-				<DatabaseTableSurface>
-					<thead>
-						<tr className='border-b'>
-							{columns.map((col) => (
-								<DatabaseHeaderCell
-									key={col.id}
-									style={
-										typeof col.width === "number" &&
-										col.width > 0
-											? {
-													width: col.width,
-													minWidth: col.width,
-												}
-											: undefined
-									}
-								>
-									<div className='flex w-full items-center gap-2'>
-										<PropertyIcon type={col.type} />
-										<span className='min-w-0 flex-1 truncate'>
-											{col.name}
-										</span>
-									</div>
-								</DatabaseHeaderCell>
-							))}
-							{canDeleteRow && (
-								<th aria-label={t("rowActions")} className='w-9' />
-							)}
-						</tr>
-					</thead>
-					<tbody>
-						{rows.map((row) => (
-							<tr
-								key={row.id}
-								className='group border-b last:border-b-0 hover:bg-muted/50'
+		<CollapsibleBlock
+			isOpen={block.is_open ?? true}
+			expandLabel={tBlocks("expandDatabase")}
+			title={heading}
+		>
+			<section className='w-full min-w-0 max-w-full py-2' aria-label={title}>
+				{heading}
+				<div className='mb-2 flex items-center gap-1'>
+					{canInteract(mode) && onDatabaseViewChange ? (
+						database.views.map((view) => (
+							<button
+								key={view.id}
+								type='button'
+								disabled={view.type !== "TABLE"}
+								title={
+									view.type !== "TABLE"
+										? t("unsupportedView")
+										: undefined
+								}
+								aria-pressed={view.id === selectedView?.id}
+								onClick={() =>
+									onDatabaseViewChange(block.id, view.id)
+								}
+								className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-sm disabled:opacity-50 ${view.id === selectedView?.id ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/50"}`}
 							>
+								<Table2 className='size-4' />
+								<span>{view.name}</span>
+							</button>
+						))
+					) : (
+						<div className='flex items-center gap-2 rounded-md bg-muted px-3 py-1.5 text-sm text-foreground'>
+							<Table2 className='size-4' />
+							<span>{viewName}</span>
+						</div>
+					)}
+				</div>
+				{columns.length === 0 ? (
+					<div className='h-20 py-6 text-sm text-muted-foreground'>
+						{t("noProperties")}
+					</div>
+				) : (
+					<DatabaseTableSurface>
+						<thead>
+							<tr className='border-b'>
 								{columns.map((col) => (
-									<DatabaseValueCell
+									<DatabaseHeaderCell
 										key={col.id}
 										style={
 											typeof col.width === "number" &&
@@ -363,117 +340,150 @@ export function TemplateDatabasePreview({
 												: undefined
 										}
 									>
-										<div className='flex min-h-8 w-full items-center px-1'>
-											{[
-												"CHECKBOX",
-												"SELECT",
-												"STATUS",
-												"MULTI_SELECT",
-											].includes(
-												col.type.toUpperCase(),
-											) ? (
-												<DatabaseValueControl
-													type={col.type.toUpperCase()}
-													name={col.name}
-													value={row.valuesByPropertyId.get(
-														col.id,
-													)}
-													options={
-														col.property.options
-													}
-													mode={mode}
-													onValueChange={
-														onDatabaseValueChange
-															? (value) =>
-																	onDatabaseValueChange(
-																		database.id,
-																		row.id,
-																		col.id,
-																		value,
-																	)
-															: undefined
-													}
-												/>
-											) : interactive &&
-											  onDatabaseValueChange &&
-											  EDITABLE_CELL_TYPES.has(
+										<div className='flex w-full items-center gap-2'>
+											<PropertyIcon type={col.type} />
+											<span className='min-w-0 flex-1 truncate'>
+												{col.name}
+											</span>
+										</div>
+									</DatabaseHeaderCell>
+								))}
+								{canDeleteRow && (
+									<th aria-label={t("rowActions")} className='w-9' />
+								)}
+							</tr>
+						</thead>
+						<tbody>
+							{rows.map((row) => (
+								<tr
+									key={row.id}
+									className='group border-b last:border-b-0 hover:bg-muted/50'
+								>
+									{columns.map((col) => (
+										<DatabaseValueCell
+											key={col.id}
+											style={
+												typeof col.width === "number" &&
+												col.width > 0
+													? {
+															width: col.width,
+															minWidth: col.width,
+														}
+													: undefined
+											}
+										>
+											<div className='flex min-h-8 w-full items-center px-1'>
+												{[
+													"CHECKBOX",
+													"SELECT",
+													"STATUS",
+													"MULTI_SELECT",
+												].includes(
 													col.type.toUpperCase(),
-											  ) ? (
-												<EditableCellValue
-													type={col.type.toUpperCase()}
-													name={col.name}
-													value={row.valuesByPropertyId.get(
-														col.id,
-													)}
-													onValueChange={(value) =>
-														onDatabaseValueChange(
-															database.id,
-															row.id,
+												) ? (
+													<DatabaseValueControl
+														type={col.type.toUpperCase()}
+														name={col.name}
+														value={row.valuesByPropertyId.get(
 															col.id,
-															value,
-														)
-													}
-												>
-													{renderCellValue(
+														)}
+														options={
+															col.property.options
+														}
+														mode={mode}
+														onValueChange={
+															onDatabaseValueChange
+																? (value) =>
+																		onDatabaseValueChange(
+																			database.id,
+																			row.id,
+																			col.id,
+																			value,
+																		)
+																: undefined
+														}
+													/>
+												) : interactive &&
+												  onDatabaseValueChange &&
+												  EDITABLE_CELL_TYPES.has(
+														col.type.toUpperCase(),
+												  ) ? (
+													<EditableCellValue
+														type={col.type.toUpperCase()}
+														name={col.name}
+														value={row.valuesByPropertyId.get(
+															col.id,
+														)}
+														onValueChange={(value) =>
+															onDatabaseValueChange(
+																database.id,
+																row.id,
+																col.id,
+																value,
+															)
+														}
+													>
+														{renderCellValue(
+															row.valuesByPropertyId.get(
+																col.id,
+															),
+															col.property,
+															t("untitled"),
+														)}
+													</EditableCellValue>
+												) : (
+													renderCellValue(
 														row.valuesByPropertyId.get(
 															col.id,
 														),
 														col.property,
 														t("untitled"),
-													)}
-												</EditableCellValue>
-											) : (
-												renderCellValue(
-													row.valuesByPropertyId.get(
-														col.id,
-													),
-													col.property,
-													t("untitled"),
-												)
-											)}
-										</div>
-									</DatabaseValueCell>
-								))}
-								{canDeleteRow && (
-									<td className='w-9 px-1'>
-										<button
-											type='button'
-											aria-label={t("deleteRow")}
-											title={t("deleteRow")}
-											onClick={() =>
-												onDeleteRow?.(database.id, row.id)
-											}
-											className='flex size-7 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100'
-										>
-											<Trash2 className='size-4' />
-										</button>
+													)
+												)}
+											</div>
+										</DatabaseValueCell>
+									))}
+									{canDeleteRow && (
+										<td className='w-9 px-1'>
+											<button
+												type='button'
+												aria-label={t("deleteRow")}
+												title={t("deleteRow")}
+												onClick={() =>
+													onDeleteRow?.(database.id, row.id)
+												}
+												className='flex size-7 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100'
+											>
+												<Trash2 className='size-4' />
+											</button>
+										</td>
+									)}
+								</tr>
+							))}
+							{rows.length === 0 && (
+								<tr>
+									<td
+										colSpan={columns.length + (canDeleteRow ? 1 : 0)}
+										className='h-20 text-center text-muted-foreground'
+									>
+										{t("noRows")}
 									</td>
-								)}
-							</tr>
-						))}
-						{rows.length === 0 && (
-							<tr>
-								<td
-									colSpan={columns.length + (canDeleteRow ? 1 : 0)}
-									className='h-20 text-center text-muted-foreground'
-								>
-									{t("noRows")}
-								</td>
-							</tr>
-						)}
-					</tbody>
-				</DatabaseTableSurface>
-			)}
-			{interactive && onAddRow && columns.length > 0 && (
-				<button
-					type='button'
-					onClick={() => onAddRow(database.id)}
-					className='mt-1 flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground hover:bg-muted/50 hover:text-foreground'
-				>
-					<Plus className='size-4' />
-					{t("new")}
-				</button>
-			)}
-		</section>
+								</tr>
+							)}
+						</tbody>
+					</DatabaseTableSurface>
+				)}
+				{interactive && onAddRow && columns.length > 0 && (
+					<button
+						type='button'
+						onClick={() => onAddRow(database.id)}
+						className='mt-1 flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+					>
+						<Plus className='size-4' />
+						{t("new")}
+					</button>
+				)}
+			</section>
+		</CollapsibleBlock>
 	);
 }

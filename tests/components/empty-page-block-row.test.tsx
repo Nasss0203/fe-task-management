@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PageBlockType } from "@/entities/page-block/model/page-block.types";
 import { EmptyPageBlockRow } from "@/widgets/page-block-editor/ui/empty-page-block-row";
-import { PageBlockEditorProvider } from "@/widgets/page-block-editor/ui/page-block-editor-context";
+import { PageBlockEditorProvider, usePageBlockEditor } from "@/widgets/page-block-editor/ui/page-block-editor-context";
 import { renderWithClient } from "../utils/test-utils";
 
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() }));
@@ -26,7 +26,35 @@ beforeEach(() => {
 	});
 });
 
+function FocusedBlock() {
+	return <output>{usePageBlockEditor().focusBlockId}</output>;
+}
+
 describe("EmptyPageBlockRow", () => {
+	it("starts a focused text block without asking for a type", async () => {
+		let finish: (value: unknown) => void = () => {};
+		http.post.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+		const user = userEvent.setup();
+		renderWithClient(
+			<PageBlockEditorProvider orderedBlockIds={[]}>
+				<EmptyPageBlockRow pageId='page-1' />
+				<FocusedBlock />
+			</PageBlockEditorProvider>,
+		);
+
+		await user.dblClick(screen.getByRole("button", { name: /Press/ }));
+		finish({ data: { data: { id: "block-1" } } });
+
+		await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("block-1"));
+		expect(http.post).toHaveBeenCalledTimes(1);
+		expect(http.post).toHaveBeenCalledWith(
+			"/pageBlock",
+			expect.objectContaining({ page_id: "page-1", type: PageBlockType.TEXT, content: { text: "" } }),
+			expect.anything(),
+		);
+		expect(screen.queryByText("Table view")).toBeNull();
+	});
+
 	it("creates a database table as the first block of an empty page", async () => {
 		const user = userEvent.setup();
 		renderWithClient(
@@ -35,7 +63,7 @@ describe("EmptyPageBlockRow", () => {
 			</PageBlockEditorProvider>,
 		);
 
-		await user.click(screen.getByRole("button", { name: /Press/ }));
+		await user.click(screen.getByRole("button", { name: "Add block" }));
 		await user.click(await screen.findByText("Table view"));
 
 		// Tạo database, view, block đầu trang rồi gắn view vào block
@@ -61,7 +89,7 @@ describe("EmptyPageBlockRow", () => {
 			</PageBlockEditorProvider>,
 		);
 
-		await user.click(screen.getByRole("button", { name: /Press/ }));
+		await user.click(screen.getByRole("button", { name: "Add block" }));
 		await user.click(await screen.findByText("Board view"));
 
 		await waitFor(() =>

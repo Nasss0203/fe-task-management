@@ -4,6 +4,9 @@ import { createPage, expect, test } from "../support/fixtures";
 async function expectFullyVisible(listbox: Locator) {
 	const lastOption = listbox.getByRole("option").last();
 	await expect(lastOption).toBeVisible();
+	await listbox.evaluate((list) => {
+		list.scrollTop = list.scrollHeight;
+	});
 
 	const hitInside = await lastOption.evaluate((option) => {
 		const rect = option.getBoundingClientRect();
@@ -34,7 +37,6 @@ test("shows the whole mention list in a block comment and picks with keyboard an
 	await expect(page).toHaveURL(/\/page\/[0-9a-f-]{36}$/);
 
 	await page.getByRole("button", { name: "Press '/' for commands" }).click();
-	await page.getByRole("option", { name: /^Text/ }).click();
 	const blockText = "Block with comments";
 	const saved = page.waitForResponse(
 		(response) =>

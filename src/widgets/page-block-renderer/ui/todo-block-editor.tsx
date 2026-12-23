@@ -22,8 +22,6 @@ import {
 } from "@/widgets/page-block-editor/ui/page-block-editor-context";
 import { cn } from "@/shared/lib/utils";
 import { useInlineMarks } from "@/widgets/page-block-renderer/model/use-inline-marks";
-import { useBlockMentions } from "@/features/mention-picker";
-import { tokensToDisplay } from "@/entities/comment/lib/mention-text";
 
 interface TodoBlockEditorProps {
 	block: PageBlockNode;
@@ -57,9 +55,7 @@ export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
 	const t = useTranslations("blocks");
 	const initial = getTodoContent(block);
 
-	const [text, setText] = useState(
-		() => tokensToDisplay(initial.text).text,
-	);
+	const [text, setText] = useState(() => initial.text);
 
 	const [checked, setChecked] = useState(initial.checked);
 
@@ -67,20 +63,15 @@ export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
 	const textTone = checked
 		? "text-faint line-through"
 		: "text-secondary-foreground dark:text-foreground";
-	const mentions = useBlockMentions({
+	const inline = useInlineMarks({
 		pageId: block.page_id,
 		enabled: !shareToken,
-		storedText: initial.text,
+		fieldRef: textareaRef,
 		value: text,
 		setValue: setText,
+		className: cn("text-[15px] leading-6", textTone),
 	});
-	const inlineMarks = useInlineMarks(
-		text,
-		setText,
-		cn("text-[15px] leading-6", textTone),
-		mentions.toStored(text),
-		mentions.pageTitles,
-	);
+
 
 	const updateBlock = useUpdatePageBlock(shareToken);
 
@@ -109,8 +100,7 @@ export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
 	}, [text]);
 
 	const handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-		setText(event.target.value);
-		mentions.track(event.target);
+		inline.change(event);
 
 		resizeTextarea(event.target);
 	};
@@ -123,7 +113,7 @@ export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
 			pageId: block.page_id,
 
 			content: {
-				text: mentions.toStored(text),
+				text,
 				checked: nextChecked,
 			},
 		});
@@ -135,7 +125,7 @@ export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
 			pageId: block.page_id,
 
 			content: {
-				text: mentions.toStored(text),
+				text,
 				checked,
 			},
 		});
@@ -144,10 +134,10 @@ export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
 	const live = useLiveBlockText({
 		block,
 		enabled: !shareToken,
-		stored: mentions.toStored(text),
+		stored: text,
 		serverStored: getTodoContent(block).text,
 		elementRef: textareaRef,
-		apply: (stored) => setText(tokensToDisplay(stored).text),
+		apply: setText,
 		save: saveText,
 	});
 
@@ -158,8 +148,7 @@ export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
 	const handleKeyDown = async (
 		event: React.KeyboardEvent<HTMLTextAreaElement>,
 	) => {
-		if (mentions.handleKeyDown(event)) return;
-		if (inlineMarks.handleKeyDown(event)) return;
+		if (inline.handleKeyDown(event)) return;
 
 		if (event.key !== "Enter" || event.shiftKey) {
 			return;
@@ -173,9 +162,9 @@ export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
 
 		const end = textarea.selectionEnd;
 
-		const before = text.slice(0, start);
+		const before = inline.slice(0, start);
 
-		const after = text.slice(end);
+		const after = inline.slice(end);
 
 		// Giữ phần trước cursor trong TODO hiện tại
 		setText(before);
@@ -185,7 +174,7 @@ export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
 			pageId: block.page_id,
 
 			content: {
-				text: mentions.toStored(before),
+				text: before,
 				checked,
 			},
 		});
@@ -201,7 +190,7 @@ export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
 			type: PageBlockType.TEXT,
 
 			content: {
-				text: mentions.toStored(after),
+				text: after,
 			},
 
 			styleConfig: {},
@@ -227,24 +216,17 @@ export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
 			/>
 
 			<div className='relative min-w-0 flex-1'>
-				{mentions.highlight(
-					cn("text-[15px] leading-6", textTone),
-					!inlineMarks.textareaClassName,
-				)}
+				{inline.layer}
 				<BlockDraftAuthor name={live.author} />
 				<textarea
 					ref={textareaRef}
-					value={text}
 					rows={1}
 					placeholder={t("todo")}
 					onChange={handleChange}
 					onKeyDown={handleKeyDown}
-					{...mentions.comboboxProps}
-					onFocus={inlineMarks.onFocus}
+					{...inline.fieldProps}
 					onBlur={() => {
-						inlineMarks.onBlur();
-					mentions.close();
-						handleBlur();
+						if (inline.handleBlur()) handleBlur();
 					}}
 					className={cn(
 						`
@@ -263,12 +245,10 @@ export function TodoBlockEditor({ block, shareToken }: TodoBlockEditorProps) {
 	          focus-visible:ring-0
 	        `,
 						textTone,
-						mentions.fieldClassName,
-						inlineMarks.textareaClassName,
+						inline.fieldClassName,
 					)}
 				/>
-				{inlineMarks.preview}
-				{mentions.menu}
+				{inline.overlay}
 			</div>
 		</div>
 	);

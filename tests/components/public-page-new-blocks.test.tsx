@@ -12,7 +12,7 @@ vi.mock("@/shared/ui/mermaid-diagram", () => ({
 }));
 
 function block(id: string, order: number, type: PageBlockType, content: Record<string, unknown>, style_config: Record<string, unknown> | null = null) {
-	return { id, type, content, style_config, order_index: order, parent_block_id: null, data_config: null, is_open: false } as unknown as PublicPageBlock;
+	return { id, type, content, style_config, order_index: order, parent_block_id: null, data_config: null, is_open: true } as unknown as PublicPageBlock;
 }
 
 describe("public page new block types", () => {

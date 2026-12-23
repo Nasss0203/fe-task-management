@@ -13,7 +13,7 @@ const block = (database: unknown) =>
 		content: null,
 		style_config: null,
 		data_config: null,
-		is_open: false,
+		is_open: true,
 		order_index: 0,
 		children: [],
 		database,

@@ -77,7 +77,7 @@ export function RowDetailBody({
 			{titleProperty && (
 				<div
 					className={cn(
-						"[&_input]:h-auto [&_input]:px-0 [&_input]:py-1 [&_input]:font-bold [&_input]:leading-tight",
+						"[&_input]:h-auto [&_input]:px-0 [&_input]:py-1 [&_input]:font-bold [&_input]:leading-tight [&_input:focus]:bg-transparent [&_input:focus]:ring-0",
 						variant === "page"
 							? "[&_input]:text-4xl"
 							: "[&_input]:text-[22px] [&_input]:tracking-[-0.01em]",

@@ -22,8 +22,6 @@ import {
 } from "@/widgets/page-block-editor/ui/page-block-editor-context";
 import { cn } from "@/shared/lib/utils";
 import { useInlineMarks } from "@/widgets/page-block-renderer/model/use-inline-marks";
-import { useBlockMentions } from "@/features/mention-picker";
-import { tokensToDisplay } from "@/entities/comment/lib/mention-text";
 
 interface ListBlockEditorProps {
 	block: PageBlockNode;
@@ -32,25 +30,18 @@ interface ListBlockEditorProps {
 
 export function ListBlockEditor({ block, shareToken }: ListBlockEditorProps) {
 	const t = useTranslations("blocks");
-	const [value, setValue] = useState(
-		() => tokensToDisplay(getString(getContent(block), "text")).text,
-	);
+	const [value, setValue] = useState(() => getString(getContent(block), "text"));
 
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
-	const mentions = useBlockMentions({
+	const inline = useInlineMarks({
 		pageId: block.page_id,
 		enabled: !shareToken,
-		storedText: getString(getContent(block), "text"),
-		value: value,
-		setValue: setValue,
-	});
-	const inlineMarks = useInlineMarks(
+		fieldRef: textareaRef,
 		value,
 		setValue,
-		"text-[15px] leading-6 text-secondary-foreground dark:text-foreground",
-		mentions.toStored(value),
-		mentions.pageTitles,
-	);
+		className: "text-[15px] leading-6 text-secondary-foreground dark:text-foreground",
+	});
+
 
 	const updateBlock = useUpdatePageBlock(shareToken);
 	const createBlock = useCreatePageBlock(shareToken);
@@ -77,7 +68,7 @@ export function ListBlockEditor({ block, shareToken }: ListBlockEditorProps) {
 			blockId: block.id,
 			pageId: block.page_id,
 			type: PageBlockType.TEXT,
-			content: { text: mentions.toStored(value) },
+			content: { text: value },
 		});
 
 		requestFocus(block.id);
@@ -87,17 +78,17 @@ export function ListBlockEditor({ block, shareToken }: ListBlockEditorProps) {
 		updateBlock.mutate({
 			blockId: block.id,
 			pageId: block.page_id,
-			content: { text: mentions.toStored(value) },
+			content: { text: value },
 		});
 	};
 
 	const live = useLiveBlockText({
 		block,
 		enabled: !shareToken,
-		stored: mentions.toStored(value),
+		stored: value,
 		serverStored: getString(getContent(block), "text"),
 		elementRef: textareaRef,
-		apply: (stored) => setValue(tokensToDisplay(stored).text),
+		apply: setValue,
 		save: saveText,
 	});
 
@@ -108,8 +99,7 @@ export function ListBlockEditor({ block, shareToken }: ListBlockEditorProps) {
 	const handleKeyDown = async (
 		event: React.KeyboardEvent<HTMLTextAreaElement>,
 	) => {
-		if (mentions.handleKeyDown(event)) return;
-		if (inlineMarks.handleKeyDown(event)) return;
+		if (inline.handleKeyDown(event)) return;
 
 		const textarea = event.currentTarget;
 
@@ -132,15 +122,15 @@ export function ListBlockEditor({ block, shareToken }: ListBlockEditorProps) {
 			return;
 		}
 
-		const before = value.slice(0, textarea.selectionStart);
-		const after = value.slice(textarea.selectionEnd);
+		const before = inline.slice(0, textarea.selectionStart);
+		const after = inline.slice(textarea.selectionEnd);
 
 		setValue(before);
 
 		await updateBlock.mutateAsync({
 			blockId: block.id,
 			pageId: block.page_id,
-			content: { text: mentions.toStored(before) },
+			content: { text: before },
 		});
 
 		const newBlock = await createBlock.mutateAsync({
@@ -148,7 +138,7 @@ export function ListBlockEditor({ block, shareToken }: ListBlockEditorProps) {
 			parentBlockId: block.parent_block_id,
 			afterBlockId: block.id,
 			type: block.type,
-			content: { text: mentions.toStored(after) },
+			content: { text: after },
 			styleConfig: {},
 			dataConfig: {},
 		});
@@ -165,40 +155,30 @@ export function ListBlockEditor({ block, shareToken }: ListBlockEditorProps) {
 			/>
 
 			<div className='relative min-w-0 flex-1'>
-				{mentions.highlight(
-					"text-[15px] leading-6 text-secondary-foreground dark:text-foreground",
-					!inlineMarks.textareaClassName,
-				)}
+				{inline.layer}
 				<BlockDraftAuthor name={live.author} />
 				<textarea
 					ref={textareaRef}
-					value={value}
 					rows={1}
 					placeholder={t("list")}
 					aria-label={
 						isNumbered ? t("numberedItem") : t("bulletedItem")
 					}
 					onChange={(event) => {
-						setValue(event.target.value);
-						mentions.track(event.target);
+						inline.change(event);
 						resizeTextarea(event.target);
 					}}
 					onKeyDown={handleKeyDown}
-					{...mentions.comboboxProps}
-					onFocus={inlineMarks.onFocus}
+					{...inline.fieldProps}
 					onBlur={() => {
-						inlineMarks.onBlur();
-					mentions.close();
-						handleBlur();
+						if (inline.handleBlur()) handleBlur();
 					}}
 					className={cn(
 						`block min-h-6 w-full resize-none overflow-hidden border-0 bg-transparent p-0 text-[15px] leading-6 text-secondary-foreground dark:text-foreground outline-none placeholder:text-muted-foreground/40 focus-visible:ring-0`,
-						mentions.fieldClassName,
-						inlineMarks.textareaClassName,
+						inline.fieldClassName,
 					)}
 				/>
-				{inlineMarks.preview}
-				{mentions.menu}
+				{inline.overlay}
 			</div>
 		</div>
 	);

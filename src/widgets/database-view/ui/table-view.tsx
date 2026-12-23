@@ -286,7 +286,9 @@ export function TableView({
 										key={property.id}
 										// Notion-style "selected cell" ring while editing.
 										className={cn(
-											"relative focus-within:shadow-[inset_0_0_0_2px_var(--ring)] [&_input:focus]:ring-0",
+											"relative",
+											property.type !== PropertyType.CHECKBOX &&
+												"focus-within:shadow-[inset_0_0_0_2px_var(--ring)] has-data-[state=open]:shadow-[inset_0_0_0_2px_var(--ring)] [&_button[data-state=open]]:ring-0 [&_input:focus]:ring-0",
 											property.type === PropertyType.DATE && "text-muted-foreground",
 										)}
 									>

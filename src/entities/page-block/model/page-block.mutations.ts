@@ -8,7 +8,10 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { DatabaseViewType } from "@/entities/database/model/database.types";
+import {
+	DatabaseViewType,
+	PropertyType,
+} from "@/entities/database/model/database.types";
 
 import { databaseApi } from "@/entities/database/api/database.api";
 import { pageBlockApi } from "@/entities/page-block/api/page-block.api";
@@ -78,6 +81,32 @@ const FIRST_VIEW_NAMES: Record<DatabaseViewType, string> = {
 	[DatabaseViewType.LIST]: "List",
 };
 
+async function createDatabaseWithView(
+	pageId: string,
+	name: string,
+	viewType: DatabaseViewType,
+	titleOnly?: boolean,
+) {
+	const database = await databaseApi.createDatabase(pageId, {
+		name,
+		title_only: titleOnly,
+	});
+
+	if (viewType === DatabaseViewType.BOARD) {
+		await databaseApi.addProperty(database.id, {
+			name: "Status",
+			type: PropertyType.STATUS,
+		});
+	}
+
+	const view = await databaseApi.createView(database.id, {
+		name: FIRST_VIEW_NAMES[viewType],
+		type: viewType,
+	});
+
+	return { database, view };
+}
+
 interface CreateDatabaseBlockInput {
 	pageId: string;
 	parentBlockId?: string | null;
@@ -95,15 +124,12 @@ async function createDatabaseWithBlock(
 	}: CreateDatabaseBlockInput,
 	titleOnly = false,
 ) {
-	const database = await databaseApi.createDatabase(pageId, {
+	const { database, view } = await createDatabaseWithView(
+		pageId,
 		name,
-		title_only: titleOnly,
-	});
-
-	const view = await databaseApi.createView(database.id, {
-		name: FIRST_VIEW_NAMES[viewType],
-		type: viewType,
-	});
+		viewType,
+		titleOnly,
+	);
 
 	const block = await pageBlockApi.create({
 		page_id: pageId,
@@ -242,7 +268,7 @@ export function useUpdatePageBlock(shareToken?: string) {
 					content,
 					style_config: styleConfig,
 					data_config: dataConfig,
-					is_open: isOpen,
+					is_open: type === PageBlockType.MERMAID ? true : isOpen,
 				},
 				shareToken,
 			),
@@ -263,6 +289,7 @@ interface TransformToDatabaseBlockInput {
 	pageId: string;
 	name?: string;
 	viewType?: DatabaseViewType;
+	styleConfig?: PageBlockStyleConfig;
 }
 
 export function useTransformToDatabaseBlock() {
@@ -275,24 +302,23 @@ export function useTransformToDatabaseBlock() {
 			pageId,
 			name = "Untitled",
 			viewType = DatabaseViewType.TABLE,
+			styleConfig = null,
 		}: TransformToDatabaseBlockInput) => {
 			// 1. Tạo Database
-			const database = await databaseApi.createDatabase(pageId, {
-				name,
-			});
-
 			// 2. Tạo view đầu tiên theo kiểu đã chọn (mặc định Table)
-			const view = await databaseApi.createView(database.id, {
-				name: FIRST_VIEW_NAMES[viewType],
-				type: viewType,
-			});
+			const { database, view } = await createDatabaseWithView(
+				pageId,
+				name,
+				viewType,
+			);
 
 			// 3. Biến chính TEXT block "/" thành DATABASE_VIEW
 			await pageBlockApi.update(blockId, {
 				type: PageBlockType.DATABASE_VIEW,
 				content: null,
-				style_config: null,
+				style_config: styleConfig,
 				data_config: null,
+				is_open: true,
 			});
 
 			// 4. Gắn Database + View vào chính block đó

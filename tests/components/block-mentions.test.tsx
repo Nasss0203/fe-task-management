@@ -137,6 +137,34 @@ describe("TextBlockEditor mentions", () => {
 		);
 	});
 
+	it("colors a selection that holds a mention without splitting the block", async () => {
+		renderEditor(textBlock(`Ask @[Lan](user:${LAN}) today`));
+
+		const textarea = screen.getByRole<HTMLTextAreaElement>("combobox");
+		textarea.focus();
+		fireEvent.focus(textarea);
+		textarea.setSelectionRange(0, 8);
+		fireEvent.select(textarea);
+		fireEvent.keyDown(textarea, { key: "H", ctrlKey: true, shiftKey: true });
+		fireEvent.keyDown(textarea, { key: "ArrowDown" });
+		fireEvent.keyDown(textarea, { key: "Enter" });
+
+		expect(textarea).toHaveValue("Ask @Lan today");
+		expect(http.post).not.toHaveBeenCalled();
+		fireEvent.blur(textarea);
+
+		await waitFor(() =>
+			expect(http.patch).toHaveBeenCalledWith(
+				"/pageBlock/block-1",
+				{ content: { text: `[Ask @[Lan](user:${LAN})](color:gray) today` } },
+				expect.anything(),
+			),
+		);
+		const chip = screen.getByText("@Lan", { selector: "span" });
+		expect(chip).toHaveClass("text-ring");
+		expect(chip.closest("[style*='--block-text-gray']")).not.toBeNull();
+	});
+
 	it("does not look people up on a shared link", async () => {
 		const user = userEvent.setup();
 		renderEditor(textBlock(""), "share-token");

@@ -1,6 +1,7 @@
 import { PageBlockType } from "../model/page-block.types";
 import { getCalloutIcon } from "../ui/read-only-block-content";
 import type { PageBlockNode } from "./build-page-block-tree";
+import { stripInlineColors } from "./inline-colors";
 
 export interface PageMarkdownOptions {
 	pageUrl: (pageId: string) => string;
@@ -46,7 +47,7 @@ function readString(block: PageBlockNode, key: string): string {
 }
 
 function convertInline(text: string, options: PageMarkdownOptions): string {
-	return text
+	return stripInlineColors(text)
 		.replace(USER_MENTION, (_, name: string) => `@${name}`)
 		.replace(
 			PAGE_MENTION,

@@ -15,7 +15,10 @@ test("creates a page and keeps its title and content after a reload", async ({
 
 	await expect(page).toHaveURL(/\/page\/[0-9a-f-]{36}$/);
 	await page.getByRole("button", { name: "Press '/' for commands" }).click();
-	await page.getByRole("option", { name: /^Text/ }).click();
+	await expect(
+		page.getByRole("combobox", { name: "Type '/' for commands" }),
+	).toBeFocused();
+	await expect(page.getByRole("option")).toHaveCount(0);
 	const saved = page.waitForResponse(
 		(response) =>
 			response.request().method() === "PATCH" &&

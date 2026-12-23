@@ -67,6 +67,51 @@ describe("buildPageMarkdown", () => {
 		);
 	});
 
+	it("drops the color syntax and keeps the text, like the workspace export", () => {
+		expect(
+			render(
+				[
+					block(PageBlockType.HEADER, { text: "[Users](color:blue) API" }),
+					block(PageBlockType.TEXT, { text: "[**GET**](color:green) /users/[id]" }),
+					block(PageBlockType.BULLETED_LIST, {
+						text: "[DELETE /users/{id}](bg:red)",
+					}),
+					block(PageBlockType.CODE, {
+						text: "[GET](color:green)",
+						language: "md",
+					}),
+				],
+				"Trang",
+			),
+		).toBe(
+			[
+				"# Trang",
+				"",
+				"## Users API",
+				"",
+				"**GET** /users/[id]",
+				"",
+				"- DELETE /users/{id}",
+				"",
+				"```md",
+				"[GET](color:green)",
+				"```",
+				"",
+			].join("\n"),
+		);
+	});
+
+	it("shows only the text of a colored heading in the table of contents", () => {
+		const roots = buildPageBlockTree([
+			block(PageBlockType.TABLE_OF_CONTENTS),
+			block(PageBlockType.HEADER, { text: "[GET](color:green) /users/[id]" }),
+		]);
+
+		expect(roots[0].toc_headings).toEqual([
+			expect.objectContaining({ text: "GET /users/[id]" }),
+		]);
+	});
+
 	it("links page mentions to the app with the current page title", () => {
 		const otherPage = "33333333-3333-3333-3333-333333333333";
 		const markdown = render([

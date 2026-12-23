@@ -81,6 +81,7 @@ export function usePageMentionTitles(
 		queryFn: ({ signal }) => pageApi.mentionTitles(workspaceId!, ids, signal),
 		enabled: Boolean(workspaceId) && ids.length > 0 && enabled,
 		staleTime: 30_000,
+		placeholderData: keepPreviousData,
 	});
 }
 
@@ -97,6 +98,7 @@ export function useDatabaseMentionTitles(
 			pageApi.databaseMentionTitles(workspaceId!, ids, signal),
 		enabled: Boolean(workspaceId) && ids.length > 0 && enabled,
 		staleTime: 30_000,
+		placeholderData: keepPreviousData,
 	});
 }
 

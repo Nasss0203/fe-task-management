@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
 	columnRatio,
 	resizeColumnPair,
-} from "@/widgets/page-block-renderer/lib/column-widths";
+} from "@/entities/page-block/lib/column-widths";
 
 describe("columnRatio", () => {
 	it("uses the stored share, else an equal one", () => {

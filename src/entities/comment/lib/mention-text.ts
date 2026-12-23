@@ -198,7 +198,7 @@ function matchesMentionAt(text: string, at: number, name: string): boolean {
 const sameTarget = (a: MentionRef, b: MentionRef) =>
 	a.id.toLowerCase() === b.id.toLowerCase() && (a.kind ?? "user") === (b.kind ?? "user");
 
-function toToken(mention: MentionRef): string {
+export function mentionToken(mention: MentionRef): string {
 	if (mention.kind === "page") return pageMentionToken(mention.id);
 	if (mention.kind === "database") return databaseMentionToken(mention.id);
 	return `@[${mention.name}](user:${mention.id})`;
@@ -251,7 +251,7 @@ export function displayToTokens(text: string, mentions: MentionRef[]): string {
 	let index = 0;
 
 	for (const { start, end, mention } of findDisplayMentions(text, mentions)) {
-		result += text.slice(index, start) + toToken(mention);
+		result += text.slice(index, start) + mentionToken(mention);
 		index = end;
 	}
 

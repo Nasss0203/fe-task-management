@@ -204,7 +204,7 @@ describe("shared PageBlock editor", () => {
 	});
 
 	it.each([false, true])("renders shared database read-only (nested %s) with token reads", async (nested) => {
-		const database = makePageBlock({ id: "db-block", type: PageBlockType.DATABASE_VIEW, data_config: { database_id: "db-1", view_id: "view-1" }, parent_block_id: nested ? "block-1" : null });
+		const database = makePageBlock({ id: "db-block", type: PageBlockType.DATABASE_VIEW, is_open: true, data_config: { database_id: "db-1", view_id: "view-1" }, parent_block_id: nested ? "block-1" : null });
 		persisted = nested ? [makePageBlock({ type: PageBlockType.TOGGLE, is_open: true }), database] : [database];
 		renderWithClient(<Surface shareToken={token} />);
 		// Same database UI as edit mode, switched to read-only and reading through the share token.
@@ -217,7 +217,7 @@ describe("shared PageBlock editor", () => {
 	});
 
 	it("retains the normal database editor and normal database creation option", async () => {
-		persisted = [makePageBlock({ type: PageBlockType.DATABASE_VIEW, data_config: { database_id: "db-1", view_id: "view-1" } })];
+		persisted = [makePageBlock({ type: PageBlockType.DATABASE_VIEW, is_open: true, data_config: { database_id: "db-1", view_id: "view-1" } })];
 		const user = userEvent.setup();
 		renderWithClient(<Surface />);
 		await screen.findByTestId("editable-database");

@@ -4,20 +4,18 @@ import { useTranslations } from "next-intl";
 import { ChevronRight, Palette, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { getBlockColor } from "@/entities/page-block/lib/block-colors";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 import {
 	useCreatePageBlock,
 	useUpdatePageBlock,
 } from "@/entities/page-block/model/page-block.mutations";
 import { PageBlockType } from "@/entities/page-block/model/page-block.types";
-import {
-	CALLOUT_TONES,
-	type CalloutTone,
-	getCalloutTone,
-} from "@/entities/page-block/ui/read-only-block-content";
+import { getCalloutSurface } from "@/entities/page-block/ui/read-only-block-content";
 import { cn } from "@/shared/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 
+import { BlockColorMenu } from "@/widgets/page-block-editor/ui/block-color-menu";
 import { InSectionProvider } from "@/widgets/page-block-editor/ui/column-scope";
 import { usePageBlockEditor } from "@/widgets/page-block-editor/ui/page-block-editor-context";
 import { PageBlockEditorRow } from "@/widgets/page-block-editor/ui/page-block-editor-row";
@@ -48,7 +46,7 @@ export function SectionBlockEditor({
 	const [description, setDescription] = useState(() =>
 		getSectionText(block, "description"),
 	);
-	const [toneOpen, setToneOpen] = useState(false);
+	const [colorOpen, setColorOpen] = useState(false);
 	const titleRef = useRef<HTMLInputElement>(null);
 	const descriptionRef = useRef<HTMLInputElement>(null);
 	const creatingChildRef = useRef(false);
@@ -56,7 +54,8 @@ export function SectionBlockEditor({
 	const updateBlock = useUpdatePageBlock(shareToken);
 	const createBlock = useCreatePageBlock(shareToken);
 	const { focusBlockId, requestFocus, clearFocus } = usePageBlockEditor();
-	const tone = getCalloutTone(block.style_config);
+	const isUntitledRegion = block.is_open && !title && !description;
+	const hasFloatingHeader = isUntitledRegion && block.children.length > 0;
 
 	useEffect(() => {
 		setTitle(getSectionText(block, "title"));
@@ -121,15 +120,6 @@ export function SectionBlockEditor({
 		await addChild();
 	};
 
-	const selectTone = (nextTone: CalloutTone) => {
-		setToneOpen(false);
-		updateBlock.mutate({
-			blockId: block.id,
-			pageId: block.page_id,
-			styleConfig: { ...block.style_config, tone: nextTone },
-		});
-	};
-
 	const isEnter = (event: React.KeyboardEvent<HTMLInputElement>) =>
 		event.key === "Enter" && !event.nativeEvent.isComposing;
 
@@ -137,11 +127,21 @@ export function SectionBlockEditor({
 		<section
 			aria-label={title || t("untitledSection")}
 			className={cn(
-				"group/section w-full rounded-xl border border-border py-2.5 pr-2.5 pl-1",
-				CALLOUT_TONES[tone].className,
+				"group/section relative w-full rounded-xl border border-border py-2.5 pr-2.5 pl-1",
+				getBlockColor(block.style_config, "background_color") &&
+					"border-transparent",
+				getCalloutSurface(block.style_config),
 			)}
 		>
-			<div className='grid min-h-7 grid-cols-[28px_28px_minmax(0,1fr)_auto] items-center'>
+			<div
+				className={cn(
+					"grid min-h-7 grid-cols-[28px_28px_minmax(0,1fr)_auto] items-center",
+					isUntitledRegion &&
+						"opacity-0 transition-opacity group-hover/section:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100 [@media(hover:none)]:opacity-100",
+					hasFloatingHeader &&
+						"-top-4 right-2.5 z-10 rounded-md group-hover/section:pointer-events-auto focus-within:pointer-events-auto [@media(hover:hover)]:pointer-events-none [@media(hover:hover)]:absolute [@media(hover:hover)]:flex [@media(hover:hover)]:w-56 [@media(hover:hover)]:border [@media(hover:hover)]:bg-popover [@media(hover:hover)]:shadow-sm",
+				)}
+			>
 				<span aria-hidden='true' />
 				<button
 					type='button'
@@ -179,7 +179,7 @@ export function SectionBlockEditor({
 						}
 						void enterBody();
 					}}
-					className='min-h-7 min-w-0 border-0 bg-transparent p-0 pl-1 text-base font-semibold leading-7 outline-none placeholder:text-faint'
+					className='min-h-7 min-w-0 flex-1 border-0 bg-transparent p-0 pl-1 text-base font-semibold leading-7 outline-none placeholder:text-faint'
 				/>
 
 				<div className='flex items-center gap-1.5'>
@@ -190,7 +190,7 @@ export function SectionBlockEditor({
 						</span>
 					)}
 
-					<Popover open={toneOpen} onOpenChange={setToneOpen}>
+					<Popover open={colorOpen} onOpenChange={setColorOpen}>
 						<PopoverTrigger asChild>
 							<button
 								type='button'
@@ -201,25 +201,12 @@ export function SectionBlockEditor({
 							</button>
 						</PopoverTrigger>
 
-						<PopoverContent side='bottom' align='end' className='w-44 p-1'>
-							{(Object.keys(CALLOUT_TONES) as CalloutTone[]).map((key) => (
-								<button
-									key={key}
-									type='button'
-									aria-pressed={key === tone}
-									onClick={() => selectTone(key)}
-									className='flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted'
-								>
-									<span
-										aria-hidden='true'
-										className={cn(
-											"size-5 rounded border border-border/60",
-											CALLOUT_TONES[key].className,
-										)}
-									/>
-									{t(`tones.${key}`)}
-								</button>
-							))}
+						<PopoverContent side='bottom' align='end' className='w-56 p-0'>
+							<BlockColorMenu
+								block={block}
+								shareToken={shareToken}
+								onClose={() => setColorOpen(false)}
+							/>
 						</PopoverContent>
 					</Popover>
 				</div>
@@ -238,12 +225,20 @@ export function SectionBlockEditor({
 							event.preventDefault();
 							void enterBody();
 						}}
-						className='ml-15 block min-h-6 w-[calc(100%-3.75rem)] border-0 bg-transparent p-0 text-[13.5px] leading-6 text-muted-foreground outline-none placeholder:text-transparent focus:placeholder:text-faint group-hover/section:placeholder:text-faint'
+						className={cn(
+							"ml-15 block min-h-6 w-[calc(100%-3.75rem)] border-0 bg-transparent p-0 text-[13.5px] leading-6 text-muted-foreground outline-none placeholder:text-transparent focus:placeholder:text-faint group-hover/section:placeholder:text-faint",
+							isUntitledRegion && "h-0 min-h-0 focus:h-6",
+						)}
 					/>
 
 					<InSectionProvider value>
 						{block.children.length > 0 ? (
-							<div className='mt-1.5 space-y-1'>
+							<div
+								className={cn(
+									"mt-1.5 space-y-1",
+									hasFloatingHeader && "[@media(hover:hover)]:mt-0",
+								)}
+							>
 								{block.children.map((child) => (
 									<PageBlockEditorRow
 										key={child.id}

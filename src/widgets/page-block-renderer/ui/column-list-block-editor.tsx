@@ -11,6 +11,10 @@ import {
 
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
 import {
+	columnRatio,
+	resizeColumnPair,
+} from "@/entities/page-block/lib/column-widths";
+import {
 	useCreatePageBlock,
 	useUpdatePageBlock,
 } from "@/entities/page-block/model/page-block.mutations";
@@ -19,8 +23,6 @@ import { PageBlockType } from "@/entities/page-block/model/page-block.types";
 import { InColumnProvider } from "@/widgets/page-block-editor/ui/column-scope";
 import { usePageBlockEditor } from "@/widgets/page-block-editor/ui/page-block-editor-context";
 import { PageBlockEditorRow } from "@/widgets/page-block-editor/ui/page-block-editor-row";
-
-import { columnRatio, resizeColumnPair } from "../lib/column-widths";
 
 /** While dragging a divider: resize cursor everywhere, no text selection. */
 function setResizing(on: boolean) {

@@ -4,6 +4,7 @@ import {
 	ArrowUpCircle,
 	Check,
 	ChevronDown,
+	CircleUser,
 	LogOut,
 	Mail,
 	Plus,
@@ -90,12 +91,10 @@ export function TeamSwitcher({
 		workspaces.find((workspace) => workspace.id === currentWorkspaceId) ??
 		workspaces[0];
 
-	if (!activeWorkspace) {
-		return null;
-	}
+	const canOpenSettings = isMember || isGuest || !activeWorkspace;
 
 	const activeSubscription =
-		subscription?.workspaceId === activeWorkspace.id
+		activeWorkspace && subscription?.workspaceId === activeWorkspace.id
 			? subscription
 			: undefined;
 	const canUpgrade = activeSubscription?.plan.code === "FREE";
@@ -110,13 +109,17 @@ export function TeamSwitcher({
 							className='flex w-full items-center justify-between px-1.5'
 						>
 							<div className='flex min-w-0 items-center gap-2'>
-								<WorkspaceIcon
-									name={activeWorkspace.name}
-									icon={activeWorkspace.icon}
-								/>
+								{activeWorkspace ? (
+									<WorkspaceIcon
+										name={activeWorkspace.name}
+										icon={activeWorkspace.icon}
+									/>
+								) : (
+									<CircleUser className='size-4 shrink-0 text-muted-foreground' />
+								)}
 
 								<span className='truncate font-semibold'>
-									{activeWorkspace.name}
+									{activeWorkspace?.name ?? user.email}
 								</span>
 							</div>
 
@@ -141,34 +144,38 @@ export function TeamSwitcher({
 						}}
 					>
 						{/* Current workspace */}
-						<div className='p-2'>
-							<div className='flex items-center gap-3 px-2 py-1.5'>
-								<WorkspaceIcon
-									name={activeWorkspace.name}
-									icon={activeWorkspace.icon}
-									size='lg'
-								/>
+						{activeWorkspace && (
+							<>
+								<div className='p-2'>
+									<div className='flex items-center gap-3 px-2 py-1.5'>
+										<WorkspaceIcon
+											name={activeWorkspace.name}
+											icon={activeWorkspace.icon}
+											size='lg'
+										/>
 
-								<div className='min-w-0'>
-									<div className='truncate text-sm font-medium'>
-										{activeWorkspace.name}
-									</div>
+										<div className='min-w-0'>
+											<div className='truncate text-sm font-medium'>
+												{activeWorkspace.name}
+											</div>
 
-									<div className='text-xs text-muted-foreground'>
-										{activeSubscription
-											? t("plan", { name: activeSubscription.plan.name })
-											: isGuest
-												? t("guest")
-												: t("workspace")}
+											<div className='text-xs text-muted-foreground'>
+												{activeSubscription
+													? t("plan", { name: activeSubscription.plan.name })
+													: isGuest
+														? t("guest")
+														: t("workspace")}
+											</div>
+										</div>
 									</div>
 								</div>
-							</div>
-						</div>
 
-						<DropdownMenuSeparator className='my-0' />
+								<DropdownMenuSeparator className='my-0' />
+							</>
+						)}
 
 						{/* Workspace actions */}
-						{(canUpgrade || isMember || isGuest) && (
+						{(canUpgrade || canOpenSettings) && (
 							<>
 								<div className='p-1'>
 									{canUpgrade && (
@@ -183,7 +190,7 @@ export function TeamSwitcher({
 										</DropdownMenuItem>
 									)}
 
-									{(isMember || isGuest) && (
+									{canOpenSettings && (
 										<DropdownMenuItem
 											className='gap-2 p-2'
 											onSelect={() => {
@@ -232,7 +239,7 @@ export function TeamSwitcher({
 						<div className='p-1'>
 							{workspaces.map((workspace) => {
 								const isActive =
-									workspace.id === activeWorkspace.id;
+									workspace.id === activeWorkspace?.id;
 
 								return (
 									<DropdownMenuItem
@@ -267,17 +274,15 @@ export function TeamSwitcher({
 								);
 							})}
 
-							{isMember && (
-								<DropdownMenuItem
-									className='gap-2 p-2 text-primary focus:text-primary'
-									onSelect={() => {
-										pendingDialog.current = "create";
-									}}
-								>
-									<Plus className='size-4' />
-									{t("newWorkspace")}
-								</DropdownMenuItem>
-							)}
+							<DropdownMenuItem
+								className='gap-2 p-2 text-primary focus:text-primary'
+								onSelect={() => {
+									pendingDialog.current = "create";
+								}}
+							>
+								<Plus className='size-4' />
+								{t("newWorkspace")}
+							</DropdownMenuItem>
 						</div>
 
 						<DropdownMenuSeparator className='my-0' />
@@ -314,14 +319,16 @@ export function TeamSwitcher({
 			</SidebarMenuItem>
 
 			{/* Always mounted so ?upgrade=1 links work on any plan. */}
-			<BillingDialog
-				workspaceId={activeWorkspace.id}
-				workspaceName={activeWorkspace.name}
-				subscription={activeSubscription}
-			/>
-			{(isMember || isGuest) && (
-				<SettingsDialog
+			{activeWorkspace && (
+				<BillingDialog
 					workspaceId={activeWorkspace.id}
+					workspaceName={activeWorkspace.name}
+					subscription={activeSubscription}
+				/>
+			)}
+			{canOpenSettings && (
+				<SettingsDialog
+					workspaceId={activeWorkspace?.id ?? ""}
 					currentUserId={user.id ?? ""}
 					canInviteMembers={canInviteMembers}
 					canUpdateMemberRole={canUpdateMemberRole}
@@ -329,13 +336,11 @@ export function TeamSwitcher({
 					personalOnly={!isMember}
 				/>
 			)}
-			{isMember && (
-				<CreateWorkspaceDialog
-					open={createDialogOpen}
-					onOpenChange={setCreateDialogOpen}
-				/>
-			)}
-			{isMember && (
+			<CreateWorkspaceDialog
+				open={createDialogOpen}
+				onOpenChange={setCreateDialogOpen}
+			/>
+			{isMember && activeWorkspace && (
 				<InviteWorkspaceMembersDialog
 					open={inviteDialogOpen}
 					onOpenChange={setInviteDialogOpen}
