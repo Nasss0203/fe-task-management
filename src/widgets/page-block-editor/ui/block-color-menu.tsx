@@ -97,7 +97,7 @@ interface BlockColorOptionsProps {
 	activeIndex?: number;
 	customInputRef?: (key: BlockColorKey, input: HTMLInputElement | null) => void;
 	onCustomPress?: () => void;
-	getCurrent: (key: BlockColorKey) => BlockColor | null;
+	getCurrent: (key: BlockColorKey) => BlockColor | null | undefined;
 	onSelect: (key: BlockColorKey, color: BlockColor | null) => void;
 }
 
@@ -158,10 +158,12 @@ export function BlockColorOptions({
 						))}
 						<CustomColorForm
 							colorKey={key}
-							current={current}
-							otherColor={getCurrent(
-								key === "text_color" ? "background_color" : "text_color",
-							)}
+							current={current ?? null}
+							otherColor={
+								getCurrent(
+									key === "text_color" ? "background_color" : "text_color",
+								) ?? null
+							}
 							inputRef={(input) => customInputRef?.(key, input)}
 							onPress={onCustomPress}
 							onApply={(color) => onSelect(key, color)}

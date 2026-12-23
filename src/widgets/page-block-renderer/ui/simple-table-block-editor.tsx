@@ -1,400 +1,416 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Check, MoreHorizontal, Plus, Settings2, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+	Check,
+	Eraser,
+	GripHorizontal,
+	GripVertical,
+	Palette,
+	Plus,
+	Settings2,
+	SquareDashedMousePointer,
+} from "lucide-react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
+import type {
+	BlockColor,
+	BlockColorKey,
+} from "@/entities/page-block/lib/block-colors";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
+import {
+	addColumn,
+	addRow,
+	changeCells,
+	colorCells,
+	copyCells,
+	createSimpleTable,
+	getCellStyle,
+	getColumnCount,
+	getSharedColor,
+	getWholeTable,
+	isInRange,
+	moveLine,
+	readSimpleTable,
+	removeLine,
+	setColumnWidth,
+	type SimpleTable,
+	type TableAxis,
+	type TableRange,
+	toTableContent,
+} from "@/entities/page-block/lib/simple-table";
 import { useUpdatePageBlock } from "@/entities/page-block/model/page-block.mutations";
-
+import {
+	getTableCellClassName,
+	SimpleTableFrame,
+} from "@/entities/page-block/ui/simple-table-frame";
+import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
+import { ColumnResizeHandle } from "@/widgets/database-view/ui/column-resize-handle";
+import { BlockColorOptions } from "@/widgets/page-block-editor/ui/block-color-menu";
+import { useTableReorder } from "../model/use-table-reorder";
+import { useTableSelection } from "../model/use-table-selection";
+import { SimpleTableCellMenu } from "./simple-table-cell-menu";
+
+const GRIP_CLASS =
+	"absolute z-10 flex cursor-grab touch-none items-center justify-center rounded-sm opacity-0 transition-opacity hover:bg-accent group-hover/table:opacity-60 hover:opacity-100! active:cursor-grabbing [@media(hover:none)]:hidden";
+const SETTING_CLASS =
+	"flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13.5px] hover:bg-accent";
 
 interface SimpleTableBlockEditorProps {
 	block: PageBlockNode;
 	shareToken?: string;
 }
 
-interface TableCell {
-	id: string;
-	text: string;
+function getTable(block: PageBlockNode): SimpleTable {
+	const table = readSimpleTable(block.content);
+	return getColumnCount(table) > 0 ? table : createSimpleTable();
 }
 
-interface TableRow {
-	id: string;
-	cells: TableCell[];
-}
-
-type SimpleTableContent = Record<string, unknown> & {
-	rows: TableRow[];
-	hasHeaderRow: boolean;
-	hasHeaderColumn: boolean;
-};
-
-function createCell(): TableCell {
-	return {
-		id: crypto.randomUUID(),
-		text: "",
-	};
-}
-
-function createRow(columnCount: number): TableRow {
-	return {
-		id: crypto.randomUUID(),
-		cells: Array.from({ length: columnCount }, () => createCell()),
-	};
-}
-
-function createDefaultTable(): SimpleTableContent {
-	return {
-		rows: [createRow(2), createRow(2)],
-		hasHeaderRow: false,
-		hasHeaderColumn: false,
-	};
-}
-
-function getTableContent(block: PageBlockNode): SimpleTableContent {
-	const content = block.content;
-
-	if (
-		content &&
-		typeof content === "object" &&
-		!Array.isArray(content) &&
-		"rows" in content &&
-		Array.isArray(content.rows)
-	) {
-		return {
-			rows: content.rows as TableRow[],
-
-			hasHeaderRow:
-				"hasHeaderRow" in content &&
-				typeof content.hasHeaderRow === "boolean"
-					? content.hasHeaderRow
-					: false,
-
-			hasHeaderColumn:
-				"hasHeaderColumn" in content &&
-				typeof content.hasHeaderColumn === "boolean"
-					? content.hasHeaderColumn
-					: false,
-		};
-	}
-
-	return createDefaultTable();
-}
-
-export function SimpleTableBlockEditor({ block, shareToken }: SimpleTableBlockEditorProps) {
+export function SimpleTableBlockEditor({
+	block,
+	shareToken,
+}: SimpleTableBlockEditorProps) {
 	const t = useTranslations("blocks");
-	const [table, setTable] = useState<SimpleTableContent>(() =>
-		getTableContent(block),
+	const [table, setTable] = useState(() => getTable(block));
+	const [settingsOpen, setSettingsOpen] = useState(false);
+	const [selectionColorsOpen, setSelectionColorsOpen] = useState(false);
+	const rootRef = useRef<HTMLDivElement>(null);
+	const hasUnsavedTextRef = useRef(false);
+	const updateBlock = useUpdatePageBlock(shareToken);
+	const { range, setRange, startSweep } = useTableSelection(
+		rootRef,
+		(copied) => copyCells(table, copied),
 	);
 
-	const updateBlock = useUpdatePageBlock(shareToken);
-
 	useEffect(() => {
-		setTable(getTableContent(block));
+		if (!hasUnsavedTextRef.current) setTable(getTable(block));
 	}, [block]);
 
-	const saveTable = (nextTable: SimpleTableContent) => {
+	const saveTable = (nextTable: SimpleTable) => {
+		hasUnsavedTextRef.current = false;
 		setTable(nextTable);
-
 		updateBlock.mutate({
 			blockId: block.id,
 			pageId: block.page_id,
-			content: nextTable,
+			content: toTableContent(nextTable),
 		});
 	};
 
-	const handleCellChange = (rowId: string, cellId: string, value: string) => {
-		setTable((current) => ({
-			...current,
-
-			rows: current.rows.map((row) => {
-				if (row.id !== rowId) {
-					return row;
-				}
-
-				return {
-					...row,
-
-					cells: row.cells.map((cell) => {
-						if (cell.id !== cellId) {
-							return cell;
-						}
-
-						return {
-							...cell,
-							text: value,
-						};
-					}),
-				};
-			}),
-		}));
-	};
-
-	const handleCellBlur = () => {
-		updateBlock.mutate({
-			blockId: block.id,
-			pageId: block.page_id,
-			content: table,
-		});
-	};
-
-	const handleAddRow = () => {
-		const columnCount = table.rows[0]?.cells.length ?? 2;
-
-		const nextTable: SimpleTableContent = {
-			...table,
-			rows: [...table.rows, createRow(columnCount)],
-		};
-
+	const changeLines = (nextTable: SimpleTable) => {
+		setRange(null);
 		saveTable(nextTable);
 	};
 
-	const handleAddColumn = () => {
-		const nextTable: SimpleTableContent = {
-			...table,
+	const moveTo = (axis: TableAxis, from: number, to: number) =>
+		changeLines(moveLine(table, axis, from, to));
 
-			rows: table.rows.map((row) => ({
-				...row,
-				cells: [...row.cells, createCell()],
+	const { drag, startDrag } = useTableReorder(moveTo);
+
+	const colorRange = (
+		target: TableRange,
+		key: BlockColorKey,
+		color: BlockColor | null,
+	) => saveTable(colorCells(table, target, key, color));
+
+	const clearSelectedText = () => {
+		if (!range) return;
+		saveTable(changeCells(table, range, (cell) => ({ ...cell, text: "" })));
+	};
+
+	const changeText = (row: number, column: number, text: string) => {
+		hasUnsavedTextRef.current = true;
+		const position = { row, column };
+		setTable((current) =>
+			changeCells(current, { from: position, to: position }, (cell) => ({
+				...cell,
+				text,
 			})),
-		};
-
-		saveTable(nextTable);
+		);
 	};
 
-	const handleToggleHeaderRow = () => {
-		saveTable({
-			...table,
-			hasHeaderRow: !table.hasHeaderRow,
-		});
+	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+		if (!range || !event.currentTarget.contains(event.target as Node)) return;
+		if (event.key === "Escape") setRange(null);
+		else if (event.key === "Delete" || event.key === "Backspace") {
+			clearSelectedText();
+		} else return;
+		event.preventDefault();
+		event.stopPropagation();
 	};
 
-	const handleToggleHeaderColumn = () => {
-		saveTable({
-			...table,
-			hasHeaderColumn: !table.hasHeaderColumn,
-		});
-	};
-
-	const handleDeleteRow = (rowId: string) => {
-		if (table.rows.length <= 1) {
-			return;
-		}
-
-		const nextTable: SimpleTableContent = {
-			...table,
-			rows: table.rows.filter((row) => row.id !== rowId),
-		};
-
-		saveTable(nextTable);
-	};
-
-	const handleDeleteColumn = (columnIndex: number) => {
-		const columnCount = table.rows[0]?.cells.length ?? 0;
-
-		if (columnCount <= 1) {
-			return;
-		}
-
-		const nextTable: SimpleTableContent = {
-			...table,
-
-			rows: table.rows.map((row) => ({
-				...row,
-				cells: row.cells.filter((_, index) => index !== columnIndex),
-			})),
-		};
-
-		saveTable(nextTable);
-	};
-
-	const columnCount = table.rows[0]?.cells.length ?? 0;
+	const lastColumn = getColumnCount(table) - 1;
+	const getColumnLabel = (column: number) =>
+		(table.hasHeaderRow && table.rows[0].cells[column]?.text) ||
+		t("table.columnNumber", { number: column + 1 });
 
 	return (
-		<div className='w-full'>
-			{/* Table settings */}
-			<div className='mb-1 flex justify-end'>
-				<Popover>
+		<div
+			ref={rootRef}
+			tabIndex={-1}
+			onKeyDown={handleKeyDown}
+			className='group/table w-full outline-none'
+		>
+			<div className='mb-1 flex items-center justify-end gap-1'>
+				{range && (
+					<>
+						<span role='status' className='mr-1 text-xs text-muted-foreground'>
+							{t("table.selected", {
+								count: table.rows.reduce(
+									(total, row, rowIndex) =>
+										total +
+										row.cells.filter((_, column) =>
+											isInRange(range, rowIndex, column),
+										).length,
+									0,
+								),
+							})}
+						</span>
+						<Popover
+							open={selectionColorsOpen}
+							onOpenChange={setSelectionColorsOpen}
+						>
+							<PopoverTrigger asChild>
+								<Button
+									type='button'
+									variant='ghost'
+									size='icon'
+									aria-label={t("table.colorSelection")}
+									title={t("table.colorSelection")}
+									className='size-7 text-muted-foreground hover:text-foreground'
+								>
+									<Palette className='size-4' />
+								</Button>
+							</PopoverTrigger>
+							<PopoverContent align='end' className='w-56 p-0'>
+								<BlockColorOptions
+									getCurrent={(key) => getSharedColor(table, range, key)}
+									onSelect={(key, color) => {
+										setSelectionColorsOpen(false);
+										colorRange(range, key, color);
+									}}
+								/>
+							</PopoverContent>
+						</Popover>
+						<Button
+							type='button'
+							variant='ghost'
+							size='icon'
+							aria-label={t("table.clearText")}
+							title={t("table.clearText")}
+							onClick={clearSelectedText}
+							className='size-7 text-muted-foreground hover:text-foreground'
+						>
+							<Eraser className='size-4' />
+						</Button>
+					</>
+				)}
+				<Popover open={settingsOpen} onOpenChange={setSettingsOpen}>
 					<PopoverTrigger asChild>
 						<Button
 							type='button'
 							variant='ghost'
 							size='icon'
+							aria-label={t("table.settings")}
 							className='size-7 text-muted-foreground hover:text-foreground'
 						>
 							<Settings2 className='size-4' />
 						</Button>
 					</PopoverTrigger>
 
-					<PopoverContent
-						side='bottom'
-						align='end'
-						sideOffset={4}
-						className='w-48 p-1'
-					>
+					<PopoverContent side='bottom' align='end' className='w-48 p-1'>
 						<button
 							type='button'
-							onClick={handleToggleHeaderRow}
-							className='flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13.5px] hover:bg-accent'
+							aria-pressed={table.hasHeaderRow}
+							onClick={() =>
+								saveTable({ ...table, hasHeaderRow: !table.hasHeaderRow })
+							}
+							className={SETTING_CLASS}
 						>
-							<div className='flex size-4 items-center justify-center'>
-								{table.hasHeaderRow && (
-									<Check className='size-4' />
-								)}
-							</div>
-
+							<span className='flex size-4 items-center justify-center'>
+								{table.hasHeaderRow && <Check className='size-4' />}
+							</span>
 							<span>{t("headerRow")}</span>
 						</button>
 
 						<button
 							type='button'
-							onClick={handleToggleHeaderColumn}
-							className='flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13.5px] hover:bg-accent'
+							aria-pressed={table.hasHeaderColumn}
+							onClick={() =>
+								saveTable({
+									...table,
+									hasHeaderColumn: !table.hasHeaderColumn,
+								})
+							}
+							className={SETTING_CLASS}
 						>
-							<div className='flex size-4 items-center justify-center'>
-								{table.hasHeaderColumn && (
-									<Check className='size-4' />
-								)}
-							</div>
-
+							<span className='flex size-4 items-center justify-center'>
+								{table.hasHeaderColumn && <Check className='size-4' />}
+							</span>
 							<span>{t("headerColumn")}</span>
+						</button>
+
+						<button
+							type='button'
+							onClick={() => {
+								setSettingsOpen(false);
+								setRange(getWholeTable(table));
+							}}
+							className={SETTING_CLASS}
+						>
+							<SquareDashedMousePointer className='size-4' />
+							<span>{t("table.selectAll")}</span>
 						</button>
 					</PopoverContent>
 				</Popover>
 			</div>
 
 			<div className='flex items-start'>
-				{/* Table */}
-				<div className='min-w-0 flex-1 overflow-x-auto rounded-lg border border-border'>
-					<table className='w-full border-collapse'>
-						<tbody>
-							{table.rows.map((row, rowIndex) => (
-								<tr key={row.id} className='[&:last-child>td]:border-b-0'>
-									{row.cells.map((cell, columnIndex) => {
-										const isHeaderRow =
-											table.hasHeaderRow &&
-											rowIndex === 0;
+				<SimpleTableFrame table={table}>
+					{table.rows.map((row, rowIndex) => (
+						<tr key={row.id} className='[&:last-child>td]:border-b-0'>
+							{row.cells.map((cell, columnIndex) => {
+								const line = { row: rowIndex, column: columnIndex };
+								const isDropLine =
+									drag !== null &&
+									drag.to !== drag.from &&
+									line[drag.axis] === drag.to;
 
-										const isHeaderColumn =
-											table.hasHeaderColumn &&
-											columnIndex === 0;
+								return (
+									<td
+										key={cell.id}
+										data-row={rowIndex}
+										data-column={columnIndex}
+										style={getCellStyle(cell)}
+										className={cn(
+											getTableCellClassName(table, rowIndex, columnIndex),
+											"group/cell relative p-0",
+											drag && line[drag.axis] === drag.from && "opacity-50",
+										)}
+									>
+										<input
+											value={cell.text}
+											onChange={(event) =>
+												changeText(rowIndex, columnIndex, event.target.value)
+											}
+											onFocus={() => setRange(null)}
+											onPointerDown={(event) => startSweep(event, line)}
+											onBlur={() => {
+												if (hasUnsavedTextRef.current) saveTable(table);
+											}}
+											className={cn(
+												"w-full border-0 bg-transparent px-3 pr-9 outline-none focus:ring-2 focus:ring-ring focus:ring-inset",
+												table.hasHeaderRow && rowIndex === 0
+													? "h-[34px]"
+													: "h-[38px]",
+											)}
+										/>
 
-										const isHeader =
-											isHeaderRow || isHeaderColumn;
+										{range && isInRange(range, rowIndex, columnIndex) && (
+											<div
+												aria-hidden='true'
+												data-selected-cell=''
+												className='pointer-events-none absolute inset-0 bg-ring/15 ring-1 ring-ring ring-inset'
+											/>
+										)}
+										{isDropLine && (
+											<div
+												aria-hidden='true'
+												className={cn(
+													"pointer-events-none absolute z-10 bg-ring",
+													drag.axis === "row"
+														? "inset-x-0 h-0.5"
+														: "inset-y-0 w-0.5",
+													drag.to < drag.from
+														? "top-0 left-0"
+														: "right-0 bottom-0",
+												)}
+											/>
+										)}
 
-										return (
-											<td
-												key={cell.id}
-												className={`group/cell relative min-w-[160px] border-b border-r border-border p-0 last:border-r-0 ${
-													isHeader
-														? "bg-[#fbfbfa] dark:bg-muted/40"
-														: ""
-												}`}
-											>
-												<input
-													value={cell.text}
-													onChange={(event) =>
-														handleCellChange(
-															row.id,
-															cell.id,
-															event.target.value,
-														)
+										{rowIndex === 0 && (
+											<>
+												<div
+													aria-hidden='true'
+													data-column-grip=''
+													title={t("table.dragColumn")}
+													onPointerDown={(event) =>
+														startDrag(event, "column", columnIndex)
 													}
-													onBlur={handleCellBlur}
-													className={`${isHeaderRow ? "h-[34px]" : "h-[38px]"} w-full border-0 bg-transparent px-3 pr-9 text-[13.5px] leading-5 text-foreground outline-none focus:ring-2 focus:ring-ring focus:ring-inset ${
-														isHeader
-															? "font-medium"
-															: ""
-													}`}
-												/>
-
-												{/* Row / Column actions */}
-												<div className='absolute right-0.5 top-1 opacity-0 transition-opacity group-hover/cell:opacity-100'>
-													<Popover>
-														<PopoverTrigger asChild>
-															<Button
-																type='button'
-																variant='ghost'
-																size='icon'
-																className='size-7 text-muted-foreground hover:text-foreground'
-															>
-																<MoreHorizontal className='size-4' />
-															</Button>
-														</PopoverTrigger>
-
-														<PopoverContent
-															side='bottom'
-															align='end'
-															sideOffset={4}
-															className='w-48 p-1'
-														>
-															<button
-																type='button'
-																disabled={
-																	table.rows
-																		.length <=
-																	1
-																}
-																onClick={() =>
-																	handleDeleteRow(
-																		row.id,
-																	)
-																}
-																className='flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13.5px] text-destructive hover:bg-accent disabled:pointer-events-none disabled:opacity-40'
-															>
-																<Trash2 className='size-4' />
-																<span>
-																	{t("deleteRow")}
-																</span>
-															</button>
-
-															<button
-																type='button'
-																disabled={
-																	columnCount <=
-																	1
-																}
-																onClick={() =>
-																	handleDeleteColumn(
-																		columnIndex,
-																	)
-																}
-																className='flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13.5px] text-destructive hover:bg-accent disabled:pointer-events-none disabled:opacity-40'
-															>
-																<Trash2 className='size-4' />
-																<span>
-																	{t("deleteColumn")}
-																</span>
-															</button>
-														</PopoverContent>
-													</Popover>
+													className={cn(
+														GRIP_CLASS,
+														"top-0 left-1/2 h-2.5 w-7 -translate-x-1/2",
+													)}
+												>
+													<GripHorizontal className='size-3.5' />
 												</div>
-											</td>
-										);
-									})}
-								</tr>
-							))}
-						</tbody>
-					</table>
-				</div>
+												<div
+													className={cn(
+														"absolute top-0 h-full w-0",
+														columnIndex === lastColumn ? "right-[3px]" : "right-0",
+													)}
+												>
+													<ColumnResizeHandle
+														label={getColumnLabel(columnIndex)}
+														onResize={(width) =>
+															setTable(setColumnWidth(table, columnIndex, width))
+														}
+														onCommit={(width) =>
+															saveTable(setColumnWidth(table, columnIndex, width))
+														}
+													/>
+												</div>
+											</>
+										)}
+										{columnIndex === 0 && (
+											<div
+												aria-hidden='true'
+												data-row-grip=''
+												title={t("table.dragRow")}
+												onPointerDown={(event) =>
+													startDrag(event, "row", rowIndex)
+												}
+												className={cn(
+													GRIP_CLASS,
+													"top-1/2 left-0 h-7 w-2.5 -translate-y-1/2",
+												)}
+											>
+												<GripVertical className='size-3.5' />
+											</div>
+										)}
 
-				{/* Add column */}
+										<div className='absolute top-1 right-1 opacity-0 transition-opacity group-focus-within/cell:opacity-100 group-hover/cell:opacity-100 has-data-[state=open]:opacity-100'>
+											<SimpleTableCellMenu
+												table={table}
+												position={line}
+												onColor={colorRange}
+												onMove={moveTo}
+												onRemove={(axis, index) =>
+													changeLines(removeLine(table, axis, index))
+												}
+											/>
+										</div>
+									</td>
+								);
+							})}
+						</tr>
+					))}
+				</SimpleTableFrame>
+
 				<button
 					type='button'
-					onClick={handleAddColumn}
+					onClick={() => changeLines(addColumn(table))}
 					title={t("addColumn")}
-					className='ml-1 flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground'
+					className='ml-1 flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground'
 				>
 					<Plus className='size-4' />
 				</button>
 			</div>
 
-			{/* Add row */}
 			<button
 				type='button'
-				onClick={handleAddRow}
+				onClick={() => changeLines(addRow(table))}
 				className='mt-1 flex h-7 w-full items-center justify-center rounded-md px-2 text-xs text-faint hover:bg-accent hover:text-foreground'
 			>
 				<div className='flex items-center gap-1'>

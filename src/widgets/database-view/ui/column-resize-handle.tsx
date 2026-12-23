@@ -25,7 +25,7 @@ export function ColumnResizeHandle({
 }: ColumnResizeHandleProps) {
 	const t = useTranslations("db.table");
 	const currentWidth = (element: HTMLElement) =>
-		element.closest("th")?.getBoundingClientRect().width ?? MIN_COLUMN_WIDTH;
+		element.closest("th, td")?.getBoundingClientRect().width ?? MIN_COLUMN_WIDTH;
 
 	const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
 		if (event.button !== 0) return;

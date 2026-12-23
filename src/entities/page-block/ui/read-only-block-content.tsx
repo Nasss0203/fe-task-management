@@ -27,20 +27,12 @@ import { Fragment, type ReactNode } from "react";
 
 import { ImageWithFallback } from "./image-with-fallback";
 import { DatabaseMentionChip, PageMentionChip } from "./page-mention-chip";
+import { getCellStyle, readSimpleTable } from "../lib/simple-table";
+import { getTableCellClassName, SimpleTableFrame } from "./simple-table-frame";
 import { AttachedAudio, AttachedFileCard, AttachedVideo } from "./read-only-attachment-media";
 
 interface BlockContentProps {
 	block: { content: unknown; style_config: Record<string, unknown> | null };
-}
-
-interface SimpleTableCell {
-	id?: string;
-	text?: string;
-}
-
-interface SimpleTableRow {
-	id?: string;
-	cells?: SimpleTableCell[];
 }
 
 interface TodoBlockContentProps extends BlockContentProps {
@@ -293,14 +285,9 @@ export function ReadOnlyCodeBlock({ block }: BlockContentProps) {
 
 export function ReadOnlySimpleTableBlock({ block }: BlockContentProps) {
 	const t = useTranslations("blocks");
-	const content = getContent(block);
-	const rows = Array.isArray(content.rows)
-		? (content.rows as SimpleTableRow[])
-		: [];
-	const hasHeaderRow = getBoolean(content, "hasHeaderRow");
-	const hasHeaderColumn = getBoolean(content, "hasHeaderColumn");
+	const table = readSimpleTable(block.content);
 
-	if (rows.length === 0) {
+	if (table.rows.length === 0) {
 		return (
 			<div
 				className='min-h-10 rounded-md border border-border p-3 text-sm text-muted-foreground'
@@ -312,40 +299,24 @@ export function ReadOnlySimpleTableBlock({ block }: BlockContentProps) {
 	}
 
 	return (
-		<div className='w-full overflow-x-auto rounded-lg border border-border'>
-			<table className='w-full border-collapse'>
-				<tbody>
-					{rows.map((row, rowIndex) => {
-						const cells = Array.isArray(row.cells) ? row.cells : [];
-
-						return (
-							<tr key={row.id ?? rowIndex} className='[&:last-child>td]:border-b-0'>
-								{cells.map((cell, columnIndex) => {
-									const isHeader =
-										(hasHeaderRow && rowIndex === 0) ||
-										(hasHeaderColumn && columnIndex === 0);
-
-									return (
-										<td
-											key={cell.id ?? columnIndex}
-											className={`${hasHeaderRow && rowIndex === 0 ? "h-[34px]" : "h-[38px]"} min-w-[160px] border-b border-r border-border px-3 text-[13.5px] leading-5 text-foreground last:border-r-0 ${
-												isHeader
-													? "bg-[#fbfbfa] font-medium dark:bg-muted/40"
-													: ""
-											}`}
-										>
-											{typeof cell.text === "string"
-												? cell.text
-												: ""}
-										</td>
-									);
-								})}
-							</tr>
-						);
-					})}
-				</tbody>
-			</table>
-		</div>
+		<SimpleTableFrame table={table}>
+			{table.rows.map((row, rowIndex) => (
+				<tr key={row.id} className='[&:last-child>td]:border-b-0'>
+					{row.cells.map((cell, columnIndex) => (
+						<td
+							key={cell.id}
+							style={getCellStyle(cell)}
+							className={cn(
+								getTableCellClassName(table, rowIndex, columnIndex),
+								"px-3 wrap-break-word",
+							)}
+						>
+							{cell.text}
+						</td>
+					))}
+				</tr>
+			))}
+		</SimpleTableFrame>
 	);
 }
 
