@@ -3,7 +3,12 @@
 import { useTranslations } from "next-intl";
 import { ArrowRight, Check, ImageIcon, ImageUp, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import {
+	useRef,
+	useState,
+	type FormEvent,
+	type ReactNode,
+} from "react";
 
 import {
 	CREATOR_LINK_KEYS,
@@ -12,6 +17,7 @@ import {
 	CreatorLinkIcon,
 	type CreatorLinkKey,
 	type MyCreatorProfile,
+	type UpsertCreatorProfileInput,
 	useMyCreatorProfile,
 	useSetCreatorImage,
 	useUpsertMyCreatorProfile,
@@ -26,6 +32,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 
 const HANDLE_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/;
 const MAX_BIO_LENGTH = 1000;
+const FORM_ID = "creator-profile-form";
 
 const LINK_FIELDS: Record<CreatorLinkKey, { label: string; placeholder: string }> = {
 	website: { label: "Website", placeholder: "https://your-site.com" },
@@ -45,6 +52,21 @@ export function CreatorProfilePage() {
 	const t = useTranslations("creator.profile");
 	const { user } = useUser();
 	const query = useMyCreatorProfile(user?.id);
+	const save = useUpsertMyCreatorProfile(user?.id);
+	const createButtonRef = useRef<HTMLButtonElement>(null);
+	const [pointsToCreate, setPointsToCreate] = useState(false);
+	const [submittedFromHeader, setSubmittedFromHeader] = useState(false);
+	const needsProfile = query.isSuccess && !query.data.has_profile;
+
+	function pointToCreate() {
+		setPointsToCreate(true);
+		createButtonRef.current?.focus();
+	}
+
+	function handleSubmit(input: UpsertCreatorProfileInput) {
+		setSubmittedFromHeader(needsProfile);
+		save.mutate(input);
+	}
 
 	return (
 		<div className='flex flex-col gap-6'>
@@ -55,14 +77,37 @@ export function CreatorProfilePage() {
 						{t("description")}
 					</p>
 				</div>
-				{query.data?.has_profile && (
-					<Button asChild variant='outline' size='sm'>
-						<Link href={`/creators/${query.data.handle}`} target='_blank'>
-							<ArrowRight className='size-3.5' />
-							{t("viewPublic")}
-						</Link>
-					</Button>
-				)}
+				<div className='flex shrink-0 flex-col items-start gap-1.5 sm:max-w-[50%] sm:items-end'>
+					{query.data?.has_profile && (
+						<Button asChild variant='outline' size='sm'>
+							<Link href={`/creators/${query.data.handle}`} target='_blank'>
+								<ArrowRight className='size-3.5' />
+								{t("viewPublic")}
+							</Link>
+						</Button>
+					)}
+					{needsProfile && (
+						<Button
+							ref={createButtonRef}
+							type='submit'
+							form={FORM_ID}
+							size='sm'
+							disabled={save.isPending}
+							className={cn(
+								pointsToCreate &&
+									"ring-[3px] ring-ring/60 motion-safe:animate-[pulse_0.6s_ease-in-out_3]",
+							)}
+						>
+							{save.isPending ? t("saving") : t("create")}
+						</Button>
+					)}
+					{submittedFromHeader && <SaveStatus save={save} />}
+					{needsProfile && pointsToCreate && (
+						<p role='status' className='text-[12.5px] text-muted-foreground'>
+							{t("saveFirst")}
+						</p>
+					)}
+				</div>
 			</header>
 
 			{query.isPending ? (
@@ -82,11 +127,18 @@ export function CreatorProfilePage() {
 				</div>
 			) : (
 				<>
-					<ImagesSection profile={query.data} userId={user?.id} />
+					<ImagesSection
+						profile={query.data}
+						userId={user?.id}
+						accountAvatarUrl={user?.avatarUrl ?? null}
+						onProfileNeeded={pointToCreate}
+					/>
 					<ProfileForm
 						key={`${query.data.has_profile}-${query.data.handle}`}
 						profile={query.data}
-						userId={user?.id}
+						isSaving={save.isPending}
+						onSubmit={handleSubmit}
+						status={!submittedFromHeader && <SaveStatus save={save} />}
 					/>
 				</>
 			)}
@@ -94,14 +146,49 @@ export function CreatorProfilePage() {
 	);
 }
 
+function SaveStatus({
+	save,
+}: {
+	save: ReturnType<typeof useUpsertMyCreatorProfile>;
+}) {
+	const t = useTranslations("creator.profile");
+
+	if (save.isError) {
+		return (
+			<p role='alert' className='text-sm text-destructive'>
+				{getApiErrorMessage(save.error, t("saveFailed"))}
+			</p>
+		);
+	}
+
+	if (!save.isSuccess) return null;
+
+	return (
+		<span
+			role='status'
+			className='inline-flex items-center gap-1 text-[12.5px] text-emerald-600 dark:text-emerald-400'
+		>
+			<Check className='size-3.5' />
+			{t("saved")}
+		</span>
+	);
+}
+
 function ImagesSection({
 	profile,
 	userId,
+	accountAvatarUrl,
+	onProfileNeeded,
 }: {
 	profile: MyCreatorProfile;
 	userId: string | undefined;
+	accountAvatarUrl: string | null;
+	onProfileNeeded: () => void;
 }) {
 	const t = useTranslations("creator.profile");
+	const hasOwnAvatar =
+		Boolean(profile.avatar_url) && profile.avatar_url !== accountAvatarUrl;
+
 	return (
 		<section
 			aria-labelledby='creator-images-title'
@@ -117,61 +204,47 @@ function ImagesSection({
 			</div>
 
 			<div className='grid gap-4 md:grid-cols-[260px_minmax(0,1fr)]'>
-				{/* Avatar Card */}
-				<div className='flex flex-col justify-between gap-3 rounded-[10px] border border-border/70 bg-muted/20 p-3.5'>
-					<div className='flex h-28 w-full items-center justify-center rounded-[8px] border border-border/50 bg-background/60 sm:h-32'>
-						<CreatorAvatar
-							src={profile.avatar_url}
-							name={profile.display_name || profile.handle}
-							className='size-20 shrink-0 rounded-full text-[24px] shadow-xs ring-2 ring-background sm:size-[84px]'
-						/>
-					</div>
-					<div className='flex flex-wrap items-center justify-between gap-2'>
-						<div className='flex flex-col'>
-							<span className='text-[13px] font-medium text-foreground'>
-								{t("avatar")}
-							</span>
-							<span className='text-[11.5px] text-muted-foreground'>
-								{t("avatarHint")}
-							</span>
-						</div>
-						{profile.has_profile && (
-							<ImageControl kind='avatar' profile={profile} userId={userId} />
-						)}
-					</div>
-				</div>
+				<ImageCard
+					kind='avatar'
+					title={t("avatar")}
+					hint={t("avatarHint")}
+					userId={userId}
+					canUpload={profile.has_profile}
+					canRemove={hasOwnAvatar}
+					onProfileNeeded={onProfileNeeded}
+					tileClassName='bg-background/60'
+				>
+					<CreatorAvatar
+						src={profile.avatar_url}
+						name={profile.display_name || profile.handle}
+						className='size-20 shrink-0 rounded-full text-[24px] shadow-xs ring-2 ring-background sm:size-[84px]'
+					/>
+				</ImageCard>
 
-				{/* Cover Image Card */}
-				<div className='flex flex-col justify-between gap-3 rounded-[10px] border border-border/70 bg-muted/20 p-3.5'>
-					<div className='relative flex h-28 w-full items-center justify-center overflow-hidden rounded-[8px] border border-border/50 bg-gradient-to-r from-[#c9d6f2]/50 to-[#eadff2]/50 text-muted-foreground sm:h-32 dark:from-slate-800/80 dark:to-indigo-950/60'>
-						{profile.cover_url ? (
-							/* eslint-disable-next-line @next/next/no-img-element */
-							<img
-								src={profile.cover_url}
-								alt=''
-								className='h-full w-full object-cover'
-							/>
-						) : (
-							<div className='flex flex-col items-center gap-1.5 text-muted-foreground/70'>
-								<ImageIcon className='size-6' />
-								<span className='text-xs'>{t("noCover")}</span>
-							</div>
-						)}
-					</div>
-					<div className='flex flex-wrap items-center justify-between gap-2'>
-						<div className='flex flex-col'>
-							<span className='text-[13px] font-medium text-foreground'>
-								{t("cover")}
-							</span>
-							<span className='text-[11.5px] text-muted-foreground'>
-								{t("coverHint")}
-							</span>
+				<ImageCard
+					kind='cover'
+					title={t("cover")}
+					hint={t("coverHint")}
+					userId={userId}
+					canUpload={profile.has_profile}
+					canRemove={Boolean(profile.cover_url)}
+					onProfileNeeded={onProfileNeeded}
+					tileClassName='bg-gradient-to-r from-[#c9d6f2]/50 to-[#eadff2]/50 text-muted-foreground dark:from-slate-800/80 dark:to-indigo-950/60'
+				>
+					{profile.cover_url ? (
+						/* eslint-disable-next-line @next/next/no-img-element */
+						<img
+							src={profile.cover_url}
+							alt=''
+							className='h-full w-full object-cover'
+						/>
+					) : (
+						<div className='flex flex-col items-center gap-1.5 text-muted-foreground/70'>
+							<ImageIcon className='size-6' />
+							<span className='text-xs'>{t("noCover")}</span>
 						</div>
-						{profile.has_profile && (
-							<ImageControl kind='cover' profile={profile} userId={userId} />
-						)}
-					</div>
-				</div>
+					)}
+				</ImageCard>
 			</div>
 
 			{!profile.has_profile && (
@@ -183,70 +256,141 @@ function ImagesSection({
 	);
 }
 
-function ImageControl({
+function ImageCard({
 	kind,
-	profile,
+	title,
+	hint,
 	userId,
+	canUpload,
+	canRemove,
+	onProfileNeeded,
+	tileClassName,
+	children,
 }: {
 	kind: CreatorImageKind;
-	profile: MyCreatorProfile;
+	title: string;
+	hint: string;
 	userId: string | undefined;
+	canUpload: boolean;
+	canRemove: boolean;
+	onProfileNeeded: () => void;
+	tileClassName: string;
+	children: ReactNode;
 }) {
 	const t = useTranslations("creator.profile");
 	const inputRef = useRef<HTMLInputElement>(null);
 	const mutation = useSetCreatorImage(userId);
 	const [error, setError] = useState<string | null>(null);
 	const maxMb = IMAGE_MAX_MB[kind];
-	const hasImage = kind === "avatar" ? Boolean(profile.avatar_url) : Boolean(profile.cover_url);
+	const uploadLabel = t(`images.${kind}.upload`);
+	const removeLabel = t(`images.${kind}.remove`);
 
-	function upload(file: File | null) {
+	function setImage(file: File | null) {
 		setError(null);
-		if (!file) return;
-		if (file.size > maxMb * 1024 * 1024) {
-			setError(t(`images.${kind}.tooLarge`, { size: maxMb }));
-			return;
-		}
 		mutation.mutate(
 			{ kind, file },
 			{ onError: (mutationError) => setError(getApiErrorMessage(mutationError, t("uploadFailed"))) },
 		);
 	}
 
+	function upload(file: File | undefined) {
+		if (!file) return;
+		if (file.size > maxMb * 1024 * 1024) {
+			setError(t(`images.${kind}.tooLarge`, { size: maxMb }));
+			return;
+		}
+		setImage(file);
+	}
+
+	function openFilePicker() {
+		inputRef.current?.click();
+	}
+
 	return (
-		<div className='flex flex-col gap-1.5'>
-			<div className='flex items-center gap-2'>
-				<input
-					ref={inputRef}
-					type='file'
-					accept='image/png,image/jpeg,image/webp'
-					className='sr-only'
-					aria-label={t(`images.${kind}.upload`)}
-					onChange={(event) => {
-						upload(event.target.files?.[0] ?? null);
-						event.target.value = "";
-					}}
-				/>
-				<Button
+		<div className='flex flex-col justify-between gap-3 rounded-[10px] border border-border/70 bg-muted/20 p-3.5'>
+			<div
+				className={cn(
+					"group/tile relative flex h-28 w-full items-center justify-center overflow-hidden rounded-[8px] border border-border/50 sm:h-32",
+					tileClassName,
+				)}
+			>
+				{children}
+				<button
 					type='button'
-					variant='outline'
-					size='sm'
+					aria-label={canUpload ? uploadLabel : t("saveFirst")}
 					disabled={mutation.isPending}
-					onClick={() => inputRef.current?.click()}
-				>
-					<ImageUp className='mr-1.5 size-4' />
-					{mutation.isPending ? t("uploading") : t(`images.${kind}.upload`)}
-				</Button>
-				{hasImage && (
-					<Button
-						type='button'
-						variant='ghost'
-						size='sm'
-						aria-label={t(`images.${kind}.remove`)}
-						disabled={mutation.isPending}
-						onClick={() => mutation.mutate({ kind, file: null })}
+					onClick={canUpload ? openFilePicker : onProfileNeeded}
+					className='absolute inset-0 cursor-pointer rounded-[8px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset disabled:cursor-default'
+				/>
+				{canUpload && (
+					<div
+						className={cn(
+							"pointer-events-none absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover/tile:opacity-100 group-has-[:focus-visible]/tile:opacity-100 [@media(hover:none)]:hidden",
+							mutation.isPending && "opacity-100 [@media(hover:none)]:flex",
+						)}
 					>
-						<Trash2 className='size-4' />
-					</Button>
+						<span
+							aria-hidden
+							className='inline-flex items-center gap-1.5 text-[13px] font-medium text-white'
+						>
+							<ImageUp className='size-4' />
+							{mutation.isPending ? t("uploading") : uploadLabel}
+						</span>
+						{canRemove && !mutation.isPending && (
+							<button
+								type='button'
+								aria-label={removeLabel}
+								title={removeLabel}
+								onClick={() => setImage(null)}
+								className='pointer-events-auto absolute top-2 right-2 flex size-7 items-center justify-center rounded-md bg-black/50 text-white outline-none hover:bg-destructive focus-visible:ring-[3px] focus-visible:ring-white/70'
+							>
+								<Trash2 className='size-4' />
+							</button>
+						)}
+					</div>
+				)}
+			</div>
+
+			<div className='flex flex-wrap items-center justify-between gap-2'>
+				<div className='flex flex-col'>
+					<span className='text-[13px] font-medium text-foreground'>{title}</span>
+					<span className='text-[11.5px] text-muted-foreground'>{hint}</span>
+				</div>
+				{canUpload && (
+					<div className='flex items-center gap-2'>
+						<input
+							ref={inputRef}
+							type='file'
+							accept='image/png,image/jpeg,image/webp'
+							className='hidden'
+							onChange={(event) => {
+								upload(event.target.files?.[0]);
+								event.target.value = "";
+							}}
+						/>
+						<Button
+							type='button'
+							variant='outline'
+							size='sm'
+							disabled={mutation.isPending}
+							onClick={openFilePicker}
+						>
+							<ImageUp className='mr-1.5 size-4' />
+							{mutation.isPending ? t("uploading") : uploadLabel}
+						</Button>
+						{canRemove && (
+							<Button
+								type='button'
+								variant='ghost'
+								size='sm'
+								aria-label={removeLabel}
+								disabled={mutation.isPending}
+								onClick={() => setImage(null)}
+							>
+								<Trash2 className='size-4' />
+							</Button>
+						)}
+					</div>
 				)}
 			</div>
 			{error && (
@@ -260,13 +404,17 @@ function ImageControl({
 
 function ProfileForm({
 	profile,
-	userId,
+	isSaving,
+	onSubmit,
+	status,
 }: {
 	profile: MyCreatorProfile;
-	userId: string | undefined;
+	isSaving: boolean;
+	onSubmit: (input: UpsertCreatorProfileInput) => void;
+	status: ReactNode;
 }) {
 	const t = useTranslations("creator.profile");
-	const mutation = useUpsertMyCreatorProfile(userId);
+	const handleInputRef = useRef<HTMLInputElement>(null);
 	const [handle, setHandle] = useState(profile.handle);
 	const [displayName, setDisplayName] = useState(profile.display_name ?? "");
 	const [headline, setHeadline] = useState(profile.headline ?? "");
@@ -277,32 +425,30 @@ function ProfileForm({
 				CREATOR_LINK_KEYS.map((key) => [key, profile.links[key] ?? ""]),
 			) as Record<CreatorLinkKey, string>,
 	);
-	const [saved, setSaved] = useState(false);
 
 	const normalizedHandle = handle.trim().toLowerCase();
 	const handleIsValid = HANDLE_PATTERN.test(normalizedHandle);
 
 	function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		setSaved(false);
-		if (!handleIsValid) return;
+		if (!handleIsValid) {
+			handleInputRef.current?.focus();
+			return;
+		}
 
-		mutation.mutate(
-			{
-				handle: normalizedHandle,
-				display_name: displayName.trim() || null,
-				headline: headline.trim() || null,
-				bio: bio.trim() || null,
-				...(Object.fromEntries(
-					CREATOR_LINK_KEYS.map((key) => [key, links[key].trim() || null]),
-				) as Record<CreatorLinkKey, string | null>),
-			},
-			{ onSuccess: () => setSaved(true) },
-		);
+		onSubmit({
+			handle: normalizedHandle,
+			display_name: displayName.trim() || null,
+			headline: headline.trim() || null,
+			bio: bio.trim() || null,
+			...(Object.fromEntries(
+				CREATOR_LINK_KEYS.map((key) => [key, links[key].trim() || null]),
+			) as Record<CreatorLinkKey, string | null>),
+		});
 	}
 
 	return (
-		<form onSubmit={handleSubmit} className='flex flex-col gap-4 rounded-[12px] border bg-card p-5'>
+		<form id={FORM_ID} onSubmit={handleSubmit} className='flex flex-col gap-4 rounded-[12px] border bg-card p-5'>
 			<div className='flex flex-col gap-4'>
 				<div className='flex flex-col gap-1.5'>
 					<Label htmlFor='creator-handle' className='text-[13px] font-medium'>
@@ -313,6 +459,7 @@ function ProfileForm({
 							/creators/
 						</span>
 						<input
+							ref={handleInputRef}
 							id='creator-handle'
 							value={handle}
 							onChange={(event) => setHandle(event.target.value)}
@@ -409,30 +556,14 @@ function ProfileForm({
 				</div>
 			</fieldset>
 
-			{mutation.isError && (
-				<p role='alert' className='text-sm text-destructive'>
-					{getApiErrorMessage(mutation.error, t("saveFailed"))}
-				</p>
+			{profile.has_profile && (
+				<div className='flex items-center justify-end gap-2.5 pt-1'>
+					{status}
+					<Button type='submit' size='sm' disabled={!handleIsValid || isSaving}>
+						{isSaving ? t("saving") : t("save")}
+					</Button>
+				</div>
 			)}
-
-			<div className='flex items-center justify-end gap-2.5 pt-1'>
-				{saved && !mutation.isPending && (
-					<span
-						role='status'
-						className='inline-flex items-center gap-1 text-[12.5px] text-emerald-600 dark:text-emerald-400'
-					>
-						<Check className='size-3.5' />
-						{t("saved")}
-					</span>
-				)}
-				<Button
-					type='submit'
-					size='sm'
-					disabled={!handleIsValid || mutation.isPending}
-				>
-					{mutation.isPending ? t("saving") : profile.has_profile ? t("save") : t("create")}
-				</Button>
-			</div>
 		</form>
 	);
 }
