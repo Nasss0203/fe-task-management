@@ -20,6 +20,7 @@ import { CreatePageDialog } from "@/widgets/create-page";
 import { PageActionsMenu } from "@/features/page/page-actions/ui/page-actions-menu";
 import { usePageCsvImport } from "@/widgets/database-view/ui/database-view-import-dialog";
 
+import { prefetchRoute } from "@/shared/lib/prefetch-route";
 import { Button } from "@/shared/ui/button";
 
 import { SidebarPageSection } from "@/widgets/workspace-sidebar/ui/sidebar-page-section";
@@ -130,6 +131,9 @@ export function NavPrivatePages({
 					activePageId={activePageId}
 					onOpenPage={(page) => {
 						router.push(getPageTreeHref(page));
+					}}
+					onPrefetchPage={(page) => {
+						prefetchRoute(router, getPageTreeHref(page));
 					}}
 					onCreateChild={(page) => {
 						handleOpenCreateChildPage(page.id);

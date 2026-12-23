@@ -45,6 +45,8 @@ interface PageTreeProps<T extends PageTreeBase> {
 
 	onOpenPage: (page: PageTreeNode<T>) => void;
 
+	onPrefetchPage?: (page: PageTreeNode<T>) => void;
+
 	onCreateChild?: (page: PageTreeNode<T>) => void;
 
 	/**
@@ -62,6 +64,7 @@ export function PageTree<T extends PageTreeBase>({
 	pages,
 	activePageId,
 	onOpenPage,
+	onPrefetchPage,
 	onCreateChild,
 	renderActions,
 	depth = 0,
@@ -74,6 +77,7 @@ export function PageTree<T extends PageTreeBase>({
 					page={page}
 					activePageId={activePageId}
 					onOpenPage={onOpenPage}
+					onPrefetchPage={onPrefetchPage}
 					onCreateChild={onCreateChild}
 					renderActions={renderActions}
 					depth={depth}
@@ -90,6 +94,8 @@ interface PageTreeItemProps<T extends PageTreeBase> {
 
 	onOpenPage: (page: PageTreeNode<T>) => void;
 
+	onPrefetchPage?: (page: PageTreeNode<T>) => void;
+
 	onCreateChild?: (page: PageTreeNode<T>) => void;
 
 	renderActions?: (page: PageTreeNode<T>) => ReactNode;
@@ -101,6 +107,7 @@ function PageTreeItem<T extends PageTreeBase>({
 	page,
 	activePageId,
 	onOpenPage,
+	onPrefetchPage,
 	onCreateChild,
 	renderActions,
 	depth = 0,
@@ -236,6 +243,9 @@ function PageTreeItem<T extends PageTreeBase>({
 				<button
 					type='button'
 					className='flex min-w-0 flex-1 items-center overflow-hidden text-left'
+					onPointerEnter={() => {
+						onPrefetchPage?.(page);
+					}}
 					onClick={() => {
 						onOpenPage(page);
 					}}
@@ -295,6 +305,7 @@ function PageTreeItem<T extends PageTreeBase>({
 						pages={page.children}
 						activePageId={activePageId}
 						onOpenPage={onOpenPage}
+						onPrefetchPage={onPrefetchPage}
 						onCreateChild={onCreateChild}
 						renderActions={renderActions}
 						depth={depth + 1}

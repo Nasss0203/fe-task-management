@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
 	get: vi.fn(),
 	patch: vi.fn(),
 	push: vi.fn(),
+	prefetch: vi.fn(),
 }));
 
 vi.mock("@/shared/api/api-client", () => ({
@@ -29,7 +30,7 @@ vi.mock("@/shared/api/api-client", () => ({
 }));
 vi.mock("next/navigation", () => ({
 	usePathname: () => "/page/shared-root",
-	useRouter: () => ({ push: mocks.push }),
+	useRouter: () => ({ push: mocks.push, prefetch: mocks.prefetch }),
 }));
 // useUser only trusts the stored user once the auth session is bootstrapped.
 vi.mock("@/features/auth/model/auth-session", async (importOriginal) => ({
@@ -242,6 +243,9 @@ describe("workspace membership sidebar", () => {
 		expect(screen.queryByText("Shared child")).not.toBeInTheDocument();
 		await user.click(screen.getByRole("button", { name: "Expand page" }));
 		await user.click(screen.getByRole("button", { name: "Shared child" }));
+		expect(mocks.prefetch).toHaveBeenCalledWith("/page/shared-child", {
+			kind: "full",
+		});
 		expect(mocks.push).toHaveBeenCalledWith("/page/shared-child");
 		await user.click(screen.getByRole("button", { name: "Collapse page" }));
 		expect(screen.queryByText("Shared child")).not.toBeInTheDocument();

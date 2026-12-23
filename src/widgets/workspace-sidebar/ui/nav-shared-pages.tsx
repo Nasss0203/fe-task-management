@@ -14,6 +14,7 @@ import { buildPageTree } from "@/entities/page/lib/build-page-tree";
 import { PageTree } from "@/entities/page/ui/page-tree";
 
 import { getApiErrorMessage } from "@/shared/lib/api-error-message";
+import { prefetchRoute } from "@/shared/lib/prefetch-route";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -92,6 +93,9 @@ export function NavSharedPages({ activePageId }: NavSharedPagesProps) {
 				activePageId={activePageId}
 				onOpenPage={(page) => {
 					router.push(`/page/${page.id}`);
+				}}
+				onPrefetchPage={(page) => {
+					prefetchRoute(router, `/page/${page.id}`);
 				}}
 				renderActions={(page) =>
 					page.shareId ? (
