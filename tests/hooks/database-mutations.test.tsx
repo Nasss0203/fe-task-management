@@ -163,6 +163,31 @@ describe("optimistic row changes", () => {
 		await waitFor(() => expect(invalidatedKeys(invalidate)).toEqual([rowsKey]));
 	});
 
+	it("waits for the last pending write before refreshing the rows", async () => {
+		const first = deferred<unknown>();
+		const second = deferred<unknown>();
+		api.setRowValue.mockReturnValue(first.promise);
+		api.moveRow.mockReturnValue(second.promise);
+		const { result, queryClient, invalidate } = setup(
+			() => ({
+				set: mutations.useSetDatabaseRowValue("db-1"),
+				move: mutations.useMoveDatabaseRow("db-1"),
+			}),
+			seedRows,
+		);
+
+		act(() => {
+			result.current.set.mutate({ rowId: "a", propertyId: "status", value: "x" });
+			result.current.move.mutate({ rowId: "a", previousRowId: "c", nextRowId: null });
+		});
+		await waitFor(() => expect(order(queryClient)).toEqual(["b", "c", "a"]));
+		await act(async () => first.resolve({}));
+		await waitFor(() => expect(result.current.set.isSuccess).toBe(true));
+		expect(invalidate).not.toHaveBeenCalled();
+		await act(async () => second.resolve({}));
+		await waitFor(() => expect(invalidatedKeys(invalidate)).toEqual([rowsKey]));
+	});
+
 	it("puts the row back when moving it fails", async () => {
 		const request = deferred<unknown>();
 		api.moveRow.mockReturnValue(request.promise);

@@ -241,6 +241,41 @@ describe("TeamSwitcher guest workspaces", () => {
 	});
 });
 
+describe("TeamSwitcher plan labels", () => {
+	const listed = (
+		name: string,
+		plan?: Workspace["plan"],
+		membershipType: WorkspaceMembershipType = "MEMBER",
+	): Workspace => ({ ...workspace, id: name, name, slug: name, plan, membershipType });
+	const plan = (code: string, name: string) => ({ id: code, code, name });
+
+	it("labels paid workspaces, one label per row, and leaves Free unlabelled", async () => {
+		renderTeamSwitcher(undefined, {
+			workspaces: [
+				workspace,
+				listed("Alpha", plan("PLUS", "Plus")),
+				listed("Beta", plan("BUSINESS", "Business")),
+				listed("Gamma", plan("FREE", "Free")),
+				listed("Delta", plan("BUSINESS", "Business"), "GUEST"),
+				listed("Epsilon"),
+			],
+		});
+
+		await openWorkspaceMenu();
+		await screen.findByRole("menu");
+
+		const labelOf = (name: string) =>
+			screen
+				.getByRole("menuitem", { name: new RegExp(name) })
+				.querySelector('[data-slot="badge"]')?.textContent;
+		expect(labelOf("Alpha")).toBe("Plus");
+		expect(labelOf("Beta")).toBe("Business");
+		expect(labelOf("Gamma")).toBeUndefined();
+		expect(labelOf("Delta")).toBe("Guest");
+		expect(labelOf("Epsilon")).toBeUndefined();
+	});
+});
+
 describe("TeamSwitcher without any workspace", () => {
 	it("keeps the account actions under the email of the user", async () => {
 		renderTeamSwitcher(undefined, { workspaces: [] });

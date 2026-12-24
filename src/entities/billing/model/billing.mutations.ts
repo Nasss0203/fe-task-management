@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { workspaceKeys } from "@/entities/workspace/model/workspace.queries";
+
 import {
 	cancelWorkspaceSubscription,
 	createWorkspaceLimitRequest,
@@ -27,6 +29,10 @@ function useSubscriptionMutation(
 				}),
 				queryClient.invalidateQueries({
 					queryKey: billingKeys.workspaceEntitlements(workspaceId),
+				}),
+				queryClient.invalidateQueries({
+					queryKey: workspaceKeys.all,
+					exact: true,
 				}),
 			]),
 	});

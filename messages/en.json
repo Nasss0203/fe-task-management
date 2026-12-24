@@ -226,8 +226,6 @@
 			"icon": "Icon",
 			"iconDescription": "Shown next to the workspace name in the sidebar.",
 			"changeIcon": "Change workspace icon",
-			"pickIcon": "Pick an icon",
-			"reset": "Reset",
 			"details": "Details",
 			"id": "Workspace ID",
 			"idDescription": "Useful when contacting support.",
@@ -1074,9 +1072,6 @@
 			"updated": "Teamspace updated",
 			"updateFailed": "Could not update the teamspace.",
 			"changeIcon": "Change icon",
-			"pickIcon": "Pick an icon",
-			"removeIcon": "Remove",
-			"typeEmoji": "Or type any emoji",
 			"name": "Teamspace name",
 			"nameEmpty": "Name cannot be empty.",
 			"description": "Description",
@@ -1730,6 +1725,20 @@
 				"description": "Figma, Maps, Gist, tweet, Vimeo, Loom or Spotify."
 			}
 		}
+	},
+	"emojiPicker": {
+		"title": "Pick an icon",
+		"search": "Search emoji",
+		"loading": "Loading emoji…",
+		"failed": "Could not load emoji. Close this and try again.",
+		"empty": "No emoji found.",
+		"remove": "Remove",
+		"categories": "Emoji categories",
+		"skinTone": "Change skin tone"
+	},
+	"pageIcon": {
+		"change": "Change page icon",
+		"failed": "Could not update the page icon."
 	},
 	"pageSurface": {
 		"untitled": "Untitled",

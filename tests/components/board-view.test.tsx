@@ -19,6 +19,9 @@ import { renderWithClient } from "../utils/test-utils";
 const mocks = vi.hoisted(() => ({
 	toastError: vi.fn(),
 	onDragEnd: undefined as ((event: unknown) => void) | undefined,
+	onDragStart: undefined as ((event: unknown) => void) | undefined,
+	onDragOver: undefined as ((event: unknown) => void) | undefined,
+	cardRendered: vi.fn(),
 	api: {
 		getRows: vi.fn(),
 		createRow: vi.fn(),
@@ -39,12 +42,25 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/entities/database/api/database.api", () => ({
 	databaseApi: mocks.api,
 }));
+vi.mock("@/widgets/database-view/ui/row-title", async (importOriginal) => {
+	const original =
+		await importOriginal<typeof import("@/widgets/database-view/ui/row-title")>();
+	return {
+		...original,
+		RowTitle: (props: ComponentProps<typeof original.RowTitle>) => {
+			mocks.cardRendered(props.row.id);
+			return <original.RowTitle {...props} />;
+		},
+	};
+});
 vi.mock("@dnd-kit/core", async (importOriginal) => {
 	const original = await importOriginal<typeof import("@dnd-kit/core")>();
 	return {
 		...original,
 		DndContext: (props: ComponentProps<typeof original.DndContext>) => {
 			mocks.onDragEnd = props.onDragEnd as (event: unknown) => void;
+			mocks.onDragStart = props.onDragStart as (event: unknown) => void;
+			mocks.onDragOver = props.onDragOver as (event: unknown) => void;
 			return <original.DndContext {...props} />;
 		},
 	};
@@ -244,8 +260,8 @@ describe("a board without a group property", () => {
 
 describe("dropping a card", () => {
 	it.each([
-		["down past the next card", "a", "b", { previousRowId: "b", nextRowId: "c" }],
-		["down to the end", "a", "c", { previousRowId: "c", nextRowId: null }],
+		["down past the next card", "a", "c", { previousRowId: "b", nextRowId: "c" }],
+		["down to the end", "a", "todo", { previousRowId: "c", nextRowId: null }],
 		["up to the start", "c", "a", { previousRowId: null, nextRowId: "a" }],
 	])("moves it %s in the same column", async (_name, active, over, position) => {
 		await renderBoard();
@@ -280,7 +296,8 @@ describe("dropping a card", () => {
 	it.each([
 		["outside the board", "a", null],
 		["on itself", "a", "a"],
-		["on its own column", "a", "todo"],
+		["before the card that already follows it", "a", "b"],
+		["at the end where it already is", "c", "todo"],
 		["on an unknown target", "a", "unknown"],
 		["after it was deleted", "missing", "doing"],
 	])("changes nothing when dropped %s", async (_name, active, over) => {
@@ -314,10 +331,28 @@ describe("dropping a card", () => {
 		await waitFor(() => expect(cards("To do")).toContain("Task A"));
 
 		mocks.api.moveRow.mockRejectedValueOnce(new Error("Forbidden"));
-		await drop("b", "c");
+		await drop("b", "todo");
 		await waitFor(() =>
 			expect(mocks.toastError).toHaveBeenLastCalledWith("Couldn't save card order"),
 		);
+	});
+});
+
+describe("while a card is dragged", () => {
+	const line = () => document.querySelector("section [aria-hidden='true'].h-0\\.5");
+
+	it("moves the drop line without drawing the cards again", async () => {
+		await renderBoard();
+		await act(async () => mocks.onDragStart?.({ active: { id: "a" } }));
+		mocks.cardRendered.mockClear();
+
+		await act(async () => mocks.onDragOver?.({ over: { id: "d" } }));
+		expect(line()?.nextElementSibling).toHaveAccessibleName("Task D");
+		await act(async () => mocks.onDragOver?.({ over: { id: "doing" } }));
+		expect(line()?.previousElementSibling).toHaveAccessibleName("Task D");
+		await act(async () => mocks.onDragOver?.({ over: { id: "b" } }));
+		expect(line()).toBeNull();
+		expect(mocks.cardRendered).not.toHaveBeenCalled();
 	});
 });
 

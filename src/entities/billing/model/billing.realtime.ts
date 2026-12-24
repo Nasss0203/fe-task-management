@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 
+import { workspaceKeys } from "@/entities/workspace/model/workspace.queries";
 import { REALTIME_RESYNC, useRealtimeRoom } from "@/shared/realtime";
 
 import { billingKeys } from "./billing.queries";
@@ -19,6 +20,10 @@ export function useBillingRealtime(workspaceId?: string) {
 	useRealtimeRoom(workspaceId ? `workspace:${workspaceId}` : null, (event) => {
 		if (BILLING_REFRESH_EVENTS.has(event.type)) {
 			void queryClient.invalidateQueries({ queryKey: billingKeys.all });
+			void queryClient.invalidateQueries({
+				queryKey: workspaceKeys.all,
+				exact: true,
+			});
 		}
 	});
 }

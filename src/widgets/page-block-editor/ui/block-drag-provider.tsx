@@ -5,17 +5,16 @@ import {
 	DndContext,
 	DragOverlay,
 	PointerSensor,
-	pointerWithin,
 	useDraggable,
 	useDroppable,
 	useSensor,
 	useSensors,
-	type CollisionDetection,
 	type DragMoveEvent,
 } from "@dnd-kit/core";
 import { GripVertical } from "lucide-react";
 import {
 	createContext,
+	useCallback,
 	useContext,
 	useMemo,
 	useRef,
@@ -24,7 +23,9 @@ import {
 } from "react";
 
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
+import { PageBlockType } from "@/entities/page-block/model/page-block.types";
 
+import { blockUnderPointer } from "../lib/block-under-pointer";
 import {
 	dropPositionAt,
 	planBlockDrop,
@@ -48,16 +49,6 @@ interface BlockDragState {
 
 const BlockDragContext = createContext<BlockDragState | null>(null);
 
-// Nested rows (a toggle and its children) all contain the pointer: the smallest is the one meant.
-const deepestUnderPointer: CollisionDetection = (args) =>
-	pointerWithin(args).sort((a, b) => {
-		const area = (id: typeof a.id) => {
-			const rect = args.droppableRects.get(id);
-			return rect ? rect.width * rect.height : Infinity;
-		};
-		return area(a.id) - area(b.id);
-	});
-
 function blockLabel(block: PageBlockNode | undefined, fallback: string): string {
 	const text = (block?.content as { text?: unknown } | null)?.text;
 	return typeof text === "string" && text.trim() ? text : fallback;
@@ -70,7 +61,7 @@ interface BlockDragProviderProps {
 	children: ReactNode;
 }
 
-/** Drag a block by its ⋮⋮ handle: above / below to reorder, to a side for columns. */
+/** Drag a block by its ⋮⋮ handle: above / below to reorder, to a side of a block in a column row for one more column. */
 export function BlockDragProvider({
 	pageId,
 	blocks,
@@ -84,7 +75,11 @@ export function BlockDragProvider({
 	const targetRef = useRef<DropTarget | null>(null);
 	const setTarget = (next: DropTarget | null) => {
 		targetRef.current = next;
-		setTargetState(next);
+		setTargetState((current) =>
+			current?.blockId === next?.blockId && current?.position === next?.position
+				? current
+				: next,
+		);
 	};
 	const droppedAt = useRef(0);
 	const drop = useDropPageBlock(pageId, shareToken);
@@ -115,7 +110,10 @@ export function BlockDragProvider({
 
 		const blockId = String(over.id);
 		const pointer = { x: start.clientX + delta.x, y: start.clientY + delta.y };
-		const position = dropPositionAt(over.rect, pointer, true);
+		const parentId = byId.get(blockId)?.parent_block_id;
+		const isInColumn =
+			!!parentId && byId.get(parentId)?.type === PageBlockType.COLUMN;
+		const position = dropPositionAt(over.rect, pointer, isInColumn);
 		const plan = planBlockDrop(blocks, String(active.id), blockId, position);
 		setTarget(plan ? { blockId, position, plan } : null);
 	};
@@ -139,7 +137,7 @@ export function BlockDragProvider({
 		<BlockDragContext.Provider value={state}>
 			<DndContext
 				sensors={sensors}
-				collisionDetection={deepestUnderPointer}
+				collisionDetection={blockUnderPointer}
 				onDragStart={({ active }) => setDraggingId(String(active.id))}
 				onDragMove={handleMove}
 				onDragEnd={() => {
@@ -173,14 +171,22 @@ export function useBlockDrag(blockId: string) {
 	const enabled = state !== null;
 	const draggable = useDraggable({ id: blockId, disabled: !enabled });
 	const droppable = useDroppable({ id: blockId, disabled: !enabled });
+	const { setNodeRef: setDragNode } = draggable;
+	const { setNodeRef: setDropNode } = droppable;
+	const rowRef = useCallback(
+		(element: HTMLElement | null) => {
+			setDropNode(element);
+			setDragNode(element);
+		},
+		[setDropNode, setDragNode],
+	);
 	const indicator =
 		state?.target?.blockId === blockId ? state.target.position : null;
 
 	return {
 		handleRef: draggable.setActivatorNodeRef,
 		handleProps: enabled ? { ...draggable.listeners } : {},
-		dragRef: draggable.setNodeRef,
-		dropRef: droppable.setNodeRef,
+		rowRef,
 		isDragging: state?.draggingId === blockId,
 		indicator,
 		justDropped: () => state?.justDropped() ?? false,

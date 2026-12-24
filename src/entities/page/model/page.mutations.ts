@@ -50,6 +50,18 @@ export function useUpdatePage() {
 				queryClient.invalidateQueries({
 					queryKey: pageKeys.detail(page.id),
 				}),
+
+				queryClient.invalidateQueries({
+					queryKey: pageKeys.favorites(variables.workspaceId),
+				}),
+
+				queryClient.invalidateQueries({
+					queryKey: pageKeys.recentVisits(variables.workspaceId),
+				}),
+
+				queryClient.invalidateQueries({
+					queryKey: pageKeys.mentionTitlesByWorkspace(variables.workspaceId),
+				}),
 			]);
 		},
 	});

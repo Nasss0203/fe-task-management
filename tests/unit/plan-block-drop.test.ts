@@ -73,16 +73,10 @@ describe("planBlockDrop", () => {
 		expect(planBlockDrop(tree, "b", "toggle", "after")).toBeNull();
 	});
 
-	it("puts two blocks side by side; on the left it first moves next to the target", () => {
-		expect(planBlockDrop(tree, "a", "b", "right")).toEqual({
-			type: "columns",
-			blockIds: ["b", "a"],
-		});
-		expect(planBlockDrop(tree, "a", "b", "left")).toEqual({
-			type: "columns",
-			blockIds: ["a", "b"],
-			moveFirst: { blockId: "a", parentId: null, index: 1 },
-		});
+	it("never makes columns beside a block outside a column row", () => {
+		expect(planBlockDrop(tree, "a", "b", "right")).toBeNull();
+		expect(planBlockDrop(tree, "a", "b", "left")).toBeNull();
+		expect(planBlockDrop(tree, "a", "t1", "right")).toBeNull();
 	});
 
 	it("adds a column to an existing row, up to five", () => {

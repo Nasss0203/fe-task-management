@@ -16,6 +16,7 @@ import { useEffect, useState } from "react";
 import { SiStripe } from "react-icons/si";
 
 import { billingKeys } from "@/entities/billing/model/billing.queries";
+import { workspaceKeys } from "@/entities/workspace/model/workspace.queries";
 import apiClient from "@/shared/api/api-client";
 import { formatMoney } from "@/shared/lib/currency";
 import { cn } from "@/shared/lib/utils";
@@ -242,6 +243,10 @@ function PaymentResult({
 				if (result.status === "PAID") {
 					void queryClient.invalidateQueries({
 						queryKey: billingKeys.workspaceSubscription(result.workspaceId),
+					});
+					void queryClient.invalidateQueries({
+						queryKey: workspaceKeys.all,
+						exact: true,
 					});
 				}
 
