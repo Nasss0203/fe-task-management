@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { Fragment, useCallback, useState } from "react";
 import { toast } from "sonner";
 
 import { useWorkspaceSubscription } from "@/entities/billing/model/billing.queries";
@@ -31,6 +31,8 @@ import { getApiErrorMessage } from "@/shared/lib/api-error-message";
 import { useUser } from "@/features/auth";
 import { PageSearchDialog, usePageSearchDialog } from "@/features/page-search";
 import { GuideTourRunner, isUserGuideEnabled } from "@/features/user-guide";
+import { BillingDialog } from "@/features/workspace-billing";
+import { SettingsDialog } from "@/features/workspace-settings";
 
 import { Skeleton } from "@/shared/ui/skeleton";
 import { NavFavorites } from "@/widgets/workspace-sidebar/ui/nav-favorites";
@@ -194,6 +196,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 	const currentWorkspaceId = hasLastActiveWorkspace
 		? user?.lastActiveWorkspaceId
 		: workspaces[0]?.id;
+
+	const currentWorkspace = workspaces.find(
+		(workspace) => workspace.id === currentWorkspaceId,
+	);
 
 	// `user` clears on sign-out, which stops the unread-count polling.
 	const { data: unreadNotificationCount } = useUnreadNotificationCount(
@@ -405,6 +411,31 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 				/>
 			)}
 
+			<Fragment key={currentWorkspaceId}>
+				{/* Always mounted so ?upgrade=1 links work on any plan. */}
+				{isSuccess && currentWorkspace && (
+					<BillingDialog
+						workspaceId={currentWorkspace.id}
+						workspaceName={currentWorkspace.name}
+						subscription={
+							workspaceSubscription?.workspaceId === currentWorkspace.id
+								? workspaceSubscription
+								: undefined
+						}
+					/>
+				)}
+				{isSuccess && (isMember || isGuest || hasNoWorkspace) && (
+					<SettingsDialog
+						workspaceId={currentWorkspace?.id ?? ""}
+						currentUserId={user?.id ?? ""}
+						canInviteMembers={canInviteMembers}
+						canUpdateMemberRole={canUpdateMemberRole}
+						canRemoveMember={canRemoveMember}
+						personalOnly={!isMember}
+					/>
+				)}
+			</Fragment>
+
 			<Sidebar
 				className='border-sidebar-border has-[[data-inbox-flyout]]:z-30'
 				{...props}
@@ -418,12 +449,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 							subscription={workspaceSubscription}
 							membershipType={membershipType}
 							canInviteMembers={canInviteMembers}
-							canUpdateMemberRole={canUpdateMemberRole}
-							canRemoveMember={canRemoveMember}
-							user={{
-								id: user?.id ?? "",
-								email: user?.email ?? "",
-							}}
+							user={{ email: user?.email ?? "" }}
 							onWorkspaceSelect={handleWorkspaceSelect}
 						/>
 					)}
