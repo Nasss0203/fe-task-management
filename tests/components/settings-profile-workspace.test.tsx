@@ -7,6 +7,7 @@ import { useWorkspaces } from "@/entities/workspace/model/workspace.queries";
 import { useSettingsDialog } from "@/features/workspace-settings/model/use-settings-dialog";
 import ProfileSection from "@/features/workspace-settings/ui/sections/ProfileSection";
 import WorkspaceSection from "@/features/workspace-settings/ui/sections/WorkspaceSection";
+import { stubEmojiPickerLayout } from "../utils/emoji-picker";
 import { renderWithClient } from "../utils/test-utils";
 
 const mocks = vi.hoisted(() => ({
@@ -406,23 +407,29 @@ describe("workspace", () => {
 		expect(nameInput()).toHaveValue("Studio");
 	});
 
-	it("changes or resets the icon but does not save the same one", async () => {
+	it("changes or removes the icon but does not save the same one", async () => {
+		stubEmojiPickerLayout();
 		const user = await renderWorkspace();
 		const icon = screen.getByRole("button", { name: "Change workspace icon" });
-		const pick = async (name: string) => {
+		const openPicker = async () => {
 			await waitFor(() => expect(icon).toBeEnabled());
 			await user.click(icon);
-			const picker = await screen.findByRole("dialog");
-			await user.click(within(picker).getByRole("button", { name }));
+			return screen.findByRole("dialog", { name: "Pick an icon" });
 		};
-		await pick("🚀");
+		const pick = async (name: string) => {
+			const picker = await openPicker();
+			await user.click(await within(picker).findByRole("searchbox"));
+			await user.paste(name);
+			await user.click(await within(picker).findByRole("gridcell", { name }));
+		};
+		await pick("Rocket");
 		expect(mocks.workspace.update).not.toHaveBeenCalled();
-		await pick("🎯");
+		await pick("Bullseye");
 		await waitFor(() =>
 			expect(mocks.workspace.update).toHaveBeenLastCalledWith("ws-1", { icon: "🎯" }),
 		);
 		mocks.workspace.update.mockRejectedValue(new Error("Offline"));
-		await pick("Reset");
+		await user.click(within(await openPicker()).getByRole("button", { name: "Remove" }));
 		await waitFor(() =>
 			expect(mocks.toast.error).toHaveBeenCalledWith("Could not update the icon."),
 		);

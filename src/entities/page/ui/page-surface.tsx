@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
 import { Skeleton } from "@/shared/ui/skeleton";
 
+export const DEFAULT_PAGE_ICON = "📄";
+
 export function PageCover({
 	url,
 	title = "",
@@ -21,11 +23,13 @@ export function PageCover({
 
 export function PageHeader({
 	icon,
+	iconEditor,
 	title,
 	titleEditor,
 	className,
 }: {
 	icon?: string | null;
+	iconEditor?: ReactNode;
 	title?: string | null;
 	titleEditor?: ReactNode;
 	className?: string;
@@ -38,7 +42,9 @@ export function PageHeader({
 				className,
 			)}
 		>
-			<div className='mb-3 text-5xl'>{icon || "📄"}</div>
+			<div className='mb-3 text-5xl'>
+				{iconEditor ?? (icon || DEFAULT_PAGE_ICON)}
+			</div>
 			<h1 className='min-w-0 flex-1 text-4xl font-bold'>
 				{titleEditor ?? (title || t("untitled"))}
 			</h1>

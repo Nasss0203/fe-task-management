@@ -28,10 +28,9 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/shared/ui/alert-dialog";
-import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
+import { EmojiIconPopover } from "@/shared/ui/emoji-icon-popover";
 import { Input } from "@/shared/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import { useSettingsDialog } from "../../model/use-settings-dialog";
@@ -45,11 +44,6 @@ import DeletedWorkspacesGroup from "./DeletedWorkspacesGroup";
 import WorkspaceExportGroup from "./WorkspaceExportGroup";
 
 const DEFAULT_WORKSPACE_ICON = "🏠";
-const WORKSPACE_ICON_CHOICES = [
-	"🏠", "🏢", "🚀", "💼", "📁", "📚", "🧠", "💡",
-	"🎯", "🛠️", "📈", "🧪", "🎨", "🌍", "🏆", "⭐",
-	"🔥", "🌱", "🍀", "🌊", "⚡", "🎓", "🏫", "❤️",
-];
 
 interface WorkspaceSectionProps {
 	workspaceId: string;
@@ -77,7 +71,6 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 	const [name, setName] = useState("");
 	const [syncedName, setSyncedName] = useState<string>();
 	const [copied, setCopied] = useState(false);
-	const [iconPickerOpen, setIconPickerOpen] = useState(false);
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	const [confirmText, setConfirmText] = useState("");
 
@@ -119,8 +112,6 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 	};
 
 	const saveIcon = (icon: string | null) => {
-		setIconPickerOpen(false);
-		if (icon === (workspace.icon ?? null)) return;
 		updateMutation.mutate(
 			{ icon },
 			{
@@ -206,50 +197,20 @@ const WorkspaceSection = ({ workspaceId }: WorkspaceSectionProps) => {
 					label={t("icon")}
 					description={t("iconDescription")}
 				>
-					<Popover open={iconPickerOpen} onOpenChange={setIconPickerOpen}>
-						<PopoverTrigger asChild disabled={!canUpdate || updateMutation.isPending}>
-							<button
-								type='button'
-								aria-label={t("changeIcon")}
-								className='flex size-9 items-center justify-center rounded-lg bg-primary text-[15px] font-bold text-primary-foreground transition-colors enabled:hover:bg-primary/85 disabled:cursor-default'
-							>
-								{workspace.icon || DEFAULT_WORKSPACE_ICON}
-							</button>
-						</PopoverTrigger>
-						<PopoverContent align='end' className='w-72 p-3'>
-							<div className='mb-2 flex items-center justify-between'>
-								<span className='text-xs font-medium text-muted-foreground'>
-									{t("pickIcon")}
-								</span>
-								{workspace.icon && (
-									<Button
-										type='button'
-										variant='ghost'
-										size='xs'
-										onClick={() => saveIcon(null)}
-									>
-										{t("reset")}
-									</Button>
-								)}
-							</div>
-							<div className='grid grid-cols-8 gap-1'>
-								{WORKSPACE_ICON_CHOICES.map((choice) => (
-									<button
-										key={choice}
-										type='button'
-										onClick={() => saveIcon(choice)}
-										className={cn(
-											"flex size-8 items-center justify-center rounded-md text-lg transition-colors hover:bg-muted",
-											workspace.icon === choice &&
-												"bg-muted ring-1 ring-foreground/20",
-										)}
-									>
-										{choice}
-									</button>
-								))}
-							</div>
-						</PopoverContent>
-					</Popover>
+					<EmojiIconPopover
+						value={workspace.icon}
+						onSelect={saveIcon}
+						disabled={!canUpdate || updateMutation.isPending}
+						align='end'
+					>
+						<button
+							type='button'
+							aria-label={t("changeIcon")}
+							className='flex size-9 items-center justify-center rounded-lg bg-primary text-[15px] font-bold text-primary-foreground transition-colors enabled:hover:bg-primary/85 disabled:cursor-default'
+						>
+							{workspace.icon || DEFAULT_WORKSPACE_ICON}
+						</button>
+					</EmojiIconPopover>
 				</SettingsRow>
 			</SettingsGroup>
 

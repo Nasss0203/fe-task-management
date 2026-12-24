@@ -23,6 +23,7 @@ import {
 import { PageUnavailable } from "@/entities/page/ui/page-unavailable";
 
 import { PageLockedNotice } from "@/features/page/lock-page/ui/page-locked-notice";
+import { EditablePageIcon } from "@/features/page/ui/editable-page-icon";
 import { EditablePageTitle } from "@/features/page/ui/editable-page-title";
 import { PageEditAccessBoundary } from "@/features/page-access/ui/page-edit-access-boundary";
 import { RequestEditAccessDialog } from "@/features/page-edit-access/ui/request-edit-access-dialog";
@@ -84,6 +85,16 @@ export default function PageDetail() {
 			<div className='group/page-title'>
 				<PageHeader
 					icon={page.icon}
+					iconEditor={
+						page.canEdit ? (
+							<EditablePageIcon
+								key={page.id}
+								pageId={page.id}
+								workspaceId={page.workspace_id}
+								icon={page.icon}
+							/>
+						) : undefined
+					}
 					title={page.title}
 					titleEditor={
 						page.canEdit ? (

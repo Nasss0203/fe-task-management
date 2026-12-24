@@ -226,8 +226,6 @@
 			"icon": "Icon",
 			"iconDescription": "Hiện cạnh tên workspace trong sidebar.",
 			"changeIcon": "Đổi icon workspace",
-			"pickIcon": "Chọn icon",
-			"reset": "Đặt lại",
 			"details": "Thông tin",
 			"id": "ID workspace",
 			"idDescription": "Dùng khi liên hệ hỗ trợ.",
@@ -1074,9 +1072,6 @@
 			"updated": "Đã cập nhật teamspace",
 			"updateFailed": "Không cập nhật được teamspace.",
 			"changeIcon": "Đổi icon",
-			"pickIcon": "Chọn icon",
-			"removeIcon": "Bỏ",
-			"typeEmoji": "Hoặc gõ emoji bất kỳ",
 			"name": "Tên teamspace",
 			"nameEmpty": "Tên không được để trống.",
 			"description": "Mô tả",
@@ -1730,6 +1725,20 @@
 				"description": "Figma, Maps, Gist, tweet, Vimeo, Loom hoặc Spotify."
 			}
 		}
+	},
+	"emojiPicker": {
+		"title": "Chọn icon",
+		"search": "Tìm emoji",
+		"loading": "Đang tải emoji…",
+		"failed": "Không tải được emoji. Hãy đóng lại và thử lần nữa.",
+		"empty": "Không tìm thấy emoji nào.",
+		"remove": "Bỏ icon",
+		"categories": "Chủ đề emoji",
+		"skinTone": "Đổi màu da"
+	},
+	"pageIcon": {
+		"change": "Đổi icon trang",
+		"failed": "Không cập nhật được icon trang."
 	},
 	"pageSurface": {
 		"untitled": "Không có tiêu đề",

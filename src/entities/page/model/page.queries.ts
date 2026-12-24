@@ -46,6 +46,9 @@ export const pageKeys = {
 		filters: PageSearchFilters = {},
 	) => ["pages", "search", workspaceId, query, filters] as const,
 
+	mentionTitlesByWorkspace: (workspaceId: string) =>
+		["pages", "mention-titles", workspaceId] as const,
+
 	mentionTitles: (workspaceId: string, pageIds: string[]) =>
 		["pages", "mention-titles", workspaceId, ...pageIds] as const,
 

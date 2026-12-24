@@ -13,19 +13,14 @@ import type { Teamspace } from "@/entities/teamspace/model/teamspace.types";
 import { getApiErrorMessage } from "@/shared/lib/api-error-message";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
+import { EmojiIconPopover } from "@/shared/ui/emoji-icon-popover";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 
 import { ConfirmActionDialog } from "./confirm-action-dialog";
 
 const DEFAULT_ICON = "🏠";
 const DESCRIPTION_MAX_LENGTH = 1000;
-const ICON_CHOICES = [
-	"🏠", "🚀", "💼", "📁", "📚", "🧠", "💡", "🎯",
-	"🛠️", "⚙️", "📈", "📊", "🧪", "🎨", "🎧", "📣",
-	"🤝", "👥", "🌍", "🏆", "🔒", "⭐", "🔥", "🌱",
-];
 
 interface TeamspaceGeneralTabProps {
 	teamspace: Teamspace;
@@ -60,7 +55,6 @@ export function TeamspaceGeneralTab({
 	const [name, setName] = useState(teamspace.name);
 	const [icon, setIcon] = useState(teamspace.icon ?? "");
 	const [description, setDescription] = useState(teamspace.description ?? "");
-	const [iconPickerOpen, setIconPickerOpen] = useState(false);
 
 	const trimmedName = name.trim();
 	const trimmedIcon = icon.trim();
@@ -80,11 +74,6 @@ export function TeamspaceGeneralTab({
 		setName(teamspace.name);
 		setIcon(teamspace.icon ?? "");
 		setDescription(teamspace.description ?? "");
-	};
-
-	const handlePickIcon = (value: string) => {
-		setIcon(value);
-		setIconPickerOpen(false);
 	};
 
 	const handleSave = () => {
@@ -116,66 +105,23 @@ export function TeamspaceGeneralTab({
 				}}
 			>
 				<section className='flex flex-col gap-4'>
-					<Popover open={iconPickerOpen} onOpenChange={setIconPickerOpen}>
-						<PopoverTrigger asChild disabled={!canManage}>
-							<button
-								type='button'
-								aria-label={t("changeIcon")}
-								className={cn(
-									"flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-input text-xl transition-colors",
-									"enabled:hover:bg-muted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-									"disabled:cursor-default",
-								)}
-							>
-								<span aria-hidden='true'>
-									{trimmedIcon || DEFAULT_ICON}
-								</span>
-							</button>
-						</PopoverTrigger>
-
-						<PopoverContent align='start' className='w-72 p-3'>
-							<div className='mb-2 flex items-center justify-between'>
-								<span className='text-xs font-medium text-muted-foreground'>
-									{t("pickIcon")}
-								</span>
-								{trimmedIcon && (
-									<Button
-										type='button'
-										variant='ghost'
-										size='xs'
-										onClick={() => handlePickIcon("")}
-									>
-										{t("removeIcon")}
-									</Button>
-								)}
-							</div>
-
-							<div className='grid grid-cols-8 gap-1'>
-								{ICON_CHOICES.map((choice) => (
-									<button
-										key={choice}
-										type='button'
-										onClick={() => handlePickIcon(choice)}
-										className={cn(
-											"flex size-8 items-center justify-center rounded-md text-lg transition-colors hover:bg-muted",
-											trimmedIcon === choice &&
-												"bg-muted ring-1 ring-foreground/20",
-										)}
-									>
-										{choice}
-									</button>
-								))}
-							</div>
-
-							<Input
-								value={icon}
-								onChange={(event) => setIcon(event.target.value)}
-								maxLength={8}
-								placeholder={t("typeEmoji")}
-								className='mt-3 h-8'
-							/>
-						</PopoverContent>
-					</Popover>
+					<EmojiIconPopover
+						value={trimmedIcon}
+						onSelect={(nextIcon) => setIcon(nextIcon ?? "")}
+						disabled={!canManage}
+					>
+						<button
+							type='button'
+							aria-label={t("changeIcon")}
+							className={cn(
+								"flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-input text-xl transition-colors",
+								"enabled:hover:bg-muted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+								"disabled:cursor-default",
+							)}
+						>
+							<span aria-hidden='true'>{trimmedIcon || DEFAULT_ICON}</span>
+						</button>
+					</EmojiIconPopover>
 
 					<div className='flex min-w-0 flex-col gap-1.5'>
 						<Label
