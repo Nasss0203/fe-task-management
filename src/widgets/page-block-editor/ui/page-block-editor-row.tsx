@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { GripVertical, Plus } from "lucide-react";
-import { useState } from "react";
+import { memo, useState } from "react";
 
 import { getBlockColorProps } from "@/entities/page-block/lib/block-colors";
 import type { PageBlockNode } from "@/entities/page-block/lib/build-page-block-tree";
@@ -41,14 +41,17 @@ interface PageBlockEditorRowProps {
 	shareToken?: string;
 }
 
-export function PageBlockEditorRow({ block, shareToken }: PageBlockEditorRowProps) {
+const BlockContent = memo(function BlockContent(props: PageBlockEditorRowProps) {
+	return <PageBlockRenderer {...props} />;
+});
+const BlockComments = memo(BlockCommentsButton);
+
+const AddBlockButton = memo(function AddBlockButton({
+	block,
+	shareToken,
+}: PageBlockEditorRowProps) {
 	const t = useTranslations("blocks");
 	const [open, setOpen] = useState(false);
-	const [actionOpen, setActionOpen] = useState(false);
-	const [commentOpen, setCommentOpen] = useState(false);
-	const { handleRef, handleProps, dragRef, dropRef, isDragging, indicator, justDropped } =
-		useBlockDrag(block.id);
-
 	const createBlockMutation = useCreatePageBlock(shareToken);
 	const createDatabaseBlockMutation = useCreateDatabaseBlock();
 	const createColumnsMutation = useCreatePageBlockColumns(shareToken);
@@ -114,6 +117,42 @@ export function PageBlockEditorRow({ block, shareToken }: PageBlockEditorRowProp
 		);
 	};
 
+	return (
+		<Popover open={open} onOpenChange={setOpen}>
+			<PopoverTrigger asChild>
+				<Button
+					type='button'
+					aria-label={t("addBlock")}
+					variant='ghost'
+					size='icon'
+					className={cn("size-7 text-muted-foreground", ROW_HANDLE_CLASS)}
+				>
+					<Plus className='size-4' />
+				</Button>
+			</PopoverTrigger>
+
+			<PopoverContent
+				side='bottom'
+				align='start'
+				sideOffset={6}
+				className='w-64 p-0'
+			>
+				<PageBlockCommandMenu
+					onSelect={handleCreateBlock}
+					allowDatabase={!shareToken}
+				/>
+			</PopoverContent>
+		</Popover>
+	);
+});
+
+export function PageBlockEditorRow({ block, shareToken }: PageBlockEditorRowProps) {
+	const t = useTranslations("blocks");
+	const [actionOpen, setActionOpen] = useState(false);
+	const [commentOpen, setCommentOpen] = useState(false);
+	const { handleRef, handleProps, rowRef, isDragging, indicator, justDropped } =
+		useBlockDrag(block.id);
+
 	const colorProps = getBlockColorProps(block.type, block.style_config);
 
 	// A column row has no handles of its own: each block inside its columns has them.
@@ -133,41 +172,14 @@ export function PageBlockEditorRow({ block, shareToken }: PageBlockEditorRowProp
 		<div
 			id={`block-${block.id}`}
 			data-block-row=''
-			ref={(element) => {
-				dropRef(element);
-				dragRef(element);
-			}}
+			ref={rowRef}
 			className={cn(
 				"grid w-full grid-cols-[28px_28px_minmax(0,1fr)_36px] items-start rounded-md transition-colors duration-500",
 				isDragging && "opacity-40",
 			)}
 		>
 			{/* Add block */}
-			<Popover open={open} onOpenChange={setOpen}>
-				<PopoverTrigger asChild>
-					<Button
-						type='button'
-						aria-label={t("addBlock")}
-						variant='ghost'
-						size='icon'
-						className={cn("size-7 text-muted-foreground", ROW_HANDLE_CLASS)}
-					>
-						<Plus className='size-4' />
-					</Button>
-				</PopoverTrigger>
-
-				<PopoverContent
-					side='bottom'
-					align='start'
-					sideOffset={6}
-					className='w-64 p-0'
-				>
-					<PageBlockCommandMenu
-						onSelect={handleCreateBlock}
-						allowDatabase={!shareToken}
-					/>
-				</PopoverContent>
-			</Popover>
+			<AddBlockButton block={block} shareToken={shareToken} />
 
 			{/* Drag */}
 			<Popover
@@ -233,12 +245,12 @@ export function PageBlockEditorRow({ block, shareToken }: PageBlockEditorRowProp
 				)}
 				style={colorProps?.style}
 			>
-				<PageBlockRenderer block={block} shareToken={shareToken} />
+				<BlockContent block={block} shareToken={shareToken} />
 				{indicator && <DropIndicator position={indicator} />}
 			</div>
 
 			{/* Comment block; trang share link chỉ đọc comment */}
-			<BlockCommentsButton
+			<BlockComments
 				pageId={block.page_id}
 				blockId={block.id}
 				open={commentOpen}

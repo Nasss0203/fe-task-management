@@ -7,12 +7,9 @@ import {
 	KeyboardSensor,
 	MouseSensor,
 	TouchSensor,
-	closestCorners,
-	pointerWithin,
 	useDroppable,
 	useSensor,
 	useSensors,
-	type CollisionDetection,
 	type DragEndEvent,
 	type DragOverEvent,
 	type DragStartEvent,
@@ -26,6 +23,8 @@ import { CSS } from "@dnd-kit/utilities";
 import { KanbanSquare, MoreHorizontal, Plus } from "lucide-react";
 import {
 	Fragment,
+	memo,
+	useMemo,
 	useRef,
 	useState,
 	type CSSProperties,
@@ -51,6 +50,7 @@ import { PropertyIcon } from "@/entities/database/ui/database-visuals";
 import { cn } from "@/shared/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 
+import { boardDropTarget, type BoardDropData } from "../lib/board-drop-target";
 import {
 	getRowValueMap,
 	getTitleProperty,
@@ -88,17 +88,6 @@ const CARD_PROPERTY_TYPES = new Set<PropertyType>([
 	PropertyType.SELECT,
 	PropertyType.MULTI_SELECT,
 ]);
-
-// Prefer the card under the pointer, then its column; keyboard drags have no
-// pointer, so fall back to the nearest target.
-const collisionDetection: CollisionDetection = (args) => {
-	const hits = pointerWithin(args);
-	const cardHits = hits.filter(
-		(hit) => hit.data?.droppableContainer?.data.current?.type === "card",
-	);
-	if (cardHits.length) return cardHits;
-	return hits.length ? hits : closestCorners(args);
-};
 
 interface BoardViewProps {
 	database: Database;
@@ -208,10 +197,14 @@ function BoardColumns({
 	const t = useTranslations("db.board");
 	const tGroups = useTranslations("db.groups");
 	const titleProperty = getTitleProperty(database);
-	const cardProperties = getVisibleProperties(database, viewDetail).filter(
-		(property) =>
-			property.id !== groupProperty.id &&
-			CARD_PROPERTY_TYPES.has(property.type),
+	const cardProperties = useMemo(
+		() =>
+			getVisibleProperties(database, viewDetail).filter(
+				(property) =>
+					property.id !== groupProperty.id &&
+					CARD_PROPERTY_TYPES.has(property.type),
+			),
+		[database, viewDetail, groupProperty.id],
 	);
 	const setValueMutation = useSetDatabaseRowValue(database.id);
 	const moveRowMutation = useMoveDatabaseRow(database.id);
@@ -286,19 +279,12 @@ function BoardColumns({
 			(item) => item.id !== row.id && groupOf(item) === targetColumn,
 		);
 
-		let insertAt: number | null = targetRows.length;
-		if (overRow && overRow.id !== row.id) {
-			const overIndex = targetRows.findIndex((item) => item.id === overRow.id);
-			const movingDown =
-				sameColumn &&
-				sourceRows.indexOf(row) <
-					sourceRows.findIndex((item) => item.id === overRow.id);
-			insertAt = movingDown ? overIndex + 1 : overIndex;
-		} else if (sameColumn) {
-			insertAt = null;
-		}
+		const index = overRow ? targetRows.indexOf(overRow) : targetRows.length;
+		const staysInPlace =
+			overRow === row || (sameColumn && sourceRows.indexOf(row) === index);
+		const insertAt = staysInPlace ? null : index;
 
-		return { row, targetColumn, sameColumn, sourceRows, targetRows, insertAt };
+		return { row, targetColumn, sameColumn, targetRows, insertAt };
 	};
 
 	const dropTarget = activeRowId ? resolveDrop(activeRowId, overId) : null;
@@ -318,8 +304,7 @@ function BoardColumns({
 		handleDragCancel();
 		const drop = resolveDrop(String(active.id), over ? String(over.id) : null);
 		if (!drop || drop.insertAt === null) return;
-		const { row, targetColumn, sameColumn, sourceRows, targetRows, insertAt } =
-			drop;
+		const { row, targetColumn, sameColumn, targetRows, insertAt } = drop;
 
 		const previousRowId = targetRows[insertAt - 1]?.id ?? null;
 		const nextRowId = targetRows[insertAt]?.id ?? null;
@@ -335,13 +320,7 @@ function BoardColumns({
 			);
 		}
 
-		const index = sourceRows.indexOf(row);
-		const unchanged =
-			sameColumn &&
-			(sourceRows[index - 1]?.id ?? null) === previousRowId &&
-			(sourceRows[index + 1]?.id ?? null) === nextRowId;
-
-		if (manualOrder && !unchanged) {
+		if (manualOrder) {
 			moveRowMutation.mutate(
 				{ rowId: row.id, previousRowId, nextRowId },
 				{ onError: () => toast.error(t("orderFailed")) },
@@ -363,7 +342,7 @@ function BoardColumns({
 
 			<DndContext
 				sensors={sensors}
-				collisionDetection={collisionDetection}
+				collisionDetection={boardDropTarget}
 				onDragStart={handleDragStart}
 				onDragOver={handleDragOver}
 				onDragEnd={handleDragEnd}
@@ -411,14 +390,13 @@ function BoardColumns({
 											{dropBeforeId === row.id && <DropLine />}
 											<BoardCard
 												row={row}
+												columnId={column.id}
 												database={database}
 												titleProperty={titleProperty}
 												cardProperties={cardProperties}
 												onOpen={() => onOpenRow(row.id)}
 												editing={row.id === editingRowId}
-												onEditingChange={(editing) =>
-													setEditingRowId(editing ? row.id : null)
-												}
+												onEditingRowChange={setEditingRowId}
 												readOnly={readOnly}
 											/>
 										</Fragment>
@@ -508,7 +486,10 @@ function BoardColumn({
 	children,
 }: BoardColumnProps) {
 	const t = useTranslations("db.board");
-	const { setNodeRef } = useDroppable({ id });
+	const { setNodeRef } = useDroppable({
+		id,
+		data: { type: "column" } satisfies BoardDropData,
+	});
 	const noGroup = id === NO_GROUP_ID;
 	const [menuOpen, setMenuOpen] = useState(false);
 
@@ -589,27 +570,23 @@ function BoardColumn({
 	);
 }
 
-interface BoardCardProps {
+interface BoardCardContentProps {
 	row: DatabaseRow;
 	database: Database;
 	titleProperty?: DatabaseProperty;
 	cardProperties: DatabaseProperty[];
-	onOpen: () => void;
 	editing: boolean;
-	onEditingChange: (editing: boolean) => void;
+	onEditingRowChange: (rowId: string | null) => void;
 	readOnly: boolean;
 }
 
-function BoardCard({
-	row,
-	database,
-	titleProperty,
-	cardProperties,
-	onOpen,
-	editing,
-	onEditingChange,
-	readOnly,
-}: BoardCardProps) {
+interface BoardCardProps extends BoardCardContentProps {
+	columnId: string;
+	onOpen: () => void;
+}
+
+function BoardCard({ columnId, onOpen, ...content }: BoardCardProps) {
+	const { row, titleProperty, editing, readOnly } = content;
 	const t = useTranslations("db.board");
 	const {
 		attributes,
@@ -621,25 +598,10 @@ function BoardCard({
 	} = useSortable({
 		id: row.id,
 		disabled: editing || readOnly,
-		data: { type: "card" },
+		data: { type: "card", columnId } satisfies BoardDropData,
 	});
-	const values = getRowValueMap(row);
-	const title = titleProperty && (values.get(titleProperty.id) as string);
-	const personProperties = cardProperties.filter(
-		(property) =>
-			property.type === PropertyType.PERSON &&
-			!isEmptyValue(values.get(property.id)),
-	);
-	const metaProperties = cardProperties.filter(
-		(property) => property.type !== PropertyType.PERSON,
-	);
-	const summaryProps = {
-		databaseId: database.id,
-		pageId: database.pageId,
-		rowId: row.id,
-		values,
-		layout: "card" as const,
-	};
+	const title =
+		titleProperty && (getRowValueMap(row).get(titleProperty.id) as string);
 
 	return (
 		<article
@@ -661,6 +623,39 @@ function BoardCard({
 				isDragging && "opacity-40",
 			)}
 		>
+			<BoardCardContent {...content} />
+		</article>
+	);
+}
+
+const BoardCardContent = memo(function BoardCardContent({
+	row,
+	database,
+	titleProperty,
+	cardProperties,
+	editing,
+	onEditingRowChange,
+	readOnly,
+}: BoardCardContentProps) {
+	const values = getRowValueMap(row);
+	const personProperties = cardProperties.filter(
+		(property) =>
+			property.type === PropertyType.PERSON &&
+			!isEmptyValue(values.get(property.id)),
+	);
+	const metaProperties = cardProperties.filter(
+		(property) => property.type !== PropertyType.PERSON,
+	);
+	const summaryProps = {
+		databaseId: database.id,
+		pageId: database.pageId,
+		rowId: row.id,
+		values,
+		layout: "card" as const,
+	};
+
+	return (
+		<>
 			<div
 				className={cn(
 					"flex min-w-0 items-start gap-2",
@@ -672,7 +667,7 @@ function BoardCard({
 					row={row}
 					titleProperty={titleProperty}
 					editing={editing}
-					onEditingChange={onEditingChange}
+					onEditingChange={(next) => onEditingRowChange(next ? row.id : null)}
 					className='text-[13.5px]'
 				/>
 				{personProperties.length > 0 && (
@@ -699,14 +694,14 @@ function BoardCard({
 					onKeyDown={(event) => event.stopPropagation()}
 				>
 					{titleProperty && !editing && (
-						<RenameRowButton onClick={() => onEditingChange(true)} />
+						<RenameRowButton onClick={() => onEditingRowChange(row.id)} />
 					)}
 					<RowActionsMenu databaseId={database.id} rowId={row.id} />
 				</div>
 			)}
-		</article>
+		</>
 	);
-}
+});
 
 function NewGroupColumn({
 	databaseId,

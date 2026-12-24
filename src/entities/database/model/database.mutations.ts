@@ -1,6 +1,10 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+	useMutation,
+	useQueryClient,
+	type QueryClient,
+} from "@tanstack/react-query";
 
 import { databaseApi } from "../api/database.api";
 import { databaseKeys } from "./database.queries";
@@ -90,11 +94,25 @@ export function moveRowInList<T extends { id: string }>(
 	return [...others.slice(0, index), moving, ...others.slice(index)];
 }
 
+function rowWriteOptions(queryClient: QueryClient, databaseId: string) {
+	const queryKey = databaseKeys.rows(databaseId);
+	const mutationKey = [...queryKey, "write"];
+
+	return {
+		mutationKey,
+		onSettled: async () => {
+			if (queryClient.isMutating({ mutationKey, exact: true }) > 1) return;
+			await queryClient.invalidateQueries({ queryKey });
+		},
+	};
+}
+
 export function useMoveDatabaseRow(databaseId: string) {
 	const queryClient = useQueryClient();
 	const rowsKey = databaseKeys.rows(databaseId);
 
 	return useMutation({
+		...rowWriteOptions(queryClient, databaseId),
 		mutationFn: ({ rowId, previousRowId, nextRowId }: MoveDatabaseRowInput) =>
 			databaseApi.moveRow(rowId, { previousRowId, nextRowId }),
 
@@ -114,10 +132,6 @@ export function useMoveDatabaseRow(databaseId: string) {
 				queryClient.setQueryData(rowsKey, context.previous);
 			}
 		},
-
-		onSettled: async () => {
-			await queryClient.invalidateQueries({ queryKey: rowsKey });
-		},
 	});
 }
 
@@ -132,6 +146,7 @@ export function useSetDatabaseRowValue(databaseId: string) {
 	const rowsKey = databaseKeys.rows(databaseId);
 
 	return useMutation({
+		...rowWriteOptions(queryClient, databaseId),
 		// null = empty cell; the backend rejects null for most types, so clear instead.
 		mutationFn: async ({
 			rowId,
@@ -177,10 +192,6 @@ export function useSetDatabaseRowValue(databaseId: string) {
 			if (context?.previous) {
 				queryClient.setQueryData(rowsKey, context.previous);
 			}
-		},
-
-		onSettled: async () => {
-			await queryClient.invalidateQueries({ queryKey: rowsKey });
 		},
 	});
 }

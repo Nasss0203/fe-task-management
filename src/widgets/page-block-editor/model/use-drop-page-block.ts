@@ -9,8 +9,12 @@ import { getApiErrorMessage } from "@/shared/lib/api-error-message";
 import { pageBlockApi } from "@/entities/page-block/api/page-block.api";
 import { usePageBlockRowId } from "@/entities/page-block/model/page-block-row-scope";
 import { blockListKey } from "@/entities/page-block/model/page-block.mutations";
-import { PageBlockType } from "@/entities/page-block/model/page-block.types";
+import {
+	PageBlockType,
+	type PageBlock,
+} from "@/entities/page-block/model/page-block.types";
 
+import { moveBlockInList } from "../lib/move-block-in-list";
 import type { BlockDropPlan } from "../lib/plan-block-drop";
 
 /** Runs the API calls of one drop, then refreshes the page (or task) blocks once. */
@@ -18,6 +22,11 @@ export function useDropPageBlock(pageId: string, shareToken?: string) {
 	const t = useTranslations("blocks");
 	const queryClient = useQueryClient();
 	const rowId = usePageBlockRowId();
+
+	const blocksKey = blockListKey(pageId, shareToken, rowId);
+	const mutationKey = [...blocksKey, "drop"];
+	const isLastPendingDrop = () =>
+		queryClient.isMutating({ mutationKey, exact: true }) === 1;
 
 	const move = (blockId: string, parentId: string | null, index: number) =>
 		pageBlockApi.move(
@@ -27,21 +36,12 @@ export function useDropPageBlock(pageId: string, shareToken?: string) {
 		);
 
 	return useMutation({
+		mutationKey,
+		scope: { id: mutationKey.join(":") },
 		mutationFn: async (plan: BlockDropPlan) => {
 			switch (plan.type) {
 				case "move":
 					await move(plan.blockId, plan.parentId, plan.index);
-					return;
-
-				case "columns":
-					if (plan.moveFirst) {
-						const { blockId, parentId, index } = plan.moveFirst;
-						await move(blockId, parentId, index);
-					}
-					await pageBlockApi.createColumns(
-						{ page_id: pageId, block_ids: plan.blockIds },
-						shareToken,
-					);
 					return;
 
 				case "add-column": {
@@ -62,14 +62,27 @@ export function useDropPageBlock(pageId: string, shareToken?: string) {
 			}
 		},
 
+		onMutate: async (plan) => {
+			if (plan.type !== "move") return undefined;
+			await queryClient.cancelQueries({ queryKey: blocksKey, exact: true });
+			const previous = queryClient.getQueryData<PageBlock[]>(blocksKey);
+			queryClient.setQueryData<PageBlock[]>(blocksKey, (blocks) =>
+				blocks ? moveBlockInList(blocks, plan) : blocks,
+			);
+			return { previous };
+		},
+
 		// Partial drops (a failed later call) still changed the page: always refetch.
-		onSettled: () =>
-			queryClient.invalidateQueries({
-				queryKey: blockListKey(pageId, shareToken, rowId),
-				exact: true,
-			}),
+		onSettled: async () => {
+			if (!isLastPendingDrop()) return;
+			await queryClient.invalidateQueries({ queryKey: blocksKey, exact: true });
+		},
 		// The server says why (e.g. a full column row), which beats a generic retry.
-		onError: (error) =>
-			toast.error(getApiErrorMessage(error, t("moveFailed"))),
+		onError: (error, _plan, context) => {
+			if (context?.previous && isLastPendingDrop()) {
+				queryClient.setQueryData(blocksKey, context.previous);
+			}
+			toast.error(getApiErrorMessage(error, t("moveFailed")));
+		},
 	});
 }
