@@ -10,6 +10,7 @@ import { creatorKeys } from "@/entities/creator/model/creator.queries";
 import { useGoogleCalendarSyncRealtime } from "@/entities/database/model/google-calendar-sync.realtime";
 import { templateKeys } from "@/entities/template/model/template.queries";
 import { useTemplatePurchaseRealtime } from "@/entities/template/model/template.realtime";
+import { workspaceKeys } from "@/entities/workspace/model/workspace.queries";
 import { workspaceExportKeys } from "@/entities/workspace-export/model/workspace-export.queries";
 import { useWorkspaceExportRealtime } from "@/entities/workspace-export/model/workspace-export.realtime";
 
@@ -53,7 +54,29 @@ describe("billing, export, calendar and template realtime", () => {
 
 		send("workspace:ws-1", "workspace.billing-changed", { workspaceId: "ws-1" });
 
-		expect(invalidatedKeys(invalidate)).toEqual([billingKeys.all]);
+		expect(invalidatedKeys(invalidate)).toEqual([
+			billingKeys.all,
+			workspaceKeys.all,
+		]);
+	});
+
+	it("refreshes the workspace list for a plan change without reloading access or details", () => {
+		const queryClient = new QueryClient();
+		queryClient.setQueryData(workspaceKeys.all, []);
+		queryClient.setQueryData(workspaceKeys.access("ws-1"), {});
+		queryClient.setQueryData(workspaceKeys.detail("ws-1"), {});
+		const wrapper = ({ children }: { children: ReactNode }) => (
+			<QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+		);
+		renderHook(() => useBillingRealtime("ws-1"), { wrapper });
+
+		send("workspace:ws-1", "workspace.billing-changed", { workspaceId: "ws-1" });
+
+		const isInvalidated = (key: readonly unknown[]) =>
+			queryClient.getQueryState(key)?.isInvalidated;
+		expect(isInvalidated(workspaceKeys.all)).toBe(true);
+		expect(isInvalidated(workspaceKeys.access("ws-1"))).toBe(false);
+		expect(isInvalidated(workspaceKeys.detail("ws-1"))).toBe(false);
 	});
 
 	it("refreshes the export list of the workspace in the event", () => {

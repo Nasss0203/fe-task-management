@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { workspaceKeys } from "@/entities/workspace/model/workspace.queries";
 import type {
 	WorkspaceEntitlements,
 	WorkspaceSubscription,
@@ -113,6 +114,7 @@ describe("BillingSection", () => {
 	});
 
 	it("cancels the plan after confirmation", async () => {
+		const invalidate = vi.spyOn(QueryClient.prototype, "invalidateQueries");
 		const user = userEvent.setup();
 		billingApi.cancelWorkspaceSubscription.mockResolvedValue(
 			subscription({ cancelAtPeriodEnd: true }),
@@ -131,6 +133,8 @@ describe("BillingSection", () => {
 		);
 		expect(await screen.findByRole("button", { name: "Resume plan" })).toBeInTheDocument();
 		expect(screen.getByText(/Plan ends on 1 Feb 2099/)).toBeInTheDocument();
+		expect(invalidate).toHaveBeenCalledWith({ queryKey: workspaceKeys.all, exact: true });
+		invalidate.mockRestore();
 	});
 
 	it("resumes a plan scheduled for cancellation after confirmation", async () => {

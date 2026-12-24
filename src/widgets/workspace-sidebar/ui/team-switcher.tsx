@@ -232,6 +232,14 @@ export function TeamSwitcher({
 							{workspaces.map((workspace) => {
 								const isActive =
 									workspace.id === activeWorkspace?.id;
+								const paidPlanName =
+									workspace.plan && workspace.plan.code !== "FREE"
+										? workspace.plan.name
+										: null;
+								const label =
+									workspace.membershipType === "GUEST"
+										? t("guest")
+										: paidPlanName;
 
 								return (
 									<DropdownMenuItem
@@ -250,12 +258,12 @@ export function TeamSwitcher({
 											{workspace.name}
 										</span>
 
-										{workspace.membershipType === "GUEST" && (
+										{label && (
 											<Badge
 												variant='secondary'
 												className='text-muted-foreground'
 											>
-												{t("guest")}
+												{label}
 											</Badge>
 										)}
 

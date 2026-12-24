@@ -13,6 +13,7 @@ export interface Workspace {
 	createdBy: string | null;
 
 	membershipType?: WorkspaceMembershipType;
+	plan?: { id: string; code: string; name: string };
 }
 
 export interface DeletedWorkspace extends Workspace {

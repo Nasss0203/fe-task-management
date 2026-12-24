@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import PaymentResultPage from "@/app/(dashboard)/billing/payment-result/page";
 import { billingKeys } from "@/entities/billing/model/billing.queries";
+import { workspaceKeys } from "@/entities/workspace/model/workspace.queries";
 import {
 	PaymentResultDialog,
 	useBillingDialog,
@@ -115,6 +116,10 @@ describe("PaymentResultDialog", () => {
 		await waitFor(() => {
 			expect(invalidateQueries).toHaveBeenCalledWith({
 				queryKey: billingKeys.workspaceSubscription(workspaceId),
+			});
+			expect(invalidateQueries).toHaveBeenCalledWith({
+				queryKey: workspaceKeys.all,
+				exact: true,
 			});
 		});
 	});
