@@ -17,10 +17,7 @@ import { useTranslations } from "next-intl";
 import * as React from "react";
 
 import { useLogout } from "@/features/auth";
-import {
-	SettingsDialog,
-	useSettingsDialog,
-} from "@/features/workspace-settings";
+import { useSettingsDialog } from "@/features/workspace-settings";
 
 import { Badge } from "@/shared/ui/badge";
 import {
@@ -38,7 +35,7 @@ import type {
 	WorkspaceMembershipType,
 } from "@/entities/workspace/model/workspace.types";
 import { InviteWorkspaceMembersDialog } from "@/features/workspace-invite/ui/InviteWorkspaceMembersDialog";
-import { BillingDialog, useBillingDialog } from "@/features/workspace-billing";
+import { useBillingDialog } from "@/features/workspace-billing";
 import { CreateWorkspaceDialog } from "@/features/workspace-create";
 import {
 	SidebarMenu,
@@ -53,11 +50,8 @@ interface TeamSwitcherProps {
 	membershipType?: WorkspaceMembershipType;
 
 	canInviteMembers?: boolean;
-	canUpdateMemberRole?: boolean;
-	canRemoveMember?: boolean;
 
 	user: {
-		id?: string;
 		email: string;
 	};
 
@@ -70,8 +64,6 @@ export function TeamSwitcher({
 	membershipType,
 	user,
 	canInviteMembers = false,
-	canUpdateMemberRole = false,
-	canRemoveMember = false,
 	onWorkspaceSelect,
 }: TeamSwitcherProps) {
 	const t = useTranslations("sidebar.switcher");
@@ -318,24 +310,6 @@ export function TeamSwitcher({
 				</DropdownMenu>
 			</SidebarMenuItem>
 
-			{/* Always mounted so ?upgrade=1 links work on any plan. */}
-			{activeWorkspace && (
-				<BillingDialog
-					workspaceId={activeWorkspace.id}
-					workspaceName={activeWorkspace.name}
-					subscription={activeSubscription}
-				/>
-			)}
-			{canOpenSettings && (
-				<SettingsDialog
-					workspaceId={activeWorkspace?.id ?? ""}
-					currentUserId={user.id ?? ""}
-					canInviteMembers={canInviteMembers}
-					canUpdateMemberRole={canUpdateMemberRole}
-					canRemoveMember={canRemoveMember}
-					personalOnly={!isMember}
-				/>
-			)}
 			<CreateWorkspaceDialog
 				open={createDialogOpen}
 				onOpenChange={setCreateDialogOpen}
