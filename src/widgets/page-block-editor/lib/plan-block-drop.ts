@@ -10,13 +10,6 @@ export type DropPosition = "before" | "after" | "left" | "right";
 export type BlockDropPlan =
 	/** Reorder, or move into another parent (a toggle, a column). */
 	| { type: "move"; blockId: string; parentId: string | null; index: number }
-	/** Two blocks side by side in a new column row, where `blockIds[0]` is. */
-	| {
-			type: "columns";
-			blockIds: [string, string];
-			/** Done first so the dragged block sits right before the target. */
-			moveFirst?: { blockId: string; parentId: string | null; index: number };
-	  }
 	/** One more column in an existing row, with the dragged block in it. */
 	| {
 			type: "add-column";
@@ -144,19 +137,5 @@ export function planBlockDrop(
 		};
 	}
 
-	if (position === "right") {
-		return { type: "columns", blockIds: [targetId, draggedId] };
-	}
-
-	// Left: the row takes the first block's place, so bring the dragged block next to the target first.
-	const others = siblings.filter((block) => block.id !== draggedId);
-	return {
-		type: "columns",
-		blockIds: [draggedId, targetId],
-		moveFirst: {
-			blockId: draggedId,
-			parentId: target.parent_block_id ?? null,
-			index: others.findIndex((block) => block.id === targetId),
-		},
-	};
+	return null;
 }
