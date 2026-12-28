@@ -2,6 +2,7 @@
 
 import type { GetMeResponse } from "@/entities/user";
 import { refreshAccessToken } from "@/shared/api/api-client";
+import { isAxiosError } from "axios";
 import { useSyncExternalStore } from "react";
 import { getMeApi } from "../api/auth.api";
 import {
@@ -15,6 +16,7 @@ export type AuthSessionSnapshot = {
   isBootstrapping: boolean;
   isBootstrapped: boolean;
   isAuthenticated: boolean;
+  hasConnectionError?: boolean;
 };
 
 type AuthSessionDependencies = {
@@ -37,6 +39,14 @@ const CLEARED_AUTH_SESSION: AuthSessionSnapshot = {
   isBootstrapped: true,
   isAuthenticated: false,
 };
+
+const UNREACHABLE_AUTH_SESSION: AuthSessionSnapshot = {
+  ...CLEARED_AUTH_SESSION,
+  hasConnectionError: true,
+};
+
+const isConnectionError = (error: unknown) =>
+  isAxiosError(error) && error.response?.status !== 401;
 
 export const createAuthSessionLifecycle = (
   dependencies: AuthSessionDependencies,
@@ -104,20 +114,18 @@ export const createAuthSessionLifecycle = (
     });
 
     bootstrapPromise = (async () => {
-      let isAuthenticated = false;
-
       try {
         const accessToken = await dependencies.refreshAccessToken();
         await loadCurrentUser(accessToken);
-        isAuthenticated = true;
         return true;
-      } catch {
-        clear();
+      } catch (error: unknown) {
+        if (isConnectionError(error)) {
+          setSnapshot(UNREACHABLE_AUTH_SESSION);
+        } else {
+          clear();
+        }
         return false;
       } finally {
-        if (!isAuthenticated) {
-          setSnapshot(CLEARED_AUTH_SESSION);
-        }
         bootstrapPromise = null;
       }
     })();

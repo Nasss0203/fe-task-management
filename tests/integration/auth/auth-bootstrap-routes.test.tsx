@@ -1,4 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
+import { AxiosError } from "axios";
 import { useEffect } from "react";
 import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -76,7 +77,10 @@ function holdRefresh() {
         reject = rejectPromise;
       }),
   );
-  return { fail: () => act(async () => reject(new Error("refresh failed"))) };
+  return {
+    fail: (error = new Error("refresh failed")) =>
+      act(async () => reject(error)),
+  };
 }
 
 function Probe({ onMount }: { onMount: () => void }) {
@@ -186,6 +190,43 @@ describe("AuthBootstrap routes", () => {
     expect(onTemplateMount).toHaveBeenCalledTimes(1);
     expect(mocks.refreshAccessToken).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    { path: "/dashboard", route: ["(dashboard)", "dashboard"], blocked: true },
+    { path: "/page/p1", route: ["(dashboard)", "page", "p1"], blocked: true },
+    { path: "/creator", route: ["(creator)", "creator"], blocked: true },
+    {
+      path: "/share/s1",
+      route: ["(dashboard)", "share", "s1"],
+      blocked: false,
+    },
+    { path: "/templates", route: ["(landing)", "templates"], blocked: false },
+    { path: "/sign-in", route: ["(auth)", "sign-in"], blocked: false },
+    { path: "/", route: ["(public)", "public", "foo"], blocked: false },
+  ])(
+    "on $path, asks to try again instead of the page: $blocked",
+    async ({ path, route, blocked }) => {
+      pathname = path;
+      segments = route;
+      const refresh = holdRefresh();
+      const AuthBootstrap = await loadAuthBootstrap();
+      render(
+        <AuthBootstrap>
+          <main>Page content</main>
+        </AuthBootstrap>,
+      );
+
+      await refresh.fail(new AxiosError("Network Error", "ERR_NETWORK"));
+
+      const visible = blocked ? "Can't reach the server" : "Page content";
+      const hidden = blocked ? "Page content" : "Can't reach the server";
+      expect(screen.getByText(visible)).toBeInTheDocument();
+      expect(screen.queryByText(hidden)).not.toBeInTheDocument();
+      expect(
+        screen.queryAllByRole("button", { name: "Try again" }),
+      ).toHaveLength(blocked ? 1 : 0);
+    },
+  );
 
   it("renders the Google callback without starting the root bootstrap", async () => {
     pathname = "/callback";

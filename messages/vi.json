@@ -23,6 +23,8 @@
 			"daysAgo": "{count} ngày trước"
 		},
 		"tryAgain": "Thử lại",
+		"connectionErrorTitle": "Không kết nối được máy chủ",
+		"connectionErrorDescription": "Lỗi này không làm bạn bị đăng xuất. Hãy kiểm tra mạng rồi thử lại.",
 		"loadingEllipsis": "Đang tải…",
 		"loadMore": "Tải thêm",
 		"edited": "Sửa {time}",

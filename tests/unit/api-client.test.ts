@@ -1,5 +1,5 @@
 import axios from "axios";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => {
   const requestUse = vi.fn();
@@ -48,6 +48,10 @@ describe("API client refresh", () => {
   beforeEach(() => {
     mocks.apiInstance.mockClear();
     mocks.refreshClient.post.mockReset();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("uses a credentialed raw backend client with an empty body", async () => {
@@ -138,6 +142,63 @@ describe("API client refresh", () => {
 
     expect(mocks.refreshClient.post).toHaveBeenCalledTimes(1);
     expect(clearAuth).toHaveBeenCalledTimes(1);
+    expect(mocks.apiInstance).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a network error", { code: "ERR_NETWORK" }],
+    ["a 503", { code: "ERR_BAD_RESPONSE", response: { status: 503 } }],
+  ])("refreshes again after one and three seconds on %s", async (_, error) => {
+    vi.useFakeTimers();
+    mocks.refreshClient.post
+      .mockRejectedValueOnce(error)
+      .mockRejectedValueOnce(error)
+      .mockResolvedValueOnce({
+        data: { data: { access_token: "late-access-token" } },
+      });
+
+    const firstRefresh = refreshAccessToken();
+    await vi.advanceTimersByTimeAsync(999);
+    expect(mocks.refreshClient.post).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(mocks.refreshClient.post).toHaveBeenCalledTimes(2);
+    const secondRefresh = refreshAccessToken();
+    await vi.advanceTimersByTimeAsync(2_999);
+    expect(mocks.refreshClient.post).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1);
+
+    await expect(firstRefresh).resolves.toBe("late-access-token");
+    await expect(secondRefresh).resolves.toBe("late-access-token");
+    expect(mocks.refreshClient.post).toHaveBeenCalledTimes(3);
+  });
+
+  it.each([
+    ["the network stays down", 3, { code: "ERR_NETWORK" }],
+    ["the server keeps failing", 3, { response: { status: 500 } }],
+    ["there are too many requests", 1, { response: { status: 429 } }],
+    ["the refresh times out", 1, { code: "ETIMEDOUT" }],
+  ])("keeps the session when %s", async (_, attempts, refreshError) => {
+    vi.useFakeTimers();
+    window.history.replaceState({}, "", "/sign-in");
+    const clearAuth = vi.fn();
+    configureApiClientAuth({
+      getAccessToken: () => "expired-access-token",
+      setAccessToken: vi.fn(),
+      clearAuth,
+    });
+    mocks.refreshClient.post.mockRejectedValue(refreshError);
+
+    const failedRequest = expect(
+      mocks.handlers.responseError?.({
+        config: { url: "/projects", headers: {} },
+        response: { status: 401 },
+      }),
+    ).rejects.toBe(refreshError);
+    await vi.runAllTimersAsync();
+    await failedRequest;
+
+    expect(mocks.refreshClient.post).toHaveBeenCalledTimes(attempts);
+    expect(clearAuth).not.toHaveBeenCalled();
     expect(mocks.apiInstance).not.toHaveBeenCalled();
   });
 

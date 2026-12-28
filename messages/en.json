@@ -23,6 +23,8 @@
 			"daysAgo": "{count}d ago"
 		},
 		"tryAgain": "Try again",
+		"connectionErrorTitle": "Can't reach the server",
+		"connectionErrorDescription": "This doesn't sign you out. Check your connection, then try again.",
 		"loadingEllipsis": "Loading…",
 		"loadMore": "Load more",
 		"edited": "Edited {time}",
