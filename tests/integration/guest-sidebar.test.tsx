@@ -1,4 +1,4 @@
-import { act, renderHook, screen, waitFor } from "@testing-library/react";
+import { act, renderHook, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -162,7 +162,7 @@ function expectNoMemberNavigation() {
 			screen.queryByText(label, { exact: true }),
 		).not.toBeInTheDocument();
 	}
-	for (const label of ["Invite members", "Add account", "Upgrade"]) {
+	for (const label of ["Invite members", "Upgrade"]) {
 		expect(
 			screen.queryByRole("menuitem", { name: label }),
 		).not.toBeInTheDocument();
@@ -274,7 +274,10 @@ describe("workspace membership sidebar", () => {
 			});
 			const user = userEvent.setup();
 			renderSidebar();
-			await screen.findByText("Private", { exact: true });
+			const privateTitle = await screen.findByText("Private", { exact: true });
+			expect(
+				within(privateTitle.parentElement as HTMLElement).getAllByRole("button"),
+			).toHaveLength(1);
 			for (const label of [
 				"Teamspaces",
 				"Shared with me",
@@ -300,7 +303,6 @@ describe("workspace membership sidebar", () => {
 			for (const label of [
 				"Settings",
 				"Invite members",
-				"Add account",
 				"Upgrade",
 				"New workspace",
 			]) {

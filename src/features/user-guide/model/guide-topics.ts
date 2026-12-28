@@ -16,6 +16,7 @@ export interface GuideTopic {
 	group: GuideGroup;
 	stepCount: number;
 	tourId?: GuideTourId;
+	hasNotice?: boolean;
 }
 
 export const GUIDE_TOPICS = [
@@ -45,7 +46,7 @@ export const GUIDE_TOPICS = [
 	{ id: "trash", group: "pages", stepCount: 3 },
 	{ id: "lockPage", group: "pages", stepCount: 3 },
 	{ id: "publishSite", group: "pages", stepCount: 3 },
-	{ id: "askAi", group: "ai", stepCount: 4 },
+	{ id: "askAi", group: "ai", stepCount: 4, hasNotice: true },
 	{ id: "createTemplate", group: "creator", stepCount: 4 },
 	{ id: "publishTemplate", group: "creator", stepCount: 5 },
 	{ id: "creatorProfile", group: "creator", stepCount: 4 },

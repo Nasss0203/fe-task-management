@@ -197,17 +197,17 @@ describe("PageTrashPopover", () => {
 		it("combines place and teamspace", async () => {
 			await openTrash();
 
-			await chooseFilter(/^Teamspaces$/, "Sales");
+			await chooseFilter(/^Teamspaces:/, "Sales");
 			expect(titles()).toEqual(["Sales plan", "Budget"]);
 
-			await chooseFilter(/^In$/, "Teamspace");
+			await chooseFilter(/^In:/, "Teamspace");
 			expect(titles()).toEqual(["Sales plan"]);
 		});
 
 		it("applies a filter together with the search box", async () => {
 			await openTrash();
 
-			await chooseFilter(/^Teamspaces$/, "Sales");
+			await chooseFilter(/^Teamspaces:/, "Sales");
 			await userEvent.type(screen.getByRole("textbox"), "zz");
 
 			expect(titles()).toEqual([]);
@@ -217,10 +217,18 @@ describe("PageTrashPopover", () => {
 		it("shows everything again when All is chosen", async () => {
 			await openTrash();
 
-			await chooseFilter(/^In$/, "Inside another page");
+			for (const name of ["Deleted by: All", "In: All", "Teamspaces: All"]) {
+				expect(screen.getByRole("button", { name })).toBeInTheDocument();
+			}
+
+			await chooseFilter(/^In:/, "Inside another page");
+			expect(
+				screen.getByRole("button", { name: "In: Inside another page" }),
+			).toBeInTheDocument();
 			expect(titles()).toEqual(["Binh draft", "Budget"]);
 
 			await chooseFilter(/^In:/, "All");
+			expect(screen.getByRole("button", { name: "In: All" })).toBeInTheDocument();
 			expect(titles()).toEqual(["Old notes", "Sales plan", "Binh draft", "Budget"]);
 		});
 	});

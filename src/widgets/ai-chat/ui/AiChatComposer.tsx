@@ -21,15 +21,11 @@ export function AiChatComposer({ value, onChange, onSend, currentPageId, disable
   const sendingRef = useRef(false);
   const inputId = useId();
   const errorId = `${inputId}-error`;
-  const noticeId = `${inputId}-notice`;
   const placeholder = currentPageId
     ? t("composer.pagePlaceholder")
     : t("composer.placeholder");
   const validationError = value.length ? getUnifiedAskInstructionError(value) : null;
   const canSend = Boolean(value.trim()) && !validationError && !disabled;
-  const showExternalNotice = process.env.NEXT_PUBLIC_AI_EXTERNAL_PROVIDER === "gemini";
-  const describedBy = [validationError ? errorId : null, showExternalNotice ? noticeId : null]
-    .filter(Boolean).join(" ") || undefined;
 
   useEffect(() => {
     const textarea = textareaRef.current;
@@ -63,7 +59,7 @@ export function AiChatComposer({ value, onChange, onSend, currentPageId, disable
           onCompositionStart={() => { composingRef.current = true; }}
           onCompositionEnd={() => { composingRef.current = false; }}
           placeholder={placeholder} rows={1} disabled={disabled} aria-label={placeholder}
-          aria-invalid={Boolean(validationError)} aria-describedby={describedBy}
+          aria-invalid={Boolean(validationError)} aria-describedby={validationError ? errorId : undefined}
           className="block min-h-[28px] max-h-40 w-full resize-none border-0 bg-transparent p-0 text-[14px] leading-[21px] text-foreground placeholder:text-faint outline-none focus:ring-0" />
         {validationError && <p id={errorId} role="alert" className="mt-2 text-xs text-destructive">{t(`instructionErrors.${validationError}`, { limit: MAX_INSTRUCTION_LENGTH })}</p>}
         <div className="mt-1.5 flex items-center justify-between gap-2">
@@ -77,11 +73,6 @@ export function AiChatComposer({ value, onChange, onSend, currentPageId, disable
           </div>
         </div>
       </form>
-      {showExternalNotice && (
-        <p id={noticeId} className="mt-1.5 px-1 text-[11px] leading-4 text-faint">
-          {t("composer.externalNotice")}
-        </p>
-      )}
     </div>
   );
 }

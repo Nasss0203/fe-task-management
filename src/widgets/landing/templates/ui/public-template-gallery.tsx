@@ -233,7 +233,9 @@ function PublicTemplateGalleryContent({ detailHref }: PublicTemplateGalleryProps
 								<p className='text-[13px] leading-5 text-muted-foreground'>
 									{isFiltered
 										? t("emptyFiltered")
-										: t("emptyAll")}
+										: sort === "newest"
+											? t("emptyAll")
+											: t(`emptySort.${sort}`)}
 								</p>
 							</div>
 						)}

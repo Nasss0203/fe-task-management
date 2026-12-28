@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Footprints } from "lucide-react";
+import { ArrowLeft, Footprints, Info } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
@@ -26,7 +26,7 @@ export function UserGuideTopicPage({ topicId }: { topicId: GuideTopicId }) {
 	);
 	if (!topic) return null;
 
-	const { stepCount, tourId } = topic;
+	const { stepCount, tourId, hasNotice } = topic;
 	const related = GUIDE_TOPICS.filter(
 		(item) => item.group === topic.group && item.id !== topicId,
 	);
@@ -77,6 +77,12 @@ export function UserGuideTopicPage({ topicId }: { topicId: GuideTopicId }) {
 				</ol>
 
 				<aside className='flex flex-col gap-6'>
+					{hasNotice && (
+						<p className='flex gap-2.5 rounded-xl border bg-card p-5 text-sm leading-6 text-muted-foreground'>
+							<Info aria-hidden='true' className='mt-1 size-4 shrink-0' />
+							{t(`topics.${topicId}.notice` as never)}
+						</p>
+					)}
 					{tourId && canRunTour(topic) && (
 						<div className='flex flex-col gap-3 rounded-xl bg-accent-soft p-5'>
 							<p className='text-sm leading-5'>{t("tourHint")}</p>

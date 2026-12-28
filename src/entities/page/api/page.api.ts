@@ -273,8 +273,8 @@ export const pageApi = {
 		return response.data;
 	},
 
-	duplicate: async (pageId: string, workspaceId: string) => {
-		const response = await instance.post(
+	duplicate: async (pageId: string, workspaceId: string): Promise<Page> => {
+		const response = await instance.post<ApiResponse<Page>>(
 			`${PAGE_API}/${pageId}/duplicate`,
 			undefined,
 			{
@@ -284,7 +284,7 @@ export const pageApi = {
 			},
 		);
 
-		return response.data;
+		return response.data.data;
 	},
 
 	importMarkdown: async (

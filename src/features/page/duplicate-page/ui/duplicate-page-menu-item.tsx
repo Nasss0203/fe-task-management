@@ -3,10 +3,12 @@
 import { Copy } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { useDuplicatePage } from "@/entities/page/model/page.mutations";
 import type { Page } from "@/entities/page/model/page.types";
 
+import { getApiErrorMessage } from "@/shared/lib/api-error-message";
 import { DropdownMenuItem } from "@/shared/ui/dropdown-menu";
 
 interface DuplicatePageMenuItemProps {
@@ -43,7 +45,9 @@ export function DuplicatePageMenuItem({
 					return;
 				}
 
-				void handleDuplicate();
+				handleDuplicate().catch((error) => {
+					toast.error(getApiErrorMessage(error, t("duplicateFailed")));
+				});
 			}}
 		>
 			<Copy className='size-[15px]' />

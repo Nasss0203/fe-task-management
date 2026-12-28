@@ -576,7 +576,6 @@
 			"upgrade": "Upgrade",
 			"settings": "Settings",
 			"inviteMembers": "Invite members",
-			"addAccount": "Add account",
 			"newWorkspace": "New workspace",
 			"creatorStudio": "Creator Studio",
 			"manageTemplates": "Manage your templates",
@@ -660,6 +659,7 @@
 		"duplicating": "Duplicating...",
 		"duplicate": "Duplicate",
 		"rename": "Rename",
+		"duplicateFailed": "Unable to duplicate page. Please try again.",
 		"lockFailed": "Unable to change the page lock.",
 		"lock": "Lock page",
 		"unlock": "Unlock page",
@@ -2470,6 +2470,10 @@
 			"empty": "No templates found",
 			"emptyFiltered": "Try another search keyword, category, price or tag.",
 			"emptyAll": "Templates appear here once creators publish them.",
+			"emptySort": {
+				"top_rated": "No template has been rated yet.",
+				"most_liked": "No template has been liked yet."
+			},
 			"loadingMore": "Loading...",
 			"loadMore": "Load more"
 		},
@@ -4106,8 +4110,7 @@
 			"placeholder": "Ask AI to write, create a page, or update a page...",
 			"count": "{count, number} / {limit, number}",
 			"hint": "Enter to send · Shift + Enter for new line",
-			"send": "Send message",
-			"externalNotice": "Some AI requests may be sent to Google Gemini, including your instruction, selected text and the page content the request needs. On the free plan, Google may use this data to improve its products. Avoid sharing sensitive information."
+			"send": "Send message"
 		},
 		"instructionErrors": {
 			"empty": "Enter a request before sending.",
@@ -4570,7 +4573,8 @@
 					"step2": "Describe the page you want, for example \"Create a weekly plan page with a to-do list\", then press Enter.",
 					"step3": "Read the \"New page draft\" carefully. The page has not been created yet.",
 					"step4": "Tick the box to say you have reviewed it, then click \"Confirm\"."
-				}
+				},
+				"notice": "Some AI requests may be sent to Google Gemini, including your instruction, selected text and the page content the request needs. On the free plan, Google may use this data to improve its products. Avoid sharing sensitive information."
 			},
 			"createTemplate": {
 				"title": "Create a template from a page",
