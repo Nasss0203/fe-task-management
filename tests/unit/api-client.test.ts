@@ -63,6 +63,17 @@ describe("API client refresh", () => {
     expect(mocks.refreshClient.post).toHaveBeenCalledWith("/auth/refresh", {});
   });
 
+  it("lets a refresh outlive its page and keeps the browser's own User-Agent", () => {
+    expect(axios.create).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        adapter: "fetch",
+        fetchOptions: { keepalive: true },
+        headers: { "User-Agent": false },
+      }),
+    );
+  });
+
   it("shares one refresh request between concurrent callers", async () => {
     let resolveRequest: ((value: unknown) => void) | undefined;
     mocks.refreshClient.post.mockReturnValue(

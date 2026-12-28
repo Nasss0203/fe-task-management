@@ -22,6 +22,9 @@ const refreshClient = axios.create({
   baseURL,
   timeout: 10000,
   withCredentials: true,
+  adapter: "fetch",
+  fetchOptions: { keepalive: true },
+  headers: { "User-Agent": false },
 });
 
 type RetryRequestConfig = InternalAxiosRequestConfig & {
