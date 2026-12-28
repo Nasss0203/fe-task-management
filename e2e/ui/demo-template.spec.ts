@@ -118,3 +118,75 @@ test("keeps an unpublished template out of the Viewer's gallery", async ({
 	await expect(viewerPage.getByRole("link", { name })).toHaveCount(0);
 	await viewerPage.close();
 });
+
+test("lets the owner of a paid template pick a workspace right from the limited demo", async ({
+	owner,
+	viewer,
+}) => {
+	const name = `Paid template ${Date.now()}`;
+	const sourcePageId = await createPage(owner, `Paid source ${Date.now()}`);
+	await addTextBlocks(owner, sourcePageId, SOURCE_BLOCKS);
+	const { templateId, versionId } = await createTemplateFromPage(
+		owner,
+		sourcePageId,
+		name,
+	);
+	await readData(
+		await owner.api.post(`templates/${templateId}/versions/${versionId}/publish`),
+	);
+	const { blocks } = await readData<{ blocks: { id: string }[] }>(
+		await owner.api.get(`templates/${templateId}/versions/${versionId}/preview`),
+	);
+	await readData(
+		await owner.api.post(`templates/${templateId}/marketplace/publish`, {
+			data: {
+				version_id: versionId,
+				offer_type: "PAID",
+				price_amount: 50000,
+				currency: "VND",
+				preview_mode: "INTERACTIVE",
+				demo_version_id: versionId,
+				demo_config: {
+					schema: 1,
+					scope: "LIMITED",
+					block_ids: [blocks[0].id],
+					databases: {},
+				},
+			},
+		}),
+	);
+	const demoPath = `/templates/${templateId}/versions/${versionId}/preview`;
+
+	const buyerPage = await viewer.context.newPage();
+	await buyerPage.goto(demoPath);
+	await expect(
+		buyerPage.getByRole("button", { name: /^Buy template/ }),
+	).toBeVisible();
+	await expect(
+		buyerPage.getByRole("button", { name: "Use template" }),
+	).toHaveCount(0);
+	await buyerPage.close();
+
+	const ownerPage = await owner.context.newPage();
+	await ownerPage.goto(demoPath);
+	await ownerPage
+		.getByRole("button", { name: "Use template", exact: true })
+		.click();
+	await expect(ownerPage).toHaveURL(new RegExp(`${demoPath}$`));
+	await ownerPage
+		.getByRole("dialog")
+		.getByRole("button", { name: "Use template", exact: true })
+		.click();
+
+	await expect(ownerPage).toHaveURL(/\/page\/[0-9a-f-]{36}$/);
+	const newPageId = new URL(ownerPage.url()).pathname.split("/").pop() ?? "";
+	for (const text of SOURCE_BLOCKS) {
+		await expect(ownerPage.getByText(text, { exact: true })).toBeVisible();
+	}
+	await ownerPage.close();
+
+	const newPage = await readData<{ workspace_id: string }>(
+		await owner.api.get(`page/${newPageId}`),
+	);
+	expect(newPage.workspace_id).toBe(owner.workspaceId);
+});

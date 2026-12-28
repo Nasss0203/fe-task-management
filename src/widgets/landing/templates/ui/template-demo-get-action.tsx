@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -15,6 +15,7 @@ import {
 	PurchaseUnderReviewError,
 	useBuyTemplate,
 } from "@/features/template-purchase/model/use-buy-template";
+import { UseTemplateDialog } from "@/features/template-use";
 import { getApiErrorMessage } from "@/shared/lib/api-error-message";
 import { Button } from "@/shared/ui/button";
 
@@ -44,6 +45,7 @@ export function TemplateDemoGetAction({
 		enabled: isPaid,
 	});
 	const { buy, isPending, error } = useBuyTemplate();
+	const [isUseDialogOpen, setIsUseDialogOpen] = useState(false);
 
 	useEffect(() => {
 		if (!error) return;
@@ -82,11 +84,27 @@ export function TemplateDemoGetAction({
 		);
 	}
 
-	if (usable.data?.items.some((version) => version.is_current)) {
+	const versions = usable.data?.items ?? [];
+	const currentVersion = versions.find((version) => version.is_current);
+
+	if (currentVersion) {
 		return (
-			<Button asChild size='sm' className={ctaClass}>
-				<Link href={detailHref}>{tActions("useTemplate")}</Link>
-			</Button>
+			<>
+				<Button
+					size='sm'
+					className={ctaClass}
+					onClick={() => setIsUseDialogOpen(true)}
+				>
+					{tActions("useTemplate")}
+				</Button>
+				<UseTemplateDialog
+					template={template.data}
+					version={currentVersion}
+					versions={versions}
+					open={isUseDialogOpen}
+					onOpenChange={setIsUseDialogOpen}
+				/>
+			</>
 		);
 	}
 

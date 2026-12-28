@@ -260,8 +260,11 @@ describe("createSandboxAdapter", () => {
 		await expect(adapter(config("get", "/auth/me"))).resolves.toEqual({ data: "passed" });
 		await expect(adapter(config("post", "/templates/tpl-1/purchases"))).resolves.toEqual({ data: "passed" });
 		await expect(adapter(config("post", "/templates/purchases/p-1/checkout"))).resolves.toEqual({ data: "passed" });
+		await expect(adapter(config("post", "/templates/tpl-1/versions/ver-1/use"))).resolves.toEqual({ data: "passed" });
 		await expect(adapter(config("post", "/templates/tpl-1/purchases/extra"))).rejects.toBeInstanceOf(AxiosError);
-		expect(fallback).toHaveBeenCalledTimes(3);
+		await expect(adapter(config("post", "/templates/tpl-1/versions/ver-1/use/extra"))).rejects.toBeInstanceOf(AxiosError);
+		await expect(adapter(config("post", "/templates/tpl-1/versions/ver-1/publish"))).rejects.toBeInstanceOf(AxiosError);
+		expect(fallback).toHaveBeenCalledTimes(4);
 	});
 
 	it("rejects unsupported demo requests with a 404 instead of calling the backend", async () => {

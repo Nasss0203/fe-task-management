@@ -1,6 +1,6 @@
 import React, { type PropsWithChildren } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -16,14 +16,27 @@ import { TemplateDemoGetAction } from "@/widgets/landing/templates/ui/template-d
 import { publicTemplate } from "../fixtures/public-template";
 
 const navigation = vi.hoisted(() => ({ navigateToCheckout: vi.fn() }));
+const routerPush = vi.hoisted(() => vi.fn());
+const workspaces = vi.hoisted(() => [
+	{ id: "ws-1", name: "Engineering Team" },
+	{ id: "ws-2", name: "Product Marketing" },
+]);
 vi.mock(
 	"@/features/template-purchase/model/navigate-to-checkout",
 	() => navigation,
 );
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock("next/navigation", () => ({
+	useRouter: () => ({ push: routerPush }),
 	usePathname: () => "/templates/public-template/versions/v-1/preview",
 	useSearchParams: () => new URLSearchParams("back=/templates/public-template"),
+}));
+
+vi.mock("@/features/auth", () => ({
+	useUser: () => ({ user: { id: "buyer", lastActiveWorkspaceId: "ws-1" } }),
+}));
+vi.mock("@/entities/workspace/model/workspace.queries", () => ({
+	useWorkspaces: () => ({ data: workspaces }),
 }));
 
 const DETAIL = "/templates/public-template";
@@ -71,6 +84,7 @@ beforeEach(() => {
 afterEach(() => {
 	vi.restoreAllMocks();
 	navigation.navigateToCheckout.mockReset();
+	routerPush.mockReset();
 });
 
 describe("TemplateDemoGetAction", () => {
@@ -98,16 +112,52 @@ describe("TemplateDemoGetAction", () => {
 		expect(createPurchase).toHaveBeenCalledTimes(1);
 	});
 
-	it("links an owner to the detail page without creating a purchase", async () => {
+	it("lets an owner pick a workspace in the demo and opens the new page", async () => {
 		vi.mocked(templateApi.listUsableVersions).mockResolvedValue(usable(true));
 		const createPurchase = vi.spyOn(templateApi, "createPurchase");
+		const useTemplate = vi
+			.spyOn(templateApi, "useTemplate")
+			.mockResolvedValue({ pageId: "page-new" });
 
 		renderAction("buyer");
+		await userEvent.click(
+			await screen.findByRole("button", { name: "Use template" }),
+		);
 
-		expect(
-			await screen.findByRole("link", { name: "Use template" }),
-		).toHaveAttribute("href", DETAIL);
+		const dialog = await screen.findByRole("dialog");
+		expect(useTemplate).not.toHaveBeenCalled();
+		await userEvent.click(within(dialog).getByRole("combobox"));
+		await userEvent.click(
+			await screen.findByRole("menuitem", { name: "Product Marketing" }),
+		);
+		await userEvent.click(
+			within(dialog).getByRole("button", { name: "Use template" }),
+		);
+
+		await waitFor(() =>
+			expect(routerPush).toHaveBeenCalledWith("/page/page-new"),
+		);
+		expect(useTemplate).toHaveBeenCalledExactlyOnceWith(paidTemplate.id, "v-1", {
+			workspace_id: "ws-2",
+		});
 		expect(createPurchase).not.toHaveBeenCalled();
+	});
+
+	it("keeps the dialog open and stays in the demo when using the template fails", async () => {
+		vi.mocked(templateApi.listUsableVersions).mockResolvedValue(usable(true));
+		vi.spyOn(templateApi, "useTemplate").mockRejectedValue(new Error("network"));
+
+		renderAction("buyer");
+		await userEvent.click(
+			await screen.findByRole("button", { name: "Use template" }),
+		);
+		const dialog = await screen.findByRole("dialog");
+		await userEvent.click(
+			within(dialog).getByRole("button", { name: "Use template" }),
+		);
+
+		expect(await within(dialog).findByRole("alert")).toBeInTheDocument();
+		expect(routerPush).not.toHaveBeenCalled();
 	});
 
 	it("keeps free templates on the detail page link", async () => {
