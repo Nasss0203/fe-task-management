@@ -34,6 +34,7 @@ export function HeaderWorkspaceContainer() {
 	const t = useTranslations("sidebar.header");
 	const tCommon = useTranslations("common");
 	const tGuide = useTranslations("userGuide");
+	const tProfile = useTranslations("settings.profile");
 	const pathname = usePathname();
 	const router = useRouter();
 
@@ -124,7 +125,9 @@ export function HeaderWorkspaceContainer() {
 					? t("home")
 					: isGuideRoute
 						? tGuide("title")
-						: undefined;
+						: pathname === "/settings/security"
+							? tProfile("security")
+							: undefined;
 
 	const customBreadcrumbs = isPageRoute && page
 		? buildPageBreadcrumbs(page, workspacePages, {

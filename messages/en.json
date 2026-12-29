@@ -168,6 +168,8 @@
 			"emailDescription": "Used to sign in and receive notifications.",
 			"memberSince": "Member since",
 			"security": "Security",
+			"securityDescription": "Change your password, or reset it if you forgot it.",
+			"accountLoadFailed": "Could not load your account.",
 			"forgot": "Forgot your password?",
 			"forgotDescription": "We will email you a link to set a new password.",
 			"resetEmail": "Reset via email",
@@ -4005,6 +4007,10 @@
 						"title": "Slack",
 						"body": "If you connect Slack, Taskmanly uses it to send notifications to the channel you choose and to show previews of Taskmanly links. You can disconnect Slack in the app at any time."
 					},
+					"ai": {
+						"title": "AI features",
+						"body": "What is processed: when you use AI, we process the message you send, the text you select, the parts of the page the request needs, and the last few questions and answers in the conversation.\nWhere it is processed: most requests run on Taskmanly's own AI server. Requests to create a new page, meaning your message and any selected text, are sent to Google Gemini. We use the free plan, so Google may use this content and the results to improve its products and machine learning technologies, and human reviewers at Google may read it. See the Gemini API terms: <link>https://ai.google.dev/gemini-api/terms</link>\nStorage: your AI conversations are saved in your account so you can read them again. The questions you ask may also be kept separately for up to 30 days to improve quality.\nAccess: AI only reads pages you are allowed to view, and only changes a page after you confirm the draft.\nTraining: Taskmanly does not use your content to train its own AI models.\nLimits: AI answers can be wrong, so check them before you rely on them. Do not enter passwords or sensitive information in the AI chat."
+					},
 					"payments": {
 						"title": "Payments",
 						"body": "Payments are handled by Stripe Checkout. Your card details go directly to Stripe and never reach Taskmanly's servers. We keep only the plan, amount and payment status."
@@ -4015,7 +4021,7 @@
 					},
 					"sharing": {
 						"title": "Sharing",
-						"body": "We share data only with the services needed to run Taskmanly (hosting, file storage, Stripe, and Google or Slack when you connect them), only for that purpose. Content you publish to the web or share with your team is visible to the people you choose."
+						"body": "We share data only with the services needed to run Taskmanly (hosting, file storage, Stripe, Google Gemini when you ask AI to create a page, and Google or Slack when you connect them), only for that purpose. Content you publish to the web or share with your team is visible to the people you choose."
 					},
 					"rights": {
 						"title": "Your choices",
@@ -4454,6 +4460,15 @@
 					"step4": "Click \"New row\" to add data."
 				}
 			},
+			"changePassword": {
+				"title": "Change your password",
+				"steps": {
+					"step1": "Click the workspace name at the top of the sidebar, then choose \"Settings\".",
+					"step2": "In \"Profile\", click \"Change password\". If you sign in with Google and have no password yet, the button says \"Set password\".",
+					"step3": "Enter your current password and the new one twice, then click \"Save password\". Setting a first password does not ask for a current one.",
+					"step4": "Forgot your current password? Click \"Reset via email\" on the same page."
+				}
+			},
 			"inviteWorkspace": {
 				"title": "Invite members to the workspace",
 				"steps": {
@@ -4576,7 +4591,7 @@
 					"step3": "Read the \"New page draft\" carefully. The page has not been created yet.",
 					"step4": "Tick the box to say you have reviewed it, then click \"Confirm\"."
 				},
-				"notice": "Some AI requests may be sent to Google Gemini, including your instruction, selected text and the page content the request needs. On the free plan, Google may use this data to improve its products. Avoid sharing sensitive information."
+				"notice": "When you ask AI to create a new page, your message and any selected text are sent to Google Gemini. On the free plan, Google may use this data to improve its products. Other AI requests run on Taskmanly's own server. Avoid entering sensitive information. See the <privacy>Privacy Policy</privacy>."
 			},
 			"createTemplate": {
 				"title": "Create a template from a page",

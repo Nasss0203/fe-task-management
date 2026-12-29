@@ -7,6 +7,7 @@ import {
 	Globe,
 	History,
 	Inbox,
+	KeyRound,
 	ListTree,
 	Lock,
 	type LucideIcon,
@@ -28,6 +29,7 @@ import { cn } from "@/shared/lib/utils";
 const TOPIC_ICONS: Record<GuideTopicId, LucideIcon> = {
 	createPage: FilePlus2,
 	createDatabase: Table2,
+	changePassword: KeyRound,
 	inviteWorkspace: UserPlus,
 	teamspace: Users,
 	sharePage: Share2,

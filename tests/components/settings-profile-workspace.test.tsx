@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useWorkspaces } from "@/entities/workspace/model/workspace.queries";
 import { useSettingsDialog } from "@/features/workspace-settings/model/use-settings-dialog";
+import { SecurityPage } from "@/features/workspace-settings/ui/SecurityPage";
 import ProfileSection from "@/features/workspace-settings/ui/sections/ProfileSection";
 import WorkspaceSection from "@/features/workspace-settings/ui/sections/WorkspaceSection";
 import { stubEmojiPickerLayout } from "../utils/emoji-picker";
@@ -215,15 +216,31 @@ describe("profile", () => {
 	it("does not offer to remove a missing photo, and can log out", async () => {
 		const { user } = renderProfile();
 		expect(screen.queryByRole("button", { name: "Remove photo" })).not.toBeInTheDocument();
-		expect(screen.getByRole("link", { name: "Reset via email" })).toHaveAttribute(
-			"href",
-			"/forgot-password",
-		);
 		await user.click(screen.getByRole("button", { name: "Log out" }));
 		expect(mocks.logout).toHaveBeenCalledTimes(1);
 	});
 
-	describe("password", () => {
+	it.each([
+		[true, "Change password"],
+		[false, "Set password"],
+	])("leaves for the security page when hasPassword is %s", async (hasPassword, name) => {
+		mocks.account.get.mockResolvedValue({ ...account, hasPassword });
+		useSettingsDialog.setState({ open: true });
+		const { user } = renderProfile();
+		const link = await screen.findByRole("link", { name });
+		expect(link).toHaveAttribute("href", "/settings/security");
+		expect(screen.queryByPlaceholderText("Current password")).not.toBeInTheDocument();
+		link.addEventListener("click", (event) => event.preventDefault());
+		await user.click(link);
+		expect(useSettingsDialog.getState().open).toBe(false);
+	});
+
+	describe("security page", () => {
+		const renderSecurity = () => ({
+			user: userEvent.setup(),
+			...renderWithClient(<SecurityPage />),
+		});
+
 		const fill = async (
 			user: ReturnType<typeof userEvent.setup>,
 			next: string,
@@ -241,9 +258,12 @@ describe("profile", () => {
 
 		it("checks the length and the two entries before saving", async () => {
 			mocks.account.changePassword.mockResolvedValue(undefined);
-			const { user } = renderProfile();
-			await user.click(screen.getByRole("button", { name: "Change password" }));
-			await user.type(screen.getByPlaceholderText("Current password"), "old-one");
+			const { user } = renderSecurity();
+			await user.type(await screen.findByPlaceholderText("Current password"), "old-one");
+			expect(screen.getByRole("link", { name: "Reset via email" })).toHaveAttribute(
+				"href",
+				"/forgot-password",
+			);
 
 			await fill(user, "12345", "12345");
 			expect(screen.getByRole("alert")).toHaveTextContent(
@@ -261,15 +281,14 @@ describe("profile", () => {
 				currentPassword: "old-one",
 				newPassword: "123456",
 			});
-			await user.click(screen.getByRole("button", { name: "Change password" }));
 			expect(screen.getByPlaceholderText("Current password")).toHaveValue("");
 		});
 
 		it("sets a first password without asking for a current one", async () => {
 			mocks.account.get.mockResolvedValue({ ...account, hasPassword: false });
 			mocks.account.changePassword.mockResolvedValue(undefined);
-			const { user } = renderProfile();
-			await user.click(await screen.findByRole("button", { name: "Set password" }));
+			const { user } = renderSecurity();
+			await screen.findByRole("heading", { name: "Set password" });
 			expect(screen.queryByPlaceholderText("Current password")).not.toBeInTheDocument();
 			await fill(user, "123456", "123456");
 			await waitFor(() =>
@@ -280,27 +299,40 @@ describe("profile", () => {
 				newPassword: "123456",
 			});
 			expect(
-				await screen.findByRole("button", { name: "Change password" }),
+				await screen.findByRole("heading", { name: "Change password" }),
 			).toBeInTheDocument();
 		});
 
-		it("keeps the form open with the server's reason, then clears it on Cancel", async () => {
+		it("keeps the form filled with the server's reason, then clears it on Cancel", async () => {
 			mocks.account.changePassword.mockRejectedValue(
 				apiError("Current password is wrong"),
 			);
-			const { user } = renderProfile();
-			await user.click(screen.getByRole("button", { name: "Change password" }));
-			await user.type(screen.getByPlaceholderText("Current password"), "wrong");
+			const { user } = renderSecurity();
+			await user.type(await screen.findByPlaceholderText("Current password"), "wrong");
 			await fill(user, "123456", "123456");
 			expect(await screen.findByRole("alert")).toHaveTextContent(
 				"Current password is wrong",
 			);
+			expect(screen.getByPlaceholderText("Current password")).toHaveValue("wrong");
 			await user.click(screen.getByRole("button", { name: "Cancel" }));
-			await user.click(screen.getByRole("button", { name: "Change password" }));
 			expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 			expect(
 				screen.getByPlaceholderText("New password (min. 6 characters)"),
 			).toHaveValue("");
+		});
+
+		it("shows no form until the account is known, and can try again", async () => {
+			mocks.account.get.mockRejectedValueOnce(apiError("Down"));
+			const { user } = renderSecurity();
+			expect(screen.getByRole("status")).toBeInTheDocument();
+			expect(screen.queryByRole("button", { name: "Save password" })).not.toBeInTheDocument();
+			expect(await screen.findByRole("alert")).toHaveTextContent(
+				"Could not load your account.",
+			);
+			await user.click(screen.getByRole("button", { name: "Try again" }));
+			expect(
+				await screen.findByRole("button", { name: "Save password" }),
+			).toBeInTheDocument();
 		});
 	});
 });

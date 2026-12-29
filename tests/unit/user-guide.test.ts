@@ -42,9 +42,9 @@ function addTargets(names: string[]) {
 }
 
 describe("guide topics", () => {
-	it("has 20 unique topics and 4 tours", () => {
-		expect(GUIDE_TOPICS).toHaveLength(20);
-		expect(new Set(GUIDE_TOPICS.map((topic) => topic.id)).size).toBe(20);
+	it("has 21 unique topics and 4 tours", () => {
+		expect(GUIDE_TOPICS).toHaveLength(21);
+		expect(new Set(GUIDE_TOPICS.map((topic) => topic.id)).size).toBe(21);
 
 		const tourIds = GUIDE_TOPICS.flatMap((topic) =>
 			"tourId" in topic ? [topic.tourId] : [],

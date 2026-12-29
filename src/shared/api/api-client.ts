@@ -50,7 +50,7 @@ export const configureApiClientAuth = (adapter: ApiClientAuthAdapter) => {
 export const shouldRedirectToSignIn = (hostname: string, pathname: string) =>
   pathname !== "/sign-in" && !isPublicSiteHostname(hostname);
 
-const RETURN_AFTER_SIGN_IN_PREFIXES = ["/invite/", "/join/", "/share/"];
+const RETURN_AFTER_SIGN_IN_PREFIXES = ["/invite/", "/join/", "/settings/", "/share/"];
 
 export const getSignInHref = (pathname: string, search: string) =>
   RETURN_AFTER_SIGN_IN_PREFIXES.some((prefix) => pathname.startsWith(prefix))

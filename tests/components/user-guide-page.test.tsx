@@ -63,11 +63,11 @@ describe("user guide pages", () => {
 		await expect(DashboardGuideTopicPage({ params })).resolves.toBeTruthy();
 	});
 
-	it("lists 6 groups with 20 topic links and filters by title", () => {
+	it("lists 6 groups with 21 topic links and filters by title", () => {
 		render(<UserGuidePage />);
 		expect(mocks.access).toHaveBeenCalledWith("B");
 		expect(screen.getAllByRole("region")).toHaveLength(6);
-		expect(screen.getAllByRole("link")).toHaveLength(20);
+		expect(screen.getAllByRole("link")).toHaveLength(21);
 
 		const search = screen.getByRole("textbox", { name: "Search topics..." });
 		fireEvent.change(search, { target: { value: "SHARE" } });
@@ -95,11 +95,15 @@ describe("user guide pages", () => {
 		);
 	});
 
-	it("tells the reader that AI requests may go to Google Gemini", () => {
+	it("tells the reader what goes to Google Gemini and links the privacy policy", () => {
 		render(<UserGuideTopicPage topicId='askAi' />);
 		expect(
-			screen.getByText(/may be sent to Google Gemini.*may use this data/),
+			screen.getByText(/are sent to Google Gemini.*may use this data/),
 		).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
+			"href",
+			"/privacy",
+		);
 	});
 
 	it("requests the tour of the topic", () => {

@@ -80,7 +80,18 @@ export function UserGuideTopicPage({ topicId }: { topicId: GuideTopicId }) {
 					{hasNotice && (
 						<p className='flex gap-2.5 rounded-xl border bg-card p-5 text-sm leading-6 text-muted-foreground'>
 							<Info aria-hidden='true' className='mt-1 size-4 shrink-0' />
-							{t(`topics.${topicId}.notice` as never)}
+							<span>
+								{t.rich(`topics.${topicId as "askAi"}.notice`, {
+									privacy: (chunks) => (
+										<Link
+											href='/privacy'
+											className='text-foreground underline underline-offset-4'
+										>
+											{chunks}
+										</Link>
+									),
+								})}
+							</span>
 						</p>
 					)}
 					{tourId && canRunTour(topic) && (

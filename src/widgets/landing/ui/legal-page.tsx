@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 export const LEGAL_CONTACT_EMAIL = "ciekoolnn458@gmail.com";
-export const LEGAL_LAST_UPDATED = "2026-12-06";
+export const LEGAL_LAST_UPDATED = { privacy: "2026-12-29", terms: "2026-12-06" } as const;
 
 export const LEGAL_SECTION_IDS = {
 	privacy: [
@@ -11,6 +11,7 @@ export const LEGAL_SECTION_IDS = {
 		"googleData",
 		"googleCalendar",
 		"slack",
+		"ai",
 		"payments",
 		"storage",
 		"sharing",
@@ -58,7 +59,7 @@ export function LegalPage({ document }: { document: LegalDocument }) {
 		<article className='mx-auto max-w-3xl px-4 sm:px-6 py-12 sm:py-20 space-y-10'>
 			<header className='space-y-4'>
 				<h1 className='text-3xl sm:text-5xl font-bold tracking-tight text-foreground'>{t(`${document}.title`)}</h1>
-				<p className='text-sm text-muted-foreground'>{t("lastUpdated", { date: LEGAL_LAST_UPDATED })}</p>
+				<p className='text-sm text-muted-foreground'>{t("lastUpdated", { date: LEGAL_LAST_UPDATED[document] })}</p>
 				<p className='rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground'>
 					{t("projectNotice")}
 				</p>
