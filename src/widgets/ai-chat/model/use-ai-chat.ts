@@ -94,7 +94,8 @@ export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessConte
 	const queryClient = useQueryClient();
 
 	const { user } = useUser();
-	const { data: workspaces = [] } = useWorkspaces();
+	const workspacesQuery = useWorkspaces();
+	const { data: workspaces = [] } = workspacesQuery;
 	const suppliedPageContext = Boolean(pageAccess?.shareToken && pageAccess.userId === user?.id && pageAccess.pageId === currentPageId);
 	const currentPageQuery = usePage(currentPageId, !suppliedPageContext);
 	const { data: currentPage } = currentPageQuery;
@@ -1044,6 +1045,7 @@ export function useAiChat(currentPageId?: string, pageAccess?: AiPageAccessConte
 		canReadGeneration,
 		handleGenerationAccessError,
 		currentWorkspaceId,
+		workspacesQuery,
 		isPending,
 		isSending,
 		pendingStage,
