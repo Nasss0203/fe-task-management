@@ -168,6 +168,8 @@
 			"emailDescription": "Dùng để đăng nhập và nhận thông báo.",
 			"memberSince": "Thành viên từ",
 			"security": "Bảo mật",
+			"securityDescription": "Đổi mật khẩu, hoặc đặt lại nếu bạn quên.",
+			"accountLoadFailed": "Không thể tải thông tin tài khoản.",
 			"forgot": "Quên mật khẩu?",
 			"forgotDescription": "Chúng tôi sẽ gửi email chứa liên kết đặt mật khẩu mới.",
 			"resetEmail": "Đặt lại qua email",
@@ -4452,6 +4454,15 @@
 					"step2": "Bấm vào tên database để đặt tên.",
 					"step3": "Bấm \"Thêm property\" ở cuối hàng tiêu đề, chọn \"Người\" để giao việc hoặc \"Ngày\" để đặt hạn.",
 					"step4": "Bấm \"Hàng mới\" để thêm dữ liệu."
+				}
+			},
+			"changePassword": {
+				"title": "Đổi mật khẩu",
+				"steps": {
+					"step1": "Bấm tên workspace ở đầu sidebar rồi chọn \"Cài đặt\".",
+					"step2": "Ở mục \"Hồ sơ\", bấm \"Đổi mật khẩu\". Nếu bạn đăng nhập bằng Google và chưa có mật khẩu, nút này là \"Đặt mật khẩu\".",
+					"step3": "Nhập mật khẩu hiện tại và mật khẩu mới hai lần rồi bấm \"Lưu mật khẩu\". Đặt mật khẩu lần đầu thì không cần mật khẩu hiện tại.",
+					"step4": "Quên mật khẩu hiện tại thì bấm \"Đặt lại qua email\" ở cùng trang."
 				}
 			},
 			"inviteWorkspace": {

@@ -1,12 +1,11 @@
 import { useLocale, useTranslations } from "next-intl";
-import { Camera, KeyRound, LogOut, Mail, Upload } from "lucide-react";
+import { Camera, KeyRound, LogOut, Upload } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import {
 	useAccount,
-	useChangePassword,
 	useRemoveAvatar,
 	useUpdateUsername,
 	useUploadAvatar,
@@ -17,8 +16,8 @@ import { getApiErrorMessage, getTranslatedApiErrorMessage } from "@/shared/lib/a
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
-import { PasswordInput } from "@/shared/ui/password-input";
 
+import { useSettingsDialog } from "../../model/use-settings-dialog";
 import { getInitials } from "./people/people.utils";
 import {
 	SettingsGroup,
@@ -37,6 +36,8 @@ const ProfileSection = () => {
 	const { user } = useUser();
 	const logout = useLogout();
 	const { data: account } = useAccount();
+	const hasPassword = account?.hasPassword ?? true;
+	const setSettingsOpen = useSettingsDialog((state) => state.setOpen);
 	const updateUsername = useUpdateUsername();
 	const uploadAvatar = useUploadAvatar();
 	const removeAvatar = useRemoveAvatar();
@@ -195,15 +196,21 @@ const ProfileSection = () => {
 			</SettingsGroup>
 
 			<SettingsGroup title={t("security")}>
-				<ChangePasswordRow hasPassword={account?.hasPassword ?? true} />
 				<SettingsRow
-					label={t("forgot")}
-					description={t("forgotDescription")}
+					label={t("password")}
+					description={
+						hasPassword
+							? t("passwordDescription")
+							: t("googlePasswordDescription")
+					}
 				>
 					<Button variant='outline' asChild>
-						<Link href='/forgot-password'>
-							<Mail className='size-3.5' />
-							{t("resetEmail")}
+						<Link
+							href='/settings/security'
+							onClick={() => setSettingsOpen(false)}
+						>
+							<KeyRound className='size-3.5' />
+							{hasPassword ? t("changePassword") : t("setPassword")}
 						</Link>
 					</Button>
 				</SettingsRow>
@@ -224,122 +231,5 @@ const ProfileSection = () => {
 		</div>
 	);
 };
-
-function ChangePasswordRow({ hasPassword }: { hasPassword: boolean }) {
-	const t = useTranslations("settings.profile");
-	const errors = useTranslations("errors");
-	const changePassword = useChangePassword();
-	const [open, setOpen] = useState(false);
-	const [currentPassword, setCurrentPassword] = useState("");
-	const [newPassword, setNewPassword] = useState("");
-	const [confirmPassword, setConfirmPassword] = useState("");
-	const [error, setError] = useState<string>();
-
-	const reset = () => {
-		setOpen(false);
-		setCurrentPassword("");
-		setNewPassword("");
-		setConfirmPassword("");
-		setError(undefined);
-	};
-
-	const submit = (event: FormEvent) => {
-		event.preventDefault();
-		if (newPassword.length < 6) {
-			setError(t("passwordMin"));
-			return;
-		}
-		if (newPassword !== confirmPassword) {
-			setError(t("passwordMismatch"));
-			return;
-		}
-		setError(undefined);
-		changePassword.mutate(
-			{
-				currentPassword: hasPassword ? currentPassword : undefined,
-				newPassword,
-			},
-			{
-				onSuccess: () => {
-					toast.success(hasPassword ? t("passwordChanged") : t("passwordSet"));
-					reset();
-				},
-				onError: (mutationError) =>
-					setError(
-						getTranslatedApiErrorMessage(mutationError, errors, getApiErrorMessage(mutationError, t("passwordFailed"))),
-					),
-			},
-		);
-	};
-
-	if (!open) {
-		return (
-			<SettingsRow
-				label={t("password")}
-				description={
-					hasPassword
-						? t("passwordDescription")
-						: t("googlePasswordDescription")
-				}
-			>
-				<Button variant='outline' onClick={() => setOpen(true)}>
-					<KeyRound className='size-3.5' />
-					{hasPassword ? t("changePassword") : t("setPassword")}
-				</Button>
-			</SettingsRow>
-		);
-	}
-
-	return (
-		<form onSubmit={submit} className='space-y-3 py-4'>
-			<div className='text-[13.5px] font-medium leading-5'>
-				{hasPassword ? t("changePassword") : t("setPassword")}
-			</div>
-			<div className='grid max-w-md gap-3'>
-				{hasPassword && (
-					<PasswordInput
-						value={currentPassword}
-						onChange={(event) => setCurrentPassword(event.target.value)}
-						placeholder={t("currentPassword")}
-						autoComplete='current-password'
-						required
-					/>
-				)}
-				<PasswordInput
-					value={newPassword}
-					onChange={(event) => setNewPassword(event.target.value)}
-					placeholder={t("newPassword")}
-					autoComplete='new-password'
-					required
-				/>
-				<PasswordInput
-					value={confirmPassword}
-					onChange={(event) => setConfirmPassword(event.target.value)}
-					placeholder={t("confirmPassword")}
-					autoComplete='new-password'
-					required
-				/>
-			</div>
-			{error && (
-				<p role='alert' className='text-sm text-destructive'>
-					{error}
-				</p>
-			)}
-			<div className='flex gap-2'>
-				<Button type='submit' disabled={changePassword.isPending}>
-					{changePassword.isPending ? t("saving") : t("savePassword")}
-				</Button>
-				<Button
-					type='button'
-					variant='ghost'
-					disabled={changePassword.isPending}
-					onClick={reset}
-				>
-					{t("cancel")}
-				</Button>
-			</div>
-		</form>
-	);
-}
 
 export default ProfileSection;

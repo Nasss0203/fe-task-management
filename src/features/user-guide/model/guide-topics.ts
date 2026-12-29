@@ -22,6 +22,7 @@ export interface GuideTopic {
 export const GUIDE_TOPICS = [
 	{ id: "createPage", group: "start", stepCount: 4 },
 	{ id: "createDatabase", group: "start", stepCount: 4 },
+	{ id: "changePassword", group: "start", stepCount: 4 },
 	{
 		id: "inviteWorkspace",
 		group: "collaborate",

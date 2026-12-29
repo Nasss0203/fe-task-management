@@ -63,11 +63,11 @@ describe("user guide pages", () => {
 		await expect(DashboardGuideTopicPage({ params })).resolves.toBeTruthy();
 	});
 
-	it("lists 6 groups with 20 topic links and filters by title", () => {
+	it("lists 6 groups with 21 topic links and filters by title", () => {
 		render(<UserGuidePage />);
 		expect(mocks.access).toHaveBeenCalledWith("B");
 		expect(screen.getAllByRole("region")).toHaveLength(6);
-		expect(screen.getAllByRole("link")).toHaveLength(20);
+		expect(screen.getAllByRole("link")).toHaveLength(21);
 
 		const search = screen.getByRole("textbox", { name: "Search topics..." });
 		fireEvent.change(search, { target: { value: "SHARE" } });

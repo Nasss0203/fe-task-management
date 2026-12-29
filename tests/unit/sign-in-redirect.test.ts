@@ -7,6 +7,7 @@ describe("getSignInHref", () => {
 	it.each([
 		["/invite/workspace", "?token=3f0c1a52-7d7e-4b0e-9a57-0d5f8f6a1c11"],
 		["/join/teamspace/abc_DEF-123", ""],
+		["/settings/security", ""],
 		["/share/abc", "?a=1&b=2"],
 	])("brings the user back to %s%s after signing in", (pathname, search) => {
 		const href = new URL(getSignInHref(pathname, search), "http://app.test");

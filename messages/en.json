@@ -168,6 +168,8 @@
 			"emailDescription": "Used to sign in and receive notifications.",
 			"memberSince": "Member since",
 			"security": "Security",
+			"securityDescription": "Change your password, or reset it if you forgot it.",
+			"accountLoadFailed": "Could not load your account.",
 			"forgot": "Forgot your password?",
 			"forgotDescription": "We will email you a link to set a new password.",
 			"resetEmail": "Reset via email",
@@ -4452,6 +4454,15 @@
 					"step2": "Click the database name to rename it.",
 					"step3": "Click \"Add property\" at the end of the header row, then choose \"Person\" to assign work or \"Date\" to set deadlines.",
 					"step4": "Click \"New row\" to add data."
+				}
+			},
+			"changePassword": {
+				"title": "Change your password",
+				"steps": {
+					"step1": "Click the workspace name at the top of the sidebar, then choose \"Settings\".",
+					"step2": "In \"Profile\", click \"Change password\". If you sign in with Google and have no password yet, the button says \"Set password\".",
+					"step3": "Enter your current password and the new one twice, then click \"Save password\". Setting a first password does not ask for a current one.",
+					"step4": "Forgot your current password? Click \"Reset via email\" on the same page."
 				}
 			},
 			"inviteWorkspace": {

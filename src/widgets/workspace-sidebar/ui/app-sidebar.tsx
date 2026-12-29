@@ -356,13 +356,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 	};
 
 	const isGuideRoute = pathname.startsWith("/dashboard/guide");
+	const isSecurityRoute = pathname === "/settings/security";
 
 	const activeMainAction: NavMainAction | undefined =
 		view === SidebarView.INBOX
 			? "inbox"
 			: isAiRoute
 				? "ai"
-				: isGuideRoute
+				: isGuideRoute || isSecurityRoute
 					? undefined
 					: "home";
 
