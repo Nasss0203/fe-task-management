@@ -4007,6 +4007,10 @@
 						"title": "Slack",
 						"body": "Nếu bạn kết nối Slack, Taskmanly dùng nó để gửi thông báo vào kênh bạn chọn và hiển thị bản xem trước của link Taskmanly. Bạn có thể ngắt kết nối Slack trong ứng dụng bất cứ lúc nào."
 					},
+					"ai": {
+						"title": "Tính năng AI",
+						"body": "Dữ liệu được xử lý: khi bạn dùng AI, chúng tôi xử lý câu bạn gửi, đoạn chữ bạn chọn, phần nội dung trang cần cho yêu cầu đó và vài câu hỏi đáp gần nhất trong cuộc trò chuyện.\nNơi xử lý: phần lớn yêu cầu chạy trên máy chủ AI của Taskmanly. Riêng yêu cầu tạo trang mới, gồm câu bạn viết và đoạn chữ đang chọn (nếu có), được gửi tới Google Gemini. Chúng tôi dùng gói miễn phí, nên Google có thể dùng nội dung này và kết quả để cải thiện sản phẩm và công nghệ học máy của họ, và người đánh giá của Google có thể đọc. Xem điều khoản Gemini API: <link>https://ai.google.dev/gemini-api/terms</link>\nLưu trữ: cuộc trò chuyện với AI được lưu trong tài khoản của bạn để bạn xem lại. Câu bạn hỏi có thể được lưu riêng tối đa 30 ngày để cải thiện chất lượng.\nQuyền truy cập: AI chỉ đọc những trang bạn có quyền xem, và chỉ thay đổi trang sau khi bạn xác nhận bản nháp.\nHuấn luyện: Taskmanly không dùng nội dung của bạn để huấn luyện mô hình AI của mình.\nGiới hạn: câu trả lời của AI có thể sai, hãy kiểm tra lại trước khi dùng. Đừng nhập mật khẩu hoặc thông tin nhạy cảm vào khung chat AI."
+					},
 					"payments": {
 						"title": "Thanh toán",
 						"body": "Thanh toán được xử lý bởi Stripe Checkout. Thông tin thẻ đi thẳng tới Stripe, không qua server của Taskmanly. Chúng tôi chỉ lưu gói, số tiền và trạng thái thanh toán."
@@ -4017,7 +4021,7 @@
 					},
 					"sharing": {
 						"title": "Chia sẻ dữ liệu",
-						"body": "Chúng tôi chỉ chia sẻ dữ liệu với các dịch vụ cần để vận hành Taskmanly (máy chủ, lưu trữ file, Stripe, và Google hoặc Slack khi bạn kết nối), và chỉ cho mục đích đó. Nội dung bạn xuất bản lên web hoặc chia sẻ với nhóm sẽ hiển thị với những người bạn chọn."
+						"body": "Chúng tôi chỉ chia sẻ dữ liệu với các dịch vụ cần để vận hành Taskmanly (máy chủ, lưu trữ file, Stripe, Google Gemini khi bạn nhờ AI tạo trang, và Google hoặc Slack khi bạn kết nối), và chỉ cho mục đích đó. Nội dung bạn xuất bản lên web hoặc chia sẻ với nhóm sẽ hiển thị với những người bạn chọn."
 					},
 					"rights": {
 						"title": "Lựa chọn của bạn",
@@ -4587,7 +4591,7 @@
 					"step3": "Đọc kỹ \"Bản nháp page mới\". Lúc này page chưa được tạo.",
 					"step4": "Tích ô xác nhận đã xem lại rồi bấm \"Xác nhận\"."
 				},
-				"notice": "Một số yêu cầu AI có thể được gửi tới Google Gemini, gồm nội dung yêu cầu, đoạn văn bản bạn chọn và phần nội dung page cần dùng. Ở gói miễn phí, Google có thể dùng dữ liệu này để cải thiện sản phẩm. Không nên chia sẻ thông tin nhạy cảm."
+				"notice": "Khi bạn nhờ AI tạo page mới, câu bạn viết và đoạn văn bản bạn chọn được gửi tới Google Gemini. Ở gói miễn phí, Google có thể dùng dữ liệu này để cải thiện sản phẩm. Các yêu cầu AI khác chạy trên máy chủ của Taskmanly. Không nên nhập thông tin nhạy cảm. Xem <privacy>Chính sách quyền riêng tư</privacy>."
 			},
 			"createTemplate": {
 				"title": "Tạo template từ page",
