@@ -10,7 +10,6 @@ import {
 	Plus,
 	Settings as SettingsIcon,
 	Store,
-	UserPlus,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -120,7 +119,7 @@ export function TeamSwitcher({
 					</DropdownMenuTrigger>
 
 					<DropdownMenuContent
-						className='w-80 overflow-hidden rounded-lg p-0'
+						className='flex w-80 flex-col rounded-lg p-0'
 						align='start'
 						side='bottom'
 						sideOffset={6}
@@ -162,7 +161,7 @@ export function TeamSwitcher({
 									</div>
 								</div>
 
-								<DropdownMenuSeparator className='my-0' />
+								<DropdownMenuSeparator className='my-0 shrink-0' />
 							</>
 						)}
 
@@ -194,31 +193,19 @@ export function TeamSwitcher({
 										</DropdownMenuItem>
 									)}
 
-									{isMember && (
-										<>
-
-											{canInviteMembers && (
-												<DropdownMenuItem
-													data-tour='workspace-invite'
-													className='gap-2 p-2'
-													onSelect={() =>
-														setInviteDialogOpen(true)
-													}
-												>
-													<Mail className='size-4' />
-													{t("inviteMembers")}
-												</DropdownMenuItem>
-											)}
-
-											<DropdownMenuItem className='gap-2 p-2'>
-												<UserPlus className='size-4' />
-												{t("addAccount")}
-											</DropdownMenuItem>
-										</>
+									{isMember && canInviteMembers && (
+										<DropdownMenuItem
+											data-tour='workspace-invite'
+											className='gap-2 p-2'
+											onSelect={() => setInviteDialogOpen(true)}
+										>
+											<Mail className='size-4' />
+											{t("inviteMembers")}
+										</DropdownMenuItem>
 									)}
 								</div>
 
-								<DropdownMenuSeparator className='my-0' />
+								<DropdownMenuSeparator className='my-0 shrink-0' />
 							</>
 						)}
 
@@ -228,7 +215,7 @@ export function TeamSwitcher({
 						</DropdownMenuLabel>
 
 						{/* Workspace list */}
-						<div className='p-1'>
+						<div className='min-h-10 overflow-y-auto px-1 pt-1'>
 							{workspaces.map((workspace) => {
 								const isActive =
 									workspace.id === activeWorkspace?.id;
@@ -273,7 +260,9 @@ export function TeamSwitcher({
 									</DropdownMenuItem>
 								);
 							})}
+						</div>
 
+						<div className='px-1 pb-1'>
 							<DropdownMenuItem
 								className='gap-2 p-2 text-primary focus:text-primary'
 								onSelect={() => {
@@ -285,7 +274,7 @@ export function TeamSwitcher({
 							</DropdownMenuItem>
 						</div>
 
-						<DropdownMenuSeparator className='my-0' />
+						<DropdownMenuSeparator className='my-0 shrink-0' />
 
 						<div className='p-1'>
 							<DropdownMenuItem
@@ -302,7 +291,7 @@ export function TeamSwitcher({
 							</DropdownMenuItem>
 						</div>
 
-						<DropdownMenuSeparator className='my-0' />
+						<DropdownMenuSeparator className='my-0 shrink-0' />
 
 						<div className='p-1'>
 							<DropdownMenuItem

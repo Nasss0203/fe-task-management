@@ -140,6 +140,25 @@ describe("Workspace template gallery", () => {
 		);
 	});
 
+	it.each([
+		["Top rated", "top_rated", "No template has been rated yet."],
+		["Most liked", "most_liked", "No template has been liked yet."],
+	])("explains an empty %s list", async (label, sort, message) => {
+		const listPublic = vi
+			.spyOn(templateApi, "listPublic")
+			.mockResolvedValue({ items: [], nextCursor: null });
+		const user = userEvent.setup();
+
+		renderWithClient(<WorkspaceTemplateGalleryPage />);
+		await user.click(await screen.findByRole("button", { name: label }));
+
+		expect(await screen.findByText(message)).toBeInTheDocument();
+		expect(listPublic).toHaveBeenLastCalledWith(
+			expect.objectContaining({ sort }),
+			expect.anything(),
+		);
+	});
+
 	it("filters by the ?tag= in the URL and ignores a malformed tag", async () => {
 		const listPublic = vi
 			.spyOn(templateApi, "listPublic")

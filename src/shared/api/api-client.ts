@@ -22,6 +22,9 @@ const refreshClient = axios.create({
   baseURL,
   timeout: 10000,
   withCredentials: true,
+  adapter: "fetch",
+  fetchOptions: { keepalive: true },
+  headers: { "User-Agent": false },
 });
 
 type RetryRequestConfig = InternalAxiosRequestConfig & {
@@ -70,6 +73,36 @@ const redirectToSignIn = () => {
   );
 };
 
+const REFRESH_RETRY_DELAYS_MS = [1_000, 3_000];
+
+const isRetryableRefreshError = ({ code, response }: AxiosError) =>
+  response ? response.status >= 500 : code === "ERR_NETWORK";
+
+const requestAccessToken = async () => {
+  const response = await refreshClient.post<{
+    data?: { access_token?: string };
+  }>("/auth/refresh", {});
+  const accessToken = response.data.data?.access_token;
+  if (!accessToken) {
+    throw new Error("No access token returned from refresh");
+  }
+
+  return accessToken;
+};
+
+const requestAccessTokenWithRetries = async () => {
+  for (const delay of REFRESH_RETRY_DELAYS_MS) {
+    try {
+      return await requestAccessToken();
+    } catch (error) {
+      if (!isRetryableRefreshError(error as AxiosError)) throw error;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+
+  return requestAccessToken();
+};
+
 let refreshPromise: Promise<string> | null = null;
 
 export const refreshAccessToken = (): Promise<string> => {
@@ -77,18 +110,7 @@ export const refreshAccessToken = (): Promise<string> => {
     return refreshPromise;
   }
 
-  const request = refreshClient
-    .post<{ data?: { access_token?: string } }>("/auth/refresh", {})
-    .then((response) => {
-      const accessToken = response.data.data?.access_token;
-      if (!accessToken) {
-        throw new Error("No access token returned from refresh");
-      }
-
-      return accessToken;
-    });
-
-  refreshPromise = request.finally(() => {
+  refreshPromise = requestAccessTokenWithRetries().finally(() => {
     refreshPromise = null;
   });
 
@@ -143,8 +165,10 @@ instance.interceptors.response.use(
 
       return instance(originalRequest) as Promise<AxiosResponse>;
     } catch (refreshError) {
-      await authAdapter.clearAuth();
-      redirectToSignIn();
+      if ((refreshError as AxiosError).response?.status === 401) {
+        await authAdapter.clearAuth();
+        redirectToSignIn();
+      }
       return Promise.reject(refreshError);
     }
   },

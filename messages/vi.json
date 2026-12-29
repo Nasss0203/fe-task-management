@@ -23,6 +23,8 @@
 			"daysAgo": "{count} ngày trước"
 		},
 		"tryAgain": "Thử lại",
+		"connectionErrorTitle": "Không kết nối được máy chủ",
+		"connectionErrorDescription": "Lỗi này không làm bạn bị đăng xuất. Hãy kiểm tra mạng rồi thử lại.",
 		"loadingEllipsis": "Đang tải…",
 		"loadMore": "Tải thêm",
 		"edited": "Sửa {time}",
@@ -576,7 +578,6 @@
 			"upgrade": "Nâng cấp",
 			"settings": "Cài đặt",
 			"inviteMembers": "Mời thành viên",
-			"addAccount": "Thêm tài khoản",
 			"newWorkspace": "Workspace mới",
 			"creatorStudio": "Creator Studio",
 			"manageTemplates": "Quản lý template của bạn",
@@ -660,6 +661,7 @@
 		"duplicating": "Đang nhân bản...",
 		"duplicate": "Nhân bản",
 		"rename": "Đổi tên",
+		"duplicateFailed": "Không nhân bản được page. Vui lòng thử lại.",
 		"lockFailed": "Không đổi được trạng thái khoá page.",
 		"lock": "Khoá page",
 		"unlock": "Mở khoá page",
@@ -2470,6 +2472,10 @@
 			"empty": "Không tìm thấy template",
 			"emptyFiltered": "Hãy thử từ khoá, danh mục, mức giá hoặc thẻ khác.",
 			"emptyAll": "Template sẽ hiện ở đây khi tác giả xuất bản.",
+			"emptySort": {
+				"top_rated": "Chưa có template nào được đánh giá.",
+				"most_liked": "Chưa có template nào được thích."
+			},
 			"loadingMore": "Đang tải...",
 			"loadMore": "Tải thêm"
 		},
@@ -4106,8 +4112,7 @@
 			"placeholder": "Nhờ AI viết, tạo page hoặc cập nhật page...",
 			"count": "{count, number} / {limit, number}",
 			"hint": "Enter để gửi · Shift + Enter để xuống dòng",
-			"send": "Gửi tin nhắn",
-			"externalNotice": "Một số yêu cầu AI có thể được gửi tới Google Gemini, gồm nội dung yêu cầu, đoạn văn bản bạn chọn và phần nội dung page cần dùng. Ở gói miễn phí, Google có thể dùng dữ liệu này để cải thiện sản phẩm. Không nên chia sẻ thông tin nhạy cảm."
+			"send": "Gửi tin nhắn"
 		},
 		"instructionErrors": {
 			"empty": "Nhập yêu cầu trước khi gửi.",
@@ -4570,7 +4575,8 @@
 					"step2": "Mô tả page bạn muốn, ví dụ \"Tạo page kế hoạch tuần có danh sách việc cần làm\", rồi nhấn Enter.",
 					"step3": "Đọc kỹ \"Bản nháp page mới\". Lúc này page chưa được tạo.",
 					"step4": "Tích ô xác nhận đã xem lại rồi bấm \"Xác nhận\"."
-				}
+				},
+				"notice": "Một số yêu cầu AI có thể được gửi tới Google Gemini, gồm nội dung yêu cầu, đoạn văn bản bạn chọn và phần nội dung page cần dùng. Ở gói miễn phí, Google có thể dùng dữ liệu này để cải thiện sản phẩm. Không nên chia sẻ thông tin nhạy cảm."
 			},
 			"createTemplate": {
 				"title": "Tạo template từ page",

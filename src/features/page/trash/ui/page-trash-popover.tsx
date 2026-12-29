@@ -85,7 +85,7 @@ function TrashFilterMenu({
 					].join(" ")}
 				>
 					<span className='truncate'>
-						{selected ? `${label}: ${selected.label}` : label}
+						{`${label}: ${selected?.label ?? anyLabel}`}
 					</span>
 					<ChevronDown className='size-3 shrink-0' />
 				</Button>

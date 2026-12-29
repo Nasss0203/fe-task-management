@@ -87,11 +87,19 @@ describe("user guide pages", () => {
 			screen.getByRole("heading", { name: "Add a page to Favorites" }),
 		).toBeInTheDocument();
 		expect(screen.getAllByRole("listitem")).toHaveLength(2);
+		expect(screen.queryByText(/Google Gemini/)).toBeNull();
 		expect(showMe()).toBeNull();
 		expect(screen.getByRole("link", { name: "Back to topics" })).toHaveAttribute(
 			"href",
 			"/dashboard/guide",
 		);
+	});
+
+	it("tells the reader that AI requests may go to Google Gemini", () => {
+		render(<UserGuideTopicPage topicId='askAi' />);
+		expect(
+			screen.getByText(/may be sent to Google Gemini.*may use this data/),
+		).toBeInTheDocument();
 	});
 
 	it("requests the tour of the topic", () => {

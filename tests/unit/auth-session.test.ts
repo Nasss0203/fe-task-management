@@ -1,5 +1,6 @@
 import { SystemRole, type GetMeResponse } from "@/entities/user";
 import { createAuthSessionLifecycle } from "@/features/auth/model/auth-session";
+import { AxiosError, type AxiosResponse } from "axios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const user: GetMeResponse = {
@@ -22,6 +23,11 @@ const createDependencies = () => ({
   clearAccessToken: vi.fn<() => void>(),
   clearUserSnapshot: vi.fn<() => void>(),
 });
+
+const apiError = (status: number) =>
+  new AxiosError("request failed", "ERR_BAD_RESPONSE", undefined, undefined, {
+    status,
+  } as AxiosResponse);
 
 describe("auth session lifecycle", () => {
   beforeEach(() => {
@@ -77,6 +83,53 @@ describe("auth session lifecycle", () => {
       isAuthenticated: false,
     });
   });
+
+  it("signs out when the server rejects the refresh token", async () => {
+    const dependencies = createDependencies();
+    dependencies.refreshAccessToken.mockRejectedValue(apiError(401));
+    const lifecycle = createAuthSessionLifecycle(dependencies);
+
+    await expect(lifecycle.bootstrap()).resolves.toBe(false);
+
+    expect(dependencies.clearUserSnapshot).toHaveBeenCalledTimes(1);
+    expect(lifecycle.getSnapshot()).toEqual({
+      isBootstrapping: false,
+      isBootstrapped: true,
+      isAuthenticated: false,
+    });
+  });
+
+  it.each([
+    [
+      "the refresh has no network",
+      new AxiosError("Network Error", "ERR_NETWORK"),
+      undefined,
+    ],
+    ["the refresh is rate limited", apiError(429), undefined],
+    ["loading /auth/me fails", undefined, apiError(503)],
+  ])(
+    "reports a connection error and keeps the stored user when %s",
+    async (_, refreshError, currentUserError) => {
+      const dependencies = createDependencies();
+      if (refreshError) {
+        dependencies.refreshAccessToken.mockRejectedValue(refreshError);
+      } else {
+        dependencies.refreshAccessToken.mockResolvedValue("access-token");
+        dependencies.getCurrentUser.mockRejectedValue(currentUserError);
+      }
+      const lifecycle = createAuthSessionLifecycle(dependencies);
+
+      await expect(lifecycle.bootstrap()).resolves.toBe(false);
+
+      expect(dependencies.clearUserSnapshot).not.toHaveBeenCalled();
+      expect(lifecycle.getSnapshot()).toEqual({
+        isBootstrapping: false,
+        isBootstrapped: true,
+        isAuthenticated: false,
+        hasConnectionError: true,
+      });
+    },
+  );
 
   it("clears access and user state when loading /auth/me fails", async () => {
     const dependencies = createDependencies();

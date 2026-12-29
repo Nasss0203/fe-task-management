@@ -347,5 +347,13 @@ describe("PublicCreatorPage", () => {
 				expect.any(AbortSignal),
 			),
 		);
+
+		expect(
+			await screen.findByText("This creator has not published any templates yet."),
+		).toBeInTheDocument();
+		await userEvent.click(screen.getByRole("button", { name: "Top rated" }));
+		expect(
+			await screen.findByText("No template has been rated yet."),
+		).toBeInTheDocument();
 	});
 });

@@ -6,6 +6,7 @@ import {
   authSessionLifecycle,
   useAuthSessionSnapshot,
 } from "../model/auth-session";
+import { ConnectionErrorScreen } from "./connection-error-screen";
 
 const GOOGLE_CALLBACK_PATH = "/callback";
 const SERVER_RENDERED_ROUTES = [
@@ -17,12 +18,17 @@ const SERVER_RENDERED_ROUTES = [
   "(landing)/contact",
 ];
 
+const requiresSession = ([routeGroup, section]: string[]) =>
+  routeGroup === "(creator)" ||
+  (routeGroup === "(dashboard)" && section !== "share");
+
 export function AuthBootstrap({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const segments = useSelectedLayoutSegments();
   const session = useAuthSessionSnapshot();
   const isGoogleCallback = pathname === GOOGLE_CALLBACK_PATH;
   const isServerRenderedRoute = SERVER_RENDERED_ROUTES.includes(
-    useSelectedLayoutSegments().join("/"),
+    segments.join("/"),
   );
 
   useEffect(() => {
@@ -41,6 +47,10 @@ export function AuthBootstrap({ children }: { children: ReactNode }) {
     !session.isBootstrapped
   ) {
     return null;
+  }
+
+  if (session.hasConnectionError && requiresSession(segments)) {
+    return <ConnectionErrorScreen />;
   }
 
   return children;

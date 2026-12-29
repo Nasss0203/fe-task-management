@@ -210,5 +210,8 @@ test("shows not found for an unknown topic", async ({ owner }) => {
 	await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
 	await page.goto("/dashboard/guide/favorites");
 	await expect(page).toHaveTitle("Add a page to Favorites — Taskmanly");
+	await expect(
+		page.getByRole("heading", { name: "Add a page to Favorites" }),
+	).toBeVisible();
 	await page.close();
 });

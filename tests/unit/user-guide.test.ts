@@ -66,6 +66,7 @@ describe("guide topics", () => {
 		for (const topic of GUIDE_TOPICS) {
 			const text = topics[topic.id];
 			expect(text.title).toBeTruthy();
+			expect("notice" in text).toBe("hasNotice" in topic);
 			expect(Object.keys(text.steps)).toEqual(
 				Array.from({ length: topic.stepCount }, (_, i) => `step${i + 1}`),
 			);

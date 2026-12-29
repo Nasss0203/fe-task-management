@@ -1,6 +1,6 @@
 "use client";
 
-import { Ellipsis, MoreHorizontal, Plus } from "lucide-react";
+import { MoreHorizontal, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -98,32 +98,18 @@ export function NavPrivatePages({
 			<SidebarPageSection
 				title={t("private")}
 				headerActions={
-					<>
-						<Button
-							type='button'
-							variant='ghost'
-							size='icon'
-							className={[
-								"h-6 w-6",
-								"hover:bg-sidebar-accent",
-							].join(" ")}
-							onClick={handleOpenCreateRootPage}
-						>
-							<Plus size={13} />
-						</Button>
-
-						<Button
-							type='button'
-							variant='ghost'
-							size='icon'
-							className={[
-								"h-6 w-6",
-								"hover:bg-sidebar-accent",
-							].join(" ")}
-						>
-							<Ellipsis size={13} />
-						</Button>
-					</>
+					<Button
+						type='button'
+						variant='ghost'
+						size='icon'
+						className={[
+							"h-6 w-6",
+							"hover:bg-sidebar-accent",
+						].join(" ")}
+						onClick={handleOpenCreateRootPage}
+					>
+						<Plus size={13} />
+					</Button>
 				}
 			>
 				<PageTree

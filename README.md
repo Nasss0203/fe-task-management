@@ -111,7 +111,6 @@ npm run dev               # http://localhost:3000
 | `NEXT_PUBLIC_REALTIME_URL` | Địa chỉ Socket.IO |
 | `NEXT_PUBLIC_APP_DOMAIN` | Domain gốc, dùng để nhận ra subdomain của trang công khai |
 | `NEXT_PUBLIC_ADMIN_URL` | Địa chỉ web quản trị |
-| `NEXT_PUBLIC_AI_EXTERNAL_PROVIDER` | Đặt `gemini` để khung chat AI báo cho người dùng biết nội dung được gửi tới dịch vụ bên ngoài |
 | `NEXT_PUBLIC_USER_GUIDE_ENABLED` | Bật trang Hướng dẫn |
 | `API_PROXY_TARGET` | Chỉ dùng phía server: địa chỉ HTTPS của backend để rewrite `/api/*` |
 

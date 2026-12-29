@@ -44,7 +44,6 @@ export default defineConfig({
 				NEXT_PUBLIC_API_URL: API_URL,
 				NEXT_PUBLIC_REALTIME_URL: new URL(API_URL).origin,
 				NEXT_PUBLIC_APP_DOMAIN: "",
-				NEXT_PUBLIC_AI_EXTERNAL_PROVIDER: "",
 				NEXT_PUBLIC_USER_GUIDE_ENABLED: "true",
 				TEMPLATE_RENDER_INTERNAL_KEY: randomBytes(32).toString("base64"),
 			} as Record<string, string>,
