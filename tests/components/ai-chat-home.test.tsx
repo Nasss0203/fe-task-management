@@ -64,6 +64,23 @@ describe("Ask AI home", () => {
 		expect(push).toHaveBeenCalledWith("/dashboard/ai/chat");
 	});
 
+	it.each([
+		["the workspace list failed", { isPending: false, isError: true }, "alert"],
+		["the user has no workspace", { isPending: false, isError: false }, "empty"],
+		["the workspace list is loading", { isPending: true, isError: false }, "loading"],
+	])("shows the right recent chats state when %s", (_label, workspacesQuery, state) => {
+		const waiting = { isPending: true, isError: false, hasNextPage: false, isFetchingNextPage: false };
+		vi.mocked(useAiChat).mockImplementation(() => ({
+			...hook, chatScope: scope, currentWorkspaceId: null, workspacesQuery, isPending: false,
+			conversations: [], conversationsQuery: waiting, workspacePageConversationsQuery: waiting,
+		}) as unknown as ReturnType<typeof useAiChat>);
+		const { container } = render(<AiChatHome />);
+
+		expect(Boolean(container.querySelector(".animate-spin"))).toBe(state === "loading");
+		expect(Boolean(screen.queryByRole("alert"))).toBe(state === "alert");
+		expect(Boolean(container.querySelector(".border-dashed"))).toBe(state === "empty");
+	});
+
 	it("opens a recent chat on the chat page", () => {
 		render(<AiChatHome />);
 		fireEvent.click(screen.getByRole("button", { name: /Release checklist/ }));

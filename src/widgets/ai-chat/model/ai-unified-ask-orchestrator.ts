@@ -114,10 +114,14 @@ export function createUnifiedAskOrchestrator(deps: Dependencies) {
 		if (!operation.isCurrent()) return false;
 		if (mapped.kind === "invalid" || mapped.kind === "unknown-capability") return put(operation, turnId,
 			t("feedback.unverifiedResponse"), "error", {}, replaceId);
-		if (mapped.kind === "feedback") return put(operation, turnId, mapped.feedback,
-			mapped.status === "NEEDS_CLARIFICATION" ? "clarification" : mapped.status.startsWith("UNSUPPORTED") ? "unsupported" : "other",
-			mapped.status === "NEEDS_CLARIFICATION" && PAGE_QUESTION_REASONS.includes(String(mapped.reason)) && !request.currentPageId
-				? { pageQuestion: { request, binding: operationBinding(operation.token) } } : {}, replaceId);
+		if (mapped.kind === "feedback") {
+			const conversationId = store().threads[operation.token.chatScope]?.conversationId;
+			if (mapped.reason === "DRAFT_DISCARDED" && conversationId) refresh(conversationId, operation);
+			return put(operation, turnId, mapped.feedback,
+				mapped.status === "NEEDS_CLARIFICATION" ? "clarification" : mapped.status.startsWith("UNSUPPORTED") ? "unsupported" : "other",
+				mapped.status === "NEEDS_CLARIFICATION" && PAGE_QUESTION_REASONS.includes(String(mapped.reason)) && !request.currentPageId
+					? { pageQuestion: { request, binding: operationBinding(operation.token) } } : {}, replaceId);
+		}
 		if (mapped.kind === "answer") {
 			const conversationId = mapped.conversationId!;
 			let joined = false;

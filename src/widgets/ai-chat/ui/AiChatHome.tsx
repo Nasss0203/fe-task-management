@@ -24,6 +24,7 @@ export function AiChatHome() {
 	const {
 		chatScope,
 		currentWorkspaceId,
+		workspacesQuery,
 		isPending,
 		prepareUnifiedAskSubmission,
 		selectHistoryConversation,
@@ -41,8 +42,9 @@ export function AiChatHome() {
 	useEffect(() => { useAiChatStore.getState().clearPendingSubmissions(); }, []);
 
 	const disabled = isPending || !currentWorkspaceId || Boolean(pendingSubmission);
-	const loading = conversationsQuery.isPending || workspacePageConversationsQuery.isPending;
-	const error = conversationsQuery.isError || workspacePageConversationsQuery.isError;
+	const noWorkspace = !currentWorkspaceId && !workspacesQuery.isPending;
+	const loading = !noWorkspace && (conversationsQuery.isPending || workspacePageConversationsQuery.isPending);
+	const error = conversationsQuery.isError || workspacePageConversationsQuery.isError || (noWorkspace && workspacesQuery.isError);
 	const listDenied = conversationsQuery.isAccessDenied || workspacePageConversationsQuery.isAccessDenied;
 	const hasMore = Boolean(conversationsQuery.hasNextPage || workspacePageConversationsQuery.hasNextPage);
 	const loadingMore = conversationsQuery.isFetchingNextPage || workspacePageConversationsQuery.isFetchingNextPage;
