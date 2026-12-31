@@ -47,6 +47,7 @@ for (const theme of ["light", "dark"] as const) {
 			});
 		});
 		expect(contrasts.every((value) => Number.isFinite(value) && value >= 4.5), JSON.stringify(contrasts)).toBe(true);
+		await page.evaluate(() => localStorage.removeItem("theme"));
 		await page.close();
 	});
 }
