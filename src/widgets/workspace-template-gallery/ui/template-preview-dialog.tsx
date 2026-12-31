@@ -77,7 +77,7 @@ export function TemplatePreviewDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className='gap-0 overflow-hidden rounded-xl p-0 sm:max-w-[880px] [&>button:last-child]:right-5 [&>button:last-child]:top-[30px]'>
+			<DialogContent className='gap-0 overflow-x-hidden rounded-xl p-0 sm:max-w-[880px] [&>button:last-child]:right-5 [&>button:last-child]:top-[30px]'>
 				<DialogHeader className='flex-row items-center gap-2.5 border-b px-5 py-4 pr-12 text-left'>
 					<div className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-lg'>
 						{isRestricted ? (

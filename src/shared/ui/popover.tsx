@@ -3,6 +3,7 @@
 import { Popover as PopoverPrimitive } from "radix-ui";
 import * as React from "react";
 
+import { useOverlayPlacement } from "@/shared/hooks/use-overlay-placement";
 import { cn } from "@/shared/lib/utils";
 
 function Popover({
@@ -23,14 +24,20 @@ function PopoverContent({
 	sideOffset = 4,
 	onWheel,
 	onTouchMove,
+	side,
+	collisionPadding,
 	...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+	const placement = useOverlayPlacement(side, collisionPadding);
+
 	return (
 		<PopoverPrimitive.Portal>
 			<PopoverPrimitive.Content
 				data-slot='popover-content'
 				align={align}
+				side={placement.side}
 				sideOffset={sideOffset}
+				collisionPadding={placement.collisionPadding}
 				// An open Sheet/Dialog blocks scrolling outside itself from `document`;
 				// this popover is portaled to <body>, so keep its scroll events from reaching it.
 				onWheel={(event) => {
@@ -42,7 +49,7 @@ function PopoverContent({
 					onTouchMove?.(event);
 				}}
 				className={cn(
-					"z-50 w-72 origin-(--radix-popover-content-transform-origin) rounded-[10px] border bg-popover p-4 text-popover-foreground shadow-elevated outline-hidden data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+					"z-50 w-72 max-w-[calc(100vw-24px)] origin-(--radix-popover-content-transform-origin) rounded-[10px] border bg-popover p-4 text-popover-foreground shadow-elevated outline-hidden data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
 					className,
 				)}
 				{...props}

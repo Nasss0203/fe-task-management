@@ -114,7 +114,7 @@ export function AddPropertyPopover({
 				</button>
 			</PopoverTrigger>
 
-			<PopoverContent align='end' className='w-72 p-0'>
+			<PopoverContent align='end' className='flex max-h-(--radix-popover-content-available-height) w-72 flex-col p-0'>
 				<div className='border-b p-2'>
 					<input
 						value={name}
@@ -126,7 +126,7 @@ export function AddPropertyPopover({
 					/>
 				</div>
 
-				<div className='max-h-80 overflow-y-auto p-1'>
+				<div className='max-h-80 min-h-0 overflow-y-auto p-1'>
 					{PROPERTY_GROUPS.map((group) => (
 						<div key={group.label} className='pb-1'>
 							<div className='px-2 pb-1 pt-2 text-xs font-medium text-muted-foreground'>
