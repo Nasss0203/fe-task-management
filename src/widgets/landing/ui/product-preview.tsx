@@ -149,7 +149,7 @@ export function ProductPreview() {
 				{/* Top Workspace Header Bar */}
 				<div className='h-12 border-b border-border/60 px-4 flex items-center justify-between shrink-0 bg-background'>
 					{/* Breadcrumbs */}
-					<div className='flex items-center gap-1.5 text-xs text-muted-foreground truncate'>
+					<div className='hidden items-center gap-1.5 text-xs text-muted-foreground truncate sm:flex'>
 						<span className='hover:text-foreground cursor-pointer'>{t("engineering")}</span>
 						<ChevronRight className='h-3 w-3 opacity-60' />
 						<span className='font-semibold text-foreground truncate'>

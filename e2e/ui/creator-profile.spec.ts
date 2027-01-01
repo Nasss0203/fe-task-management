@@ -113,5 +113,6 @@ test("leads a new creator to the profile first, then manages images on the image
 	expect(phoneRequests).toEqual(["PUT"]);
 	await phone.getByRole("button", { name: "Remove cover image" }).tap();
 	await expect(phoneCover.getByText("No cover image")).toBeVisible();
+	await outsider.context.addCookies(await touchContext.cookies());
 	await touchContext.close();
 });

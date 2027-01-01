@@ -328,7 +328,7 @@ export function InviteWorkspaceMembersDialog({
 								setRole(value as WorkspaceInviteRole)
 							}
 						>
-							<SelectTrigger className='min-h-14 w-full rounded-lg border-input bg-background/60 px-3 py-2 text-left shadow-xs hover:bg-accent/40 focus-visible:ring-ring/20 dark:bg-white/[0.04] dark:hover:bg-white/[0.06]'>
+							<SelectTrigger className='min-h-14 w-full data-[size=default]:h-auto rounded-lg border-input bg-background/60 px-3 py-2 text-left shadow-xs hover:bg-accent/40 focus-visible:ring-ring/20 dark:bg-white/[0.04] dark:hover:bg-white/[0.06]'>
 								<RolePreview role={role} />
 							</SelectTrigger>
 

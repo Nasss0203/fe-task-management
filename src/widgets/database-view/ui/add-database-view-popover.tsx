@@ -99,7 +99,7 @@ export function AddDatabaseViewPopover({
 				</button>
 			</PopoverTrigger>
 
-			<PopoverContent align='start' className='w-72 p-0'>
+			<PopoverContent align='start' className='max-h-(--radix-popover-content-available-height) w-72 overflow-y-auto p-0'>
 				<div className='border-b p-2'>
 					<div className='px-1 pb-1.5 text-xs font-medium text-muted-foreground'>
 						{t("title")}

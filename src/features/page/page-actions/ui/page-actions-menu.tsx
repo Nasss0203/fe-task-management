@@ -9,20 +9,21 @@ import {
 	Trash2,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 import { useMovePageToTrash } from "@/entities/page/model/page.mutations";
 import type { Page } from "@/entities/page/model/page.types";
 
-import {
-	MovePageMenu,
-	type TeamspaceOption,
-} from "@/features/page/move-page/ui/move-page-menu";
+import { MovePageDialog } from "@/features/page/move-page/ui/move-page-dialog";
+import { MovePageMenu } from "@/features/page/move-page/ui/move-page-menu";
+import type { TeamspaceOption } from "@/features/page/move-page/ui/move-page-picker";
 import { FavoritePageMenuItem } from "@/features/page/favorite-page/ui/favorite-page-menu-item";
 import { LockPageMenuItem } from "@/features/page/lock-page/ui/lock-page-menu-item";
+import { RenamePageDialog } from "@/features/page/rename-page/ui/rename-page-dialog";
 import { RenamePageMenu } from "@/features/page/rename-page/ui/rename-page-menu";
 import { SaveAsTemplateMenuItem } from "@/features/page/save-as-template/ui/save-as-template-menu-item";
 
+import { useIsMobile } from "@/shared/hooks/use-mobile";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -51,6 +52,25 @@ interface PageActionsMenuProps {
 	onOpenActivity?: () => void;
 }
 
+function ImportExportMenu({ children }: { children: ReactNode }) {
+	const t = useTranslations("pageActions");
+
+	if (useIsMobile()) return children;
+
+	return (
+		<DropdownMenuSub>
+			<DropdownMenuSubTrigger>
+				<ArrowDownUp className="size-[15px]" />
+				{t("importExport")}
+			</DropdownMenuSubTrigger>
+
+			<DropdownMenuSubContent sideOffset={4} alignOffset={-4} className="w-52">
+				{children}
+			</DropdownMenuSubContent>
+		</DropdownMenuSub>
+	);
+}
+
 export function PageActionsMenu({
 	page,
 	pages,
@@ -62,6 +82,9 @@ export function PageActionsMenu({
 }: PageActionsMenuProps) {
 	const t = useTranslations("pageActions");
 	const [open, setOpen] = useState(false);
+	const [renameOpen, setRenameOpen] = useState(false);
+	const [moveOpen, setMoveOpen] = useState(false);
+	const openPendingDialog = useRef<(() => void) | null>(null);
 	const defaultMoveToTrash = useMovePageToTrash();
 	const markdownImport = useImportPageMarkdown({
 		page,
@@ -103,102 +126,107 @@ export function PageActionsMenu({
 	};
 
 	return (
-		<DropdownMenu open={open} onOpenChange={setOpen}>
-			<DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
+		<>
+			<DropdownMenu open={open} onOpenChange={setOpen}>
+				<DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
 
-			{markdownImport.fileInput}
+				{markdownImport.fileInput}
 
-			<DropdownMenuContent
-				side="right"
-				align="start"
-				sideOffset={4}
-				className="w-64"
-			>
-				{/* Favorite */}
-				<FavoritePageMenuItem page={page} />
-
-				{/* Copy Link */}
-				<DropdownMenuItem
-					onSelect={() => {
-						void handleCopyLink();
+				<DropdownMenuContent
+					side="right"
+					align="start"
+					sideOffset={4}
+					className="w-64"
+					onCloseAutoFocus={() => {
+						openPendingDialog.current?.();
+						openPendingDialog.current = null;
 					}}
 				>
-					<Link2 className="size-[15px]" />
-					{t("copyLink")}
-				</DropdownMenuItem>
+					{/* Favorite */}
+					<FavoritePageMenuItem page={page} />
 
-				{/* New Tab */}
-				<DropdownMenuItem onSelect={handleOpenInNewTab}>
-					<ExternalLink className="size-[15px]" />
-					{t("openInNewTab")}
-				</DropdownMenuItem>
-
-				{onOpenActivity && (
+					{/* Copy Link */}
 					<DropdownMenuItem
 						onSelect={() => {
-							setOpen(false);
-							onOpenActivity();
+							void handleCopyLink();
 						}}
 					>
-						<History className="size-[15px]" />
-						{t("activity")}
+						<Link2 className="size-[15px]" />
+						{t("copyLink")}
 					</DropdownMenuItem>
-				)}
 
-				<DropdownMenuSeparator />
+					{/* New Tab */}
+					<DropdownMenuItem onSelect={handleOpenInNewTab}>
+						<ExternalLink className="size-[15px]" />
+						{t("openInNewTab")}
+					</DropdownMenuItem>
 
-				{/* Duplicate */}
-				<DuplicatePageMenuItem
-					page={page}
-					onDuplicated={() => {
-						setOpen(false);
-					}}
-				/>
+					{onOpenActivity && (
+						<DropdownMenuItem
+							onSelect={() => {
+								setOpen(false);
+								onOpenActivity();
+							}}
+						>
+							<History className="size-[15px]" />
+							{t("activity")}
+						</DropdownMenuItem>
+					)}
 
-				{/* Rename */}
-				{!page.isLocked && (
-					<RenamePageMenu
+					<DropdownMenuSeparator />
+
+					{/* Duplicate */}
+					<DuplicatePageMenuItem
 						page={page}
-						onRenamed={() => {
+						onDuplicated={() => {
 							setOpen(false);
 						}}
 					/>
-				)}
 
-				<LockPageMenuItem
-					page={page}
-					onDone={() => {
-						setOpen(false);
-					}}
-				/>
+					{/* Rename */}
+					{!page.isLocked && (
+						<RenamePageMenu
+							page={page}
+							onOpenDialog={() => {
+								openPendingDialog.current = () => setRenameOpen(true);
+							}}
+							onRenamed={() => {
+								setOpen(false);
+							}}
+						/>
+					)}
 
-				{/* Move */}
-				{pages && teamspaces && (
-					<MovePageMenu
+					<LockPageMenuItem
 						page={page}
-						pages={pages}
-						teamspaces={teamspaces}
-						onMoved={() => {
+						onDone={() => {
 							setOpen(false);
 						}}
 					/>
-				)}
 
-				{/* Save as template */}
-				<SaveAsTemplateMenuItem
-					page={page}
-					onSaved={() => {
-						setOpen(false);
-					}}
-				/>
+					{/* Move */}
+					{pages && teamspaces && (
+						<MovePageMenu
+							page={page}
+							pages={pages}
+							teamspaces={teamspaces}
+							onOpenDialog={() => {
+								openPendingDialog.current = () => setMoveOpen(true);
+							}}
+							onMoved={() => {
+								setOpen(false);
+							}}
+						/>
+					)}
 
-				<DropdownMenuSub>
-					<DropdownMenuSubTrigger>
-						<ArrowDownUp className="size-[15px]" />
-						{t("importExport")}
-					</DropdownMenuSubTrigger>
+					{/* Save as template */}
+					<SaveAsTemplateMenuItem
+						page={page}
+						onSaved={() => {
+							setOpen(false);
+						}}
+					/>
 
-					<DropdownMenuSubContent sideOffset={4} alignOffset={-4} className="w-52">
+					<ImportExportMenu>
 						<ExportPageMarkdownMenuItem
 							page={page}
 							onExported={() => {
@@ -222,20 +250,36 @@ export function PageActionsMenu({
 								{t("importCsv")}
 							</DropdownMenuItem>
 						)}
-					</DropdownMenuSubContent>
-				</DropdownMenuSub>
+					</ImportExportMenu>
 
-				<DropdownMenuSeparator />
+					<DropdownMenuSeparator />
 
-				{/* Trash */}
-				<DropdownMenuItem
-					className="text-destructive focus:text-destructive"
-					onSelect={handleTrashAction}
-				>
-					<Trash2 className="size-[15px]" />
-					{t("moveToTrash")}
-				</DropdownMenuItem>
-			</DropdownMenuContent>
-		</DropdownMenu>
+					{/* Trash */}
+					<DropdownMenuItem
+						className="text-destructive focus:text-destructive"
+						onSelect={handleTrashAction}
+					>
+						<Trash2 className="size-[15px]" />
+						{t("moveToTrash")}
+					</DropdownMenuItem>
+				</DropdownMenuContent>
+			</DropdownMenu>
+
+			<RenamePageDialog
+				page={page}
+				open={renameOpen}
+				onOpenChange={setRenameOpen}
+			/>
+
+			{pages && teamspaces && (
+				<MovePageDialog
+					page={page}
+					pages={pages}
+					teamspaces={teamspaces}
+					open={moveOpen}
+					onOpenChange={setMoveOpen}
+				/>
+			)}
+		</>
 	);
 }

@@ -12,6 +12,7 @@ test("keeps every action of a long workspace menu reachable", async ({ owner }) 
 		const extra = Array.from({ length: 30 }, (_, index) => ({
 			...body.data[0],
 			id: randomUUID(),
+			plan: undefined,
 			name: `Extra workspace ${index + 1}`,
 		}));
 		await route.fulfill({

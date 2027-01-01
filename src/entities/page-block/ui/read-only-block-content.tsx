@@ -156,7 +156,7 @@ export function ReadOnlyTextBlock({ block }: BlockContentProps) {
 	const text = getString(getContent(block), "text");
 
 	return (
-		<p className='min-h-6 whitespace-pre-wrap text-[15px] leading-6 text-secondary-foreground dark:text-foreground'>
+		<p className='min-h-6 whitespace-pre-wrap wrap-anywhere text-[15px] leading-6 text-secondary-foreground dark:text-foreground'>
 			{text ? (
 				<ReadOnlyRichText text={text} />
 			) : (
@@ -177,7 +177,7 @@ export function ReadOnlyHeadingBlock({
 
 	if (level === 2 || level === "2") {
 		return (
-			<h2 id={anchorId} className='min-h-8 whitespace-pre-wrap text-[23px] font-semibold leading-8'>
+			<h2 id={anchorId} className='min-h-8 whitespace-pre-wrap wrap-anywhere text-[23px] font-semibold leading-8'>
 				{text ? (
 					<ReadOnlyRichText text={text} />
 				) : (
@@ -189,7 +189,7 @@ export function ReadOnlyHeadingBlock({
 
 	if (level === 3 || level === "3") {
 		return (
-			<h3 id={anchorId} className='min-h-7 whitespace-pre-wrap text-[19px] font-semibold leading-7'>
+			<h3 id={anchorId} className='min-h-7 whitespace-pre-wrap wrap-anywhere text-[19px] font-semibold leading-7'>
 				{text ? (
 					<ReadOnlyRichText text={text} />
 				) : (
@@ -200,7 +200,7 @@ export function ReadOnlyHeadingBlock({
 	}
 
 	return (
-		<h1 id={anchorId} className='min-h-[38px] whitespace-pre-wrap text-[30px] font-bold leading-[38px]'>
+		<h1 id={anchorId} className='min-h-[38px] whitespace-pre-wrap wrap-anywhere text-[30px] font-bold leading-[38px]'>
 			{text ? (
 				<ReadOnlyRichText text={text} />
 			) : (
@@ -239,7 +239,7 @@ export function ReadOnlyTodoBlock({
 			/>
 
 			<p
-				className={`whitespace-pre-wrap text-[15px] leading-6 ${
+				className={`whitespace-pre-wrap wrap-anywhere text-[15px] leading-6 ${
 					checked ? "text-faint line-through" : "text-secondary-foreground dark:text-foreground"
 				}`}
 			>
@@ -258,7 +258,7 @@ export function ReadOnlyQuoteBlock({ block }: BlockContentProps) {
 	const text = getString(getContent(block), "text");
 
 	return (
-		<blockquote className='min-h-[26px] border-l-[3px] border-foreground pl-3.5 text-base leading-[26px] text-secondary-foreground'>
+		<blockquote className='min-h-[26px] border-l-[3px] border-foreground pl-3.5 text-base wrap-anywhere leading-[26px] text-secondary-foreground'>
 			{text ? (
 				<ReadOnlyRichText text={text} />
 			) : (
@@ -278,7 +278,7 @@ export function ReadOnlyCodeBlock({ block }: BlockContentProps) {
 			<div className='flex items-center border-b border-border px-3 py-2 text-xs leading-4 text-muted-foreground'>
 				{language}
 			</div>
-			<pre className='min-h-10 overflow-x-auto whitespace-pre-wrap px-3.5 py-3 font-mono text-[13px] leading-[21px]'>
+			<pre className='min-h-10 overflow-x-auto whitespace-pre-wrap wrap-anywhere px-3.5 py-3 font-mono text-[13px] leading-[21px]'>
 				<code>{text}</code>
 			</pre>
 		</div>
@@ -700,7 +700,7 @@ export function ReadOnlyListBlock({
 		<div className='flex min-h-6 w-full items-start gap-1'>
 			<ListMarker number={number} />
 
-			<p className='min-w-0 flex-1 whitespace-pre-wrap text-[15px] leading-6 text-secondary-foreground dark:text-foreground'>
+			<p className='min-w-0 flex-1 whitespace-pre-wrap wrap-anywhere text-[15px] leading-6 text-secondary-foreground dark:text-foreground'>
 				{text ? <ReadOnlyRichText text={text} /> : <EmptyValue>{t("list")}</EmptyValue>}
 			</p>
 		</div>
@@ -717,7 +717,7 @@ export function ReadOnlyCalloutBlock({ block }: BlockContentProps) {
 				{getCalloutIcon(block)}
 			</span>
 
-			<p className='min-w-0 flex-1 whitespace-pre-wrap text-[15px] leading-6 text-secondary-foreground dark:text-foreground'>
+			<p className='min-w-0 flex-1 whitespace-pre-wrap wrap-anywhere text-[15px] leading-6 text-secondary-foreground dark:text-foreground'>
 				{text ? <ReadOnlyRichText text={text} /> : <EmptyValue>{t("callout")}</EmptyValue>}
 			</p>
 		</div>

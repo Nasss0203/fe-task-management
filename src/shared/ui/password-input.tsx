@@ -17,7 +17,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
 			<div className="relative w-full">
 				<Input
 					type={showPassword ? "text" : "password"}
-					className={cn("pr-10", className)}
+					className={cn(className, "pr-10")}
 					ref={ref}
 					{...props}
 				/>

@@ -393,8 +393,7 @@ export function PageTrashPopover({
 					collisionPadding={12}
 					className={[
 						"flex w-[420px]",
-						"max-h-[min(420px,calc(100vh-24px))]",
-						"max-w-[calc(100vw-24px)]",
+						"max-h-[min(420px,var(--radix-popover-content-available-height))]",
 						"flex-col gap-1.5",
 						"overflow-hidden rounded-[10px]",
 						"border bg-popover p-2.5",

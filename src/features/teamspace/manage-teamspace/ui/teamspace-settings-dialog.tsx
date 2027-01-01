@@ -67,7 +67,7 @@ export function TeamspaceSettingsDialog({
 					}
 					className='flex min-h-0 flex-1 flex-col gap-0'
 				>
-					<TabsList className='mx-6 mt-2 h-auto gap-0.5 rounded-lg p-[2px] group-data-[orientation=horizontal]/tabs:h-auto'>
+					<TabsList className='mx-6 mt-2 h-auto max-w-[calc(100%-3rem)] justify-start gap-0.5 overflow-x-auto rounded-lg p-[2px] group-data-[orientation=horizontal]/tabs:h-auto'>
 						<TabsTrigger value='members' className={TAB_TRIGGER_CLASS}>
 							{t("tabs.members")}
 						</TabsTrigger>

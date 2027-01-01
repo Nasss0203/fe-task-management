@@ -119,7 +119,7 @@ export function EditTemplateDialog({
 	return (
 		<Dialog open={open} onOpenChange={(val) => !isPending && onOpenChange(val)}>
 			<DialogContent
-				className='sm:max-w-[480px] p-0 overflow-hidden'
+				className='sm:max-w-[480px] p-0 overflow-x-hidden'
 				onPointerDownOutside={(e) => {
 					if (isPending) e.preventDefault();
 				}}

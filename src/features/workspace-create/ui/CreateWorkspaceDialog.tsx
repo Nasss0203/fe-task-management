@@ -106,7 +106,7 @@ export function CreateWorkspaceDialog({
 			open={open}
 			onOpenChange={(value) => !isSubmitting && onOpenChange(value)}
 		>
-			<DialogContent className='gap-0 overflow-hidden rounded-xl border bg-background p-0 shadow-[0_24px_56px_-12px_rgba(0,0,0,0.28)] sm:max-w-[960px]'>
+			<DialogContent className='gap-0 overflow-x-hidden rounded-xl border bg-background p-0 shadow-[0_24px_56px_-12px_rgba(0,0,0,0.28)] sm:max-w-[960px]'>
 				<div className='grid md:h-[600px] md:grid-cols-[340px_1fr]'>
 					<form
 						onSubmit={handleCreate}
